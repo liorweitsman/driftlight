@@ -1,6 +1,10 @@
 class_name Player
 extends CharacterBody2D
-## The player character, Pell. Handles running and jumping.
+## The player character, Pell: runs, jumps, strikes, gets hurt and (once found) glides.
+
+signal died
+
+enum AttackDirection { FORWARD, UP, DOWN }
 
 @export_group("Run")
 ## Top horizontal speed, in pixels per second.
@@ -29,20 +33,80 @@ extends CharacterBody2D
 ## Seconds a jump press is remembered before landing.
 @export var jump_buffer_time: float = 0.12
 
+@export_group("Glide")
+## Falling speed while gliding (px/s). Only works once the glide ability is found.
+@export var glide_fall_speed: float = 40.0
+
+@export_group("Attack")
+## Damage per strike (hit points).
+@export var attack_damage: int = 1
+## Seconds the strike can hit.
+@export var attack_active_time: float = 0.12
+## Seconds between strikes (counted from the start of a strike).
+@export var attack_cooldown: float = 0.32
+## Distance from the body's center to the center of the strike (px).
+@export var attack_reach: float = 16.0
+## Upward bounce when a downward strike hits something (px/s).
+@export var pogo_speed: float = 300.0
+## Push back on the player when a forward strike lands (px/s).
+@export var attack_recoil: float = 70.0
+
+@export_group("Hurt")
+## Seconds the player can't steer after being hit.
+@export var hurt_stun_time: float = 0.2
+## Seconds of invincibility after being hit (blinking).
+@export var hurt_invincibility_time: float = 1.0
+## Blinks per second while invincible.
+@export var blink_rate: float = 12.0
+
 var facing: float = 1.0
+## Set by the world from saved abilities.
+var can_glide: bool = false
 
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
+var _attack_active_left: float = 0.0
+var _attack_cooldown_left: float = 0.0
+var _attack_direction: AttackDirection = AttackDirection.FORWARD
+var _stun_left: float = 0.0
+var _safe_position: Vector2 = Vector2.ZERO
+var _grounded_time: float = 0.0
+var _is_dead: bool = false
+
+@onready var health: Health = $Health
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var attack_hitbox: Hitbox = $AttackHitbox
+@onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
+@onready var _slash: ColorRect = $AttackHitbox/Slash
+@onready var _body_visual: Node2D = $Visual
+@onready var camera: Camera2D = $Camera2D
+
+
+func _ready() -> void:
+	_safe_position = global_position
+	hurtbox.invincibility_time = hurt_invincibility_time
+	hurtbox.hurt.connect(_on_hurt)
+	attack_hitbox.landed_hit.connect(_on_attack_landed)
+	health.died.connect(_on_died)
+	_end_attack()
 
 
 func _physics_process(delta: float) -> void:
-	var input_dir: float = Input.get_axis("move_left", "move_right")
-	if not is_zero_approx(input_dir):
+	if _is_dead:
+		velocity = Vector2.ZERO
+		return
+	_stun_left = tick_timer(_stun_left, delta)
+	var input_dir: float = 0.0 if _stun_left > 0.0 else Input.get_axis("move_left", "move_right")
+	if not is_zero_approx(input_dir) and _attack_active_left <= 0.0:
 		facing = signf(input_dir)
-	velocity.x = next_horizontal_velocity(velocity.x, input_dir, is_on_floor(), delta)
+	if _stun_left <= 0.0:
+		velocity.x = next_horizontal_velocity(velocity.x, input_dir, is_on_floor(), delta)
 	_update_jump(delta)
-	velocity.y = next_vertical_velocity(velocity.y, delta)
+	velocity.y = next_vertical_velocity(velocity.y, delta, is_gliding())
+	_update_attack(delta)
 	move_and_slide()
+	_track_safe_ground(delta)
+	_update_visuals()
 
 
 func _update_jump(delta: float) -> void:
@@ -60,6 +124,115 @@ func _update_jump(delta: float) -> void:
 		velocity.y = cut_jump(velocity.y)
 
 
+func _update_attack(delta: float) -> void:
+	_attack_cooldown_left = tick_timer(_attack_cooldown_left, delta)
+	if _attack_active_left > 0.0:
+		_attack_active_left = tick_timer(_attack_active_left, delta)
+		if _attack_active_left <= 0.0:
+			_end_attack()
+	if Input.is_action_just_pressed("attack") and _attack_cooldown_left <= 0.0 and _stun_left <= 0.0:
+		var up: bool = Input.is_action_pressed("move_up")
+		var down: bool = Input.is_action_pressed("move_down")
+		_start_attack(choose_attack_direction(up, down, is_on_floor()))
+
+
+func _start_attack(direction: AttackDirection) -> void:
+	_attack_direction = direction
+	_attack_active_left = attack_active_time
+	_attack_cooldown_left = attack_cooldown
+	attack_hitbox.damage = attack_damage
+	var offset: Vector2 = attack_offset(direction, facing, attack_reach)
+	attack_hitbox.position = offset
+	var shape: RectangleShape2D = _attack_shape.shape as RectangleShape2D
+	shape.size = Vector2(24, 14) if direction == AttackDirection.FORWARD else Vector2(16, 24)
+	_slash.size = shape.size
+	_slash.position = -shape.size / 2.0
+	_slash.visible = true
+	attack_hitbox.active = true
+
+
+func _end_attack() -> void:
+	attack_hitbox.active = false
+	_slash.visible = false
+
+
+func _on_attack_landed(_hurtbox: Area2D) -> void:
+	match _attack_direction:
+		AttackDirection.DOWN:
+			velocity.y = -pogo_speed
+		AttackDirection.FORWARD:
+			velocity.x = -facing * attack_recoil
+
+
+func _on_hurt(hitbox: Hitbox) -> void:
+	if _is_dead:
+		return
+	var dealt: int = health.take_damage(hitbox.damage)
+	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(1.0, 0.45, 0.4))
+	if health.is_dead():
+		return
+	_stun_left = hurt_stun_time
+	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift)
+	if hitbox.is_hazard:
+		return_to_safe_ground()
+
+
+func _on_died() -> void:
+	_is_dead = true
+	_end_attack()
+	died.emit()
+
+
+## Brings the player back to life at `at_position` with full health.
+func respawn(at_position: Vector2) -> void:
+	_is_dead = false
+	global_position = at_position
+	_safe_position = at_position
+	velocity = Vector2.ZERO
+	health.restore_full()
+	hurtbox.make_invincible(hurt_invincibility_time)
+	camera.reset_smoothing()
+
+
+## Moves the player to the last solid ground they stood on (after spikes or a fall).
+func return_to_safe_ground() -> void:
+	global_position = _safe_position
+	velocity = Vector2.ZERO
+	camera.reset_smoothing()
+
+
+## Called when entering a room so hazards send the player back to the room's entrance.
+func set_safe_position(at_position: Vector2) -> void:
+	_safe_position = at_position
+	_grounded_time = 0.0
+
+
+func _track_safe_ground(delta: float) -> void:
+	if is_on_floor() and _stun_left <= 0.0:
+		_grounded_time += delta
+		if _grounded_time > 0.25:
+			_safe_position = global_position
+	else:
+		_grounded_time = 0.0
+
+
+func _update_visuals() -> void:
+	_body_visual.scale.x = facing
+	if hurtbox.is_invincible() and not _is_dead:
+		var blink_on: bool = int(Time.get_ticks_msec() / 1000.0 * blink_rate) % 2 == 0
+		_body_visual.modulate.a = 0.35 if blink_on else 1.0
+	else:
+		_body_visual.modulate.a = 1.0
+
+
+func is_gliding() -> bool:
+	return can_glide and not is_on_floor() and velocity.y > 0.0 and Input.is_action_pressed("jump")
+
+
+func is_dead() -> bool:
+	return _is_dead
+
+
 ## Returns the new horizontal velocity after one physics step.
 func next_horizontal_velocity(current: float, input_dir: float, on_floor: bool, delta: float) -> float:
 	var target: float = input_dir * run_speed
@@ -74,9 +247,13 @@ func next_horizontal_velocity(current: float, input_dir: float, on_floor: bool, 
 
 
 ## Returns the new vertical velocity after gravity for one physics step.
-func next_vertical_velocity(current: float, delta: float) -> float:
+func next_vertical_velocity(current: float, delta: float, gliding: bool = false) -> float:
 	var applied_gravity: float = gravity if current < 0.0 else gravity * fall_gravity_multiplier
-	return minf(current + applied_gravity * delta, max_fall_speed)
+	var cap: float = glide_fall_speed if gliding else max_fall_speed
+	var next: float = current + applied_gravity * delta
+	if gliding and current > cap:
+		return cap
+	return minf(next, cap)
 
 
 ## Upward speed after jump is released early. Falling speed is left alone.
@@ -92,3 +269,22 @@ func should_jump(jump_buffer_left: float, coyote_left: float) -> bool:
 ## Counts a timer down by delta, never below zero.
 func tick_timer(time_left: float, delta: float) -> float:
 	return maxf(time_left - delta, 0.0)
+
+
+## Up strikes when up is held; down strikes only in the air; otherwise forward.
+func choose_attack_direction(up_held: bool, down_held: bool, on_floor: bool) -> AttackDirection:
+	if up_held:
+		return AttackDirection.UP
+	if down_held and not on_floor:
+		return AttackDirection.DOWN
+	return AttackDirection.FORWARD
+
+
+## Where the strike's center sits relative to the player.
+func attack_offset(direction: AttackDirection, facing_dir: float, reach: float) -> Vector2:
+	match direction:
+		AttackDirection.UP:
+			return Vector2(0.0, -reach - 4.0)
+		AttackDirection.DOWN:
+			return Vector2(0.0, reach + 4.0)
+	return Vector2(facing_dir * reach, -2.0)
