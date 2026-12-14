@@ -18,14 +18,20 @@ and follows the scope addendum at the end of `docs/design.md`.)
 - Web export preset and a GitHub Actions workflow that tests, builds and publishes to
   GitHub Pages on every push to `main` (publishing waits on Lior turning Pages on).
 
-## Milestone 1: vertical slice, Rope Shoals
-- [ ] Movement feel: variable jump height, faster fall, coyote time, jump buffer
-- [ ] Combat: forward, up and down strikes, hitbox and hurtbox, knockback, invincibility, pogo, damage numbers
-- [ ] One enemy, the Hush crawler: turns at edges, hurts on touch, dies after 3 hits, drops embers
-- [ ] HP and a death screen, small lighthouse to save and respawn, embers that drop and are recovered once
-- [ ] Rope Shoals: 6 to 8 connected rooms, with one passage that only opens after the glide
-- [ ] Glide ability: found in a shrine, needed to reach the last room
-- [ ] GUT tests for damage, health, embers and ability state
+## Milestone 1: vertical slice, Rope Shoals ✅ (2026-12-14)
+- [x] Movement feel: variable jump height, faster fall, coyote time, jump buffer
+- [x] Combat: forward, up and down strikes, hitbox and hurtbox, knockback, invincibility, pogo, damage numbers
+- [x] One enemy, the Hush crawler: turns at edges, hurts on touch, dies after 3 hits, drops embers
+- [x] HP and a death screen, small lighthouse to save and respawn, embers that drop and are recovered once
+- [x] Rope Shoals: 7 connected rooms, with one passage that only opens after the glide
+- [x] Glide ability: found in the Kite Shrine, needed to cross the Severed Span to the last room
+- [x] GUT tests for damage, health, embers, saving, abilities and room links (30 tests)
+
+Map: Landing Isle ↔ Frayed Bridge ↔ Rope Ladder ↔ Wind Hollow ↔ Kite Shrine (glide).
+Rope Ladder (bottom right) ↔ Severed Span (glide across) ↔ Silent Anchor (goal).
+
+Known limits: placeholder art; enemies respawn whenever you re-enter a room; no title menu yet
+(the game continues from your last lighthouse; see README to start fresh).
 
 ## Milestone 2: RPG core
 XP and levels, the four stats and a stats screen, MP and potions, a save/load system.

@@ -23,13 +23,28 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Embers" type="Label" parent="Margin/Top"]
+[node name="EmberRow" type="HBoxContainer" parent="Margin/Top"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="Control" parent="Margin/Top/EmberRow"]
+custom_minimum_size = Vector2(7, 7)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Diamond" type="Polygon2D" parent="Margin/Top/EmberRow/Icon"]
+color = Color(1, 0.72, 0.35, 1)
+polygon = PackedVector2Array(3.5, 0, 7, 3.5, 3.5, 7, 0, 3.5)
+
+[node name="Embers" type="Label" parent="Margin/Top/EmberRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.42, 1)
 theme_override_colors/font_outline_color = Color(0.06, 0.05, 0.08, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 8
-text = "◆ 0"
+text = "0"
 
 [node name="Title" type="Label" parent="."]
 anchors_preset = 10

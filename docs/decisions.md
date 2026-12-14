@@ -12,9 +12,9 @@ Format: date · decision · why.
   top, the usual feel in this genre. Floors and walls stay solid.
 - **2026-12-14 · GUT 9.7.1.** Newest GUT release. It's built for Godot 4.7, and its tests
   pass on 4.8. Switch to a 4.8 release of GUT when one comes out.
-- **2026-12-14 · Starting movement values** (player.gd): run 120 px/s, jump speed 320 px/s,
-  gravity 800 px/s², so a jump is about 64 px high. These are placeholders, to be tuned in
-  Milestone 1.
+- **2026-12-14 · Starting movement values** (player.gd): run 120 px/s, jump speed 360 px/s,
+  gravity 900 px/s² rising and ×1.6 falling, so a full jump is about 72 px (3.6× Pell's height)
+  and a tap is about a third of that. Raised from 64 px during Milestone 1: 3-tile climbs felt too tight.
 - **2026-12-14 · Browser build on GitHub Pages.** So progress can be played from any computer
   without installing Godot. GitHub Actions builds it on every push to `main`, after the tests pass.
 - **2026-12-14 · Single-threaded web export.** Multi-threaded web builds need special server
@@ -25,6 +25,21 @@ Format: date · decision · why.
 - **2026-12-14 · Components are nodes, not scenes.** Health, Hitbox and Hurtbox are nodes with a
   `class_name` script, added directly inside the scenes that use them. Fewer files, and they're
   still easy to find in the editor's "Add Node" dialog.
+
+- **2026-12-14 · Rooms are TileMapLayer scenes.** Each room is its own scene with a painted tile layer,
+  so rooms can be edited by painting in the editor. The first 7 were generated from text sketches
+  and are now ordinary scenes. Doorways (`RoomExit`) name the room and doorway they lead to.
+- **2026-12-14 · One World scene.** The World keeps the player, HUD and menus, and swaps rooms in and
+  out. Saves happen when resting at a lighthouse or finding an ability (`user://save.json`, which
+  is browser storage on the web build).
+- **2026-12-14 · Hazards return you to safe ground.** Spikes and the cloud sea cost 1 HP and put you
+  back on the last solid ground. They do this even while invincible, so you can never fall out of
+  the world. A safety net also catches any fall below a room.
+- **2026-12-14 · Enemies pass through the player.** Touching an enemy hurts and knocks you back, but
+  bodies don't block each other. That keeps movement smooth, as is usual in the genre.
+- **2026-12-14 · Plain text on screen for now.** The browser build's default font lacks symbols like
+  ◆ and ↑, so on-screen text stays plain ASCII and icons are drawn shapes until a custom pixel
+  font is made.
 
 ## Open decision for Lior: art at commercial quality
 Everything so far is placeholder art that Claude draws in code or generates itself: shapes, flat colors,

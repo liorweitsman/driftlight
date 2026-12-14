@@ -30,4 +30,16 @@ Every push to `main` builds a browser version and publishes it at
 | Interact | E | Y (top face button) |
 | Pause | Esc or P | Start |
 
-In Milestone 0, only moving left and right and jumping do anything.
+Hold Up or Down while striking to aim the strike (down only in the air; hitting an enemy
+with a down strike bounces you up). Hold Jump while falling to glide once you've found it.
+Stand at a lighthouse and press Up or E to rest: it heals you and saves your progress.
+
+## Starting fresh
+The game continues from the last lighthouse you rested at. To start over, delete the save:
+- Desktop: the Godot editor's **Project → Open User Data Folder**, then delete `save.json`.
+- Browser: clear the site data for the game's page.
+- While testing in the editor: select the **World** node in `scenes/levels/world.tscn` and
+  untick **Load Save On Start**.
+
+`scenes/levels/test_room.tscn` is a sandbox with one enemy for trying out movement and combat
+(open it and press F6 to run just that scene).

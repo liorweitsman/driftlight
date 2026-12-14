@@ -49,6 +49,18 @@ tests/     GUT tests: files named test_*.gd, extending GutTest
 addons/gut GUT 9.7.1 (do not edit)
 ```
 
+## How the game is put together
+- `scenes/levels/world.tscn` is the main scene. It holds the Player, HUD, death screen and
+  pause menu, and loads one room at a time (`World._load_room`).
+- Each room is a scene under `scenes/levels/<region>/` with the `Room` script on its root, a
+  `Tiles` TileMapLayer (the room's size comes from its painted tiles), and `RoomExit` doorways that
+  name the room and doorway they lead to. `tests/unit/test_rooms.gd` checks every link.
+- `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
+  checkpoint, dropped embers; it saves to `user://save.json`.
+- Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.
+- HUD messages from anywhere: `get_tree().call_group("hud", "show_message", text, seconds)`.
+- Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).
+
 ## Display
 480×270 internal resolution, `viewport` stretch mode with `integer` scaling, nearest texture
 filtering, 2D transforms snapped to whole pixels. Renderer: Compatibility.

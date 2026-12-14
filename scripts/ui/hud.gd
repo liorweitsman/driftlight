@@ -17,7 +17,7 @@ var _message_tween: Tween = null
 var _title_tween: Tween = null
 
 @onready var _pip_row: HBoxContainer = $Margin/Top/Pips
-@onready var _embers_label: Label = $Margin/Top/Embers
+@onready var _embers_label: Label = $Margin/Top/EmberRow/Embers
 @onready var _message: Label = $Message
 @onready var _title: Label = $Title
 
@@ -71,4 +71,4 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 
 func _on_embers_changed(amount: int) -> void:
-	_embers_label.text = "◆ %d" % amount
+	_embers_label.text = str(amount)
