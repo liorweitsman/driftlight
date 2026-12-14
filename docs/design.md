@@ -210,7 +210,9 @@ Full scope (single-player, PC, browser build for playtesting):
   Clouds, the Silent Tower) and each boss gets its own original musical theme with its own
   instruments and mood, so you can tell where you are with your eyes closed. Music crossfades
   between areas. Silence is used on purpose: the Silence's domains get quieter, not louder.
-- **High-quality, original, striking art.** Hand-crafted 2D pixel art at 480×270: animated
+- **High-quality, original, striking art.** Smooth, hand-drawn-style 2D at full screen resolution
+  (changed from pixel art on 2026-12-14 after Lior asked for a more serious, less pixelated look,
+  closer to the feel of MapleStory, without copying it): chibi-proportioned animated
   characters, region-specific tilesets, layered parallax backgrounds, lighting and particle effects
   (wind, embers, cloth), and illustrated key art (title screen, boss intros, area title cards).
 - Everything is original. Nothing is copied from existing games. Third-party or bought assets are

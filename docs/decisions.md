@@ -41,20 +41,33 @@ Format: date · decision · why.
   ◆ and ↑, so on-screen text stays plain ASCII and icons are drawn shapes until a custom pixel
   font is made.
 
+- **2026-12-14 · Art style changed from pixel art to smooth hand-drawn-style 2D.** Lior played the
+  first art pass and asked for a look that is "much more serious and less pixelated, closer to
+  MapleStory". So: the game now renders at the screen's real resolution instead of an enlarged
+  480×270 image (`canvas_items` stretch, linear filtering with mipmaps, no pixel snapping). The view
+  still covers 480×270 world units, so movement, jumps, rooms and tests are unchanged. All art was
+  redrawn at 4x detail with smooth anti-aliased edges, chibi proportions (big head, small body),
+  dark outlines, soft cel shading and painted gradients. It's inspired by the feel of classic 2D
+  MMO platformers; no characters, art or assets from MapleStory or any other game are used.
+  The earlier pixel-art versions remain in git history.
+- **2026-12-14 · Ground art is a separate layer.** A TileSet's tile size must match the 16-unit world
+  grid, but the smooth tiles are 64 px. Rooms keep their 16-unit `Tiles` layer for collision (hidden
+  in game); `Room._decorate` builds a `TilesArt` layer at scale 0.25 with the right edge, corner or
+  variant tile per cell.
 - **2026-12-14 · Art is drawn in code (tools/art).** Every sprite, tile and backdrop is drawn by a
-  Python script (numpy, no third-party art), so it can be redrawn, recoloured or resized by editing
+  Python script (Pillow + numpy, no third-party art), so it can be redrawn, recoloured or resized by editing
   the script and running it again. Sheets come with a JSON file; `make_spriteframes.py` turns them
   into Godot SpriteFrames. Don't hand-edit the generated PNGs: change the script instead.
 - **2026-12-14 · Tiles pick their own edges.** Rooms are still painted with four base tiles; when a
-  room loads, `Room._decorate` swaps each cell for the right edge, corner or variant tile from its
-  neighbours. Quicker than painting 27 tiles by hand, and every room gets the same rules.
+  room loads, `Room._decorate` picks the right edge, corner or variant art tile for each cell from
+  its neighbours. Quicker than painting 24 tiles by hand, and every room gets the same rules.
 - **2026-12-14 · One painted backdrop per area.** Each area has a shared parallax scene
   (`scenes/levels/backdrops/`) instead of per-room background shapes, so the look is consistent and
   improving it improves every room.
 
 ## Open decision for Lior: art at commercial quality
-Rope Shoals now has self-drawn pixel art (animated Pell and Hush, edge-aware tiles, a six-layer
-painted backdrop, props with glowing lamps), and the other areas will get the same. It's original
+Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
+a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original
 and consistent, but one generalist drawing in code won't reach the polish of a dedicated pixel
 artist.
 Realistically, the options are:
@@ -75,7 +88,7 @@ Claude won't download or add third-party art without Lior's explicit OK.
 ## Open decision for Lior: commercial-quality music and art
 **What's being done now (free, by Claude):** music composed and rendered in code (a synthesizer
 written in Python) with a distinct theme for each area, sound effects made the same way, and
-pixel art drawn by Claude as code-generated sprites, tiles and backgrounds. This gives the game a
+2D art drawn by Claude as code-generated sprites, tiles and backgrounds. This gives the game a
 real identity to build on and makes it feel much more finished. It will not, however, match a
 top commercial game.
 

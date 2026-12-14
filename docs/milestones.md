@@ -37,13 +37,16 @@ Known limits: enemies respawn whenever you re-enter a room; no title menu yet
 - [x] A theme for each area (Windlight, Rope Shoals, Glass Wood, Under the Clouds, Silent Tower,
       Anchor Warden), plus 12 sound effects, all made with our own synthesizer (`tools/audio/`)
 - [x] Music crossfades between areas and keeps playing between rooms of one area
-- [x] Animated pixel art for Pell (20 frames: idle, run, jump, fall, glide, 3 attacks, hurt),
-      the Hush, the slash and embers (`tools/art/`)
-- [x] Rope Shoals tileset: mossy rock with edges and corners picked automatically, rope-bound planks
+- [x] Art direction changed to smooth, hand-drawn-style 2D at full screen resolution (Lior's
+      feedback: "more serious, less pixelated, closer to MapleStory"); gameplay unchanged
+- [x] Animated chibi Pell (20 frames: idle, run, jump, fall, glide, 3 attacks, hurt), the Hush,
+      the slash and embers (`tools/art/`)
+- [x] Rope Shoals ground: grass-topped stone with rounded edges and depth shading, picked
+      automatically per cell; rope-lashed planks; cloud-sea surface and spikes
 - [x] Painted six-layer parallax backdrop for Rope Shoals (dusk sky, islands, cloud sea, fog)
 - [x] Props: wind lighthouse (unlit/lit with a breathing glow), kite shrine and relic, Anchor Lighthouse
-- [ ] Still placeholder: the HUD, menus, damage numbers, spikes and the cloud-sea hazard surface;
-      no particles yet (wind streaks, dust on landing). These come with Milestone 6's polish.
+- [ ] Still plain: the HUD (health pips, ember counter), menus and damage numbers; no particles yet
+      (wind streaks, dust on landing). These come with Milestone 6's polish.
 
 ## Milestone 2: RPG core
 XP and levels, the four stats and a stats screen, MP and potions, a save/load system.
