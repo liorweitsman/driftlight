@@ -1,0 +1,235 @@
+"""Composes and renders Driftlight's area themes as seamless OGG loops.
+
+Each area has its own key, mode, tempo, instruments and melody, so you can tell where
+you are by ear. Run from the project folder:
+
+    python3 tools/audio/compose_music.py            # all tracks
+    python3 tools/audio/compose_music.py rope_shoals
+
+Output: assets/audio/music/<track>.ogg
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+import synth as s
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "audio" / "music"
+
+
+class Score:
+    def __init__(self, tempo: float, beats_per_bar: int, bars: int):
+        self.beat = 60.0 / tempo
+        self.bpb = beats_per_bar
+        self.bars = bars
+        self.seconds = bars * beats_per_bar * self.beat
+        self.mix = s.Mix(self.seconds)
+
+    def t(self, bar: float, beat: float = 0.0) -> float:
+        return (bar * self.bpb + beat) * self.beat
+
+    def melody(self, notes: list, voice, pan: float = 0.0, gain: float = 1.0, wet: float = 0.35, transpose: int = 0, bar_offset: int = 0) -> None:
+        for bar, beat, dur, note in notes:
+            self.mix.add(voice(note + transpose, dur * self.beat), self.t(bar + bar_offset, beat), pan, gain, wet)
+
+    def chords(self, progression: list, voicings: dict, voice=s.pad, gain: float = 1.0, wet: float = 0.45, bars_each: int = 1) -> None:
+        for i, name in enumerate(progression):
+            for j, note in enumerate(voicings[name]):
+                pan = -0.5 + j / max(len(voicings[name]) - 1, 1)
+                self.mix.add(voice(note, bars_each * self.bpb * self.beat), self.t(i * bars_each), pan, gain, wet)
+
+    def render(self, name: str, reverb_size: float = 1.0, target_db: float = -20.0, extra: np.ndarray | None = None) -> None:
+        out = self.mix.render(reverb_size)
+        if extra is not None:
+            out[:, 0] += extra
+            out[:, 1] += extra
+        s.write_ogg(s.master(out, target_db), OUT / f"{name}.ogg")
+        print(f"{name}: {self.seconds:.1f}s")
+
+
+# --- Rope Shoals: "Frayed Winds" — A dorian, 84 bpm. Wistful, open sky, kite strings. ----
+
+def rope_shoals() -> None:
+    sc = Score(84, 4, 16)
+    prog = ["Am7", "Am7", "D", "D", "C", "C", "G", "G", "Am7", "Am7", "D", "D", "Em7", "Em7", "D", "D"]
+    voicings = {"Am7": [57, 60, 64, 67], "D": [57, 62, 66, 69], "C": [55, 60, 64, 71], "G": [55, 59, 62, 67], "Em7": [55, 59, 62, 64]}
+    roots = {"Am7": 45, "D": 38, "C": 36, "G": 43, "Em7": 40}
+    sc.chords(prog[::2], voicings, bars_each=2, gain=0.9)
+    # Kite-string ostinato: 8th notes over each chord.
+    for bar, name in enumerate(prog):
+        v = voicings[name]
+        pattern = [v[0] + 12, v[2] + 12, v[1] + 12, v[3] + 12, v[2] + 12, v[1] + 12, v[3] + 12, v[2] + 12]
+        for i, note in enumerate(pattern):
+            accent = 1.0 if i % 4 == 0 else 0.7
+            sc.mix.add(s.pluck(note, 0.5), sc.t(bar, i * 0.5), pan=0.35 if i % 2 else -0.2, gain=0.5 * accent, wet=0.4)
+        sc.mix.add(s.bass(roots[name], 1.8 * sc.beat), sc.t(bar, 0), gain=0.9, wet=0.1)
+        sc.mix.add(s.bass(roots[name] + 7, 0.9 * sc.beat), sc.t(bar, 2.5), gain=0.6, wet=0.1)
+        if bar >= 8:  # a soft heartbeat joins halfway
+            sc.mix.add(s.kick(0.5), sc.t(bar, 0), wet=0.15)
+            for off in (1.5, 3.5):
+                sc.mix.add(s.shaker(0.8), sc.t(bar, off), pan=0.4, wet=0.2)
+    melody = [
+        (0, 1, 1.5, 76), (0, 2.5, 0.5, 74), (0, 3, 1, 72), (1, 0, 1, 71), (1, 1, 3, 69),
+        (2, 1, 0.5, 69), (2, 1.5, 0.5, 71), (2, 2, 1, 74), (2, 3, 1, 76), (3, 0, 2, 78), (3, 2, 2, 76),
+        (4, 0, 1.5, 79), (4, 1.5, 0.5, 76), (4, 2, 1, 74), (4, 3, 1, 72), (5, 0, 2, 71), (5, 2, 2, 67),
+        (6, 0, 1, 69), (6, 1, 1, 71), (6, 2, 2, 74), (7, 0, 4, 71),
+        (8, 0, 2, 81), (8, 2, 1, 79), (8, 3, 1, 76), (9, 0, 1, 74), (9, 1, 1, 76), (9, 2, 2, 79),
+        (10, 0, 3, 78), (10, 3, 1, 76), (11, 0, 2, 74),
+        (12, 0, 1, 71), (12, 1, 1, 74), (12, 2, 2, 76), (13, 0, 1.5, 79), (13, 1.5, 0.5, 78), (13, 2, 2, 76),
+        (14, 0, 1, 74), (14, 1, 0.5, 76), (14, 1.5, 0.5, 74), (14, 2, 2, 71), (15, 0, 4, 69),
+    ]
+    sc.melody(melody, s.flute, pan=0.05, gain=0.9, wet=0.4)
+    sc.render("rope_shoals", 1.1, extra=s.wind_bed(sc.seconds))
+
+
+# --- Windlight: "Lantern Hearth" — D major waltz, 96 bpm. Warm, safe, home. -------------
+
+def windlight() -> None:
+    sc = Score(96, 3, 32)
+    prog = ["D", "D", "G", "A", "Bm", "G", "Em", "A", "D", "F#m", "G", "D", "Em", "A", "D", "D"]
+    voicings = {"D": [50, 57, 62, 66], "G": [50, 55, 59, 62], "A": [49, 52, 57, 64], "Bm": [50, 54, 59, 62],
+                "Em": [52, 55, 59, 64], "F#m": [49, 54, 57, 61]}
+    roots = {"D": 38, "G": 43, "A": 45, "Bm": 47, "Em": 40, "F#m": 42}
+    full = prog + prog
+    sc.chords(full, voicings, gain=0.55)
+    for bar, name in enumerate(full):
+        sc.mix.add(s.bass(roots[name], 0.9 * sc.beat), sc.t(bar, 0), gain=0.8, wet=0.1)
+        for beat in (1, 2):  # oom-pah-pah
+            for j, note in enumerate(voicings[name][1:]):
+                sc.mix.add(s.pluck(note + 12, 0.4, tone=0.8), sc.t(bar, beat), pan=-0.3 + 0.3 * j, gain=0.28, wet=0.35)
+        if bar >= 16:
+            sc.mix.add(s.shaker(0.6), sc.t(bar, 1.5), pan=0.5, wet=0.2)
+    melody = [
+        (0, 0, 1, 78), (0, 1, 1, 81), (0, 2, 1, 86), (1, 0, 1.5, 85), (1, 1.5, 0.5, 83), (1, 2, 1, 81),
+        (2, 0, 2, 83), (2, 2, 1, 79), (3, 0, 3, 81),
+        (4, 0, 1, 78), (4, 1, 1, 83), (4, 2, 1, 86), (5, 0, 1, 86), (5, 1, 1, 85), (5, 2, 1, 83),
+        (6, 0, 1, 79), (6, 1, 1, 81), (6, 2, 1, 83), (7, 0, 2, 81), (7, 2, 1, 76),
+        (8, 0, 1.5, 78), (8, 1.5, 0.5, 79), (8, 2, 1, 81), (9, 0, 2, 85), (9, 2, 1, 81),
+        (10, 0, 1, 83), (10, 1, 1, 81), (10, 2, 1, 79), (11, 0, 3, 78),
+        (12, 0, 1, 76), (12, 1, 1, 79), (12, 2, 1, 83), (13, 0, 1, 81), (13, 1, 1, 79), (13, 2, 1, 76),
+        (14, 0, 3, 74), (15, 2, 1, 69),
+    ]
+    # First time the harp sings it; the second time a flute takes over and bells answer.
+    sc.melody(melody, lambda n, d: s.pluck(n, d, tone=1.3), pan=-0.1, gain=0.75, wet=0.35, transpose=-12)
+    sc.melody(melody, s.flute, pan=0.1, gain=0.8, wet=0.4, transpose=-12, bar_offset=16)
+    for bar, name in enumerate(prog):
+        sc.mix.add(s.bell(voicings[name][3] + 24, 1.5), sc.t(bar + 16, 1.5), pan=0.5, gain=0.35, wet=0.5)
+    sc.render("windlight", 0.9)
+
+
+# --- Glass Wood: "Prism Canopy" — E lydian, 104 bpm. Bright, crystalline, restless. -------
+
+def glass_wood() -> None:
+    sc = Score(104, 4, 16)
+    prog = ["E", "F#", "G#m", "F#", "E", "F#", "C#m", "B"]
+    voicings = {"E": [52, 59, 63, 68], "F#": [54, 61, 66, 70], "G#m": [56, 63, 66, 71], "C#m": [49, 56, 61, 64], "B": [47, 54, 59, 63]}
+    roots = {"E": 40, "F#": 42, "G#m": 44, "C#m": 37, "B": 35}
+    sc.chords(prog, voicings, bars_each=2, gain=0.6, wet=0.6)
+    for bar in range(16):
+        name = prog[bar // 2]
+        tones = sorted(voicings[name][1:] + [n + 12 for n in voicings[name][1:]])
+        order = [0, 2, 4, 5, 3, 1, 2, 4, 5, 4, 3, 1, 0, 2, 3, 5]
+        for i, idx in enumerate(order):
+            sc.mix.add(s.bell(tones[idx % len(tones)] + 12, 0.5, ratio=3.5, index=1.5), sc.t(bar, i * 0.25),
+                       pan=np.sin(i * 0.7) * 0.6, gain=0.4 if i % 4 else 0.55, wet=0.5)
+        sc.mix.add(s.bass(roots[name], 3.5 * sc.beat), sc.t(bar, 0), gain=0.6, wet=0.15)
+        for off in (0.5, 1.5, 2.5, 3.5):
+            sc.mix.add(s.shaker(0.5), sc.t(bar, off), pan=-0.4, wet=0.3)
+    melody = [
+        (0, 0, 2, 83), (0, 2, 1, 82), (0, 3, 1, 80), (1, 0, 3, 78),
+        (2, 0, 1, 82), (2, 1, 1, 85), (2, 2, 2, 88), (3, 0, 4, 87),
+        (4, 0, 1.5, 83), (4, 1.5, 0.5, 87), (4, 2, 2, 85), (5, 0, 4, 80),
+        (6, 0, 1, 82), (6, 1, 1, 83), (6, 2, 1, 85), (6, 3, 1, 82), (7, 0, 4, 78),
+        (8, 0, 1, 80), (8, 1, 1, 83), (8, 2, 2, 88), (9, 0, 2, 87), (9, 2, 2, 83),
+        (10, 0, 1, 85), (10, 1, 1, 82), (10, 2, 2, 90), (11, 0, 4, 88),
+        (12, 0, 1, 88), (12, 1, 1, 87), (12, 2, 2, 85), (13, 0, 4, 80),
+        (14, 0, 1, 78), (14, 1, 1, 80), (14, 2, 1, 82), (14, 3, 1, 83), (15, 0, 2, 87),
+    ]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.12, vibrato=0.15), gain=0.7, wet=0.5, transpose=-12)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=2.0, index=1.0), gain=0.35, wet=0.6, pan=0.3)
+    sc.render("glass_wood", 1.2, extra=s.wind_bed(sc.seconds, 2000, 6000, (2, 5)) * 0.4)
+
+
+# --- Under the Clouds: "Lantern Below" — C phrygian, 68 bpm. Dark caves, dripping water. --
+
+def under_clouds() -> None:
+    sc = Score(68, 4, 16)
+    prog = ["Cm", "Db", "Cm", "Bbm", "Ab", "Db", "Cm", "Csus"]
+    voicings = {"Cm": [48, 55, 60, 63], "Db": [49, 56, 61, 65], "Bbm": [46, 53, 58, 61], "Ab": [44, 51, 56, 60], "Csus": [48, 55, 60, 65]}
+    sc.chords(prog, voicings, bars_each=2, gain=0.8, wet=0.55)
+    for bar in range(16):
+        sc.mix.add(s.bass(36, 3.8 * sc.beat), sc.t(bar, 0), gain=0.7, wet=0.2)
+        sc.mix.add(s.kick(0.35), sc.t(bar, 0), wet=0.3)
+        sc.mix.add(s.kick(0.25), sc.t(bar, 2), wet=0.3)
+    drips = np.random.default_rng(4)
+    scale = [72, 73, 75, 77, 79, 80, 82, 84, 85, 87]
+    for _ in range(26):
+        when = drips.uniform(0, sc.seconds - 1)
+        sc.mix.add(s.pluck(drips.choice(scale) + 12, 0.2, tone=2.5), when, pan=drips.uniform(-0.8, 0.8), gain=0.22, wet=0.7)
+    melody = [
+        (1, 0, 2, 67), (1, 2, 2, 68), (2, 0, 1, 67), (2, 1, 1, 65), (2, 2, 2, 63), (3, 0, 4, 61),
+        (5, 0, 2, 72), (5, 2, 1, 70), (5, 3, 1, 68), (6, 0, 4, 67),
+        (8, 0, 1, 63), (8, 1, 1, 65), (8, 2, 2, 67), (9, 0, 3, 68), (9, 3, 1, 67), (10, 0, 2, 65), (10, 2, 2, 61), (11, 0, 4, 60),
+        (13, 0, 1, 67), (13, 1, 1, 68), (13, 2, 1, 70), (13, 3, 1, 72), (14, 0, 2, 73), (14, 2, 2, 72), (15, 0, 4, 67),
+    ]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.15, vibrato=0.35), gain=0.75, wet=0.6)
+    sc.render("under_clouds", 1.4, -21.0, extra=s.wind_bed(sc.seconds, 80, 300, (1, 3)) * 0.7)
+
+
+# --- Silent Tower: "The Hush" — B locrian, 54 bpm. Almost nothing: the Silence. -----------
+
+def silent_tower() -> None:
+    sc = Score(54, 4, 12)
+    sc.chords(["BF", "BF", "CG"], {"BF": [47, 53, 59], "CG": [48, 55, 59]}, bars_each=4, gain=0.5, wet=0.7)
+    tones = [(0, 0, 4, 71), (2, 0, 2, 72), (4, 0, 4, 65), (6, 0, 1, 76), (6, 1, 3, 74), (8, 0, 6, 71), (10, 2, 2, 77)]
+    sc.melody(tones, lambda n, d: s.flute(n, d, breath=0.25, vibrato=0.0), gain=0.45, wet=0.8)
+    for bar in (1, 5, 9):
+        sc.mix.add(s.bell(83, 3.0, ratio=1.41, index=1.2), sc.t(bar, 2), pan=-0.6, gain=0.25, wet=0.8)
+    sc.render("silent_tower", 1.6, -25.0, extra=s.wind_bed(sc.seconds, 150, 500, (1, 2)) * 0.35)
+
+
+# --- Boss: "Anchor Warden" — D minor, 132 bpm. Driving and heavy. ------------------------
+
+def boss_anchor_warden() -> None:
+    sc = Score(132, 4, 16)
+    prog = ["Dm", "Dm", "Bb", "A", "Dm", "Dm", "Gm", "A"] * 2
+    voicings = {"Dm": [50, 57, 62, 65], "Bb": [50, 58, 62, 65], "A": [49, 57, 61, 64], "Gm": [50, 55, 58, 62]}
+    roots = {"Dm": 38, "Bb": 34, "A": 33, "Gm": 31}
+    riff = [0, 0, 12, 0, 3, 0, -2, 0]
+    for bar, name in enumerate(prog):
+        for i, off in enumerate(riff):
+            sc.mix.add(s.bass(roots[name] + off, 0.45 * sc.beat), sc.t(bar, i * 0.5), gain=0.85, wet=0.05)
+        for beat in (0, 1.5, 2, 3.5):
+            sc.mix.add(s.kick(1.0 if beat in (0, 2) else 0.7), sc.t(bar, beat), wet=0.05)
+        for beat in (1, 3):
+            sc.mix.add(s.snare(1.0), sc.t(bar, beat), wet=0.25)
+        for i in range(8):
+            sc.mix.add(s.shaker(1.2 if i % 2 else 0.7), sc.t(bar, i * 0.5), pan=0.3, wet=0.1)
+        for j, note in enumerate(voicings[name]):
+            sc.mix.add(s.lead(note + 12, 0.4 * sc.beat), sc.t(bar, 0), pan=-0.4 + 0.25 * j, gain=0.45, wet=0.3)
+            sc.mix.add(s.lead(note + 12, 0.4 * sc.beat), sc.t(bar, 2.5), pan=-0.4 + 0.25 * j, gain=0.35, wet=0.3)
+    theme = [
+        (0, 0, 1.5, 74), (0, 1.5, 0.5, 69), (0, 2, 1, 74), (0, 3, 1, 76), (1, 0, 2, 77), (1, 2, 1, 76), (1, 3, 1, 74),
+        (2, 0, 1, 74), (2, 1, 1, 77), (2, 2, 2, 82), (3, 0, 3, 81), (3, 3, 1, 76),
+        (4, 0, 1.5, 74), (4, 1.5, 0.5, 69), (4, 2, 1, 74), (4, 3, 1, 76), (5, 0, 1, 77), (5, 1, 1, 79), (5, 2, 2, 81),
+        (6, 0, 1.5, 82), (6, 1.5, 0.5, 81), (6, 2, 2, 79), (7, 0, 2, 81), (7, 2, 2, 85),
+    ]
+    sc.melody(theme, s.lead, gain=0.9, wet=0.3)
+    sc.melody(theme, s.lead, gain=0.7, wet=0.3, bar_offset=8)
+    sc.melody(theme, s.lead, gain=0.45, wet=0.3, bar_offset=8, transpose=-5, pan=0.4)
+    sc.render("boss_anchor_warden", 0.8, -17.0)
+
+
+TRACKS = {
+    "rope_shoals": rope_shoals,
+    "windlight": windlight,
+    "glass_wood": glass_wood,
+    "under_clouds": under_clouds,
+    "silent_tower": silent_tower,
+    "boss_anchor_warden": boss_anchor_warden,
+}
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or TRACKS:
+        TRACKS[name]()
