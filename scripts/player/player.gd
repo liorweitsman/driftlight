@@ -18,7 +18,7 @@ enum AttackDirection { FORWARD, UP, DOWN }
 
 @export_group("Jump")
 ## Upward speed at the start of a jump (px/s). Full jump height ≈ jump_speed² / (2 × gravity).
-@export var jump_speed: float = 330.0
+@export var jump_speed: float = 360.0
 ## Downward acceleration while rising (px/s²).
 @export var gravity: float = 900.0
 ## Gravity is multiplied by this while falling, so jumps feel snappy instead of floaty (×).
@@ -86,6 +86,7 @@ func _ready() -> void:
 	_safe_position = global_position
 	hurtbox.invincibility_time = hurt_invincibility_time
 	hurtbox.hurt.connect(_on_hurt)
+	hurtbox.hazard_touched.connect(func(_hitbox: Hitbox) -> void: return_to_safe_ground())
 	attack_hitbox.landed_hit.connect(_on_attack_landed)
 	health.died.connect(_on_died)
 	_end_attack()
