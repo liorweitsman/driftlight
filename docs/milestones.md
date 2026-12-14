@@ -30,8 +30,20 @@ and follows the scope addendum at the end of `docs/design.md`.)
 Map: Landing Isle ↔ Frayed Bridge ↔ Rope Ladder ↔ Wind Hollow ↔ Kite Shrine (glide).
 Rope Ladder (bottom right) ↔ Severed Span (glide across) ↔ Silent Anchor (goal).
 
-Known limits: placeholder art; enemies respawn whenever you re-enter a room; no title menu yet
+Known limits: enemies respawn whenever you re-enter a room; no title menu yet
 (the game continues from your last lighthouse; see README to start fresh).
+
+## Extra: original soundtrack and art pass ✅ (2026-12-14)
+- [x] A theme for each area (Windlight, Rope Shoals, Glass Wood, Under the Clouds, Silent Tower,
+      Anchor Warden), plus 12 sound effects, all made with our own synthesizer (`tools/audio/`)
+- [x] Music crossfades between areas and keeps playing between rooms of one area
+- [x] Animated pixel art for Pell (20 frames: idle, run, jump, fall, glide, 3 attacks, hurt),
+      the Hush, the slash and embers (`tools/art/`)
+- [x] Rope Shoals tileset: mossy rock with edges and corners picked automatically, rope-bound planks
+- [x] Painted six-layer parallax backdrop for Rope Shoals (dusk sky, islands, cloud sea, fog)
+- [x] Props: wind lighthouse (unlit/lit with a breathing glow), kite shrine and relic, Anchor Lighthouse
+- [ ] Still placeholder: the HUD, menus, damage numbers, spikes and the cloud-sea hazard surface;
+      no particles yet (wind streaks, dust on landing). These come with Milestone 6's polish.
 
 ## Milestone 2: RPG core
 XP and levels, the four stats and a stats screen, MP and potions, a save/load system.

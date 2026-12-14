@@ -41,9 +41,22 @@ Format: date · decision · why.
   ◆ and ↑, so on-screen text stays plain ASCII and icons are drawn shapes until a custom pixel
   font is made.
 
+- **2026-12-14 · Art is drawn in code (tools/art).** Every sprite, tile and backdrop is drawn by a
+  Python script (numpy, no third-party art), so it can be redrawn, recoloured or resized by editing
+  the script and running it again. Sheets come with a JSON file; `make_spriteframes.py` turns them
+  into Godot SpriteFrames. Don't hand-edit the generated PNGs: change the script instead.
+- **2026-12-14 · Tiles pick their own edges.** Rooms are still painted with four base tiles; when a
+  room loads, `Room._decorate` swaps each cell for the right edge, corner or variant tile from its
+  neighbours. Quicker than painting 27 tiles by hand, and every room gets the same rules.
+- **2026-12-14 · One painted backdrop per area.** Each area has a shared parallax scene
+  (`scenes/levels/backdrops/`) instead of per-room background shapes, so the look is consistent and
+  improving it improves every room.
+
 ## Open decision for Lior: art at commercial quality
-Everything so far is placeholder art that Claude draws in code or generates itself: shapes, flat colors,
-simple self-made tiles. That's enough to build and tune the game, but it isn't Steam-quality art.
+Rope Shoals now has self-drawn pixel art (animated Pell and Hush, edge-aware tiles, a six-layer
+painted backdrop, props with glowing lamps), and the other areas will get the same. It's original
+and consistent, but one generalist drawing in code won't reach the polish of a dedicated pixel
+artist.
 Realistically, the options are:
 1. **Hire a pixel artist** (freelance) once the slice feels good. This gives the best results.
    A full game is roughly 300 to 600+ sprites and animations, tilesets for 5 regions, UI and portraits.

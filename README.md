@@ -11,6 +11,11 @@ Every push to `main` builds a browser version and publishes it at
 ## Requirements
 - Godot 4.8, **Standard** build (not .NET), available on your PATH as `godot`.
 
+## Art and music
+Everything you see and hear is original and made by scripts in this repo: pixel art in
+`tools/art/` and music and sound effects in `tools/audio/` (Python 3 + numpy; audio also needs
+ffmpeg). Each folder has a README with the commands.
+
 ## Commands (from this folder)
 | What | Command |
 | --- | --- |
