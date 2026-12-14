@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="2_hush"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1440, 160)
@@ -95,3 +96,6 @@ color = Color(0.55, 0.62, 0.7, 1)
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(120, 220)
+
+[node name="Hush" parent="." instance=ExtResource("2_hush")]
+position = Vector2(640, 234)

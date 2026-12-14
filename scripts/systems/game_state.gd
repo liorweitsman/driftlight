@@ -1,0 +1,136 @@
+extends Node
+## Progress that lasts between rooms and deaths: embers (money), abilities, the last
+## lighthouse you rested at, and the embers you dropped when you last died.
+## Registered as the autoload "GameState", so any script can use it.
+
+signal embers_changed(amount: int)
+signal ability_unlocked(ability: StringName)
+signal lost_embers_changed
+
+const SAVE_PATH: String = "user://save.json"
+const SAVE_VERSION: int = 1
+
+var embers: int = 0
+var abilities: Dictionary = {}
+var checkpoint_room: String = ""
+var checkpoint_position: Vector2 = Vector2.ZERO
+var lost_embers: int = 0
+var lost_embers_room: String = ""
+var lost_embers_position: Vector2 = Vector2.ZERO
+
+
+func add_embers(amount: int) -> void:
+	if amount <= 0:
+		return
+	embers += amount
+	embers_changed.emit(embers)
+
+
+## On death, the embers you carry are left where you fell. Any embers you had dropped
+## before and never picked up are gone for good: you only get one chance to recover them.
+func drop_embers_on_death(room: String, at_position: Vector2) -> void:
+	lost_embers = embers
+	lost_embers_room = room if embers > 0 else ""
+	lost_embers_position = at_position
+	embers = 0
+	embers_changed.emit(embers)
+	lost_embers_changed.emit()
+
+
+func has_lost_embers_in(room: String) -> bool:
+	return lost_embers > 0 and lost_embers_room == room
+
+
+## Picks the dropped embers back up and returns how many were recovered.
+func recover_lost_embers() -> int:
+	var recovered: int = lost_embers
+	lost_embers = 0
+	lost_embers_room = ""
+	lost_embers_changed.emit()
+	add_embers(recovered)
+	return recovered
+
+
+func unlock_ability(ability: StringName) -> void:
+	if has_ability(ability):
+		return
+	abilities[ability] = true
+	ability_unlocked.emit(ability)
+
+
+func has_ability(ability: StringName) -> bool:
+	return abilities.get(ability, false)
+
+
+func set_checkpoint(room: String, at_position: Vector2) -> void:
+	checkpoint_room = room
+	checkpoint_position = at_position
+
+
+func reset() -> void:
+	embers = 0
+	abilities = {}
+	checkpoint_room = ""
+	checkpoint_position = Vector2.ZERO
+	lost_embers = 0
+	lost_embers_room = ""
+	lost_embers_position = Vector2.ZERO
+	embers_changed.emit(embers)
+	lost_embers_changed.emit()
+
+
+func to_dict() -> Dictionary:
+	return {
+		"version": SAVE_VERSION,
+		"embers": embers,
+		"abilities": abilities.keys().map(func(a: Variant) -> String: return str(a)),
+		"checkpoint_room": checkpoint_room,
+		"checkpoint_position": [checkpoint_position.x, checkpoint_position.y],
+		"lost_embers": lost_embers,
+		"lost_embers_room": lost_embers_room,
+		"lost_embers_position": [lost_embers_position.x, lost_embers_position.y],
+	}
+
+
+func from_dict(data: Dictionary) -> void:
+	reset()
+	embers = int(data.get("embers", 0))
+	for ability: Variant in data.get("abilities", []):
+		abilities[StringName(str(ability))] = true
+	checkpoint_room = str(data.get("checkpoint_room", ""))
+	checkpoint_position = _to_vector(data.get("checkpoint_position", [0, 0]))
+	lost_embers = int(data.get("lost_embers", 0))
+	lost_embers_room = str(data.get("lost_embers_room", ""))
+	lost_embers_position = _to_vector(data.get("lost_embers_position", [0, 0]))
+	embers_changed.emit(embers)
+	lost_embers_changed.emit()
+
+
+func save_game(path: String = SAVE_PATH) -> Error:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(to_dict(), "\t"))
+	return OK
+
+
+## Loads a save if one exists. Returns false when there is no valid save.
+func load_game(path: String = SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		return false
+	from_dict(parsed)
+	return true
+
+
+func delete_save(path: String = SAVE_PATH) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _to_vector(value: Variant) -> Vector2:
+	if value is Array and value.size() == 2:
+		return Vector2(float(value[0]), float(value[1]))
+	return Vector2.ZERO
