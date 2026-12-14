@@ -1,9 +1,10 @@
 {
  "frame_size": [
-  24,
-  48
+  96,
+  192
  ],
  "columns": 4,
+ "world_scale": 4,
  "animations": {
   "unlit": {
    "frames": [

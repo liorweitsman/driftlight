@@ -24,6 +24,7 @@ shape = SubResource("RectangleShape2D_shrine")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Pedestal" type="AnimatedSprite2D" parent="Visual"]
+scale = Vector2(0.25, 0.25)
 position = Vector2(0, -16)
 sprite_frames = ExtResource("5_shrine")
 animation = &"idle"
@@ -32,11 +33,13 @@ animation = &"idle"
 position = Vector2(0, -32)
 
 [node name="Halo" type="Sprite2D" parent="Visual/Relic"]
+scale = Vector2(0.25, 0.25)
 modulate = Color(0.55, 0.9, 0.95, 0.6)
 material = SubResource("CanvasItemMaterial_add")
 texture = ExtResource("7_glow")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual/Relic"]
+scale = Vector2(0.25, 0.25)
 sprite_frames = ExtResource("6_relic")
 animation = &"idle"
 

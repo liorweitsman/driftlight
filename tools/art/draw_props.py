@@ -1,172 +1,185 @@
-"""Draws the Rope Shoals props: the wind lighthouse (rest point), the kite shrine and its relic,
-the dark Anchor Lighthouse, and a soft glow used for lamps.
-
-Writes sheets in the same format as draw_characters.py; run make_spriteframes.py afterwards.
+"""Draws the Rope Shoals props in the smooth 2D style: the wind lighthouse (rest point), the kite
+shrine and its relic, the dark Anchor Lighthouse, and a soft glow used for lamps.
+Drawn at 4x world size; run make_spriteframes.py afterwards.
 Run:  python3 tools/art/draw_props.py
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
+import math
 
 import numpy as np
 
-from pixel import PAL, Canvas, hex_color, save_png, sheet
+from paint import SPRITES, Paint, bezier, rgb, smooth_closed, write_sheet
 
-ROOT = Path(__file__).resolve().parents[2]
-SPRITES = ROOT / "assets" / "sprites"
-
-
-def write(name: str, frames: list, columns: int, animations: dict) -> None:
-    d = SPRITES / name
-    save_png(sheet(frames, columns), d / f"{name}.png")
-    meta = {"frame_size": [frames[0].w, frames[0].h], "columns": columns, "animations": animations}
-    (d / f"{name}.json").write_text(json.dumps(meta, indent=1))
-    print(f"{name}: {len(frames)} frames")
-
-
-def tapered(c: Canvas, cx: float, y_top: int, y_bottom: int, w_top: float, w_bottom: float, colors: dict) -> None:
-    """A tapered stone tower body, lit from the left."""
-    for y in range(y_top, y_bottom + 1):
-        t = (y - y_top) / max(1, y_bottom - y_top)
-        half = (w_top + (w_bottom - w_top) * t) / 2
-        x0, x1 = int(round(cx - half)), int(round(cx + half)) - 1
-        c.hline(x0, x1, y, colors["mid"])
-        c.hline(x0, x0 + 1, y, colors["hi"])
-        c.hline(x1 - 2, x1, y, colors["sh"])
+OUTLINE = rgb("2a1d24")
+STONE_HI, STONE, STONE_SH = rgb("fbf4e6"), rgb("e2d6c2"), rgb("a8977f")
+RED, RED_SH = rgb("d0584c"), rgb("943a36")
+ROOF, ROOF_HI = rgb("4b4170"), rgb("7a6ea8")
+WOOD, WOOD_SH = rgb("b87843"), rgb("7f4e2c")
+ROCK, ROCK_SH = rgb("65639a"), rgb("4e4b7a")
+GRASS_HI, GRASS = rgb("d8f08a"), rgb("8fd05a")
+RIBBON, RIBBON_SH = rgb("4fd1c0"), rgb("2a9393")
+LAMP_HOT, LAMP = rgb("fff6d8"), rgb("ffd98a")
 
 
-def pennant(c: Canvas, x: int, y: int, phase: int) -> None:
-    """A little teal ribbon flapping from a pole top."""
-    wave = [0, 1, 0, -1][phase % 4]
-    for k in range(6):
-        dy = int(round(np.sin((k + phase) * 1.1) * 1.2)) + (wave if k > 3 else 0)
-        c.set(x + 1 + k, y + dy, PAL["ribbon"] if k < 4 else PAL["ribbon_sh"])
-        if k < 3:
-            c.set(x + 1 + k, y + dy + 1, PAL["ribbon_sh"])
+def mound(p: Paint, x0: float, x1: float, y: float, h: float) -> None:
+    """The grassy rock footing a prop stands on."""
+    m = p.poly(smooth_closed([(x0, y + h), (x0 + 4, y + 2), ((x0 + x1) / 2, y - 2), (x1 - 4, y + 2), (x1, y + h)], 6, 0.7))
+    p.fill(m, p.linear((0, y), (0, y + h), ROCK, ROCK_SH))
+    cap = p.poly(smooth_closed([(x0 + 1, y + 6), (x0 + 4, y), ((x0 + x1) / 2, y - 3), (x1 - 4, y), (x1 - 1, y + 6)], 6, 0.7))
+    p.fill(cap * m, p.linear((0, y - 3), (0, y + 6), GRASS_HI, GRASS))
 
 
-def lighthouse(lit: bool, phase: int) -> Canvas:
-    c = Canvas(24, 48)
-    stone = {"hi": PAL["stone_hi"], "mid": PAL["stone"], "sh": PAL["stone_sh"]}
-    # rock footing
-    c.rect(4, 44, 19, 47, PAL["rock"])
-    c.hline(5, 18, 44, PAL["rock_hi"])
-    c.rect(16, 45, 19, 47, PAL["rock_sh"])
-    tapered(c, 12, 18, 43, 9, 14, stone)
-    for y0 in (24, 34):  # red bands
-        for y in range(y0, y0 + 3):
-            row = np.nonzero(c.px[y, :, 3])[0]
-            c.hline(int(row.min()), int(row.max()), y, PAL["stripe"])
-            c.set(int(row.max()), y, hex_color("6e3630"))
-    c.rect(10, 38, 13, 43, PAL["ink"])  # door
-    c.set(10, 38, PAL["outline"]); c.set(13, 38, PAL["outline"])
-    c.set(12, 30, PAL["ink"]); c.set(12, 31, PAL["ink"])  # window
-    c.rect(6, 16, 17, 17, PAL["wood_sh"])  # gallery
-    for x in range(6, 18, 2):
-        c.set(x, 15, PAL["wood"])
-    c.hline(6, 17, 14, PAL["wood"])
-    glass = (PAL["lamp_hot"], PAL["lamp"]) if lit else (hex_color("3a3f55"), hex_color("2a2d40"))
-    c.rect(8, 9, 15, 13, glass[1])  # lamp room
+def tower(p: Paint, cx: float, y_top: float, y_bot: float, w_top: float, w_bot: float, body, band, band_ys: list) -> np.ndarray:
+    m = p.poly([(cx - w_bot / 2, y_bot), (cx + w_bot / 2, y_bot), (cx + w_top / 2, y_top), (cx - w_top / 2, y_top)])
+    p.fill(m, p.linear((cx - w_bot / 2, 0), (cx + w_bot / 2, 0), body[0], body[2]))
+    p.fill(m, p.linear((cx - w_bot / 2, 0), (cx - w_bot / 6, 0), body[0], rgb("000000", 0.0)), 0.6)
+    for y0, y1 in band_ys:
+        b = m * p.poly([(0, y0), (p.w, y0), (p.w, y1), (0, y1)])
+        p.fill(b, p.linear((cx - w_bot / 2, 0), (cx + w_bot / 2, 0), band[0], band[1]))
+    return m
+
+
+def pennant(p: Paint, x: float, y: float, phase: int) -> None:
+    pts = [(x + k * 4.5, y + math.sin(k * 0.9 + phase * 1.6) * (1 + k * 0.5)) for k in range(7)]
+    p.fill(p.tapered(pts, 6, 1.5), RIBBON)
+    p.fill(p.tapered([(px, py + 1.2) for px, py in pts[:4]], 2, 0.5), RIBBON_SH)
+
+
+def lighthouse(lit: bool, phase: int) -> Paint:
+    p = Paint(96, 192)
+    mound(p, 14, 82, 178, 14)
+    tower(p, 48, 76, 178, 34, 52, (STONE_HI, STONE, STONE_SH), (RED, RED_SH), [(100, 112), (138, 150)])
+    door = p.poly(smooth_closed([(41, 178), (41, 160), (48, 154), (55, 160), (55, 178)], 4, 0.6))
+    p.fill(door, rgb("5a3a2c"))
+    p.fill(p.ellipse(48, 124, 4, 5), rgb("3a3352"))
+    gallery = p.poly([(22, 70), (74, 70), (70, 78), (26, 78)])
+    p.fill(gallery, p.linear((0, 70), (0, 78), WOOD, WOOD_SH))
+    for x in range(26, 72, 6):
+        p.fill(p.line_mask([(x, 62), (x, 70)], 1.6), WOOD_SH)
+    p.fill(p.line_mask([(24, 61), (72, 61)], 2.2), WOOD)
+    room = p.poly([(32, 38), (64, 38), (64, 62), (32, 62)])
     if lit:
-        c.rect(10, 10, 13, 12, glass[0] if phase % 2 == 0 else PAL["lamp"])
-        c.set(11, 11, (255, 255, 255, 255))
+        p.fill(room, p.radial(48, 50, 18, LAMP_HOT, LAMP))
+        p.glow(p.ellipse(48, 50, 9, 8), rgb("ffffff"), 4, 0.9 if phase % 2 == 0 else 0.6)
     else:
-        c.set(9, 10, hex_color("5d6478"))
-    for x in (8, 11, 15):  # mullions
-        c.rect(x, 9, x, 13, PAL["ink"])
-    c.polygon([(6, 9), (18, 9), (12, 3)], hex_color("4b4562"))  # roof
-    c.line(7, 8, 12, 3, hex_color("6f6688"))
-    c.rect(12, 0, 12, 3, PAL["ink"])  # pole
-    pennant(c, 12, 1, phase)
-    c.outline()
-    return c
+        p.fill(room, p.linear((0, 38), (0, 62), rgb("3a3f66"), rgb("232643")))
+        p.fill(p.poly([(36, 42), (42, 42), (36, 54)]), rgb("6a74a8", 0.6))
+    for x in (32, 43, 53, 64):
+        p.fill(p.line_mask([(x, 38), (x, 62)], 2.0), rgb("3b2f2a"))
+    roof = p.poly(smooth_closed([(24, 40), (72, 40), (48, 12)], 4, 0.25))
+    p.fill(roof, p.linear((30, 14), (70, 40), ROOF_HI, ROOF))
+    p.fill(p.ellipse(48, 12, 4, 4), RED)
+    p.fill(p.line_mask([(48, 2), (48, 12)], 2), rgb("3b2f2a"))
+    pennant(p, 49, 4, phase)
+    p.outline(OUTLINE, 1.3)
+    return p
 
 
-def shrine() -> Canvas:
-    c = Canvas(32, 32)
-    stone = {"hi": PAL["stone"], "mid": PAL["stone_sh"], "sh": hex_color("5f5a55")}
-    tapered(c, 16, 14, 31, 16, 20, stone)
-    c.rect(5, 11, 26, 14, PAL["stone"])  # top slab
-    c.hline(5, 26, 11, PAL["stone_hi"])
-    c.rect(23, 12, 26, 14, PAL["stone_sh"])
-    # carved wind spiral
-    for (x, y) in ((15, 19), (16, 19), (17, 20), (17, 21), (16, 22), (15, 22), (14, 21), (14, 20), (13, 19),
-                   (13, 23), (18, 23), (19, 22), (19, 18), (12, 18)):
-        c.set(x, y, hex_color("57c2b6") if (x + y) % 3 else PAL["ink"])
-    c.rect(4, 29, 27, 31, PAL["rock"])  # mossy base
-    c.hline(4, 27, 29, PAL["moss"])
-    c.set(6, 28, PAL["moss_hi"]); c.set(24, 28, PAL["moss_hi"])
-    c.outline()
-    return c
+def shrine() -> Paint:
+    p = Paint(128, 128)
+    mound(p, 10, 118, 112, 16)
+    body = p.poly([(34, 112), (94, 112), (88, 56), (40, 56)])
+    p.fill(body, p.linear((34, 0), (94, 0), rgb("d8d2c8"), rgb("8f887f")))
+    slab = p.poly(smooth_closed([(22, 58), (106, 58), (102, 44), (26, 44)], 4, 0.4))
+    p.fill(slab, p.linear((0, 44), (0, 58), rgb("f2eee6"), rgb("a8a096")))
+    spiral = [(64 + math.cos(t) * t * 2.2, 84 + math.sin(t) * t * 2.2) for t in np.linspace(0.5, 10, 50)]
+    p.glow(p.line_mask(spiral, 2.5), rgb("7ff0e0", 0.9), 3)
+    p.fill(p.line_mask(spiral, 2.5), RIBBON)
+    for x in (44, 84):  # mossy patches
+        p.fill(p.ellipse(x, 104, 8, 4), rgb("8fd05a", 0.85))
+    p.outline(OUTLINE, 1.3)
+    return p
 
 
-def relic() -> Canvas:
+def relic() -> Paint:
     """The Kite Cloak, folded like a kite, with its trailing ribbon."""
-    c = Canvas(16, 16)
-    c.polygon([(8, 1), (14, 7), (8, 12), (2, 7)], PAL["cloak"])
-    c.polygon([(8, 1), (14, 7), (8, 7)], PAL["cloak_hi"])
-    c.polygon([(8, 7), (8, 12), (2, 7)], PAL["cloak_sh"])
-    c.line(8, 1, 8, 12, PAL["spar"])
-    c.line(2, 7, 14, 7, PAL["spar"])
+    p = Paint(64, 64)
+    kite = p.poly([(32, 4), (56, 28), (32, 48), (8, 28)])
+    p.fill(kite, p.linear((20, 8), (44, 46), rgb("ffc46b"), rgb("c4661f")))
+    p.fill(p.poly([(32, 4), (56, 28), (32, 28)]), rgb("ffd88e", 0.7))
+    p.fill(p.line_mask([(32, 4), (32, 48)], 2.2), rgb("eadbb4"))
+    p.fill(p.line_mask([(8, 28), (56, 28)], 2.2), rgb("eadbb4"))
+    p.fill(p.tapered(bezier((32, 48), (40, 54), (26, 58), (34, 63), 12), 4, 1.5), RIBBON)
+    p.outline(OUTLINE, 1.4)
+    return p
+
+
+def anchor_beacon() -> Paint:
+    p = Paint(192, 480)
+    mound(p, 20, 172, 452, 28)
+    dark = (rgb("8a84a0"), rgb("5c5674"), rgb("3a3550"))
+    tower(p, 96, 136, 452, 76, 116, dark, (rgb("7a4048"), rgb("4a262c")), [(200, 220), (296, 316), (384, 404)])
+    door = p.poly(smooth_closed([(82, 452), (82, 412), (96, 398), (110, 412), (110, 452)], 4, 0.6))
+    p.fill(door, rgb("1c1828"))
+    for y in (250, 340):
+        p.fill(p.ellipse(96, y, 6, 9), rgb("1c1828"))
+    gallery = p.poly([(46, 126), (146, 126), (140, 140), (52, 140)])
+    p.fill(gallery, p.linear((0, 126), (0, 140), rgb("5c5674"), rgb("3a3550")))
+    for x in range(50, 144, 9):
+        p.fill(p.line_mask([(x, 110), (x, 126)], 2.4), rgb("3a3550"))
+    p.fill(p.line_mask([(48, 109), (144, 109)], 3), rgb("5c5674"))
+    room = p.poly([(64, 60), (128, 60), (128, 108), (64, 108)])
+    p.fill(room, p.linear((0, 60), (0, 108), rgb("2a2d48"), rgb("151629")))
+    p.fill(p.poly([(70, 66), (80, 66), (70, 88)]), rgb("6a74a8", 0.35))
+    for x in (64, 85, 107, 128):
+        p.fill(p.line_mask([(x, 60), (x, 108)], 3), rgb("1c1828"))
+    roof = p.poly(smooth_closed([(48, 62), (144, 62), (96, 10)], 4, 0.25))
+    p.fill(roof, p.linear((60, 14), (140, 62), rgb("5c5674"), rgb("2a2540")))
+    chain = [(150 + math.sin(k * 0.5) * 3, 142 + k * 7) for k in range(12)]
+    for k, (x, y) in enumerate(chain):
+        p.fill(p.ellipse(x, y, 3.2 if k % 2 else 2.2, 4.5 if k % 2 else 3.2), rgb("9a92aa"))
+    p.outline(OUTLINE, 1.6)
+    return p
+
+
+def cloud_sea() -> Paint:
+    """The deadly cloud sea's surface: puffy, softly lit, tiling sideways every 256 px (64 units)."""
+    p = Paint(256, 192)
+    body = np.zeros((p.H, p.W), np.float32)
+    for x, y, r in ((0, 22, 20), (40, 18, 24), (88, 24, 18), (128, 16, 26), (176, 22, 20), (216, 18, 22)):
+        for off in (-256, 0, 256):
+            body = np.maximum(body, p.ellipse(x + off, y, r * 1.3, r * 0.8))
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / p.ss
+    body = np.maximum(body, (yy > 24).astype(np.float32) * np.ones((1, p.W), np.float32))
+    p.fill(body, p.linear((0, 0), (0, 120), rgb("fff6f4"), rgb("d8c0d8")))
+    p.fill(body, p.linear((0, 100), (0, 192), rgb("b79ccc", 0.0), rgb("b79ccc", 0.9)))
+    p.shade_edge(body, 0, -3, rgb("ffffff"), 0.9, soft=1.5)
+    p.shade_edge(body, 0, 6, rgb("e6cfe0"), 0.5, soft=3)
+    return p
+
+
+def spikes() -> Paint:
+    """Weathered thorn stakes, four per 64 px (one 16-unit tile), tiling sideways."""
+    p = Paint(64, 32)
     for k in range(4):
-        c.set(8 + (k % 2), 13 + k // 2 + (k % 2), PAL["ribbon"])
-    c.outline()
-    return c
+        x = 8 + k * 16
+        m = p.poly(smooth_closed([(x - 6, 32), (x - 2, 10), (x, 1), (x + 2, 10), (x + 6, 32)], 4, 0.4))
+        p.fill(m, p.linear((x - 6, 0), (x + 6, 0), rgb("f2eadc"), rgb("9c8f80")))
+        p.fill(p.line_mask([(x - 1, 8), (x - 3, 28)], 1.0), rgb("ffffff", 0.6))
+    p.outline(OUTLINE, 1.0)
+    return p
 
 
-def anchor_beacon() -> Canvas:
-    c = Canvas(48, 120)
-    dark = {"hi": hex_color("6a6478"), "mid": hex_color("4a4558"), "sh": hex_color("332f40")}
-    c.rect(8, 112, 39, 119, PAL["rock"])
-    c.hline(9, 38, 112, PAL["rock_hi"])
-    tapered(c, 24, 34, 111, 18, 28, dark)
-    for y0 in (52, 76, 98):
-        for y in range(y0, y0 + 5):
-            row = np.nonzero(c.px[y, :, 3])[0]
-            c.hline(int(row.min()), int(row.max()), y, hex_color("5a3438"))
-            c.set(int(row.max()), y, hex_color("3c2428"))
-    c.rect(21, 100, 26, 111, PAL["outline"])  # sealed door
-    c.rect(23, 64, 24, 68, PAL["outline"])
-    c.rect(23, 86, 24, 90, PAL["outline"])
-    c.rect(12, 31, 35, 34, hex_color("332f40"))  # gallery
-    for x in range(12, 36, 3):
-        c.rect(x, 27, x, 30, hex_color("4a4558"))
-    c.hline(12, 35, 26, hex_color("4a4558"))
-    c.rect(16, 14, 31, 26, hex_color("1f2133"))  # dark lantern room
-    for x in (16, 21, 26, 31):
-        c.rect(x, 14, x, 26, PAL["ink"])
-    c.set(18, 16, hex_color("3a3f55")); c.set(19, 17, hex_color("3a3f55"))
-    c.polygon([(12, 14), (36, 14), (24, 2)], hex_color("2a2638"))
-    c.line(13, 13, 24, 2, hex_color("4a4558"))
-    # a broken anchor chain hanging from the gallery
-    for k in range(18):
-        x, y = 36 + (k // 6), 35 + k
-        c.set(x, y, hex_color("8c8496") if k % 2 else hex_color("5e5868"))
-    c.outline()
-    return c
-
-
-def glow(size: int = 48) -> Canvas:
-    """Soft round light in four stepped rings (tinted and blended additively in Godot)."""
-    c = Canvas(size, size)
-    yy, xx = np.mgrid[0:size, 0:size]
+def glow(size: int = 192) -> Paint:
+    """A soft round light, tinted and blended additively in Godot."""
+    p = Paint(size, size, ss=1)
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
     d = np.hypot(xx - (size - 1) / 2, yy - (size - 1) / 2) / (size / 2)
-    a = np.clip(1 - d, 0, 1) ** 1.6
-    stepped = np.floor(a * 5) / 5
-    c.px[..., :3] = 255
-    c.px[..., 3] = (stepped * 200).astype(np.uint8)
-    return c
+    p.img[..., :3] = 1.0
+    p.img[..., 3] = np.clip(1 - d, 0, 1) ** 2.2 * 0.85
+    return p
 
 
 if __name__ == "__main__":
-    write("lighthouse", [lighthouse(False, p) for p in range(4)] + [lighthouse(True, p) for p in range(4)], 4, {
-        "unlit": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True},
-        "lit": {"frames": [4, 5, 6, 7], "fps": 6, "loop": True},
-    })
-    write("shrine", [shrine()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
-    write("relic", [relic()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
-    write("anchor_beacon", [anchor_beacon()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
-    g = glow()
-    save_png(g, SPRITES / "fx" / "glow.png")
+    write_sheet("lighthouse", [lighthouse(False, k).result() for k in range(4)] + [lighthouse(True, k).result() for k in range(4)],
+                4, {"unlit": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True},
+                    "lit": {"frames": [4, 5, 6, 7], "fps": 6, "loop": True}})
+    write_sheet("shrine", [shrine().result()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
+    write_sheet("relic", [relic().result()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
+    write_sheet("anchor_beacon", [anchor_beacon().result()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
+    (SPRITES / "fx").mkdir(parents=True, exist_ok=True)
+    glow().result().save(SPRITES / "fx" / "glow.png")
+    cloud_sea().result().save(SPRITES / "fx" / "cloud_sea.png")
+    spikes().result().save(SPRITES / "fx" / "spikes.png")
     print("glow written")

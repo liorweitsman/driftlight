@@ -19,6 +19,7 @@ shape = SubResource("RectangleShape2D_beacon")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+scale = Vector2(0.25, 0.25)
 position = Vector2(0, -60)
 sprite_frames = ExtResource("5_frames")
 animation = &"idle"

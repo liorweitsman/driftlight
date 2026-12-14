@@ -23,13 +23,14 @@ shape = SubResource("RectangleShape2D_lh")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Glow" type="Sprite2D" parent="Visual"]
+scale = Vector2(0.375, 0.375)
 modulate = Color(1, 0.78, 0.42, 0.55)
 material = SubResource("CanvasItemMaterial_add")
 position = Vector2(0, -37)
-scale = Vector2(1.5, 1.5)
 texture = ExtResource("6_glow")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+scale = Vector2(0.25, 0.25)
 position = Vector2(0, -24)
 sprite_frames = ExtResource("5_frames")
 animation = &"unlit"
