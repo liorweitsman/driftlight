@@ -1,0 +1,130 @@
+class_name InventoryWindow
+extends GameWindow
+## The inventory (I): Equip / Use / Etc tabs, a 6x4 grid of slots, details of the selected item
+## and your embers. Double-click a potion to drink it; drag it onto a quick slot (1-4) for a hotkey.
+
+const TAB_ON: Texture2D = preload("res://assets/ui/tab_on.png")
+const TAB_OFF: Texture2D = preload("res://assets/ui/tab_off.png")
+const PANEL: Texture2D = preload("res://assets/ui/panel.png")
+const EMBER: Texture2D = preload("res://assets/ui/icon_ember.png")
+const COLUMNS: int = 6
+
+var current_kind: int = ItemData.Kind.USE
+
+var _tabs: Array[NinePatchRect] = []
+var _slots: Array[ItemSlot] = []
+var _selected: int = -1
+var _info_icon := TextureRect.new()
+var _info_name: Label
+var _info_text: Label
+var _embers: Label
+
+
+func _ready() -> void:
+	window_title = "Inventory"
+	super._ready()
+	for kind: int in ItemData.Kind.values():
+		_add_tab(kind)
+	for i: int in Inventory.SLOTS:
+		var slot := ItemSlot.new()
+		slot.index = i
+		slot.position = Vector2(28 + (i % COLUMNS) * 92, 124 + (i / COLUMNS) * 92)
+		slot.selected.connect(_on_slot_selected)
+		slot.activated.connect(_on_slot_activated)
+		add_child(slot)
+		_slots.append(slot)
+	_build_info()
+	GameState.inventory.changed.connect(_refresh)
+	GameState.embers_changed.connect(func(amount: int) -> void: _embers.text = str(amount))
+	_embers.text = str(GameState.embers)
+	_show_tab(current_kind)
+
+
+func _add_tab(kind: int) -> void:
+	var tab := NinePatchRect.new()
+	tab.patch_margin_left = 16
+	tab.patch_margin_right = 16
+	tab.patch_margin_top = 16
+	tab.position = Vector2(28 + kind * 182, 66)
+	tab.size = Vector2(174, 50)
+	tab.mouse_filter = Control.MOUSE_FILTER_STOP
+	var label: Label = make_label(ItemData.kind_name(kind as ItemData.Kind), 24, Color.WHITE, 6)
+	label.size = tab.size
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tab.add_child(label)
+	tab.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			Audio.play_sfx(&"ui_click")
+			_show_tab(kind))
+	add_child(tab)
+	_tabs.append(tab)
+
+
+func _build_info() -> void:
+	var box := NinePatchRect.new()
+	box.texture = PANEL
+	box.patch_margin_left = 20
+	box.patch_margin_top = 20
+	box.patch_margin_right = 20
+	box.patch_margin_bottom = 20
+	box.position = Vector2(28, 500)
+	box.size = Vector2(544, 140)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	_info_icon.position = Vector2(16, 20)
+	_info_icon.size = Vector2(96, 96)
+	_info_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_info_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	box.add_child(_info_icon)
+	_info_name = make_label("", 26, GOLD, 6)
+	_info_name.position = Vector2(124, 12)
+	box.add_child(_info_name)
+	_info_text = make_label("", 21, SOFT, 0)
+	_info_text.position = Vector2(124, 50)
+	_info_text.size = Vector2(404, 84)
+	_info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_info_text)
+	var ember := TextureRect.new()
+	ember.texture = EMBER
+	ember.position = Vector2(28, 650)
+	ember.size = Vector2(36, 36)
+	ember.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(ember)
+	_embers = make_label("0", 26, GOLD, 6)
+	_embers.position = Vector2(70, 650)
+	add_child(_embers)
+	var hint: Label = make_label("Double-click to use  -  drag to a quick slot", 19, Color(0.7, 0.72, 0.85), 0)
+	hint.position = Vector2(200, 656)
+	hint.size = Vector2(372, 30)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(hint)
+
+
+func _show_tab(kind: int) -> void:
+	current_kind = kind
+	for k: int in _tabs.size():
+		_tabs[k].texture = TAB_ON if k == kind else TAB_OFF
+	for slot: ItemSlot in _slots:
+		slot.kind = kind
+	_selected = -1
+	_refresh()
+
+
+func _refresh() -> void:
+	for slot: ItemSlot in _slots:
+		slot.refresh()
+		slot.set_selected(slot.index == _selected)
+	var item: ItemData = ItemData.find(_slots[_selected].item_id()) if _selected >= 0 else null
+	_info_icon.texture = item.icon if item != null else null
+	_info_name.text = item.display_name if item != null else ""
+	_info_text.text = item.description if item != null else "Select an item to see what it does."
+
+
+func _on_slot_selected(slot: ItemSlot) -> void:
+	_selected = slot.index
+	_refresh()
+
+
+func _on_slot_activated(slot: ItemSlot) -> void:
+	get_tree().call_group("player", "use_item", slot.item_id())

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/loot_table.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_ids = Array[StringName]([&"frayed_thread", &"hush_dust", &"kelp_tonic", &"skyberry_juice"])
+chances = Array[float]([0.55, 0.25, 0.12, 0.08])
+max_counts = Array[int]([2, 1, 1, 1])

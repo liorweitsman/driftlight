@@ -109,13 +109,50 @@ def door() -> np.ndarray:
     return noise(len(t), 150, 900) * env(t, 0.08, 7) * 0.4
 
 
+def pickup() -> np.ndarray:
+    t = s.time_axis(0.22)
+    pop = np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.08], [500, 1100])) / s.SR) * env(t, 0.002, 22)
+    tick = s.bell(91, 0.12, ratio=2.0, index=0.8)
+    out = pop * 0.5
+    out[: len(tick[: len(out)])] += tick[: len(out)] * 0.6
+    return out
+
+
+def potion() -> np.ndarray:
+    out = np.zeros(int(0.7 * s.SR))
+    for i, f in enumerate((300, 380, 470, 560, 690)):  # bubbles rising
+        t = s.time_axis(0.09)
+        blip = np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.6, len(t))) / s.SR) * env(t, 0.004, 30)
+        start = int(i * 0.07 * s.SR)
+        out[start:start + len(blip)] += blip * 0.5
+    chime = s.bell(86, 0.5, ratio=3.0, index=1.0)
+    off = int(0.3 * s.SR)
+    out[off:] += chime[: len(out) - off] * 0.5
+    return out
+
+
+def ui_open() -> np.ndarray:
+    t = s.time_axis(0.18)
+    return noise(len(t), 1200, 5000) * env(t, 0.03, 20) * 0.35 + np.sin(2 * np.pi * 660 * t) * env(t, 0.002, 30) * 0.2
+
+
+def ui_click() -> np.ndarray:
+    t = s.time_axis(0.06)
+    return np.sin(2 * np.pi * 1300 * t) * env(t, 0.001, 70) * 0.5
+
+
 SOUNDS = {
+    "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
 }
 
 if __name__ == "__main__":
+    import sys
+    wanted = set(sys.argv[1:])  # e.g. "pickup potion" to make only those
     for name, make in SOUNDS.items():
+        if wanted and name not in wanted:
+            continue
         x = make()
         x = x / (np.max(np.abs(x)) + 1e-9) * 0.8
         s.write_ogg(x, OUT / f"{name}.ogg", quality=4)

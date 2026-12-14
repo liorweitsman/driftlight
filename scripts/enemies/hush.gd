@@ -13,6 +13,8 @@ extends CharacterBody2D
 @export_range(-1, 1, 2) var start_direction: int = -1
 ## Embers dropped when defeated.
 @export var ember_drop: int = 3
+## Items it may drop when defeated.
+@export var loot: LootTable
 ## Experience the player gets for defeating it.
 @export var xp_reward: int = 4
 ## Seconds it stops crawling after being hit.
@@ -24,6 +26,7 @@ extends CharacterBody2D
 
 var direction: float = -1.0
 
+var _rng := RandomNumberGenerator.new()
 var _stun_left: float = 0.0
 var _flash_left: float = 0.0
 
@@ -78,5 +81,8 @@ func _on_hurt(hitbox: Hitbox) -> void:
 func _on_died() -> void:
 	Audio.play_sfx(&"hush_die")
 	Ember.burst(get_parent(), global_position + Vector2(0, -6), ember_drop)
+	if loot != null:
+		for drop: Array in loot.roll(_rng):
+			ItemDrop.spawn(get_parent(), global_position + Vector2(0, -6), drop[0], drop[1])
 	GameState.add_xp(xp_reward)
 	queue_free()

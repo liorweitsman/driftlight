@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/frayed_thread.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"frayed_thread"
+display_name = "Frayed Kite-String"
+description = "A strand of old festival kite-string, pulled from a Hush. Traders in Windlight buy it."
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 200
+price = 2

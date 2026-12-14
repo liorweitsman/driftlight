@@ -76,9 +76,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Slot1" type="TextureRect" parent="Root"]
-offset_left = 1548.0
+offset_left = 1364.0
 offset_top = 880.0
-offset_right = 1632.0
+offset_right = 1448.0
 offset_bottom = 964.0
 texture = ExtResource("10_slot")
 expand_mode = 1
@@ -114,9 +114,9 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Slot2" type="TextureRect" parent="Root"]
-offset_left = 1640.0
+offset_left = 1456.0
 offset_top = 880.0
-offset_right = 1724.0
+offset_right = 1540.0
 offset_bottom = 964.0
 texture = ExtResource("10_slot")
 expand_mode = 1
@@ -145,66 +145,6 @@ offset_top = 84.0
 offset_right = 90.0
 offset_bottom = 112.0
 text = "Glide"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.85, 0.85, 0.95, 1)
-theme_override_constants/outline_size = 6
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Slot3" type="TextureRect" parent="Root"]
-offset_left = 1732.0
-offset_top = 880.0
-offset_right = 1816.0
-offset_bottom = 964.0
-texture = ExtResource("10_slot")
-expand_mode = 1
-
-[node name="Key" type="Label" parent="Root/Slot3"]
-offset_left = 10.0
-offset_top = 4.0
-offset_right = 80.0
-offset_bottom = 30.0
-text = ""
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
-theme_override_constants/outline_size = 6
-
-[node name="Name" type="Label" parent="Root/Slot3"]
-offset_left = -6.0
-offset_top = 84.0
-offset_right = 90.0
-offset_bottom = 112.0
-text = "Item"
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.85, 0.85, 0.95, 1)
-theme_override_constants/outline_size = 6
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Slot4" type="TextureRect" parent="Root"]
-offset_left = 1824.0
-offset_top = 880.0
-offset_right = 1908.0
-offset_bottom = 964.0
-texture = ExtResource("10_slot")
-expand_mode = 1
-
-[node name="Key" type="Label" parent="Root/Slot4"]
-offset_left = 10.0
-offset_top = 4.0
-offset_right = 80.0
-offset_bottom = 30.0
-text = ""
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
-theme_override_constants/outline_size = 6
-
-[node name="Name" type="Label" parent="Root/Slot4"]
-offset_left = -6.0
-offset_top = 84.0
-offset_right = 90.0
-offset_bottom = 112.0
-text = "Skill"
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.85, 0.85, 0.95, 1)
 theme_override_constants/outline_size = 6

@@ -1,0 +1,84 @@
+class_name GameWindow
+extends NinePatchRect
+## Base for the game's windows (inventory, stats, key bindings): a gold-trimmed frame with a
+## title bar you can drag, and a close button. Windows don't pause the game, like the menus of a
+## classic side-scrolling MMO. Laid out in the HUD's 1920x1080 space.
+
+signal opened
+signal closed
+
+const FRAME: Texture2D = preload("res://assets/ui/window.png")
+const CLOSE: Texture2D = preload("res://assets/ui/close.png")
+const TITLE_HEIGHT: float = 52.0
+const GOLD: Color = Color(1.0, 0.86, 0.45)
+const SOFT: Color = Color(0.86, 0.88, 1.0)
+
+## Text in the title bar.
+@export var window_title: String = "Window"
+
+
+func _ready() -> void:
+	texture = FRAME
+	patch_margin_left = 36
+	patch_margin_top = 56
+	patch_margin_right = 36
+	patch_margin_bottom = 36
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var title: Label = make_label(window_title, 30, GOLD, 8)
+	title.position = Vector2(24, 6)
+	title.size = Vector2(size.x - 100, 44)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(title)
+	var close_button := TextureButton.new()
+	close_button.texture_normal = CLOSE
+	close_button.position = Vector2(size.x - 54, 5)
+	close_button.size = Vector2(44, 44)
+	close_button.pressed.connect(close)
+	add_child(close_button)
+	visible = false
+
+
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
+
+
+func open() -> void:
+	if visible:
+		return
+	visible = true
+	move_to_front()
+	Audio.play_sfx(&"ui_open", -6.0)
+	opened.emit()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	Audio.play_sfx(&"ui_open", -10.0)
+	closed.emit()
+
+
+func _gui_input(event: InputEvent) -> void:
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion != null and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) and motion.position.y - motion.relative.y < TITLE_HEIGHT:
+		var area: Vector2 = (get_parent() as Control).size if get_parent() is Control else Vector2(1920, 1080)
+		position = (position + motion.relative).clamp(Vector2.ZERO, area - size)
+		accept_event()
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click != null and click.pressed:
+		move_to_front()
+
+
+## A label in the windows' style. `outline` is the dark outline size (0 for none).
+static func make_label(text: String, font_size: int, color: Color = SOFT, outline: int = 5) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("outline_size", outline)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label

@@ -59,6 +59,12 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## Blinks per second while invincible.
 @export var blink_rate: float = 12.0
 
+@export_group("Items")
+## While the pickup key is held, seconds between picking up one item and the next.
+@export var pickup_repeat_time: float = 0.12
+## Seconds between using two items (stops one key press from drinking a whole stack).
+@export var item_use_cooldown: float = 0.25
+
 var facing: float = 1.0
 ## Set by the world from saved abilities.
 var can_glide: bool = false
@@ -74,6 +80,8 @@ var _grounded_time: float = 0.0
 var _is_dead: bool = false
 var _was_on_floor: bool = true
 var _was_gliding: bool = false
+var _pickup_cooldown_left: float = 0.0
+var _item_cooldown_left: float = 0.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -109,6 +117,7 @@ func _physics_process(delta: float) -> void:
 	_update_jump(delta)
 	velocity.y = next_vertical_velocity(velocity.y, delta, is_gliding())
 	_update_attack(delta)
+	_update_items(delta)
 	var fall_speed: float = velocity.y
 	move_and_slide()
 	_play_movement_sounds(fall_speed)
@@ -130,6 +139,42 @@ func _update_jump(delta: float) -> void:
 		Audio.play_sfx(&"jump", -4.0)
 	elif Input.is_action_just_released("jump"):
 		velocity.y = cut_jump(velocity.y)
+
+
+func _update_items(delta: float) -> void:
+	_pickup_cooldown_left = tick_timer(_pickup_cooldown_left, delta)
+	_item_cooldown_left = tick_timer(_item_cooldown_left, delta)
+	if Input.is_action_pressed("pickup") and _pickup_cooldown_left <= 0.0:
+		for drop: Node in get_tree().get_nodes_in_group("item_drops"):
+			if drop is ItemDrop and (drop as ItemDrop).can_be_picked_by(self):
+				(drop as ItemDrop).pick_up()
+				_pickup_cooldown_left = pickup_repeat_time
+				break
+	for i: int in GameState.QUICK_SLOT_COUNT:
+		if Input.is_action_just_pressed("quick_%d" % (i + 1)):
+			use_item(GameState.quick_slots[i])
+
+
+## Uses one of an item from the inventory (drinks a potion). Returns true if it was used.
+func use_item(item_id: StringName) -> bool:
+	var item: ItemData = ItemData.find(item_id)
+	if item == null or not item.is_usable() or _is_dead or _item_cooldown_left > 0.0:
+		return false
+	if GameState.inventory.count_of(item_id) <= 0:
+		get_tree().call_group("hud", "show_message", "You have no %s left." % item.display_name, 1.2)
+		return false
+	GameState.inventory.remove(item_id, 1)
+	_item_cooldown_left = item_use_cooldown
+	if item.heal_hp > 0:
+		var healed: int = health.heal(item.heal_hp)
+		if healed > 0:
+			DamageNumber.spawn(get_parent(), global_position + Vector2(0, -30), healed, Color(0.45, 1.0, 0.5))
+	if item.heal_mp > 0:
+		var restored: int = GameState.restore_mana(item.heal_mp)
+		if restored > 0:
+			DamageNumber.spawn(get_parent(), global_position + Vector2(8, -24), restored, Color(0.45, 0.75, 1.0))
+	Audio.play_sfx(&"potion", -3.0)
+	return true
 
 
 func _update_attack(delta: float) -> void:

@@ -15,6 +15,19 @@ extends CanvasLayer
 @export var gauge_slide_time: float = 0.25
 ## Brightness of a quick slot whose ability isn't learned yet (0 to 1).
 @export var locked_slot_brightness: float = 0.3
+## Seconds a line of the pickup log stays before fading.
+@export var pickup_log_time: float = 3.0
+## Most lines the pickup log shows at once.
+@export var pickup_log_lines: int = 5
+
+const INVENTORY_SCENE: PackedScene = preload("res://scenes/ui/inventory_window.tscn")
+## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
+const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1548, 880)
+const QUICK_SLOT_STEP: float = 92.0
+
+var inventory_window: InventoryWindow
+var _quick_slots: Array[QuickSlot] = []
+var _pickup_log := VBoxContainer.new()
 
 var _message_tween: Tween = null
 var _title_tween: Tween = null
@@ -48,8 +61,65 @@ func _ready() -> void:
 	_on_xp_changed(GameState.level, GameState.xp, GameState.xp_to_next(GameState.level))
 	_on_mana_changed(GameState.mana, GameState.max_mana())
 	_refresh_slots()
+	_build_quick_slots()
+	_build_pickup_log()
+	inventory_window = INVENTORY_SCENE.instantiate()
+	$Root.add_child(inventory_window)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("inventory"):
+		inventory_window.toggle()
+		get_viewport().set_input_as_handled()
+
+
+func _build_quick_slots() -> void:
+	for i: int in GameState.QUICK_SLOT_COUNT:
+		var slot := QuickSlot.new()
+		slot.index = i
+		slot.position = QUICK_SLOT_ORIGIN + Vector2(i * QUICK_SLOT_STEP, 0)
+		$Root.add_child(slot)
+		_quick_slots.append(slot)
+	GameState.quick_slots_changed.connect(_refresh_quick_slots)
+	GameState.inventory.changed.connect(_refresh_quick_slots)
+	_refresh_quick_slots()
+
+
+func _refresh_quick_slots() -> void:
+	for slot: QuickSlot in _quick_slots:
+		slot.refresh()
+
+
+func _build_pickup_log() -> void:
+	_pickup_log.position = Vector2(1360, 560)
+	_pickup_log.size = Vector2(540, 300)
+	_pickup_log.alignment = BoxContainer.ALIGNMENT_END
+	_pickup_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Root.add_child(_pickup_log)
+
+
+## Adds a line like "+2 Frayed Kite-String" above the quick slots.
+func log_pickup(item: ItemData, count: int) -> void:
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_END
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label: Label = GameWindow.make_label("+%d %s" % [count, item.display_name], 24, Color(1, 0.95, 0.8), 8)
+	line.add_child(label)
+	var icon := TextureRect.new()
+	icon.texture = item.icon
+	icon.custom_minimum_size = Vector2(40, 40)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	line.add_child(icon)
+	_pickup_log.add_child(line)
+	while _pickup_log.get_child_count() > pickup_log_lines:
+		_pickup_log.get_child(0).free()
+	var fade: Tween = line.create_tween()
+	fade.tween_interval(pickup_log_time)
+	fade.tween_property(line, "modulate:a", 0.0, 0.5)
+	fade.tween_callback(line.queue_free)
 
 
 func bind_player(player: Player) -> void:

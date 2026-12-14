@@ -9,6 +9,10 @@ signal lost_embers_changed
 signal xp_changed(level: int, xp: int, needed: int)
 signal leveled_up(level: int)
 signal mana_changed(current: int, maximum: int)
+signal quick_slots_changed
+
+## Number of quick slots on the HUD (keys 1-4 by default).
+const QUICK_SLOT_COUNT: int = 4
 
 const SAVE_PATH: String = "user://save.json"
 const SAVE_VERSION: int = 1
@@ -34,6 +38,20 @@ var checkpoint_position: Vector2 = Vector2.ZERO
 var lost_embers: int = 0
 var lost_embers_room: String = ""
 var lost_embers_position: Vector2 = Vector2.ZERO
+## What you carry (Equip / Use / Etc tabs).
+var inventory: Inventory = Inventory.new()
+## Item id on each quick slot ("" = empty).
+var quick_slots: Array[StringName] = []
+
+@export_group("New game")
+## Items you start with: id -> count.
+@export var starting_items: Dictionary[StringName, int] = {&"kelp_tonic": 5, &"skyberry_juice": 3}
+## Items on the quick slots at the start.
+@export var starting_quick_slots: Array[StringName] = [&"kelp_tonic", &"skyberry_juice", &"", &""]
+
+
+func _ready() -> void:
+	reset()
 
 
 func add_embers(amount: int) -> void:
@@ -93,6 +111,34 @@ func max_mana() -> int:
 	return base_max_mana + mana_per_level * (level - 1)
 
 
+## Adds up to `amount` mana (never above the maximum). Returns how much was added.
+func restore_mana(amount: int) -> int:
+	var added: int = clampi(amount, 0, max_mana() - mana)
+	if added > 0:
+		mana += added
+		mana_changed.emit(mana, max_mana())
+	return added
+
+
+## Spends `amount` mana if there is enough. Returns false (and spends nothing) otherwise.
+func spend_mana(amount: int) -> bool:
+	if amount > mana:
+		return false
+	mana -= amount
+	mana_changed.emit(mana, max_mana())
+	return true
+
+
+func set_quick_slot(index: int, item_id: StringName) -> void:
+	if index < 0 or index >= QUICK_SLOT_COUNT:
+		return
+	for i: int in QUICK_SLOT_COUNT:  # an item sits on one slot at a time
+		if quick_slots[i] == item_id:
+			quick_slots[i] = &""
+	quick_slots[index] = item_id
+	quick_slots_changed.emit()
+
+
 ## Adds experience and levels up as many times as it fills the bar. Returns levels gained.
 func add_xp(amount: int) -> int:
 	if amount <= 0:
@@ -126,6 +172,12 @@ func reset() -> void:
 	lost_embers_position = Vector2.ZERO
 	embers_changed.emit(embers)
 	lost_embers_changed.emit()
+	inventory.clear()
+	for item_id: StringName in starting_items:
+		inventory.add(ItemData.find(item_id), starting_items[item_id])
+	quick_slots.assign(starting_quick_slots)
+	quick_slots.resize(QUICK_SLOT_COUNT)
+	quick_slots_changed.emit()
 
 
 func to_dict() -> Dictionary:
@@ -141,6 +193,8 @@ func to_dict() -> Dictionary:
 		"lost_embers": lost_embers,
 		"lost_embers_room": lost_embers_room,
 		"lost_embers_position": [lost_embers_position.x, lost_embers_position.y],
+		"inventory": inventory.to_dict(),
+		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 	}
 
 
@@ -161,6 +215,13 @@ func from_dict(data: Dictionary) -> void:
 	lost_embers_position = _to_vector(data.get("lost_embers_position", [0, 0]))
 	embers_changed.emit(embers)
 	lost_embers_changed.emit()
+	if data.get("inventory") is Dictionary:
+		inventory.from_dict(data["inventory"])
+	var saved_slots: Variant = data.get("quick_slots")
+	if saved_slots is Array:
+		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):
+			quick_slots[i] = StringName(str(saved_slots[i]))
+		quick_slots_changed.emit()
 
 
 func save_game(path: String = SAVE_PATH) -> Error:

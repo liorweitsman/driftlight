@@ -130,7 +130,58 @@ def icon_ember() -> Paint:
     return p
 
 
+def window() -> Paint:
+    """Window frame (nine-patch, margins 36): a gold rim, a navy body and a lighter title band
+    across the top 56 px. Shared by every window (inventory, stats, key bindings)."""
+    p = Paint(128, 128)
+    outer = p.poly(rounded_rect(1, 1, 127, 127, (20, 20, 20, 20)))
+    p.fill(outer, p.linear((0, 1), (0, 127), GOLD_HI, GOLD_SH))
+    p.shade_edge(outer, 0, 2, rgb("5a3a12"), 0.8)
+    inner = p.poly(rounded_rect(6, 6, 122, 122, (15, 15, 15, 15)))
+    p.fill(inner, p.linear((0, 6), (0, 122), rgb("2c3266", 0.97), rgb("12152e", 0.97)))
+    band = inner * p.poly([(0, 0), (128, 0), (128, 52), (0, 52)])
+    p.fill(band, p.linear((0, 6), (0, 52), rgb("4a5296", 0.95), rgb("2f3670", 0.95)))
+    p.fill(p.poly([(6, 50), (122, 50), (122, 53), (6, 53)]), p.linear((0, 50), (0, 53), GOLD_HI, GOLD_SH))
+    p.shade_edge(inner, 0, -3, rgb("ffffff"), 0.10)
+    return p
+
+
+def tab(on: bool) -> Paint:
+    """A tab button (nine-patch, margins 16)."""
+    p = Paint(64, 48)
+    body = p.poly(rounded_rect(1, 1, 63, 48, (12, 12, 0, 0)))
+    p.fill(body, p.linear((0, 1), (0, 48), GOLD_HI if on else rgb("8a8fb8"), GOLD_SH if on else rgb("3a3f6a")))
+    inner = p.poly(rounded_rect(4, 4, 60, 48, (9, 9, 0, 0)))
+    top, bottom = (rgb("5c66b8"), rgb("2c3266")) if on else (rgb("2a2f5a"), rgb("181b38"))
+    p.fill(inner, p.linear((0, 4), (0, 48), top, bottom))
+    return p
+
+
+def close_button() -> Paint:
+    p = Paint(44, 44)
+    disc = p.ellipse(22, 22, 20, 20)
+    p.fill(disc, p.linear((0, 2), (0, 42), GOLD_HI, GOLD_SH))
+    p.fill(p.ellipse(22, 22, 16.5, 16.5), p.linear((0, 6), (0, 38), rgb("d0485a"), rgb("8a1f33")))
+    for a, b in (((15, 15), (29, 29)), ((29, 15), (15, 29))):
+        p.fill(p.line_mask([a, b], 4.2), rgb("fff4e6"))
+    return p
+
+
+def highlight() -> Paint:
+    """Selection ring drawn over a slot (84x84)."""
+    p = Paint(84, 84)
+    ring = p.poly(rounded_rect(0, 0, 84, 84, (13, 13, 13, 13))) - p.poly(rounded_rect(5, 5, 79, 79, (10, 10, 10, 10)))
+    p.glow(ring.clip(0, 1), rgb("fff0a0", 0.9), 3)
+    p.fill(ring.clip(0, 1), rgb("fff3b8"))
+    return p
+
+
 if __name__ == "__main__":
+    save(window(), "window")
+    save(tab(True), "tab_on")
+    save(tab(False), "tab_off")
+    save(close_button(), "close")
+    save(highlight(), "slot_highlight")
     save(bar_panel(), "bar_panel")
     for kind in ("under", "over", "hp", "mp", "xp"):
         save(gauge(kind), f"gauge_{kind}")
