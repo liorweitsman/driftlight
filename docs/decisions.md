@@ -50,6 +50,18 @@ Format: date · decision · why.
   dark outlines, soft cel shading and painted gradients. It's inspired by the feel of classic 2D
   MMO platformers; no characters, art or assets from MapleStory or any other game are used.
   The earlier pixel-art versions remain in git history.
+- **2026-12-14 · RPG-style HUD.** Lior compared the game with classic MapleStory side by side and
+  asked for a UI in a similar style. The HUD is now a full-width status bar (level badge, name and
+  class, HP/MP/EXP gauges with numbers, embers), four quick slots, a location panel, bold outlined
+  combat text and a name tag under Pell. It's an original design: our own layout, art and icons.
+  It's laid out at 1920x1080 inside a control scaled to the 480x270 view, so it stays sharp.
+- **2026-12-14 · Levels and EXP arrived early.** The EXP gauge needs something behind it, so a
+  first slice of Milestone 2 landed now: `GameState` tracks level, EXP (each level needs 40% more,
+  starting at 15) and mana; a Hush gives 4 EXP; levelling up heals you. MP isn't spent yet; skills
+  will use it.
+- **2026-12-14 · Scenery is scattered, not placed by hand.** Each area has a `DecorSet` (bushes,
+  grass, ferns, rocks, kite posts, vines). When a room loads, `Room` puts pieces on open ground
+  and under ledges, chosen by a hash of the cell, so a room looks the same every visit.
 - **2026-12-14 · Ground art is a separate layer.** A TileSet's tile size must match the 16-unit world
   grid, but the smooth tiles are 64 px. Rooms keep their 16-unit `Tiles` layer for collision (hidden
   in game); `Room._decorate` builds a `TilesArt` layer at scale 0.25 with the right edge, corner or

@@ -45,11 +45,16 @@ Known limits: enemies respawn whenever you re-enter a room; no title menu yet
       automatically per cell; rope-lashed planks; cloud-sea surface and spikes
 - [x] Painted six-layer parallax backdrop for Rope Shoals (dusk sky, islands, cloud sea, fog)
 - [x] Props: wind lighthouse (unlit/lit with a breathing glow), kite shrine and relic, Anchor Lighthouse
-- [ ] Still plain: the HUD (health pips, ember counter), menus and damage numbers; no particles yet
-      (wind streaks, dust on landing). These come with Milestone 6's polish.
+- [x] RPG-style HUD: status bar with level, name and class, HP/MP/EXP gauges with numbers, embers,
+      quick slots, location panel; bold combat text; name tag under Pell
+- [x] Denser scenery: bushes, flowers, ferns, rocks, kite posts and vines scattered along
+      platforms; a foliage layer of trees and bushes in the backdrop
+- [ ] Still plain: menus (pause, death screen); no particles yet (wind streaks, dust on landing).
+      These come with Milestone 6's polish.
 
 ## Milestone 2: RPG core
-XP and levels, the four stats and a stats screen, MP and potions, a save/load system.
+Started early: levels, EXP and mana in `GameState`, EXP from enemies, the HUD gauges.
+Still to do: XP and levels balance, the four stats and a stats screen, MP and potions, a save/load system.
 
 ## Milestone 3: loot and gear
 Drop tables, rarities with random bonuses, five gear slots, an inventory screen. Items are data (`data/*.tres`).
