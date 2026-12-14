@@ -86,6 +86,7 @@ var _was_gliding: bool = false
 
 
 func _ready() -> void:
+	add_to_group("player")
 	_safe_position = global_position
 	hurtbox.invincibility_time = hurt_invincibility_time
 	hurtbox.hurt.connect(_on_hurt)

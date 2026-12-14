@@ -18,6 +18,14 @@ extends Node2D
 ## Scenery scattered along the platforms when the room loads (bushes, grass, vines).
 @export var decor: DecorSet
 
+@export_group("Enemies")
+## Seconds after an enemy is defeated before a fresh one appears where it started.
+@export var respawn_time: float = 7.0
+## An enemy waits to reappear while the player is closer than this to its start (px).
+@export var respawn_clear_distance: float = 72.0
+## Seconds a respawned enemy takes to fade in.
+@export var respawn_fade_time: float = 0.5
+
 ## Open-side bits used to pick a rock tile (see tools/art/draw_tiles.py).
 const OPEN_UP: int = 1
 const OPEN_RIGHT: int = 2
@@ -28,9 +36,62 @@ const PLANK_TILES: Array[Vector2i] = [Vector2i(2, 0), Vector2i(4, 0), Vector2i(5
 @onready var tiles: TileMapLayer = $Tiles
 
 
+## Copies of the room's enemies as they were placed, used to bring them back.
+var _enemy_templates: Array[Node2D] = []
+
+
 func _ready() -> void:
 	if decorate_tiles:
 		_decorate()
+	_track_enemies()
+
+
+## Remembers every enemy under the "Enemies" node so it can respawn after being defeated,
+## like the creatures in a field map.
+func _track_enemies() -> void:
+	var holder: Node = get_node_or_null("Enemies")
+	if holder == null:
+		return
+	for enemy: Node in holder.get_children():
+		if enemy is Node2D and enemy.has_node("Health"):
+			var template: Node2D = enemy.duplicate()
+			_enemy_templates.append(template)
+			_watch(enemy, template)
+
+
+func _watch(enemy: Node, template: Node2D) -> void:
+	var health: Health = enemy.get_node("Health")
+	health.died.connect(_respawn_later.bind(template), CONNECT_ONE_SHOT)
+
+
+func _respawn_later(template: Node2D) -> void:
+	await get_tree().create_timer(respawn_time, false).timeout
+	while is_inside_tree() and _player_near(template.position):
+		await get_tree().create_timer(1.0, false).timeout
+	if not is_inside_tree():
+		return
+	var enemy: Node2D = template.duplicate()
+	enemy.modulate.a = 0.0
+	get_node("Enemies").add_child(enemy)
+	_watch(enemy, template)
+	create_tween().tween_property(enemy, "modulate:a", 1.0, respawn_fade_time)
+
+
+func enemy_template_count() -> int:
+	return _enemy_templates.size()
+
+
+func _player_near(local_position: Vector2) -> bool:
+	for body: Node in get_tree().get_nodes_in_group("player"):
+		if body is Node2D and (body as Node2D).global_position.distance_to(to_global(local_position)) < respawn_clear_distance:
+			return true
+	return false
+
+
+func _exit_tree() -> void:
+	for template: Node2D in _enemy_templates:
+		template.free()
+	_enemy_templates.clear()
 
 
 ## Rock tile for a cell whose open (air) sides are `open_mask`. Solid interior cells use one

@@ -70,3 +70,11 @@ func test_rooms_grow_scenery_and_keep_it_the_same() -> void:
 	assert_not_null(decor, "scenery holder is created")
 	assert_gt(decor.get_child_count(), 3, "some bushes, grass or vines")
 	assert_eq(Room.cell_hash(Vector2i(3, 7), 1), Room.cell_hash(Vector2i(3, 7), 1), "same cell, same pick")
+
+
+func test_rooms_remember_their_enemies_to_respawn_them() -> void:
+	var room: Room = load("res://scenes/levels/rope_shoals/shoals_04_wind_hollow.tscn").instantiate()
+	add_child_autofree(room)
+	var enemies: int = room.get_node("Enemies").get_child_count()
+	assert_gt(enemies, 0, "Wind Hollow has enemies")
+	assert_eq(room.enemy_template_count(), enemies, "every enemy is remembered")
