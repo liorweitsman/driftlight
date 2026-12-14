@@ -1,9 +1,10 @@
 {
  "frame_size": [
-  8,
-  8
+  32,
+  32
  ],
  "columns": 4,
+ "world_scale": 4,
  "animations": {
   "glow": {
    "frames": [

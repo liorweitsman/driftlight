@@ -1,9 +1,10 @@
 {
  "frame_size": [
-  32,
-  24
+  128,
+  96
  ],
  "columns": 3,
+ "world_scale": 4,
  "animations": {
   "slash": {
    "frames": [

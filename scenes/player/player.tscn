@@ -28,7 +28,8 @@ shape = SubResource("RectangleShape2D_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
-position = Vector2(0, -6)
+position = Vector2(1, -5)
+scale = Vector2(0.25, 0.25)
 sprite_frames = ExtResource("5_frames")
 animation = &"idle"
 autoplay = "idle"
@@ -63,6 +64,7 @@ active = false
 shape = SubResource("RectangleShape2D_attack")
 
 [node name="Slash" type="AnimatedSprite2D" parent="AttackHitbox"]
+scale = Vector2(0.25, 0.25)
 visible = false
 sprite_frames = ExtResource("6_slash")
 animation = &"slash"

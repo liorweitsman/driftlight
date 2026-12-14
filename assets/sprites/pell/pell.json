@@ -1,9 +1,10 @@
 {
  "frame_size": [
-  24,
-  32
+  96,
+  128
  ],
  "columns": 8,
+ "world_scale": 4,
  "animations": {
   "idle": {
    "frames": [

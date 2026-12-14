@@ -4,19 +4,19 @@
 
 [sub_resource type="AtlasTexture" id="frame_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 24, 16)
+region = Rect2(0, 0, 96, 64)
 
 [sub_resource type="AtlasTexture" id="frame_1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(24, 0, 24, 16)
+region = Rect2(96, 0, 96, 64)
 
 [sub_resource type="AtlasTexture" id="frame_2"]
 atlas = ExtResource("1_sheet")
-region = Rect2(48, 0, 24, 16)
+region = Rect2(192, 0, 96, 64)
 
 [sub_resource type="AtlasTexture" id="frame_3"]
 atlas = ExtResource("1_sheet")
-region = Rect2(72, 0, 24, 16)
+region = Rect2(288, 0, 96, 64)
 
 [resource]
 animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}], "loop": true, "name": &"crawl", "speed": 6.0}]

@@ -20,12 +20,13 @@ script = ExtResource("1_lost")
 shape = SubResource("CircleShape2D_lost")
 
 [node name="Glow" type="Sprite2D" parent="."]
+scale = Vector2(0.25, 0.25)
 modulate = Color(1, 0.6, 0.25, 0.8)
 material = SubResource("CanvasItemMaterial_add")
 texture = ExtResource("3_glow")
 
 [node name="Core" type="AnimatedSprite2D" parent="."]
-scale = Vector2(2, 2)
+scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("2_frames")
 animation = &"glow"
 autoplay = "glow"
