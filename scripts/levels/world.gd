@@ -30,6 +30,7 @@ func _ready() -> void:
 		GameState.load_game()
 	player.can_glide = GameState.has_ability(&"glide")
 	GameState.ability_unlocked.connect(_on_ability_unlocked)
+	GameState.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_player_died)
 	_hud.bind_player(player)
 	if GameState.checkpoint_room != "" and ResourceLoader.exists(GameState.checkpoint_room):
@@ -124,3 +125,9 @@ func _respawn() -> void:
 func _on_ability_unlocked(ability: StringName) -> void:
 	if ability == &"glide":
 		player.can_glide = true
+
+
+func _on_leveled_up(level: int) -> void:
+	player.health.restore_full()
+	Audio.play_sfx(&"ability", -4.0)
+	_hud.show_message("Level up!  You reached level %d." % level, 2.5)

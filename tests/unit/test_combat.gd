@@ -66,6 +66,7 @@ func test_hush_turns_at_walls_and_ledges() -> void:
 func test_hush_dies_after_three_strikes() -> void:
 	var hush: Hush = HUSH_SCENE.instantiate()
 	hush.ember_drop = 0
+	hush.xp_reward = 0
 	add_child_autofree(hush)
 	for i: int in 2:
 		hush.health.take_damage(1)

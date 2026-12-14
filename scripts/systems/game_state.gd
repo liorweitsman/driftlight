@@ -1,15 +1,32 @@
 extends Node
-## Progress that lasts between rooms and deaths: embers (money), abilities, the last
-## lighthouse you rested at, and the embers you dropped when you last died.
+## Progress that lasts between rooms and deaths: level and experience, mana, embers (money),
+## abilities, the last lighthouse you rested at, and the embers you dropped when you last died.
 ## Registered as the autoload "GameState", so any script can use it.
 
 signal embers_changed(amount: int)
 signal ability_unlocked(ability: StringName)
 signal lost_embers_changed
+signal xp_changed(level: int, xp: int, needed: int)
+signal leveled_up(level: int)
+signal mana_changed(current: int, maximum: int)
 
 const SAVE_PATH: String = "user://save.json"
 const SAVE_VERSION: int = 1
 
+@export_group("Leveling")
+## Experience needed to go from level 1 to level 2.
+@export var xp_base: int = 15
+## How much more experience each next level needs (1.4 = 40% more per level).
+@export var xp_growth: float = 1.4
+@export_group("Mana")
+## Mana (MP) at level 1. Skills will spend it (Milestone 5).
+@export var base_max_mana: int = 10
+## Extra maximum mana per level gained.
+@export var mana_per_level: int = 2
+
+var level: int = 1
+var xp: int = 0
+var mana: int = 10
 var embers: int = 0
 var abilities: Dictionary = {}
 var checkpoint_room: String = ""
@@ -67,7 +84,39 @@ func set_checkpoint(room: String, at_position: Vector2) -> void:
 	checkpoint_position = at_position
 
 
+## Experience needed to finish `at_level` (to reach the next level).
+func xp_to_next(at_level: int) -> int:
+	return int(round(xp_base * pow(xp_growth, at_level - 1)))
+
+
+func max_mana() -> int:
+	return base_max_mana + mana_per_level * (level - 1)
+
+
+## Adds experience and levels up as many times as it fills the bar. Returns levels gained.
+func add_xp(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	xp += amount
+	var gained: int = 0
+	while xp >= xp_to_next(level):
+		xp -= xp_to_next(level)
+		level += 1
+		gained += 1
+		mana = max_mana()
+		leveled_up.emit(level)
+	xp_changed.emit(level, xp, xp_to_next(level))
+	if gained > 0:
+		mana_changed.emit(mana, max_mana())
+	return gained
+
+
 func reset() -> void:
+	level = 1
+	xp = 0
+	mana = max_mana()
+	xp_changed.emit(level, xp, xp_to_next(level))
+	mana_changed.emit(mana, max_mana())
 	embers = 0
 	abilities = {}
 	checkpoint_room = ""
@@ -82,6 +131,9 @@ func reset() -> void:
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
+		"level": level,
+		"xp": xp,
+		"mana": mana,
 		"embers": embers,
 		"abilities": abilities.keys().map(func(a: Variant) -> String: return str(a)),
 		"checkpoint_room": checkpoint_room,
@@ -94,6 +146,11 @@ func to_dict() -> Dictionary:
 
 func from_dict(data: Dictionary) -> void:
 	reset()
+	level = maxi(1, int(data.get("level", 1)))
+	xp = int(data.get("xp", 0))
+	mana = clampi(int(data.get("mana", max_mana())), 0, max_mana())
+	xp_changed.emit(level, xp, xp_to_next(level))
+	mana_changed.emit(mana, max_mana())
 	embers = int(data.get("embers", 0))
 	for ability: Variant in data.get("abilities", []):
 		abilities[StringName(str(ability))] = true

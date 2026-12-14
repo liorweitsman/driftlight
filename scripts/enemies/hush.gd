@@ -13,6 +13,8 @@ extends CharacterBody2D
 @export_range(-1, 1, 2) var start_direction: int = -1
 ## Embers dropped when defeated.
 @export var ember_drop: int = 3
+## Experience the player gets for defeating it.
+@export var xp_reward: int = 4
 ## Seconds it stops crawling after being hit.
 @export var hurt_stun_time: float = 0.3
 ## How much of a hit's knockback it takes (0 = none, 1 = full).
@@ -67,7 +69,7 @@ func _face(dir: float) -> void:
 
 func _on_hurt(hitbox: Hitbox) -> void:
 	var dealt: int = health.take_damage(hitbox.damage)
-	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -12), dealt)
+	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -12), dealt, Color(1.0, 0.78, 0.25))
 	_flash_left = flash_time
 	_stun_left = hurt_stun_time
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken
@@ -76,4 +78,5 @@ func _on_hurt(hitbox: Hitbox) -> void:
 func _on_died() -> void:
 	Audio.play_sfx(&"hush_die")
 	Ember.burst(get_parent(), global_position + Vector2(0, -6), ember_drop)
+	GameState.add_xp(xp_reward)
 	queue_free()

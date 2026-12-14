@@ -181,7 +181,7 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	if _is_dead:
 		return
 	var dealt: int = health.take_damage(hitbox.damage)
-	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(1.0, 0.45, 0.4))
+	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(0.9, 0.45, 1.0))
 	Audio.play_sfx(&"hurt")
 	if health.is_dead():
 		return

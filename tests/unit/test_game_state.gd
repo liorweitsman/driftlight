@@ -66,5 +66,33 @@ func test_save_and_load_round_trip() -> void:
 	assert_eq(loaded.checkpoint_position, Vector2(64, 128))
 
 
+func test_level_and_xp_survive_saving() -> void:
+	state.add_xp(state.xp_to_next(1) + 3)
+	assert_eq(state.save_game(TEST_SAVE_PATH), OK)
+	var loaded: Node = GAME_STATE_SCRIPT.new()
+	add_child_autofree(loaded)
+	assert_true(loaded.load_game(TEST_SAVE_PATH))
+	assert_eq(loaded.level, 2)
+	assert_eq(loaded.xp, 3)
+
+
+func test_each_level_needs_more_xp() -> void:
+	assert_eq(state.xp_to_next(1), state.xp_base)
+	assert_gt(state.xp_to_next(2), state.xp_to_next(1))
+	assert_gt(state.xp_to_next(5), state.xp_to_next(4))
+
+
+func test_xp_fills_the_bar_and_levels_up() -> void:
+	assert_eq(state.level, 1)
+	assert_eq(state.add_xp(state.xp_to_next(1) - 1), 0, "one short: no level yet")
+	assert_eq(state.add_xp(1), 1, "now level 2")
+	assert_eq(state.level, 2)
+	assert_eq(state.xp, 0, "the leftover carries over")
+	var big: int = state.xp_to_next(2) + state.xp_to_next(3) + 2
+	assert_eq(state.add_xp(big), 2, "a big reward can give two levels")
+	assert_eq(state.xp, 2)
+	assert_eq(state.mana, state.max_mana(), "leveling refills mana")
+
+
 func test_load_without_save_returns_false() -> void:
 	assert_false(state.load_game("user://does_not_exist.json"))
