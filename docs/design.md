@@ -218,6 +218,30 @@ Full scope (single-player, PC, browser build for playtesting):
 - Everything is original. Nothing is copied from existing games. Third-party or bought assets are
   only used with Lior's explicit OK and a license that allows it.
 
+### Addendum 2 (Lior, 2026-12-14): play like a classic side-scrolling MMO
+Lior's words: a world map with towns and continents; a leveling system with stats, and skills that
+depend on the class you pick; real progression; gameplay very close to classic MapleStory; an
+inventory and key bindings; "implement everything so it looks amazing". This changes the shape of
+the game, not its originality: every name, map, class, skill, item and piece of art stays our own.
+
+What that means in practice:
+- **World:** several **continents** (island groups), each with a **town** and **field maps** around
+  it. Maps join through doorways and portals; a **world map** window (M) shows the continents,
+  towns and where you are. First continent: **the Windward Isles** (town: Windlight; fields: Rope
+  Shoals). Later: **the Glass Reach** (town: Prism Hollow; fields: Glass Wood) and **Cloudfloor**
+  (town: Underbell; fields: Under the Clouds), then the Silent Tower.
+- **Fields:** enemies respawn a few seconds after they're defeated, so you can train in a map;
+  defeated enemies drop embers (money) and items on the ground, which you pick up (Z by default).
+- **Progression:** EXP and levels; each level gives **5 ability points** for Might, Finesse,
+  Focus and Vitality (a stats window, S) and, once you have a class, **3 skill points** (a skills
+  window, K). Everyone starts as a **Wanderer**; at level 10 you choose **Blade**, **Ink** or
+  **Wind** from a trainer in town. Each class has its own skills that cost MP, put on hotkeys.
+- **Inventory (I):** tabs for **Equip**, **Use** (potions, scrolls) and **Etc** (materials and
+  quest items), item tooltips, potions usable from hotkeys, gear slots (weapon, hat, cloak, two charms).
+- **Key bindings (a key config window):** every action, window and hotkey slot can be rebound, and
+  the choice is saved.
+- **Look:** every window shares one original UI skin (dark navy panels with gold trim, like the HUD).
+
 Out of scope remains: online play, procedurally generated worlds, complex crafting, voice acting.
 
 The roadmap that delivers this is in `docs/milestones.md`.

@@ -52,18 +52,27 @@ Known limits: enemies respawn whenever you re-enter a room; no title menu yet
 - [ ] Still plain: menus (pause, death screen); no particles yet (wind streaks, dust on landing).
       These come with Milestone 6's polish.
 
-## Milestone 2: RPG core
-Started early: levels, EXP and mana in `GameState`, EXP from enemies, the HUD gauges.
-Still to do: XP and levels balance, the four stats and a stats screen, MP and potions, a save/load system.
+## Milestone 2: RPG core (fields, stats, inventory, keys)
+Re-planned 2026-12-14 after Lior asked for gameplay close to a classic side-scrolling MMO
+(see design.md, Addendum 2). Started early: levels, EXP and mana in `GameState`, the HUD gauges.
+- [x] Natural ground art (earth, rock, grassy tops)
+- [ ] Enemies respawn in fields; drops (embers and items) fall to the ground and are picked up
+- [ ] Items as data (`data/items/*.tres`), an inventory with Equip / Use / Etc tabs and tooltips
+- [ ] Potions (HP and MP) usable from hotkeys
+- [ ] Ability points on level-up and a stats window (Might, Finesse, Focus, Vitality)
+- [ ] Key bindings window: rebind actions, windows and hotkeys; saved
 
-## Milestone 3: loot and gear
-Drop tables, rarities with random bonuses, five gear slots, an inventory screen. Items are data (`data/*.tres`).
+## Milestone 3: classes and skills
+Wanderer → Blade / Ink / Wind at level 10, a trainer NPC, skill points and a skills window,
+4 skills per class that cost MP, a skill hotkey bar.
 
-## Milestone 4: Windlight town and quests
-Hub town with NPCs and dialogue, shop, quest board (slay, gather, deliver), story quests, world map.
+## Milestone 4: world map, towns and continents
+Windlight town (NPCs, shop, trainer, quest board), portals between maps, the world map window with
+continents, the second continent (the Glass Reach) with its own town and fields.
 
-## Milestone 5: classes, skills and the first boss
-Class choice at level 10 (Blade, Ink, Wind), skill bar and skill points, the Anchor Warden boss.
+## Milestone 5: gear, loot and quests
+Equipment slots and an equip window, rarities with random bonuses, shops, quests (slay, gather,
+deliver) and story quests.
 
-## Milestone 6: the wider world and polish
-Glass Wood (dash) and Under the Clouds (grapple), new enemies, menus and settings, audio, art pass.
+## Milestone 6: bosses, the wider world and polish
+The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, audio and art pass.
