@@ -1,196 +1,179 @@
-"""Paints the parallax backdrop layers for each area (horizontally tileable PNGs).
+"""Paints the parallax backdrop layers for each area in the smooth 2D style (horizontally tileable).
 
-Rope Shoals: a dusk sky above an endless cloud sea, with drifting islands at three depths.
+Rope Shoals: a dusk sky above an endless sea of clouds, with drifting islands at three depths.
+Layers are painted at 2x the 480x270 view (960x540) and shown at scale 0.5 in Godot.
 Writes assets/backdrops/rope_shoals/<layer>.png.  Run:  python3 tools/art/draw_backdrops.py
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageFilter
 
-from pixel import BAYER4, hex_color, save_png, value_noise
+from paint import Paint, bezier, rgb, smooth_closed
 
 ROOT = Path(__file__).resolve().parents[2]
-W, H = 480, 270
+W, H = 960, 540
+SS = 2
 
 
-def ramp(colors: list, t: np.ndarray, sharp: float = 1.0) -> np.ndarray:
-    """Dithered multi-colour gradient: t in [0, 1] runs through `colors` in order.
-    `sharp` > 1 narrows the dithered zone between two colours into crisper bands."""
-    h, w = t.shape
-    n = len(colors) - 1
-    pos = np.clip(t, 0.0, 0.9999) * n
-    idx = pos.astype(int)
-    frac = np.clip((pos - idx - 0.5) * sharp + 0.5, 0.0, 1.0)
-    threshold = np.tile(BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w]
-    idx = np.where(frac > threshold, np.minimum(idx + 1, n), idx)
-    palette = np.array(colors, dtype=np.uint8)
-    return palette[idx]
+def to_image(p: Paint, blur: float = 0.0) -> Image.Image:
+    im = p.result()
+    return im.filter(ImageFilter.GaussianBlur(blur)) if blur else im
 
 
-def blank(w: int = W, h: int = H) -> np.ndarray:
-    return np.zeros((h, w, 4), dtype=np.uint8)
-
-
-def paint(img: np.ndarray, mask: np.ndarray, colors: np.ndarray) -> None:
-    img[mask] = colors[mask]
+def wrap_x(p: Paint, fn) -> None:
+    """Calls fn(offset) for -W, 0, +W so shapes crossing the edge wrap around (tileable layers)."""
+    for off in (-p.w, 0, p.w):
+        fn(off)
 
 
 # ---------------------------------------------------------------- Rope Shoals
 
-SKY = [hex_color(c) for c in ("161a33", "1f2547", "2c3160", "463d72", "6b4d7c", "9a5f7d", "c97b78", "e8a27f", "f6c99a")]
-HAZE_FAR = hex_color("7c6f95")
-HAZE_FAR_RIM = hex_color("b893a6")
-MID = hex_color("473f68")
-MID_SH = hex_color("362f52")
-MID_RIM = hex_color("9a7a9c")
-CLOUD = [hex_color(c) for c in ("5d5479", "7f6f93", "a68ea8", "cfa9b0", "efc8b8")]
-FOG = hex_color("d9b8c0", 70)
+SKY_TOP, SKY_MID, SKY_LOW, SKY_GLOW = rgb("1d2350"), rgb("4b3f86"), rgb("c0708c"), rgb("ffc89a")
 
 
-def sky() -> np.ndarray:
-    y = np.linspace(0, 1, H)[:, None].repeat(W, 1)
-    # the low sun, softly glowing, sitting in the cloud sea: its glow warms the gradient
-    yy, xx = np.mgrid[0:H, 0:W]
-    cx, cy = 330, 186
-    d = np.hypot(xx - cx, (yy - cy) * 1.3)
-    glow = np.clip(1 - d / 170, 0, 1) ** 2.2
-    img = ramp(SKY, np.clip(y ** 1.15 + glow * 0.45, 0, 1), sharp=1.6)
-    disc = d < 17
-    img[disc] = hex_color("fff1d6")
-    img[(d >= 17) & (d < 18.5)] = hex_color("ffe0b0")
-    # stars in the upper sky, fewer near the glow
+def sky() -> Image.Image:
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, p.linear((0, 0), (0, H * 0.55), SKY_TOP, SKY_MID))
+    p.fill(full, p.linear((0, H * 0.3), (0, H * 0.78), rgb("c0708c", 0.0), SKY_LOW))
+    p.fill(full, p.radial(660, 380, 520, rgb("ffb88a", 0.85), rgb("ffb88a", 0.0), 0.8))
+    p.fill(full, p.radial(660, 380, 180, rgb("ffe6c0", 0.9), rgb("ffe6c0", 0.0), 1.2))
+    sun = p.ellipse(660, 380, 38, 38)
+    p.glow(sun, rgb("fff4dc"), 14, 0.9)
+    p.fill(sun, rgb("fff8ea"))
     rng = np.random.default_rng(7)
-    for _ in range(70):
-        sx, sy = int(rng.integers(0, W)), int(rng.integers(0, 110))
-        if glow[sy, sx] > 0.05:
-            continue
-        img[sy, sx] = hex_color("e9e4f7") if rng.random() < 0.3 else hex_color("8f8ab8")
-    # thin horizontal cloud streaks across the glow
-    for sy, x0, ln in ((150, 250, 140), (163, 190, 90), (172, 330, 120), (120, 40, 110), (132, 60, 60)):
-        for k in range(ln):
-            x = (x0 + k) % W
-            img[sy, x] = hex_color("f2b98f") if glow[sy, x] > 0.2 else hex_color("7a5d86")
-    img[..., 3] = 255
-    return img
+    for _ in range(110):  # stars, fading toward the glow
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(0, 230))
+        a = float(np.clip(1 - y / 230, 0, 1)) * float(rng.uniform(0.35, 1.0))
+        r = float(rng.choice([0.7, 0.9, 1.3]))
+        p.fill(p.ellipse(x, y, r, r), rgb("f2efff", a))
+    for y, x0, ln, a in ((300, 470, 330, 0.55), (326, 360, 220, 0.4), (346, 640, 260, 0.45), (250, 60, 240, 0.3)):
+        streak = p.tapered([(x0, y), (x0 + ln * 0.5, y - 2), (x0 + ln, y)], 3, 1)
+        p.fill(p.blur_mask(streak, 1.5), rgb("ffd2a8", a))
+    return to_image(p)
 
 
-def island(img: np.ndarray, cx: int, top: int, half_w: int, depth: int, body, rim, shade, rng, roots: bool) -> None:
-    """A floating island: lumpy top, tapering jagged underside, rim light, optional hanging roots."""
-    w = img.shape[1]
-    tops = value_noise(2 * half_w + 1, 1, 6, int(rng.integers(0, 1 << 30)), 2, False)[0]
-    for i, x in enumerate(range(cx - half_w, cx + half_w + 1)):
-        u = (x - cx) / half_w  # -1..1
-        edge = 1 - abs(u) ** 2.2
-        t = top + int((1 - edge) * 5 - tops[i] * 4)
-        bottom = top + int(depth * (1 - abs(u)) ** 1.4 * (0.75 + 0.25 * tops[(i * 7) % len(tops)])) + 3
-        px = x % w
-        for y in range(max(t, 0), min(bottom, img.shape[0])):
-            frac = (y - t) / max(1, bottom - t)
-            img[y, px] = shade if frac > 0.55 or (frac > 0.4 and (x + y) % 2) or u > 0.55 else body
-        if 0 <= t < img.shape[0]:
-            img[t, px] = rim
-            if t + 1 < img.shape[0] and u < 0.2:
-                img[t + 1, px] = rim if (x % 3) else body
-    if roots:
-        for _ in range(int(half_w / 6)):
-            rx = cx + int(rng.integers(-half_w // 2, half_w // 2))
-            u = (rx - cx) / half_w
-            y0 = top + int(depth * (1 - abs(u)) ** 1.4 * 0.8)
-            for k in range(int(rng.integers(4, 14))):
-                y = y0 + k
-                if 0 <= y < img.shape[0]:
-                    img[y, (rx + (k // 5) * (1 if u > 0 else -1)) % w] = shade
-
-
-def far_islands() -> np.ndarray:
-    img = blank(W * 2)
-    rng = np.random.default_rng(21)
-    for cx, top, hw, d in ((60, 128, 34, 46), (250, 104, 22, 34), (420, 140, 40, 52), (600, 96, 26, 40),
-                           (760, 126, 48, 60), (900, 112, 18, 26)):
-        island(img, cx, top, hw, d, HAZE_FAR, HAZE_FAR_RIM, hex_color("6b5f86"), rng, True)
-    return img
-
-
-def cloud_band(base: int, amp: int, seed: int, colors: list, w: int = W) -> np.ndarray:
-    """A billowing cloud bank whose tops sit around `base`, filling everything below."""
-    img = blank(w)
+def island(p: Paint, cx: float, top: float, half_w: float, depth: float, body: tuple, shade: tuple, rim: tuple,
+           grass: tuple, seed: int, vines: bool = True) -> None:
     rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:H, 0:w]
-    inside = np.zeros((H, w), bool)
-    light = np.zeros((H, w))
-    x = 0
+    pts = []
+    for i in range(9):  # lumpy top, left to right
+        u = -1 + 2 * i / 8
+        pts.append((cx + u * half_w, top + (abs(u) ** 2) * 10 - float(rng.uniform(0, 6))))
+    for i in range(1, 8):  # tapering, craggy underside, right to left
+        u = 1 - 2 * i / 8
+        d = depth * (1 - abs(u)) ** 1.3 * float(rng.uniform(0.75, 1.0))
+        pts.append((cx + u * half_w * 0.9, top + 8 + d))
+
+    def draw(off: float) -> None:
+        shape = [(x + off, y) for x, y in pts]
+        m = p.poly(smooth_closed(shape, 8, 0.8))
+        p.fill(m, p.linear((0, top), (0, top + depth), body, shade))
+        p.shade_edge(m, 6, 4, shade, 0.7, soft=3)
+        cap = p.poly(smooth_closed([(x + off, y - 2) for x, y in pts[:9]] + [(cx + off + half_w * 0.95, top + 12),
+                                                                          (cx + off - half_w * 0.95, top + 12)], 6, 0.6))
+        p.fill(cap * m, grass)
+        p.shade_edge(cap * m, 0, -2.5, rim, 0.9)
+        if vines:
+            for k in range(int(half_w / 14)):
+                vx = cx + off + float(rng.uniform(-0.6, 0.6)) * half_w
+                u = (vx - cx - off) / half_w
+                y0 = top + 6 + depth * (1 - abs(u)) ** 1.3 * 0.6
+                ln = float(rng.uniform(10, 34))
+                p.fill(p.tapered(bezier((vx, y0), (vx + 4, y0 + ln * 0.4), (vx - 4, y0 + ln * 0.7), (vx, y0 + ln), 10),
+                                 2.4, 0.6), shade)
+    wrap_x(p, draw)
+
+
+def far_islands() -> Image.Image:
+    p = Paint(W * 2, H, SS)
+    for i, (cx, top, hw, d) in enumerate(((120, 250, 70, 92), (500, 205, 44, 66), (840, 280, 82, 104),
+                                          (1200, 190, 52, 78), (1520, 250, 96, 120), (1800, 225, 36, 50))):
+        island(p, cx, top, hw, d, rgb("8c7cab"), rgb("6f6192"), rgb("e8c0c8"), rgb("a593b8"), 30 + i)
+    return to_image(p, 1.6)
+
+
+def cloud_band(base: float, size: float, seed: int, light: tuple, mid: tuple, dark: tuple, w: int = W,
+               extra_bottom: int = 0) -> Image.Image:
+    """A billowing cloud bank whose tops sit around `base`, filling everything below; lit from the sun."""
+    p = Paint(w, H + extra_bottom, SS)
+    rng = np.random.default_rng(seed)
+    body = np.zeros((p.H, p.W), np.float32)
+    x = 0.0
+    puffs = []
     while x < w:
-        r = int(rng.integers(amp // 2, amp + 1))
-        cy = base + int(rng.integers(-amp // 3, amp // 3 + 1)) + r // 3
-        for shift in (-w, 0, w):  # wrap so the band tiles
-            dx = xx - (x + shift)
-            d = np.hypot(dx / 1.7, (yy - cy) / 0.75)
-            puff = d < r
-            inside |= puff
-            # lit from the upper right (the sun)
-            lit = np.clip(((cy - yy) * 0.8 + dx * 0.35) / r, -1, 1) * 0.5 + 0.5
-            light = np.where(puff, np.maximum(light, lit * (1 - d / r * 0.35)), light)
-        x += int(r * rng.uniform(1.2, 2.2))
-    inside |= yy > base + amp
-    depth = np.clip((yy - base) / 120.0, 0, 1)
-    t = np.clip(light * 0.85 + 0.15 - depth * 0.55, 0, 1)
-    paint(img, inside, ramp(colors, t, sharp=2.5))
-    return img
+        r = float(rng.uniform(size * 0.6, size))
+        cy = base + float(rng.uniform(-size * 0.25, size * 0.25)) + r * 0.3
+        puffs.append((x, cy, r))
+        x += r * float(rng.uniform(1.1, 1.7))
+    for (px, cy, r) in puffs:
+        for off in (-w, 0, w):
+            body = np.maximum(body, p.ellipse(px + off, cy, r * 1.35, r * 0.85))
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    body = np.maximum(body, (yy > base + size * 0.5).astype(np.float32) * np.ones((1, p.W), np.float32))
+    p.fill(body, p.linear((0, base - size), (0, base + size * 2.2), light, mid))
+    p.fill(body, p.linear((0, base + size * 1.2), (0, H + extra_bottom), rgb("000000", 0.0), dark))
+    # soft shadow under each puff's belly, bright rim on top
+    for (px, cy, r) in puffs:
+        for off in (-w, 0, w):
+            belly = p.ellipse(px + off + r * 0.2, cy + r * 0.55, r * 1.2, r * 0.45)
+            p.fill(p.blur_mask(belly, 4) * body, mid, 0.3)
+    p.shade_edge(body, 0, -3, rgb("fff3ea"), 0.85, soft=2)
+    return to_image(p)
 
 
-def mid_islands() -> np.ndarray:
-    img = blank(W * 2)
-    rng = np.random.default_rng(42)
-    for cx, top, hw, d in ((120, 150, 56, 80), (430, 120, 30, 50), (690, 160, 70, 90)):
-        island(img, cx, top, hw, d, MID, MID_RIM, MID_SH, rng, True)
-    # a far lighthouse on the widest island, and a kite rope strung between two of them
-    lx, ly = 700, 160
-    img[ly - 22:ly - 2, lx - 2:lx + 2] = MID_SH
-    img[ly - 22:ly - 2, lx - 2] = MID_RIM
-    img[ly - 26:ly - 22, lx - 3:lx + 3] = MID_SH
-    img[ly - 25:ly - 23, lx - 1:lx + 1] = hex_color("ffd98a")
-    for k in range(0, 200):
-        x = 150 + k
-        y = int(150 + 8 * np.sin(np.pi * k / 200) + k * -0.12)
-        img[y, x % img.shape[1]] = MID_SH
-        if k in (60, 110, 160):  # little prayer-flag kites
-            img[y + 1:y + 4, x:x + 2] = hex_color("c97b78") if k != 110 else hex_color("57c2b6")
-    return img
+def mid_islands() -> Image.Image:
+    p = Paint(W * 2, H, SS)
+    for i, (cx, top, hw, d) in enumerate(((240, 300, 110, 150), (860, 240, 60, 96), (1380, 320, 140, 170))):
+        island(p, cx, top, hw, d, rgb("5c4f86"), rgb("3c3462"), rgb("f0b8b0"), rgb("6f8a7a"), 60 + i)
+    # a distant lighthouse on the widest island, and a kite line strung between two islands
+    lx, ly = 1400, 318
+    tower = p.poly([(lx - 9, ly), (lx + 9, ly), (lx + 6, ly - 52), (lx - 6, ly - 52)])
+    p.fill(tower, p.linear((lx - 9, 0), (lx + 9, 0), rgb("d8cfd8"), rgb("8a7e98")))
+    p.fill(p.poly([(lx - 8, ly - 30), (lx + 8, ly - 30), (lx + 7.5, ly - 22), (lx - 8.2, ly - 22)]), rgb("b45a5a"))
+    lamp = p.ellipse(lx, ly - 58, 5, 5)
+    p.glow(lamp, rgb("ffd98a"), 8)
+    p.fill(lamp, rgb("fff0c0"))
+    p.fill(p.poly([(lx - 9, ly - 62), (lx + 9, ly - 62), (lx, ly - 74)]), rgb("3c3462"))
+    line = bezier((300, 300), (420, 340), (620, 330), (840, 250), 40)
+    p.fill(p.line_mask(line, 1.6), rgb("3c3462"))
+    for k, t in enumerate((0.25, 0.5, 0.75)):
+        x, y = line[int(t * 40)]
+        flag = p.poly([(x - 4, y + 1), (x + 4, y + 1), (x, y + 11)])
+        p.fill(flag, (rgb("f0952f"), rgb("4fd1c0"), rgb("e86b6b"))[k])
+    return to_image(p, 0.6)
 
 
-def fog() -> np.ndarray:
-    img = blank()
-    n = value_noise(W, H, 60, 99, 3)
-    yy = np.linspace(0, 1, H)[:, None]
-    band = np.exp(-((yy - 0.78) / 0.12) ** 2)
-    a = np.clip((n - 0.45) * 3.0, 0, 1) * band
-    threshold = np.tile(BAYER4, (H // 4 + 1, W // 4 + 1))[:H, :W]
-    img[a > threshold * 0.9 + 0.05] = FOG
-    return img
+def fog() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(99)
+    m = np.zeros((p.H, p.W), np.float32)
+    for _ in range(14):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.66, H * 0.86))
+        for off in (-W, 0, W):
+            m = np.maximum(m, p.ellipse(x + off, y, float(rng.uniform(80, 180)), float(rng.uniform(8, 18))))
+    p.fill(p.blur_mask(m, 10), rgb("f4d2d6", 0.35))
+    return to_image(p)
 
 
 def rope_shoals() -> dict:
     return {
         "sky": sky(),
         "far_islands": far_islands(),
-        "far_clouds": cloud_band(184, 18, 5, CLOUD[:4]),
+        "far_clouds": cloud_band(365, 46, 5, rgb("f6c6c0"), rgb("a184aa"), rgb("6f5d8c", 0.8)),
         "mid_islands": mid_islands(),
-        "near_clouds": cloud_band(236, 22, 9, CLOUD[1:]),
+        "near_clouds": cloud_band(462, 58, 9, rgb("fff0ec"), rgb("c9a6c0"), rgb("8a6f9e", 0.9), extra_bottom=180),
         "fog": fog(),
     }
 
 
-def pad_bottom(img: np.ndarray, rows: int) -> np.ndarray:
-    """Repeats the last row so a layer that scrolls up a little in tall rooms never shows a gap."""
-    return np.concatenate([img, np.repeat(img[-1:], rows, axis=0)], axis=0)
-
-
 if __name__ == "__main__":
     out_dir = ROOT / "assets" / "backdrops" / "rope_shoals"
+    out_dir.mkdir(parents=True, exist_ok=True)
     for name, img in rope_shoals().items():
-        if "clouds" in name:
-            img = pad_bottom(img, 90)
-        save_png(img, out_dir / f"{name}.png")
-        print("wrote", (out_dir / f"{name}.png").relative_to(ROOT))
+        img.save(out_dir / f"{name}.png", optimize=True)
+        print("wrote", (out_dir / f"{name}.png").relative_to(ROOT), img.size)
