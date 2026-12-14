@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/gale_cleave.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gale_cleave"
+display_name = "Gale Cleave"
+description = "A wide, sweeping cleave that hits every enemy in front of you."
+job = &"blade"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 8
+mp_cost_per_rank = 0.6
+cooldown = 0.5
+damage_percent = 165
+damage_per_rank = 12
+reach = 26
+area_size = Vector2(60, 36)
+effect_color = Color(0.75, 0.95, 1.0, 1)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/brush_storm.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"brush_storm"
+display_name = "Brush Storm"
+description = "Whirl your brush: strokes of ink hit every enemy around you, twice."
+job = &"ink"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 14
+mp_cost_per_rank = 1.0
+cooldown = 0.9
+damage_percent = 120
+damage_per_rank = 10
+hit_count = 2
+reach = 0
+area_size = Vector2(104, 56)
+effect_color = Color(0.7, 0.45, 1.0, 1)

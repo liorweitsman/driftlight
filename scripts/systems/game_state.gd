@@ -14,6 +14,12 @@ signal quick_slots_changed
 signal stats_changed
 ## Key bindings changed (HUD key labels refresh).
 signal keys_changed
+## You chose a class.
+signal job_changed(job: StringName)
+## Skill points or skill ranks changed.
+signal skills_changed
+## A buff started or ended.
+signal buffs_changed
 
 ## The four stats, in the order the stats window shows them.
 const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
@@ -26,11 +32,15 @@ const SAVE_VERSION: int = 1
 
 @export_group("Leveling")
 ## Experience needed to go from level 1 to level 2.
-@export var xp_base: int = 15
-## How much more experience each next level needs (1.4 = 40% more per level).
-@export var xp_growth: float = 1.4
+@export var xp_base: int = 12
+## How much more experience each next level needs (1.2 = 20% more per level).
+@export var xp_growth: float = 1.2
 ## Ability points gained per level, spent on stats in the stats window.
 @export var ability_points_per_level: int = 5
+## Skill points gained per level once you have a class.
+@export var skill_points_per_level: int = 3
+## Most damage a defense bonus can block (percent).
+@export var max_defense_percent: float = 60.0
 @export_group("Stats")
 ## Each stat's value at the start of the game.
 @export var starting_stat: int = 4
@@ -72,6 +82,14 @@ var embers: int = 0
 var stats: Dictionary[StringName, int] = {}
 ## Points not yet spent on stats.
 var ability_points: int = 0
+## Your class (see Jobs).
+var job: StringName = Jobs.WANDERER
+## Points not yet spent on skills.
+var skill_points: int = 0
+## Rank of each learned skill.
+var skill_ranks: Dictionary[StringName, int] = {}
+## Running buffs: skill id -> seconds left.
+var buffs: Dictionary[StringName, float] = {}
 var abilities: Dictionary = {}
 var checkpoint_room: String = ""
 var checkpoint_position: Vector2 = Vector2.ZERO
@@ -93,6 +111,21 @@ var quick_slots: Array[StringName] = []
 func _ready() -> void:
 	KeyBindings.load_saved()
 	reset()
+
+
+func _process(delta: float) -> void:
+	if buffs.is_empty():
+		return
+	var ended: Array[StringName] = []
+	for skill_id: StringName in buffs:
+		buffs[skill_id] -= delta
+		if buffs[skill_id] <= 0.0:
+			ended.append(skill_id)
+	for skill_id: StringName in ended:
+		buffs.erase(skill_id)
+	if not ended.is_empty():
+		buffs_changed.emit()
+		stats_changed.emit()
 
 
 func add_embers(amount: int) -> void:
@@ -149,7 +182,8 @@ func xp_to_next(at_level: int) -> int:
 
 
 func max_mana() -> int:
-	return base_max_mana + mp_per_focus * stat(&"focus") + mana_per_level * (level - 1)
+	var base: int = base_max_mana + mp_per_focus * stat(&"focus") + mana_per_level * (level - 1)
+	return int(round(base * (1.0 + bonus(&"max_mp") / 100.0)))
 
 
 func max_hp() -> int:
@@ -173,15 +207,84 @@ func add_stat_point(stat_name: StringName) -> bool:
 	return true
 
 
-## Lowest and highest damage of a normal hit with the current stats.
+## Lowest and highest damage of a normal hit with the current stats. Your class decides which
+## stat powers it (Might for Wanderers and Blades, Focus for Ink, Finesse for Wind).
 func damage_range() -> Vector2i:
-	var high: int = int(round(weapon_attack * (1.0 + might_damage_bonus * stat(&"might"))))
+	var power: float = 1.0 + might_damage_bonus * stat(Jobs.main_stat(job))
+	var high: int = int(round(weapon_attack * power * (1.0 + bonus(&"damage") / 100.0)))
 	var mastery: float = minf(max_mastery, base_mastery + mastery_per_finesse * stat(&"finesse"))
 	return Vector2i(maxi(1, int(round(high * mastery))), high)
 
 
 func crit_chance() -> float:
-	return clampf(base_crit_chance + crit_per_finesse * stat(&"finesse"), 0.0, 1.0)
+	return clampf(base_crit_chance + crit_per_finesse * stat(&"finesse") + bonus(&"crit") / 100.0, 0.0, 1.0)
+
+
+## Share of incoming damage blocked by buffs (0..max_defense_percent/100).
+func defense() -> float:
+	return clampf(bonus(&"defense"), 0.0, max_defense_percent) / 100.0
+
+
+## Movement speed multiplier from buffs (1 = normal).
+func speed_multiplier() -> float:
+	return 1.0 + bonus(&"speed") / 100.0
+
+
+## Total bonus (percent) to `stat` from learned passives and running buffs.
+func bonus(stat_name: StringName) -> float:
+	var total: float = 0.0
+	for skill_id: StringName in skill_ranks:
+		var skill: SkillData = SkillData.find(skill_id)
+		if skill == null:
+			continue
+		if skill.kind == SkillData.Kind.PASSIVE or (skill.kind == SkillData.Kind.BUFF and buffs.has(skill_id)):
+			total += skill.bonus_at(stat_name, skill_ranks[skill_id])
+	return total
+
+
+func can_choose_job() -> bool:
+	return job == Jobs.WANDERER and level >= Jobs.ADVANCE_LEVEL
+
+
+## Becomes a Blade, Ink or Wind. You get skill points for this level and any levels past it.
+func choose_job(new_job: StringName) -> bool:
+	if not can_choose_job() or not new_job in Jobs.choosable():
+		return false
+	job = new_job
+	skill_points += skill_points_per_level * (1 + level - Jobs.ADVANCE_LEVEL)
+	job_changed.emit(job)
+	skills_changed.emit()
+	stats_changed.emit()
+	return true
+
+
+func skill_rank(skill_id: StringName) -> int:
+	return skill_ranks.get(skill_id, 0)
+
+
+## Spends a skill point on one of your class's skills. Returns false if you can't.
+func add_skill_point(skill_id: StringName) -> bool:
+	var skill: SkillData = SkillData.find(skill_id)
+	if skill == null or skill_points <= 0 or not skill_id in Jobs.skills_of(job):
+		return false
+	if skill_rank(skill_id) >= skill.max_rank:
+		return false
+	skill_points -= 1
+	skill_ranks[skill_id] = skill_rank(skill_id) + 1
+	skills_changed.emit()
+	stats_changed.emit()
+	mana_changed.emit(mini(mana, max_mana()), max_mana())
+	return true
+
+
+## Starts (or refreshes) a buff skill.
+func apply_buff(skill_id: StringName) -> void:
+	var skill: SkillData = SkillData.find(skill_id)
+	if skill == null or skill.kind != SkillData.Kind.BUFF:
+		return
+	buffs[skill_id] = skill.buff_duration
+	buffs_changed.emit()
+	stats_changed.emit()
 
 
 ## Rolls one hit: [damage, is_critical].
@@ -233,12 +336,16 @@ func add_xp(amount: int) -> int:
 		level += 1
 		gained += 1
 		ability_points += ability_points_per_level
+		if job != Jobs.WANDERER:
+			skill_points += skill_points_per_level
 		mana = max_mana()
 		leveled_up.emit(level)
 	xp_changed.emit(level, xp, xp_to_next(level))
 	if gained > 0:
 		mana_changed.emit(mana, max_mana())
 		stats_changed.emit()
+		if job != Jobs.WANDERER:
+			skills_changed.emit()
 	return gained
 
 
@@ -249,7 +356,14 @@ func reset() -> void:
 	for stat_name: StringName in STAT_NAMES:
 		stats[stat_name] = starting_stat
 	ability_points = 0
+	job = Jobs.WANDERER
+	skill_points = 0
+	skill_ranks.clear()
+	buffs.clear()
 	stats_changed.emit()
+	job_changed.emit(job)
+	skills_changed.emit()
+	buffs_changed.emit()
 	mana = max_mana()
 	xp_changed.emit(level, xp, xp_to_next(level))
 	mana_changed.emit(mana, max_mana())
@@ -278,6 +392,9 @@ func to_dict() -> Dictionary:
 		"mana": mana,
 		"stats": stats.duplicate(),
 		"ability_points": ability_points,
+		"job": String(job),
+		"skill_points": skill_points,
+		"skill_ranks": skill_ranks.duplicate(),
 		"embers": embers,
 		"abilities": abilities.keys().map(func(a: Variant) -> String: return str(a)),
 		"checkpoint_room": checkpoint_room,
@@ -299,7 +416,17 @@ func from_dict(data: Dictionary) -> void:
 		for stat_name: StringName in STAT_NAMES:
 			stats[stat_name] = int(saved_stats.get(String(stat_name), starting_stat))
 	ability_points = int(data.get("ability_points", 0))
+	var saved_job: StringName = StringName(str(data.get("job", Jobs.WANDERER)))
+	job = saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER
+	skill_points = int(data.get("skill_points", 0))
+	var saved_ranks: Variant = data.get("skill_ranks")
+	if saved_ranks is Dictionary:
+		for skill_id: Variant in saved_ranks:
+			if SkillData.find(StringName(str(skill_id))) != null:
+				skill_ranks[StringName(str(skill_id))] = int(saved_ranks[skill_id])
 	stats_changed.emit()
+	job_changed.emit(job)
+	skills_changed.emit()
 	mana = clampi(int(data.get("mana", max_mana())), 0, max_mana())
 	xp_changed.emit(level, xp, xp_to_next(level))
 	mana_changed.emit(mana, max_mana())

@@ -1,0 +1,141 @@
+class_name SkillData
+extends Resource
+## One class skill. Skills are data files in data/skills/<id>.tres; find one with
+## SkillData.find(&"gale_cleave"). Values grow with the skill's rank (1..max_rank).
+
+## What using the skill does.
+enum Kind {
+	STRIKE,      ## a big hit in front of (or around) you that can hit several enemies
+	PROJECTILE,  ## shoots one or more projectiles forward
+	DASH,        ## rushes forward, hitting everything on the way
+	BUFF,        ## a timed bonus to yourself
+	PASSIVE,     ## always on once learned
+}
+
+const FOLDER: String = "res://data/skills/"
+
+static var _cache: Dictionary[StringName, SkillData] = {}
+
+## Unique id, also the file name.
+@export var id: StringName
+@export var display_name: String = ""
+## What the skill does, in a sentence (numbers are added by describe()).
+@export_multiline var description: String = ""
+## The class that learns it (&"blade", &"ink" or &"wind").
+@export var job: StringName
+@export var icon: Texture2D
+@export var kind: Kind = Kind.STRIKE
+## Highest rank (each rank costs one skill point).
+@export var max_rank: int = 10
+@export_group("Cost")
+## Mana per use at rank 1.
+@export var mp_cost: int = 6
+## Extra mana per use for each rank above 1.
+@export var mp_cost_per_rank: float = 0.5
+## Seconds before it can be used again.
+@export var cooldown: float = 0.6
+@export_group("Damage")
+## Damage of each hit as a percent of a normal hit, at rank 1.
+@export var damage_percent: int = 150
+## Percent added per rank above 1.
+@export var damage_per_rank: int = 10
+## Hits each target takes.
+@export var hit_count: int = 1
+@export_group("Strike")
+## Size of the strike area (px).
+@export var area_size: Vector2 = Vector2(48, 28)
+## Centre of the area in front of you (px); 0 centres it on you.
+@export var reach: float = 22.0
+@export_group("Projectile")
+## Projectiles per use.
+@export var projectile_count: int = 1
+## Speed (px/s).
+@export var projectile_speed: float = 320.0
+## Distance before it fades (px).
+@export var projectile_range: float = 180.0
+## Extra enemies it passes through after the first.
+@export var pierce: int = 0
+## Its sprite (drawn at 4x, shown at 0.25).
+@export var projectile_texture: Texture2D
+@export_group("Dash")
+## Speed of the rush (px/s).
+@export var dash_speed: float = 420.0
+## Seconds the rush lasts.
+@export var dash_time: float = 0.18
+@export_group("Bonus")
+## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed" or &"max_mp" (percents).
+@export var bonus_stat: StringName
+## Bonus at rank 1 (percent).
+@export var bonus_base: float = 0.0
+## Bonus added per rank above 1 (percent).
+@export var bonus_per_rank: float = 0.0
+## A second bonus (optional), e.g. a buff that raises both defense and damage.
+@export var bonus_stat_2: StringName
+@export var bonus_2_base: float = 0.0
+@export var bonus_2_per_rank: float = 0.0
+## Seconds a buff lasts.
+@export var buff_duration: float = 60.0
+@export_group("Look")
+## Tint of its effects.
+@export var effect_color: Color = Color(0.75, 0.95, 1.0)
+
+
+static func find(skill_id: StringName) -> SkillData:
+	if skill_id == &"":
+		return null
+	if _cache.has(skill_id):
+		return _cache[skill_id]
+	var path: String = FOLDER + String(skill_id) + ".tres"
+	if not ResourceLoader.exists(path):
+		return null
+	var skill: SkillData = load(path)
+	_cache[skill_id] = skill
+	return skill
+
+
+func is_active() -> bool:
+	return kind != Kind.PASSIVE
+
+
+func mp_at(rank: int) -> int:
+	return int(round(mp_cost + mp_cost_per_rank * maxi(0, rank - 1)))
+
+
+func damage_at(rank: int) -> int:
+	return damage_percent + damage_per_rank * maxi(0, rank - 1)
+
+
+## The bonus to `stat` this skill gives at `rank` (0 if it doesn't raise that stat).
+func bonus_at(stat: StringName, rank: int) -> float:
+	if rank <= 0:
+		return 0.0
+	var total: float = 0.0
+	if bonus_stat == stat:
+		total += bonus_base + bonus_per_rank * (rank - 1)
+	if bonus_stat_2 == stat:
+		total += bonus_2_base + bonus_2_per_rank * (rank - 1)
+	return total
+
+
+## One or two lines with this rank's numbers, for the skills window.
+func describe(rank: int) -> String:
+	var shown: int = maxi(1, rank)
+	var parts: Array[String] = []
+	match kind:
+		Kind.STRIKE, Kind.PROJECTILE, Kind.DASH:
+			var hits: String = " x%d" % (hit_count * projectile_count) if hit_count * projectile_count > 1 else ""
+			parts.append("Damage %d%%%s" % [damage_at(shown), hits])
+		Kind.BUFF, Kind.PASSIVE:
+			for stat: StringName in [bonus_stat, bonus_stat_2]:
+				if stat != &"":
+					parts.append("%s +%d%%" % [stat_label(stat), int(round(bonus_at(stat, shown)))])
+			if kind == Kind.BUFF:
+				parts.append("%ds" % int(buff_duration))
+	if is_active():
+		parts.append("MP %d" % mp_at(shown))
+	return "  ".join(parts)
+
+
+static func stat_label(stat: StringName) -> String:
+	return {&"damage": "Damage", &"defense": "Defense", &"crit": "Critical", &"speed": "Speed",
+		&"max_mp": "Max MP"}.get(stat, String(stat))

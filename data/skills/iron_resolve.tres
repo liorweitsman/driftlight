@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/iron_resolve.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"iron_resolve"
+display_name = "Iron Resolve"
+description = "Set your feet: take less damage and hit a little harder for a while."
+job = &"blade"
+icon = ExtResource("2_icon")
+kind = 3
+mp_cost = 15
+mp_cost_per_rank = 1.0
+cooldown = 1.0
+bonus_base = 12
+bonus_per_rank = 2
+bonus_2_base = 4
+bonus_2_per_rank = 1
+buff_duration = 90
+bonus_stat = &"defense"
+bonus_stat_2 = &"damage"
+effect_color = Color(1.0, 0.7, 0.4, 1)

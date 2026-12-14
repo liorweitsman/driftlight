@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/twin_loose.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/skills/kite_arrow_shot.png" id="3_shot"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"twin_loose"
+display_name = "Twin Loose"
+description = "Two arrows at once, one a little higher than the other."
+job = &"wind"
+icon = ExtResource("2_icon")
+kind = 1
+mp_cost = 10
+mp_cost_per_rank = 0.8
+cooldown = 0.7
+damage_percent = 115
+damage_per_rank = 9
+projectile_count = 2
+projectile_speed = 410
+projectile_range = 240
+projectile_texture = ExtResource("3_shot")
+effect_color = Color(0.7, 1.0, 0.75, 1)

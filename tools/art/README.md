@@ -10,6 +10,7 @@ images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
     python3 tools/art/draw_decor.py        # scenery scattered on platforms (bushes, grass, vines...)
     python3 tools/art/draw_ui.py           # HUD and windows: status bar, gauges, badge, slots, icons, frames, tabs
     python3 tools/art/draw_items.py        # item icons (potions, materials) -> assets/items/
+    python3 tools/art/draw_skills.py       # skill icons and projectiles -> assets/skills/
     python3 tools/art/draw_backdrops.py    # Rope Shoals parallax layers (takes about a minute)
     godot --headless --path . --import && python3 tools/art/enable_mipmaps.py && godot --headless --path . --import
 

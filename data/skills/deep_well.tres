@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/deep_well.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"deep_well"
+display_name = "Deep Well"
+description = "Your mana runs deeper and your spells bite harder. Always on."
+job = &"ink"
+icon = ExtResource("2_icon")
+kind = 4
+bonus_base = 4
+bonus_per_rank = 2
+bonus_2_base = 2
+bonus_2_per_rank = 1
+bonus_stat = &"max_mp"
+bonus_stat_2 = &"damage"
+effect_color = Color(0.6, 0.75, 1.0, 1)

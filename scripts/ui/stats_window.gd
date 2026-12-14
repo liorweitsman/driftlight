@@ -89,7 +89,7 @@ func _refresh() -> void:
 	if player is Player:
 		hp_text = "%d / %d" % [(player as Player).health.current, GameState.max_hp()]
 	_summary.text = "Level %d  %s\nHP   %s\nMP   %d / %d\nDamage   %d - %d\nCritical   %d%%" % [
-		GameState.level, "Wanderer", hp_text, GameState.mana, GameState.max_mana(), spread.x, spread.y,
+		GameState.level, Jobs.name_of(GameState.job), hp_text, GameState.mana, GameState.max_mana(), spread.x, spread.y,
 		int(round(GameState.crit_chance() * 100.0))]
 	for stat_name: StringName in GameState.STAT_NAMES:
 		_values[stat_name].text = str(GameState.stat(stat_name))

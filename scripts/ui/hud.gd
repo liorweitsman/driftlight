@@ -7,8 +7,6 @@ extends CanvasLayer
 
 ## The player's name on the status bar.
 @export var player_name: String = "Pell"
-## Class shown under the name until a class is chosen at level 10.
-@export var class_title: String = "Wanderer"
 ## Seconds the room title stays on screen.
 @export var room_title_time: float = 2.2
 ## Seconds a gauge takes to slide to a new value.
@@ -54,7 +52,8 @@ var _title_tween: Tween = null
 func _ready() -> void:
 	add_to_group("hud")
 	($Root/Name as Label).text = player_name
-	($Root/Class as Label).text = class_title
+	($Root/Class as Label).text = Jobs.name_of(GameState.job)
+	GameState.job_changed.connect(func(job: StringName) -> void: ($Root/Class as Label).text = Jobs.name_of(job))
 	($Root/Slot1/Key as Label).text = key_name(&"attack")
 	($Root/Slot2/Key as Label).text = key_name(&"jump")
 	GameState.embers_changed.connect(_on_embers_changed)
