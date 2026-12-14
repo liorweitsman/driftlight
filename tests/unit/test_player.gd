@@ -40,3 +40,19 @@ func test_jump_needs_both_a_buffered_press_and_coyote_time() -> void:
 func test_timer_counts_down_to_zero_and_stops() -> void:
 	assert_almost_eq(player.tick_timer(0.1, 0.03), 0.07, 0.0001)
 	assert_eq(player.tick_timer(0.02, 0.05), 0.0)
+
+
+func test_animation_follows_state() -> void:
+	assert_eq(player.choose_animation(true, Vector2.ZERO, false, false, false), &"idle")
+	assert_eq(player.choose_animation(true, Vector2(80, 0), false, false, false), &"run")
+	assert_eq(player.choose_animation(false, Vector2(0, -200), false, false, false), &"jump")
+	assert_eq(player.choose_animation(false, Vector2(0, 50), false, false, false), &"fall")
+	assert_eq(player.choose_animation(false, Vector2(0, 40), true, false, false), &"glide")
+	assert_eq(player.choose_animation(true, Vector2.ZERO, false, true, false), &"", "attack animation keeps playing")
+	assert_eq(player.choose_animation(true, Vector2.ZERO, false, true, true), &"hurt", "getting hit wins")
+
+
+func test_slash_points_where_the_attack_goes() -> void:
+	assert_eq(player.attack_animation(Player.AttackDirection.UP), &"attack_up")
+	assert_almost_eq(player.slash_rotation(Player.AttackDirection.DOWN), PI / 2.0, 0.001)
+	assert_almost_eq(player.slash_rotation(Player.AttackDirection.FORWARD), 0.0, 0.001)

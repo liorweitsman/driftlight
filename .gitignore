@@ -4,3 +4,4 @@
 
 # Exported builds (made by CI or `godot --export-release`)
 /build/
+__pycache__/

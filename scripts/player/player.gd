@@ -79,8 +79,9 @@ var _was_gliding: bool = false
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var attack_hitbox: Hitbox = $AttackHitbox
 @onready var _attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
-@onready var _slash: ColorRect = $AttackHitbox/Slash
+@onready var _slash: AnimatedSprite2D = $AttackHitbox/Slash
 @onready var _body_visual: Node2D = $Visual
+@onready var _sprite: AnimatedSprite2D = $Visual/Sprite
 @onready var camera: Camera2D = $Camera2D
 
 
@@ -151,9 +152,13 @@ func _start_attack(direction: AttackDirection) -> void:
 	attack_hitbox.position = offset
 	var shape: RectangleShape2D = _attack_shape.shape as RectangleShape2D
 	shape.size = Vector2(24, 14) if direction == AttackDirection.FORWARD else Vector2(16, 24)
-	_slash.size = shape.size
-	_slash.position = -shape.size / 2.0
+	_slash.rotation = slash_rotation(direction)
+	_slash.flip_v = direction != AttackDirection.FORWARD and facing < 0.0
+	_slash.flip_h = direction == AttackDirection.FORWARD and facing < 0.0
 	_slash.visible = true
+	_slash.play(&"slash")
+	_sprite.play(attack_animation(direction))
+	_sprite.frame = 0
 	attack_hitbox.active = true
 	Audio.play_sfx(&"strike", -3.0)
 
@@ -237,6 +242,11 @@ func _track_safe_ground(delta: float) -> void:
 
 func _update_visuals() -> void:
 	_body_visual.scale.x = facing
+	var attack_anim_playing: bool = _sprite.is_playing() and String(_sprite.animation).begins_with("attack")
+	var attacking: bool = _attack_active_left > 0.0 or attack_anim_playing
+	var wanted: StringName = choose_animation(is_on_floor(), velocity, is_gliding(), attacking, _stun_left > 0.0)
+	if wanted != &"" and wanted != _sprite.animation:
+		_sprite.play(wanted)
 	if hurtbox.is_invincible() and not _is_dead:
 		var blink_on: bool = int(Time.get_ticks_msec() / 1000.0 * blink_rate) % 2 == 0
 		_body_visual.modulate.a = 0.35 if blink_on else 1.0
@@ -307,3 +317,36 @@ func attack_offset(direction: AttackDirection, facing_dir: float, reach: float) 
 		AttackDirection.DOWN:
 			return Vector2(0.0, reach + 4.0)
 	return Vector2(facing_dir * reach, -2.0)
+
+
+## Picks the body animation for the current state. Returns "" to keep the attack animation playing.
+func choose_animation(on_floor: bool, vel: Vector2, gliding: bool, attacking: bool, stunned: bool) -> StringName:
+	if stunned:
+		return &"hurt"
+	if attacking:
+		return &""
+	if gliding:
+		return &"glide"
+	if not on_floor:
+		return &"jump" if vel.y < 0.0 else &"fall"
+	return &"run" if absf(vel.x) > 10.0 else &"idle"
+
+
+## Body animation for an attack in `direction`.
+func attack_animation(direction: AttackDirection) -> StringName:
+	match direction:
+		AttackDirection.UP:
+			return &"attack_up"
+		AttackDirection.DOWN:
+			return &"attack_down"
+	return &"attack"
+
+
+## Rotation (radians) of the slash effect, which is drawn facing right.
+func slash_rotation(direction: AttackDirection) -> float:
+	match direction:
+		AttackDirection.UP:
+			return -PI / 2.0
+		AttackDirection.DOWN:
+			return PI / 2.0
+	return 0.0

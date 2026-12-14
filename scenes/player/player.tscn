@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/pell/pell_frames.tres" id="5_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/slash/slash_frames.tres" id="6_slash"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 20)
@@ -25,29 +27,11 @@ shape = SubResource("RectangleShape2D_body")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Cloak" type="ColorRect" parent="Visual"]
-offset_left = -6.0
-offset_top = -10.0
-offset_right = 6.0
-offset_bottom = 10.0
-mouse_filter = 2
-color = Color(0.96, 0.72, 0.36, 1)
-
-[node name="Hood" type="ColorRect" parent="Visual"]
-offset_left = -5.0
-offset_top = -10.0
-offset_right = 5.0
-offset_bottom = -3.0
-mouse_filter = 2
-color = Color(0.82, 0.55, 0.28, 1)
-
-[node name="Eye" type="ColorRect" parent="Visual"]
-offset_left = 1.0
-offset_top = -8.0
-offset_right = 4.0
-offset_bottom = -6.0
-mouse_filter = 2
-color = Color(0.98, 0.95, 0.85, 1)
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -6)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
@@ -78,11 +62,7 @@ active = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
 shape = SubResource("RectangleShape2D_attack")
 
-[node name="Slash" type="ColorRect" parent="AttackHitbox"]
+[node name="Slash" type="AnimatedSprite2D" parent="AttackHitbox"]
 visible = false
-offset_left = -12.0
-offset_top = -7.0
-offset_right = 12.0
-offset_bottom = 7.0
-mouse_filter = 2
-color = Color(1, 0.97, 0.88, 0.55)
+sprite_frames = ExtResource("6_slash")
+animation = &"slash"
