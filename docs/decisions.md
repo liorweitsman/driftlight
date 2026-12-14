@@ -76,6 +76,13 @@ Format: date · decision · why.
 - **2026-12-14 · One painted backdrop per area.** Each area has a shared parallax scene
   (`scenes/levels/backdrops/`) instead of per-room background shapes, so the look is consistent and
   improving it improves every room.
+- **2026-12-14 · Character design comes first.** Lior asked for more emphasis on character design.
+  Pell was redrawn bigger (about 36 world units tall instead of 25; the collision box is unchanged)
+  with visible copper hair, a teal coat with gold trim over a cream shirt, an amber scarf whose
+  tails stream in the wind, belt, pouch, bracers, cuffed boots and a steel sword with a gold
+  guard. Every part has its own line art (`Paint.ink`) and two-tone cel shading, and the outline
+  is thicker. The Hush got the same treatment: a layered shroud with a floppy hood tip, a stitched
+  patch, a rope collar with a bow, glowing eyes that blink and dust drifting behind it.
 
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
@@ -122,10 +129,3 @@ top commercial game.
 **Ways to get there:** (1) keep Claude's self-made assets for the demo and replace them gradually,
 (2) hire a composer and a pixel artist once the core game is fun, or (3) buy licensed asset packs
 for some parts. Claude will only add third-party assets with Lior's OK.
-- **2026-12-14 · Character design comes first.** Lior asked for more emphasis on character design.
-  Pell was redrawn bigger (about 36 world units tall instead of 25; the collision box is unchanged)
-  with visible copper hair, a teal coat with gold trim over a cream shirt, an amber scarf whose
-  tails stream in the wind, belt, pouch, bracers, cuffed boots and a steel sword with a gold
-  guard. Every part has its own line art (`Paint.ink`) and two-tone cel shading, and the outline
-  is thicker. The Hush got the same treatment: a layered shroud with a floppy hood tip, a stitched
-  patch, a rope collar with a bow, glowing eyes that blink and dust drifting behind it.
