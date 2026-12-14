@@ -6,12 +6,14 @@
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="3_xhscg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/ability_shrine.tscn" id="4_jgtfl"]
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="9_backdrop"]
+[ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ej4qn"]
 size = Vector2(16, 48)
 
 [node name="Shoals05KiteShrine" type="Node2D" unique_id=530458635]
 script = ExtResource("1_u502f")
+art_tile_set = ExtResource("10_art_tiles")
 room_title = "Kite Shrine"
 music = ExtResource("2_u502f")
 

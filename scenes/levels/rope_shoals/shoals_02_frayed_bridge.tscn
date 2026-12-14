@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="4_ruynx"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="5_ka3ov"]
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="9_backdrop"]
+[ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/cloud_sea.png" id="11_cloud_sea"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j8ter"]
 size = Vector2(320, 14)
@@ -19,6 +21,7 @@ size = Vector2(16, 48)
 
 [node name="Shoals02FrayedBridge" type="Node2D" unique_id=1162051440]
 script = ExtResource("1_nxjyw")
+art_tile_set = ExtResource("10_art_tiles")
 room_title = "Frayed Bridge"
 music = ExtResource("2_nxjyw")
 
@@ -44,17 +47,15 @@ is_hazard = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/CloudSea_15_16" unique_id=1990217824]
 shape = SubResource("RectangleShape2D_j8ter")
 
-[node name="Fog" type="ColorRect" parent="Hazards/CloudSea_15_16" unique_id=911952236]
+[node name="Surface" type="TextureRect" parent="Hazards/CloudSea_15_16"]
 offset_left = -160.0
-offset_top = -4.0
-offset_right = 160.0
-offset_bottom = 44.0
+offset_top = -14.0
+offset_right = 1120.0
+offset_bottom = 234.0
+scale = Vector2(0.25, 0.25)
 mouse_filter = 2
-color = Color(0.78, 0.82, 0.88, 0.85)
-
-[node name="Wave" type="Polygon2D" parent="Hazards/CloudSea_15_16" unique_id=279418745]
-color = Color(0.86, 0.89, 0.94, 0.9)
-polygon = PackedVector2Array(-160, -8.263675, -152, -5.1120625, -144, -7.4982724, -136, -4.9376073, -128, -8.584225, -120, -4.976944, -112, -8.650744, -104, -4.7429733, -96, -7.700119, -88, -5.776664, -80, -8.45503, -72, -4.650148, -64, -8.802102, -56, -4.9597096, -48, -7.471601, -40, -5.1298127, -32, -8.905634, -24, -5.5943623, -16, -8.664955, -8, -4.802595, 0, -7.245073, 8, -4.078215, 16, -7.53596, 24, -5.3414097, 32, -7.8143435, 40, -4.4808187, 48, -8.139639, 56, -5.816161, 64, -8.618414, 72, -4.213284, 80, -7.047192, 88, -4.325717, 96, -7.242687, 104, -4.7106915, 112, -7.2779093, 120, -4.921009, 128, -8.237821, 136, -5.5969024, 144, -7.6634393, 152, -5.4303846, 160, -8.66145, 160, 40, -160, 40)
+texture = ExtResource("11_cloud_sea")
+stretch_mode = 1
 
 [node name="Exits" type="Node2D" parent="." unique_id=1963636512]
 

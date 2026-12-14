@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_dh38n"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="4_ibq00"]
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="9_backdrop"]
+[ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/cloud_sea.png" id="11_cloud_sea"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l7y2k"]
 size = Vector2(192, 14)
@@ -18,6 +20,7 @@ size = Vector2(16, 48)
 
 [node name="Shoals06SeveredSpan" type="Node2D" unique_id=470264772]
 script = ExtResource("1_4kfqr")
+art_tile_set = ExtResource("10_art_tiles")
 room_title = "Severed Span"
 music = ExtResource("2_dh38n")
 
@@ -43,17 +46,15 @@ is_hazard = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/CloudSea_15_16" unique_id=769347397]
 shape = SubResource("RectangleShape2D_l7y2k")
 
-[node name="Fog" type="ColorRect" parent="Hazards/CloudSea_15_16" unique_id=741398826]
+[node name="Surface" type="TextureRect" parent="Hazards/CloudSea_15_16"]
 offset_left = -96.0
-offset_top = -4.0
-offset_right = 96.0
-offset_bottom = 44.0
+offset_top = -14.0
+offset_right = 672.0
+offset_bottom = 234.0
+scale = Vector2(0.25, 0.25)
 mouse_filter = 2
-color = Color(0.78, 0.82, 0.88, 0.85)
-
-[node name="Wave" type="Polygon2D" parent="Hazards/CloudSea_15_16" unique_id=733746245]
-color = Color(0.86, 0.89, 0.94, 0.9)
-polygon = PackedVector2Array(-96, -8.143779, -88, -5.9180865, -80, -7.668506, -72, -5.0066595, -64, -7.19546, -56, -4.4040914, -48, -8.914363, -40, -5.14587, -32, -8.226656, -24, -5.8493443, -16, -8.188764, -8, -4.7613435, 0, -7.579779, 8, -4.1811953, 16, -8.955312, 24, -5.3867316, 32, -7.5197916, 40, -4.5808697, 48, -8.865204, 56, -4.6262755, 64, -7.9301825, 72, -5.7146935, 80, -8.317044, 88, -5.5404453, 96, -8.074639, 96, 40, -96, 40)
+texture = ExtResource("11_cloud_sea")
+stretch_mode = 1
 
 [node name="Exits" type="Node2D" parent="." unique_id=400715579]
 

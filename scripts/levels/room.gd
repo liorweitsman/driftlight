@@ -10,9 +10,11 @@ extends Node2D
 ## The area's music. Rooms of one area share a track, so it keeps playing between them.
 @export var music: AudioStream
 
-## Pick edge, corner and variant tiles from each cell's neighbours when the room loads,
-## so rooms can be painted with just the four base tiles.
+## Build the painted ground when the room loads: each collision tile gets the art tile that fits
+## its neighbours (edges, corners, variants), so rooms are painted with just four base tiles.
 @export var decorate_tiles: bool = true
+## The area's painted ground tiles (drawn at higher resolution than the 16-unit grid and scaled down).
+@export var art_tile_set: TileSet
 
 ## Open-side bits used to pick a rock tile (see tools/art/draw_tiles.py).
 const OPEN_UP: int = 1
@@ -69,8 +71,19 @@ func _decorate() -> void:
 			if not _is_rock_at(cell + Vector2i.DOWN, used): mask |= OPEN_DOWN
 			if not _is_rock_at(cell + Vector2i.LEFT, used): mask |= OPEN_LEFT
 			picks[cell] = rock_atlas(mask, (cell.x * 7919 + cell.y * 104729) / 3)
+	if art_tile_set == null:
+		return
+	var art := TileMapLayer.new()
+	art.name = "TilesArt"
+	art.tile_set = art_tile_set
+	art.scale = Vector2(tiles.tile_set.tile_size) / Vector2(art_tile_set.tile_size)
+	art.z_index = tiles.z_index
+	art.collision_enabled = false
 	for cell: Vector2i in picks:
-		tiles.set_cell(cell, 0, picks[cell])
+		art.set_cell(cell, 0, picks[cell])
+	add_child(art)
+	move_child(art, tiles.get_index() + 1)
+	tiles.visible = false  # still collides; the art layer is what you see
 
 
 func _is_plank_at(cell: Vector2i) -> bool:

@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/props/lighthouse.tscn" id="5_loj8v"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="7_0bju2"]
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="9_backdrop"]
+[ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/spikes.png" id="12_spikes"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j67ul"]
 size = Vector2(48, 6)
@@ -20,6 +22,7 @@ size = Vector2(16, 48)
 
 [node name="Shoals04WindHollow" type="Node2D" unique_id=1051350707]
 script = ExtResource("1_uxgs2")
+art_tile_set = ExtResource("10_art_tiles")
 room_title = "Wind Hollow"
 music = ExtResource("2_1h261")
 
@@ -45,9 +48,15 @@ is_hazard = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/Spikes_19_13" unique_id=160594519]
 shape = SubResource("RectangleShape2D_j67ul")
 
-[node name="Teeth" type="Polygon2D" parent="Hazards/Spikes_19_13" unique_id=634108343]
-color = Color(0.82, 0.8, 0.74, 1)
-polygon = PackedVector2Array(-24, 4, -22, -4, -20, 4, -18, -4, -16, 4, -14, -4, -12, 4, -10, -4, -8, 4, -6, -4, -4, 4, -2, -4, 0, 4, 2, -4, 4, 4, 6, -4, 8, 4, 10, -4, 12, 4, 14, -4, 16, 4, 18, -4, 20, 4, 22, -4, 24, 4)
+[node name="Surface" type="TextureRect" parent="Hazards/Spikes_19_13"]
+offset_left = -24.0
+offset_top = -4.0
+offset_right = 168.0
+offset_bottom = 28.0
+scale = Vector2(0.25, 0.25)
+mouse_filter = 2
+texture = ExtResource("12_spikes")
+stretch_mode = 1
 
 [node name="Exits" type="Node2D" parent="." unique_id=841198481]
 

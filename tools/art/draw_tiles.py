@@ -1,195 +1,219 @@
-"""Draws the Rope Shoals tileset: weathered sky-island rock with mossy tops, and rope-bound planks.
+"""Paints the Rope Shoals ground tiles in the smooth 2D style: soft dusk-blue stone blocks under a
+thick, scalloped grass top, rounded where they meet the air, shadowed with hanging roots below,
+plus rope-bound wooden planks.
 
-Atlas layout (16x16 tiles, 8 columns x 4 rows), read by scripts/levels/room.gd:
-  row 0: (0,0) rock  (1,0) rock top  (2,0) plank  (3,0) rock underside   <- the tiles rooms are painted with
-         (4,0) plank left end  (5,0) plank right end  (6,0) single plank
+Tiles are 64x64 (4x the 16-unit world grid). The art layer is built when a room loads
+(Room._decorate), from the room's collision tiles. Atlas layout (8 columns x 4 rows):
+  row 0: (2,0) plank  (4,0) plank left end  (5,0) plank right end  (6,0) single plank
   rows 1-2: rock for each combination of open sides; index = up*1 + right*2 + down*4 + left*8,
             at (index % 8, 1 + index // 8)
   row 3: (0..3, 3) extra interior rock variants
 
+Writes assets/tiles/rope_shoals_tiles.png and rope_shoals_art_tileset.tres.
 Run:  python3 tools/art/draw_tiles.py
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import numpy as np
 
-from pixel import PAL, Canvas, save_png
+from paint import Paint, bezier, rgb, smooth_closed
 
 ROOT = Path(__file__).resolve().parents[2]
-T = 16
+T = 64
 UP, RIGHT, DOWN, LEFT = 1, 2, 4, 8
 
-DEEP = (22, 25, 36, 255)
+MORTAR = rgb("3a3558")
+STONE_HI, STONE, STONE_SH = rgb("7d7ca8"), rgb("65639a"), rgb("4e4b7a")
+EDGE = rgb("231f33")
+DEEP = rgb("1b1930")[:3]
+DEPTH_DARKNESS = 0.62  # how dark stone gets far from the air (0..1)
+GRASS_HI, GRASS, GRASS_SH, GRASS_DK = rgb("d8f08a"), rgb("8fd05a"), rgb("4f9a44"), rgb("2f6a3c")
+ROOT_C = rgb("5a4033")
+WOOD_HI, WOOD, WOOD_SH = rgb("e0a66a"), rgb("b87843"), rgb("7f4e2c")
+ROPE, ROPE_SH = rgb("efe0b4"), rgb("b39e72")
 
 
-def _hash(x: int, y: int, seed: int) -> float:
-    h = (x * 374761393 + y * 668265263 + seed * 2147483647) & 0xFFFFFFFF
-    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0
+def rounded_rect(x0: float, y0: float, x1: float, y1: float, radii: tuple) -> list:
+    """Polygon of a rectangle with its own corner radius per corner (tl, tr, br, bl)."""
+    pts = []
+    corners = [((x0, y0), radii[0], 180), ((x1, y0), radii[1], 270), ((x1, y1), radii[2], 0), ((x0, y1), radii[3], 90)]
+    for (cx, cy), r, start in corners:
+        if r <= 0:
+            pts.append((cx, cy))
+            continue
+        ox = cx + (r if start in (180, 90) else -r)
+        oy = cy + (r if start in (180, 270) else -r)
+        for k in range(9):
+            a = math.radians(start + k * 90 / 8)
+            pts.append((ox + math.cos(a) * r, oy + math.sin(a) * r))
+    return pts
 
 
-def interior(c: Canvas, seed: int) -> None:
-    """Dark packed stone: soft blotches, a few pebbles and hairline cracks. Tiles with any seed."""
-    for y in range(T):
-        for x in range(T):
-            n = _hash(x // 3, y // 3, seed) * 0.6 + _hash(x, y, seed + 7) * 0.4
-            c.set(x, y, PAL["rock_sh"] if n > 0.62 else (PAL["rock_dk"] if n > 0.18 else DEEP))
+def stones(p: Paint, seed: int) -> None:
+    """Brick-like rounded stones on a 64-pixel repeat, so neighbouring tiles line up."""
+    p.fill(np.ones((p.H, p.W), np.float32), MORTAR)
+    rows = [(0, [(0, 26), (26, 64)]), (32, [(-20, 18), (18, 44), (44, 84)])]  # irregular, repeats every 64 px
+    for y0, spans in rows:
+        for i, (xa, xb) in enumerate(spans):
+            shade = ((i * 37 + y0 * 3) % 7) / 7.0 * 0.10  # same pattern in every tile
+            m = p.poly(rounded_rect(xa + 1.2, y0 + 1.2, xb - 1.2, y0 + 30.8, (10, 9, 11, 9)))
+            top = tuple(c * (1 - shade) for c in STONE_HI[:3]) + (1.0,)
+            p.fill(m, p.linear((0, y0), (0, y0 + 31), top, STONE_SH))
+            p.shade_edge(m, 2.5, 2.5, STONE_SH, 0.8, soft=0.8)
+            p.shade_edge(m, -1.5, -1.5, STONE_HI, 0.6)
     rng = np.random.default_rng(seed)
-    for _ in range(int(rng.integers(0, 2))):  # a pebble: lit top-left, shadow bottom-right
-        px, py = int(rng.integers(2, 13)), int(rng.integers(2, 13))
-        c.rect(px, py, px + 1, py + 1, PAL["rock_sh"])
-        c.set(px, py, PAL["rock"])
-        c.set(px + 2, py + 1, DEEP)
-        c.set(px + 1, py + 2, DEEP)
-    x, y = int(rng.integers(3, 12)), int(rng.integers(3, 12))  # a crack
-    for _ in range(int(rng.integers(3, 6))):
-        c.set(x, y, DEEP)
-        x += int(rng.integers(-1, 2))
-        y += 1
-        if not (0 <= x < T and 0 <= y < T):
-            break
+    for _ in range(int(rng.integers(0, 3))):  # small cracks and pebbles inside, never crossing an edge
+        x, y = float(rng.uniform(10, 54)), float(rng.uniform(10, 54))
+        pts = [(x, y)]
+        for _ in range(4):
+            x += float(rng.uniform(-3, 3)); y += float(rng.uniform(2, 4))
+            pts.append((x, y))
+        p.fill(p.tapered(pts, 1.6, 0.4), MORTAR, 0.8)
 
 
-def rock(mask: int, seed: int) -> Canvas:
-    c = Canvas(T, T)
-    interior(c, seed)
+def rock(mask: int, seed: int) -> Paint:
+    p = Paint(T, T)
+    stones(p, seed)
     up, right, down, left = bool(mask & UP), bool(mask & RIGHT), bool(mask & DOWN), bool(mask & LEFT)
-    BIG = 99
-    for y in range(T):
-        for x in range(T):
-            d_up = y if up else BIG
-            d_left = x if left else BIG
-            d_right = T - 1 - x if right else BIG
-            d_down = T - 1 - y if down else BIG
-            # rounded outer corners
-            if (up and left and x + y < 3) or (up and right and (T - 1 - x) + y < 3) \
-                    or (down and left and x + (T - 1 - y) < 2) or (down and right and (T - 1 - x) + (T - 1 - y) < 2):
-                c.set(x, y, (0, 0, 0, 0))
-                continue
-            side = min(d_left, d_right)
-            # lit band under the top surface (light from above)
-            if d_up < 10:
-                lit = [None, None, None, None, PAL["rock_hi"], PAL["rock_hi"], PAL["rock"], PAL["rock"],
-                       PAL["rock_sh"], PAL["rock_sh"]][d_up]
-                if lit is not None and not (d_up in (5, 7, 9) and (x + y) % 2):
-                    c.set(x, y, lit)
-            # bevel on the sides: lit on the left, shadowed on the right
-            if side < 3 and d_up > 2:
-                if d_left == side:
-                    col = [PAL["outline"], PAL["rock_hi"], PAL["rock"]][side]
-                else:
-                    col = [PAL["outline"], DEEP, PAL["rock_dk"]][side]
-                if side < 2 or (x + y) % 2 == 0:
-                    c.set(x, y, col)
-            # underside: dark, with a ragged edge
-            if d_down < 4:
-                c.set(x, y, DEEP if d_down > 0 else PAL["outline"])
-    if down:  # ragged teeth and hanging roots under the rock
-        for x in range(T):
-            if left and x < 2 or right and x > T - 3:
-                continue
-            tooth = int(_hash(x // 2, 0, seed + 3) * 3)
-            for k in range(tooth):
-                c.set(x, T - 1 - k, (0, 0, 0, 0))
-            c.set(x, T - 1 - tooth, PAL["outline"])
-        rng = np.random.default_rng(seed + 11)
-        if rng.random() < 0.6:
-            rx = int(rng.integers(3, 13))
-            for k in range(int(rng.integers(2, 4))):
-                c.set(rx, T - 4 + k, PAL["root"])
-    if up:  # moss cap with drips, and grass tufts
-        for x in range(T):
-            if c.px[0, x, 3] == 0 and c.px[1, x, 3] == 0:
-                top = 2 if c.px[2, x, 3] != 0 else 3
-            else:
-                top = 0 if c.px[0, x, 3] != 0 else 1
-            drip = 1 + int(_hash(x, 1, seed) * 2.2)
-            c.set(x, top, PAL["moss_hi"])
-            c.set(x, top + 1, PAL["moss"])
-            for k in range(drip):
-                c.set(x, top + 2 + k, PAL["moss_sh"] if k < drip - 1 or (x % 3) else PAL["moss"])
-        rng = np.random.default_rng(seed + 5)
-        for _ in range(2):
-            gx = int(rng.integers(3, 13))
-            c.set(gx, 0, PAL["moss_hi"])
-            c.set(gx + 1, 0, PAL["moss_hi"])
-    if left or right:  # dark outline must also wrap the moss
-        for y in range(T):
-            if left and c.px[y, 0, 3] and up and y < 4:
-                c.set(0, y, PAL["moss_sh"])
-            if right and c.px[y, T - 1, 3] and up and y < 4:
-                c.set(T - 1, y, PAL["moss_sh"])
-    return c
+    # silhouette: pulled in and rounded only where the tile meets the air
+    inset = 3.0
+    x0, y0 = (inset if left else -2), (6 if up else -2)
+    x1, y1 = (T - inset if right else T + 2), (T - inset if down else T + 2)
+    r = 12
+    sil = p.poly(rounded_rect(x0, y0, x1, y1, (r if up and left else 0, r if up and right else 0,
+                                                r if down and right else 0, r if down and left else 0)))
+    # depth: stone darkens with distance from open air (continuous across neighbouring tiles)
+    yy, xx = np.mgrid[0:p.H, 0:p.W].astype(np.float32) / p.ss
+    lit = np.zeros_like(yy)
+    for is_open, dist in ((up, yy), (down, T - yy), (left, xx), (right, T - xx)):
+        if is_open:
+            lit = np.maximum(lit, np.clip(1 - dist / T, 0, 1) ** 1.3)
+    p.fill(1 - lit, DEEP + (1.0,), DEPTH_DARKNESS)
+    if down:
+        p.fill(sil, p.linear((0, T - 26), (0, T), rgb("1c1a2c", 0.0), rgb("1c1a2c", 0.75)))
+    if right:
+        p.fill(sil, p.linear((T - 18, 0), (T, 0), rgb("1c1a2c", 0.0), rgb("1c1a2c", 0.45)))
+    if left:
+        p.fill(sil, p.linear((18, 0), (0, 0), rgb("ffffff", 0.0), rgb("b8b9e0", 0.25)))
+    p.img[..., 3] *= sil
+    # dark rim along open edges
+    rim = np.clip(sil - p.shift(p.blur_mask(sil, 0.01), 0, 0) + 0, 0, 1)
+    edge = sil - p.poly(rounded_rect(x0 + (2.2 if left else 0), y0 + (2.2 if up else 0), x1 - (2.2 if right else 0),
+                                       y1 - (2.2 if down else 0), (max(0, r - 2) if up and left else 0,
+                                                                   max(0, r - 2) if up and right else 0,
+                                                                   max(0, r - 2) if down and right else 0,
+                                                                   max(0, r - 2) if down and left else 0)))
+    p.fill(np.clip(edge, 0, 1), EDGE)
+    del rim
+    if down:  # hanging roots
+        rng = np.random.default_rng(seed + 3)
+        for _ in range(int(rng.integers(1, 3))):
+            rx = float(rng.uniform(14, 50))
+            ln = float(rng.uniform(6, 14))
+            m = p.tapered(bezier((rx, T - 6), (rx + 2, T - 6 + ln * 0.4), (rx - 2, T - 6 + ln * 0.7),
+                                 (rx + 1, min(T - 0.5, T - 6 + ln)), 10), 2.6, 0.6)
+            p.fill(m, ROOT_C)
+    if up:
+        grass(p, left, right, seed)
+    return p
 
 
-def plank(left_end: bool, right_end: bool, seed: int) -> Canvas:
-    """A 4 px tall weathered board (the one-way platform), bound with rope at the ends."""
-    c = Canvas(T, T)
-    c.rect(0, 0, T - 1, 0, PAL["wood_hi"])
-    c.rect(0, 1, T - 1, 2, PAL["wood"])
-    c.rect(0, 3, T - 1, 3, PAL["wood_sh"])
-    c.rect(0, 4, T - 1, 4, PAL["outline"])
+def grass(p: Paint, left: bool, right: bool, seed: int) -> None:
+    """A thick grass cap with a scalloped top (16-px bumps, so tiles line up) and drips below."""
+    xs = np.linspace(-2, T + 2, 69)
+    top = [(x, 5.0 - 2.2 * abs(math.sin(math.pi * x / 16))) for x in xs]
+    bottom = [(x, 21 + 3.5 * max(0.0, math.sin(2 * math.pi * x / 32 + 0.6)) + 4 * max(0.0, math.sin(2 * math.pi * x / 64 + 2.0)) ** 6)
+              for x in xs[::-1]]
+    band = p.poly(top + bottom)
+    if left or right:  # rounded caps where the grass meets the air at the sides
+        cut = p.poly(rounded_rect(1.0 if left else -4, 0, (T - 1.0) if right else T + 4, T,
+                                  (12 if left else 0, 12 if right else 0, 0, 0)))
+        band = band * cut
+        if left:
+            band = np.maximum(band, p.ellipse(4, 12, 5, 8) * (p.ellipse(4, 12, 5, 8) > 0))
+        if right:
+            band = np.maximum(band, p.ellipse(T - 4, 12, 5, 8))
+    p.fill(band, p.linear((0, 2), (0, 22), GRASS_HI, GRASS_SH))
+    p.shade_edge(band, 0, 3.0, GRASS_DK, 0.9)
+    p.shade_edge(band, 0, -1.6, rgb("f2ffc0"), 0.8)
+    rng = np.random.default_rng(seed + 9)
+    for _ in range(5):  # blades and flecks
+        gx = float(rng.uniform(6, 58))
+        h = float(rng.uniform(3, 6))
+        p.fill(p.tapered([(gx, 9), (gx + 1, 9 - h * 0.6), (gx + 2.5, 9 - h)], 2.2, 0.4), GRASS_HI, 0.9)
+    if rng.random() < 0.35:  # a tiny flower
+        fx = float(rng.uniform(10, 54))
+        for a in range(5):
+            ang = a * 2 * math.pi / 5
+            p.fill(p.ellipse(fx + math.cos(ang) * 1.8, 6 + math.sin(ang) * 1.8, 1.5, 1.5), rgb("fff4f8"))
+        p.fill(p.ellipse(fx, 6, 1.1, 1.1), rgb("ffcf4a"))
+    sil_top = p.img[..., 3].copy()
+    edge = np.clip(sil_top - p.shift(sil_top, 0, int(1.6 * p.ss)), 0, 1) * (band > 0.01)
+    p.fill(edge, GRASS_DK, 0.9)
+
+
+def plank(left_end: bool, right_end: bool, seed: int) -> Paint:
+    """A weathered board along the top quarter of the cell, rope-lashed at its ends."""
+    p = Paint(T, T)
+    board = p.poly(rounded_rect(-2 if not left_end else 2, 1, T + 2 if not right_end else T - 2, 15,
+                                (4 if left_end else 0, 4 if right_end else 0, 4 if right_end else 0, 4 if left_end else 0)))
+    p.fill(board, p.linear((0, 1), (0, 15), WOOD_HI, WOOD_SH))
+    p.shade_edge(board, 0, 2.5, WOOD_SH)
     rng = np.random.default_rng(seed)
-    for _ in range(3):  # grain
-        gx = int(rng.integers(0, T - 4))
-        c.hline(gx, gx + int(rng.integers(2, 5)), int(rng.integers(1, 3)), PAL["wood_sh"])
-    c.set(T - 1, 1, PAL["wood_sh"]); c.set(T - 1, 2, PAL["wood_sh"])  # seam between boards
-    c.set(3, 2, PAL["outline"]); c.set(11, 2, PAL["outline"])  # pegs
-    for end, x0 in ((left_end, 0), (right_end, T - 3)):
+    for _ in range(4):  # grain
+        gx = float(rng.uniform(4, 50)); gy = float(rng.uniform(5, 11))
+        p.fill(p.tapered([(gx, gy), (gx + 6, gy + 0.6), (gx + 12, gy)], 1.0, 0.5), WOOD_SH, 0.7)
+    p.fill(p.line_mask([(T - 1, 2), (T - 1, 14)], 1.2), WOOD_SH)  # seam between boards
+    for nx in (12, 52):  # pegs
+        p.fill(p.ellipse(nx, 8, 1.7, 1.7), rgb("4a2e1c"))
+    for end, x in ((left_end, 6), (right_end, T - 7)):
         if end:
-            c.rect(x0, 0, x0 + 2, 4, PAL["rope"])
-            c.set(x0 + 1, 1, PAL["rope_sh"]); c.set(x0 + 1, 3, PAL["rope_sh"])
-            c.set(x0 + 1, 5, PAL["rope"]); c.set(x0 + 1, 6, PAL["rope_sh"])  # frayed tail
-    if left_end:
-        for y in range(5):
-            c.set(0, y, PAL["outline"])
-    if right_end:
-        for y in range(5):
-            c.set(T - 1, y, PAL["outline"])
-    return c
+            for k in range(3):
+                wrap = p.poly(rounded_rect(x - 3 + k * 2.2, -0.5, x - 1 + k * 2.2, 16.5, (1, 1, 1, 1)))
+                p.fill(wrap, ROPE)
+                p.shade_edge(wrap, 0.8, 0, ROPE_SH)
+            tail = p.tapered(bezier((x, 16), (x + 1, 20), (x - 1, 24), (x + 1, 28), 8), 2.2, 0.8)
+            p.fill(tail, ROPE_SH)
+    p.outline(rgb("2a1b14"), 1.0)
+    return p
 
 
-def build() -> Canvas:
-    atlas = Canvas(T * 8, T * 4)
-    atlas.blit(rock(0, 1), 0, 0)
-    atlas.blit(rock(UP, 2), T, 0)
-    atlas.blit(plank(False, False, 3), 2 * T, 0)
-    atlas.blit(rock(DOWN, 4), 3 * T, 0)
-    atlas.blit(plank(True, False, 5), 4 * T, 0)
-    atlas.blit(plank(False, True, 6), 5 * T, 0)
-    atlas.blit(plank(True, True, 7), 6 * T, 0)
+def build() -> Paint:
+    atlas = Paint(T * 8, T * 4, ss=1)
+
+    def put(tile: Paint, cx: int, cy: int) -> None:
+        img = np.asarray(tile.result(), dtype=np.float32) / 255.0
+        atlas.img[cy * T:(cy + 1) * T, cx * T:(cx + 1) * T] = img
+
+    put(plank(False, False, 3), 2, 0)
+    put(plank(True, False, 5), 4, 0)
+    put(plank(False, True, 6), 5, 0)
+    put(plank(True, True, 7), 6, 0)
     for m in range(16):
-        atlas.blit(rock(m, 20 + m), (m % 8) * T, (1 + m // 8) * T)
+        put(rock(m, 20 + m), m % 8, 1 + m // 8)
     for v in range(4):
-        atlas.blit(rock(0, 40 + v), v * T, 3 * T)
+        put(rock(0, 40 + v), v, 3)
     return atlas
 
 
-PLANKS = {(2, 0), (4, 0), (5, 0), (6, 0)}
-
-
-def write_tileset(path: Path) -> None:
-    """The TileSet resource: full-square collision for rock, a one-way top strip for planks."""
-    full = "PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)"
-    strip = "PackedVector2Array(-8, -8, 8, -8, 8, -4, -8, -4)"
-    tiles = [(x, 0) for x in range(7)] + [(m % 8, 1 + m // 8) for m in range(16)] + [(v, 3) for v in range(4)]
+def write_art_tileset(path: Path) -> None:
+    tiles = [(x, 0) for x in (2, 4, 5, 6)] + [(m % 8, 1 + m // 8) for m in range(16)] + [(v, 3) for v in range(4)]
     lines = ['[gd_resource type="TileSet" format=3]', "",
              '[ext_resource type="Texture2D" path="res://assets/tiles/rope_shoals_tiles.png" id="1_tiles"]', "",
-             '[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_shoals"]', 'texture = ExtResource("1_tiles")']
-    for x, y in tiles:
-        lines.append(f"{x}:{y}/0 = 0")
-        lines.append(f"{x}:{y}/0/physics_layer_0/polygon_0/points = {strip if (x, y) in PLANKS else full}")
-        if (x, y) in PLANKS:
-            lines.append(f"{x}:{y}/0/physics_layer_0/polygon_0/one_way = true")
-    lines += ["", "[resource]", "physics_layer_0/collision_layer = 1", "physics_layer_0/collision_mask = 0",
-              'sources/0 = SubResource("TileSetAtlasSource_shoals")', ""]
+             '[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_art"]', 'texture = ExtResource("1_tiles")',
+             f"texture_region_size = Vector2i({T}, {T})"]
+    lines += [f"{x}:{y}/0 = 0" for x, y in tiles]
+    lines += ["", "[resource]", f"tile_size = Vector2i({T}, {T})", 'sources/0 = SubResource("TileSetAtlasSource_art")', ""]
     path.write_text("\n".join(lines))
 
 
 if __name__ == "__main__":
     out = ROOT / "assets" / "tiles" / "rope_shoals_tiles.png"
-    save_png(build(), out)
-    write_tileset(out.with_name("rope_shoals_tileset.tres"))
-    print("wrote", out.relative_to(ROOT), "and rope_shoals_tileset.tres")
+    img = build().img
+    from PIL import Image
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(out, optimize=True)
+    write_art_tileset(out.with_name("rope_shoals_art_tileset.tres"))
+    print("wrote", out.relative_to(ROOT), "and rope_shoals_art_tileset.tres")
