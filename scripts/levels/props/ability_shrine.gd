@@ -27,5 +27,6 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	GameState.unlock_ability(ability)
 	GameState.save_game()
+	Audio.play_sfx(&"ability")
 	_relic.visible = false
 	get_tree().call_group("hud", "show_message", found_message, message_time)

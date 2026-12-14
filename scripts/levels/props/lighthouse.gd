@@ -37,6 +37,7 @@ func rest() -> void:
 		_player_inside.health.restore_full()
 	GameState.save_game()
 	_set_lit(true)
+	Audio.play_sfx(&"rest", -4.0)
 	get_tree().call_group("hud", "show_message", "Rested. Progress saved.", 2.0)
 
 

@@ -38,5 +38,6 @@ func _physics_process(delta: float) -> void:
 		for body: Node2D in _collector.get_overlapping_bodies():
 			if body is Player:
 				GameState.add_embers(value)
+				Audio.play_sfx(&"ember", -6.0)
 				queue_free()
 				return

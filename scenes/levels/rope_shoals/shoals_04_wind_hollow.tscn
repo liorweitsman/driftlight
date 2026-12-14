@@ -1,13 +1,12 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_uxgs2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_1h261"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_d70mn"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_dtt2n"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="4_btn1l"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/lighthouse.tscn" id="5_loj8v"]
-[ext_resource type="Script" path="res://scripts/levels/props/lighthouse.gd" id="6_vs3un"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="7_0bju2"]
-[ext_resource type="Script" path="res://scripts/enemies/hush.gd" id="8_dba5t"]
 
 [sub_resource type="Gradient" id="Gradient_rl53q"]
 colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
@@ -30,6 +29,7 @@ size = Vector2(16, 48)
 [node name="Shoals04WindHollow" type="Node2D" unique_id=1051350707]
 script = ExtResource("1_uxgs2")
 room_title = "Wind Hollow"
+music = ExtResource("2_1h261")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=1958419656]
 z_index = -20
@@ -121,7 +121,7 @@ knockback_force = 40.0
 knockback_lift = 100.0
 is_hazard = true
 
-[node name="@CollisionShape2D@27" type="CollisionShape2D" parent="Hazards/Spikes_19_13" unique_id=160594519]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/Spikes_19_13" unique_id=160594519]
 shape = SubResource("RectangleShape2D_j67ul")
 
 [node name="Teeth" type="Polygon2D" parent="Hazards/Spikes_19_13" unique_id=634108343]
@@ -140,7 +140,7 @@ target_room = "res://scenes/levels/rope_shoals/shoals_03_rope_ladder.tscn"
 target_exit = &"b"
 arrival_offset = Vector2(40, 14)
 
-[node name="@CollisionShape2D@29" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=2004961570]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=2004961570]
 shape = SubResource("RectangleShape2D_odwyd")
 
 [node name="Exit_b" type="Area2D" parent="Exits" unique_id=1099537543]
@@ -153,31 +153,21 @@ exit_id = &"b"
 target_room = "res://scenes/levels/rope_shoals/shoals_05_kite_shrine.tscn"
 arrival_offset = Vector2(-40, 14)
 
-[node name="@CollisionShape2D@30" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=1876309608]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=1876309608]
 shape = SubResource("RectangleShape2D_x4hn8")
 
 [node name="Props" type="Node2D" parent="." unique_id=1632719720]
 z_index = 1
 
-[node name="Lighthouse" type="Area2D" parent="Props" unique_id=3728586 instance=ExtResource("5_loj8v")]
+[node name="Lighthouse" parent="Props" unique_id=3728586 instance=ExtResource("5_loj8v")]
 position = Vector2(728, 224)
-collision_layer = 32
-collision_mask = 2
-monitorable = false
-script = ExtResource("6_vs3un")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1183571225]
 z_index = 2
 
-[node name="Hush" type="CharacterBody2D" parent="Enemies" unique_id=2113381476 instance=ExtResource("7_0bju2")]
+[node name="Hush" parent="Enemies" unique_id=2113381476 instance=ExtResource("7_0bju2")]
 position = Vector2(136, 218)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("8_dba5t")
 start_direction = 1
 
-[node name="@CharacterBody2D@28" type="CharacterBody2D" parent="Enemies" unique_id=1564771312 instance=ExtResource("7_0bju2")]
+[node name="Hush2" parent="Enemies" unique_id=1564771312 instance=ExtResource("7_0bju2")]
 position = Vector2(632, 218)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("8_dba5t")

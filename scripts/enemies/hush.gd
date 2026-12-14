@@ -74,5 +74,6 @@ func _on_hurt(hitbox: Hitbox) -> void:
 
 
 func _on_died() -> void:
+	Audio.play_sfx(&"hush_die")
 	Ember.burst(get_parent(), global_position + Vector2(0, -6), ember_drop)
 	queue_free()

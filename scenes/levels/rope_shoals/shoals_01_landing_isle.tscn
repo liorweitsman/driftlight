@@ -1,10 +1,10 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_7mpbb"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_7mpbb"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_kg0ie"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="3_ifsd2"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/lighthouse.tscn" id="4_daylh"]
-[ext_resource type="Script" path="res://scripts/levels/props/lighthouse.gd" id="5_f4xkh"]
 
 [sub_resource type="Gradient" id="Gradient_h1qr3"]
 colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
@@ -21,6 +21,7 @@ size = Vector2(16, 48)
 [node name="Shoals01LandingIsle" type="Node2D" unique_id=892075032]
 script = ExtResource("1_7mpbb")
 room_title = "Landing Isle"
+music = ExtResource("2_7mpbb")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=597266020]
 z_index = -20
@@ -101,18 +102,14 @@ script = ExtResource("3_ifsd2")
 target_room = "res://scenes/levels/rope_shoals/shoals_02_frayed_bridge.tscn"
 arrival_offset = Vector2(-40, 14)
 
-[node name="@CollisionShape2D@7" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=362995405]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=362995405]
 shape = SubResource("RectangleShape2D_x7gfd")
 
 [node name="Props" type="Node2D" parent="." unique_id=298303756]
 z_index = 1
 
-[node name="Lighthouse" type="Area2D" parent="Props" unique_id=1148285609 instance=ExtResource("4_daylh")]
+[node name="Lighthouse" parent="Props" unique_id=1148285609 instance=ExtResource("4_daylh")]
 position = Vector2(136, 224)
-collision_layer = 32
-collision_mask = 2
-monitorable = false
-script = ExtResource("5_f4xkh")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1202787254]
 z_index = 2

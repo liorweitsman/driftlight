@@ -1,12 +1,11 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_vqn5w"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_46yoc"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_gr4a8"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="3_i2vlo"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/anchor_beacon.tscn" id="4_kry0o"]
-[ext_resource type="Script" path="res://scripts/levels/props/anchor_beacon.gd" id="5_dpxmd"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="6_tspc3"]
-[ext_resource type="Script" path="res://scripts/enemies/hush.gd" id="7_yi477"]
 
 [sub_resource type="Gradient" id="Gradient_x1t23"]
 colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
@@ -23,6 +22,7 @@ size = Vector2(16, 48)
 [node name="Shoals07SilentAnchor" type="Node2D" unique_id=1713674180]
 script = ExtResource("1_vqn5w")
 room_title = "Silent Anchor"
+music = ExtResource("2_46yoc")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=590785002]
 z_index = -20
@@ -104,31 +104,21 @@ target_room = "res://scenes/levels/rope_shoals/shoals_06_severed_span.tscn"
 target_exit = &"b"
 arrival_offset = Vector2(40, 14)
 
-[node name="@CollisionShape2D@48" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=2037369416]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=2037369416]
 shape = SubResource("RectangleShape2D_i2x61")
 
 [node name="Props" type="Node2D" parent="." unique_id=806873465]
 z_index = 1
 
-[node name="AnchorBeacon" type="Area2D" parent="Props" unique_id=1674826848 instance=ExtResource("4_kry0o")]
+[node name="AnchorBeacon" parent="Props" unique_id=1674826848 instance=ExtResource("4_kry0o")]
 position = Vector2(520, 208)
-collision_layer = 32
-collision_mask = 2
-monitorable = false
-script = ExtResource("5_dpxmd")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1065187113]
 z_index = 2
 
-[node name="Hush" type="CharacterBody2D" parent="Enemies" unique_id=1028435742 instance=ExtResource("6_tspc3")]
+[node name="Hush" parent="Enemies" unique_id=1028435742 instance=ExtResource("6_tspc3")]
 position = Vector2(200, 202)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("7_yi477")
 start_direction = 1
 
-[node name="@CharacterBody2D@47" type="CharacterBody2D" parent="Enemies" unique_id=1356785881 instance=ExtResource("6_tspc3")]
+[node name="Hush2" parent="Enemies" unique_id=1356785881 instance=ExtResource("6_tspc3")]
 position = Vector2(344, 202)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("7_yi477")

@@ -1,10 +1,10 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_u502f"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_u502f"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_xgddu"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="3_xhscg"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/ability_shrine.tscn" id="4_jgtfl"]
-[ext_resource type="Script" path="res://scripts/levels/props/ability_shrine.gd" id="5_lt0bt"]
 
 [sub_resource type="Gradient" id="Gradient_hv6my"]
 colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
@@ -21,6 +21,7 @@ size = Vector2(16, 48)
 [node name="Shoals05KiteShrine" type="Node2D" unique_id=530458635]
 script = ExtResource("1_u502f")
 room_title = "Kite Shrine"
+music = ExtResource("2_u502f")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=1772845090]
 z_index = -20
@@ -94,18 +95,14 @@ target_room = "res://scenes/levels/rope_shoals/shoals_04_wind_hollow.tscn"
 target_exit = &"b"
 arrival_offset = Vector2(40, 14)
 
-[node name="@CollisionShape2D@35" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1711431834]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1711431834]
 shape = SubResource("RectangleShape2D_ej4qn")
 
 [node name="Props" type="Node2D" parent="." unique_id=589733057]
 z_index = 1
 
-[node name="AbilityShrine" type="Area2D" parent="Props" unique_id=1708104748 instance=ExtResource("4_jgtfl")]
+[node name="AbilityShrine" parent="Props" unique_id=1708104748 instance=ExtResource("4_jgtfl")]
 position = Vector2(360, 208)
-collision_layer = 32
-collision_mask = 2
-monitorable = false
-script = ExtResource("5_lt0bt")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1865704354]
 z_index = 2

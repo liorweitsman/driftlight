@@ -72,6 +72,8 @@ var _stun_left: float = 0.0
 var _safe_position: Vector2 = Vector2.ZERO
 var _grounded_time: float = 0.0
 var _is_dead: bool = false
+var _was_on_floor: bool = true
+var _was_gliding: bool = false
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -105,7 +107,9 @@ func _physics_process(delta: float) -> void:
 	_update_jump(delta)
 	velocity.y = next_vertical_velocity(velocity.y, delta, is_gliding())
 	_update_attack(delta)
+	var fall_speed: float = velocity.y
 	move_and_slide()
+	_play_movement_sounds(fall_speed)
 	_track_safe_ground(delta)
 	_update_visuals()
 
@@ -121,6 +125,7 @@ func _update_jump(delta: float) -> void:
 		velocity.y = -jump_speed
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
+		Audio.play_sfx(&"jump", -4.0)
 	elif Input.is_action_just_released("jump"):
 		velocity.y = cut_jump(velocity.y)
 
@@ -150,6 +155,7 @@ func _start_attack(direction: AttackDirection) -> void:
 	_slash.position = -shape.size / 2.0
 	_slash.visible = true
 	attack_hitbox.active = true
+	Audio.play_sfx(&"strike", -3.0)
 
 
 func _end_attack() -> void:
@@ -158,6 +164,7 @@ func _end_attack() -> void:
 
 
 func _on_attack_landed(_hurtbox: Area2D) -> void:
+	Audio.play_sfx(&"hit")
 	match _attack_direction:
 		AttackDirection.DOWN:
 			velocity.y = -pogo_speed
@@ -170,6 +177,7 @@ func _on_hurt(hitbox: Hitbox) -> void:
 		return
 	var dealt: int = health.take_damage(hitbox.damage)
 	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(1.0, 0.45, 0.4))
+	Audio.play_sfx(&"hurt")
 	if health.is_dead():
 		return
 	_stun_left = hurt_stun_time
@@ -206,6 +214,16 @@ func return_to_safe_ground() -> void:
 func set_safe_position(at_position: Vector2) -> void:
 	_safe_position = at_position
 	_grounded_time = 0.0
+
+
+func _play_movement_sounds(fall_speed: float) -> void:
+	if is_on_floor() and not _was_on_floor and fall_speed > 120.0:
+		Audio.play_sfx(&"land", -8.0)
+	var gliding: bool = is_gliding()
+	if gliding and not _was_gliding:
+		Audio.play_sfx(&"glide", -6.0)
+	_was_on_floor = is_on_floor()
+	_was_gliding = gliding
 
 
 func _track_safe_ground(delta: float) -> void:

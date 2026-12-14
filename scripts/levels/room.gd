@@ -7,6 +7,8 @@ extends Node2D
 @export var room_title: String = ""
 ## Region name shown with the title.
 @export var area_name: String = "Rope Shoals"
+## The area's music. Rooms of one area share a track, so it keeps playing between them.
+@export var music: AudioStream
 
 @onready var tiles: TileMapLayer = $Tiles
 

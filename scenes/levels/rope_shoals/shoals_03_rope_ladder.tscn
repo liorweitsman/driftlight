@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_o0siq"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_b1xp0"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_o0siq"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="3_wmti2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="4_bpk2y"]
-[ext_resource type="Script" path="res://scripts/enemies/hush.gd" id="5_bvjdj"]
 
 [sub_resource type="Gradient" id="Gradient_3deys"]
 colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
@@ -27,6 +27,7 @@ size = Vector2(16, 48)
 [node name="Shoals03RopeLadder" type="Node2D" unique_id=651455987]
 script = ExtResource("1_o0siq")
 room_title = "Rope Ladder"
+music = ExtResource("2_o0siq")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=867815727]
 z_index = -20
@@ -100,7 +101,7 @@ target_room = "res://scenes/levels/rope_shoals/shoals_02_frayed_bridge.tscn"
 target_exit = &"b"
 arrival_offset = Vector2(40, 14)
 
-[node name="@CollisionShape2D@20" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1132132404]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1132132404]
 shape = SubResource("RectangleShape2D_k1pb4")
 
 [node name="Exit_b" type="Area2D" parent="Exits" unique_id=2120578018]
@@ -113,7 +114,7 @@ exit_id = &"b"
 target_room = "res://scenes/levels/rope_shoals/shoals_04_wind_hollow.tscn"
 arrival_offset = Vector2(-40, 14)
 
-[node name="@CollisionShape2D@21" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=862098195]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=862098195]
 shape = SubResource("RectangleShape2D_0yeao")
 
 [node name="Exit_c" type="Area2D" parent="Exits" unique_id=2120301893]
@@ -126,7 +127,7 @@ exit_id = &"c"
 target_room = "res://scenes/levels/rope_shoals/shoals_06_severed_span.tscn"
 arrival_offset = Vector2(-40, 14)
 
-[node name="@CollisionShape2D@22" type="CollisionShape2D" parent="Exits/Exit_c" unique_id=1473155340]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_c" unique_id=1473155340]
 shape = SubResource("RectangleShape2D_3ftht")
 
 [node name="Props" type="Node2D" parent="." unique_id=562492637]
@@ -135,15 +136,9 @@ z_index = 1
 [node name="Enemies" type="Node2D" parent="." unique_id=70698229]
 z_index = 2
 
-[node name="Hush" type="CharacterBody2D" parent="Enemies" unique_id=1240684363 instance=ExtResource("4_bpk2y")]
+[node name="Hush" parent="Enemies" unique_id=1240684363 instance=ExtResource("4_bpk2y")]
 position = Vector2(424, 122)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("5_bvjdj")
 
-[node name="@CharacterBody2D@19" type="CharacterBody2D" parent="Enemies" unique_id=559125688 instance=ExtResource("4_bpk2y")]
+[node name="Hush2" parent="Enemies" unique_id=559125688 instance=ExtResource("4_bpk2y")]
 position = Vector2(248, 490)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("5_bvjdj")
 start_direction = 1

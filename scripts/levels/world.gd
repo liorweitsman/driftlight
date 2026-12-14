@@ -62,6 +62,7 @@ func _load_room(path: String) -> void:
 		LostEmbers.spawn(current_room, GameState.lost_embers_position)
 	_exit_cooldown_left = exit_cooldown
 	_hud.show_room_title(current_room.room_title, current_room.area_name)
+	Audio.play_music(current_room.music)
 
 
 func _apply_camera_limits(bounds: Rect2i) -> void:
@@ -82,6 +83,7 @@ func _on_exit_entered(exit: RoomExit) -> void:
 	if _exit_cooldown_left > 0.0 or _changing_room or player.is_dead():
 		return
 	_changing_room = true
+	Audio.play_sfx(&"door", -6.0)
 	_go_through.call_deferred(exit.target_room, exit.target_exit)
 
 
@@ -99,6 +101,7 @@ func _go_through(target_room: String, target_exit: StringName) -> void:
 
 func _on_player_died() -> void:
 	GameState.drop_embers_on_death(current_room_path, player.global_position)
+	Audio.play_sfx(&"death")
 	_death_screen.play()
 	await get_tree().create_timer(respawn_delay).timeout
 	_respawn()

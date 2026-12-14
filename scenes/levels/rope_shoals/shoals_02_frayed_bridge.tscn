@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_nxjyw"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_7ux5r"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_nxjyw"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_1cd8x"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="4_ruynx"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="5_ka3ov"]
-[ext_resource type="Script" path="res://scripts/enemies/hush.gd" id="6_8g5cn"]
 
 [sub_resource type="Gradient" id="Gradient_pxh20"]
 colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
@@ -28,6 +28,7 @@ size = Vector2(16, 48)
 [node name="Shoals02FrayedBridge" type="Node2D" unique_id=1162051440]
 script = ExtResource("1_nxjyw")
 room_title = "Frayed Bridge"
+music = ExtResource("2_nxjyw")
 
 [node name="Sky" type="TextureRect" parent="." unique_id=1246936508]
 z_index = -20
@@ -119,7 +120,7 @@ knockback_force = 40.0
 knockback_lift = 100.0
 is_hazard = true
 
-[node name="@CollisionShape2D@12" type="CollisionShape2D" parent="Hazards/CloudSea_15_16" unique_id=1990217824]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hazards/CloudSea_15_16" unique_id=1990217824]
 shape = SubResource("RectangleShape2D_j8ter")
 
 [node name="Fog" type="ColorRect" parent="Hazards/CloudSea_15_16" unique_id=911952236]
@@ -145,7 +146,7 @@ script = ExtResource("4_ruynx")
 target_room = "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"
 arrival_offset = Vector2(40, 14)
 
-[node name="@CollisionShape2D@13" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1200358517]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1200358517]
 shape = SubResource("RectangleShape2D_pdgne")
 
 [node name="Exit_b" type="Area2D" parent="Exits" unique_id=436597830]
@@ -158,7 +159,7 @@ exit_id = &"b"
 target_room = "res://scenes/levels/rope_shoals/shoals_03_rope_ladder.tscn"
 arrival_offset = Vector2(-40, 14)
 
-[node name="@CollisionShape2D@14" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=1949772380]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=1949772380]
 shape = SubResource("RectangleShape2D_lfwi4")
 
 [node name="Props" type="Node2D" parent="." unique_id=1108090759]
@@ -167,8 +168,5 @@ z_index = 1
 [node name="Enemies" type="Node2D" parent="." unique_id=291145586]
 z_index = 2
 
-[node name="Hush" type="CharacterBody2D" parent="Enemies" unique_id=570042849 instance=ExtResource("5_ka3ov")]
+[node name="Hush" parent="Enemies" unique_id=570042849 instance=ExtResource("5_ka3ov")]
 position = Vector2(680, 218)
-collision_layer = 4
-floor_snap_length = 4.0
-script = ExtResource("6_8g5cn")
