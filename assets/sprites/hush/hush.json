@@ -1,9 +1,9 @@
 {
  "frame_size": [
-  96,
-  64
+  128,
+  88
  ],
- "columns": 4,
+ "columns": 6,
  "world_scale": 4,
  "animations": {
   "crawl": {
@@ -11,9 +11,11 @@
     0,
     1,
     2,
-    3
+    3,
+    4,
+    5
    ],
-   "fps": 6,
+   "fps": 8,
    "loop": true
   }
  }

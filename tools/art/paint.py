@@ -182,6 +182,14 @@ class Paint:
         under.fill(np.ones_like(grown), self.img)  # current drawing on top
         self.img = under.img
 
+    def ink(self, mask: np.ndarray, color: tuple, width: float = 1.0, opacity: float = 1.0) -> None:
+        """Line art: paints a contour of `width` just inside the edge of `mask` (on top), so each
+        part of a character (hair, sleeve, boot) gets its own clean dark line."""
+        im = Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8))
+        size = max(3, int(round(width * self.ss)) * 2 + 1)
+        eroded = np.asarray(im.filter(ImageFilter.MinFilter(size)), dtype=np.float32) / 255.0
+        self.fill(np.clip(mask - eroded, 0, 1), color, opacity)
+
     def glow(self, mask: np.ndarray, color: tuple, radius: float, opacity: float = 1.0) -> None:
         self.fill(self.blur_mask(mask, radius), color, opacity)
 

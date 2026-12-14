@@ -9,35 +9,88 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+
 from paint import Paint, bezier, ellipse_points, mix, rgb, rotate, smooth_closed, write_sheet
 
-OUTLINE = rgb("2a1d24")
+OUTLINE = rgb("24171f")
+INK = rgb("3a2430")
 
-# Pell: amber kite-cloak, teal ribbon, warm skin, dark navy trousers
-SKIN, SKIN_SH, BLUSH = rgb("ffe0c4"), rgb("f0b897"), rgb("ff9f8a", 0.45)
-HAIR, HAIR_SH = rgb("5b3a2e"), rgb("3d261f")
-CLOAK_HI, CLOAK, CLOAK_SH, CLOAK_IN = rgb("ffc46b"), rgb("f0952f"), rgb("c4661f"), rgb("8c3f1c")
-TUNIC, TUNIC_SH = rgb("f6efdc"), rgb("cfc4a8")
-RIBBON, RIBBON_SH = rgb("4fd1c0"), rgb("2a9393")
-PANTS, PANTS_SH = rgb("3a3f66"), rgb("272a48")
-BOOT, BOOT_HI = rgb("6b4632"), rgb("8e6246")
-EYE, EYE_HI = rgb("2a2340"), rgb("ffffff")
-SPAR, SPAR_SH, SPAR_HI = rgb("eadbb4"), rgb("b39a6a"), rgb("fff8e6")
+# Pell: copper hair, amber scarf (the kite-tail, Pell's signature), teal coat with gold trim,
+# cream shirt, navy trousers, brown leather, a steel blade with a gold guard.
+SKIN, SKIN_SH, SKIN_HI, BLUSH = rgb("ffe3cc"), rgb("f2b896"), rgb("fff4ea"), rgb("ff8f7e", 0.5)
+HAIR, HAIR_SH, HAIR_HI, HAIR_DK = rgb("c4592c"), rgb("8a3220"), rgb("f39a5a"), rgb("6a2418")
+SCARF, SCARF_SH, SCARF_HI = rgb("ffb238"), rgb("d97a1c"), rgb("ffe08a")
+COAT, COAT_SH, COAT_HI, COAT_DK = rgb("2f8f95"), rgb("1f5f6b"), rgb("5cc4bd"), rgb("17434f")
+TRIM, TRIM_SH = rgb("f4cf62"), rgb("b98a2c")
+SHIRT, SHIRT_SH = rgb("fbf3e1"), rgb("d8c9a8")
+PANTS, PANTS_SH = rgb("39406e"), rgb("252a4c")
+LEATHER, LEATHER_SH, LEATHER_HI = rgb("7a4a30"), rgb("54301f"), rgb("a8704a")
+EYE_DK, IRIS_TOP, IRIS_BOT, EYE_HI = rgb("2a1c34"), rgb("1f5a7a"), rgb("57d0d6"), rgb("ffffff")
+STEEL, STEEL_SH, STEEL_HI = rgb("dfe8f2"), rgb("8ea2bb"), rgb("ffffff")
 
-FW, FH = 96, 128
+FW, FH = 128, 160
 
 
-def limb(p: Paint, root: tuple, angle: float, bend: float, upper: float, lower: float, w0: float, w1: float,
-         color: tuple, shade: tuple) -> tuple:
-    """A two-segment limb from `root`. angle 0 points down, positive swings forward (+x)."""
+def part(p: Paint, mask, base, shade=None, hi=None, ink: float = 1.1, sd: tuple = (2.2, 2.2),
+         hd: tuple = (-1.4, -1.4)) -> None:
+    """Fills one piece of a character: base colour, a cel-shaded band on the lower right,
+    a light band on the upper left, then its own line art."""
+    p.fill(mask, base)
+    if shade is not None:
+        p.shade_edge(mask, sd[0], sd[1], shade)
+    if hi is not None:
+        p.shade_edge(mask, hd[0], hd[1], hi, 0.85)
+    if ink:
+        p.ink(mask, INK, ink)
+
+
+def limb_points(root: tuple, angle: float, bend: float, upper: float, lower: float) -> tuple:
+    """Joint and end of a two-segment limb. angle 0 points down, positive swings forward (+x)."""
     a = math.radians(angle)
-    knee = (root[0] + math.sin(a) * upper, root[1] + math.cos(a) * upper)
+    joint = (root[0] + math.sin(a) * upper, root[1] + math.cos(a) * upper)
     b = math.radians(angle + bend)
-    end = (knee[0] + math.sin(b) * lower, knee[1] + math.cos(b) * lower)
-    m = p.tapered([root, knee, end], w0, w1)
-    p.fill(m, color)
-    p.shade_edge(m, 1.6, 0, shade)
-    return end
+    end = (joint[0] + math.sin(b) * lower, joint[1] + math.cos(b) * lower)
+    return joint, end
+
+
+def along(a: tuple, b: tuple, t: float) -> tuple:
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def arm(p: Paint, root: tuple, angle: float, bend: float, back: bool) -> tuple:
+    """Teal sleeve, cream cuff, leather bracer, hand. Returns the hand position."""
+    joint, hand = limb_points(root, angle, bend, 11, 11)
+    dim = 0.28 if back else 0.0
+    sleeve = p.tapered([root, joint], 10, 8.5)
+    part(p, sleeve, mix(COAT, COAT_DK, dim), mix(COAT_SH, COAT_DK, dim), None if back else COAT_HI)
+    fore = p.tapered([joint, hand], 8, 7)
+    part(p, fore, mix(SHIRT, SHIRT_SH, dim + 0.1), SHIRT_SH)
+    bracer = p.tapered([along(joint, hand, 0.35), along(joint, hand, 0.85)], 8.4, 7.6)
+    part(p, bracer, mix(LEATHER, LEATHER_SH, dim), LEATHER_SH, None if back else LEATHER_HI)
+    p.fill(p.tapered([along(joint, hand, 0.5), along(joint, hand, 0.56)], 8.6, 8.4), TRIM if not back else TRIM_SH)
+    h = p.ellipse(hand[0], hand[1], 4.4, 4.4)
+    part(p, h, mix(SKIN, SKIN_SH, dim + 0.15), SKIN_SH, ink=1.0)
+    return hand
+
+
+def leg(p: Paint, root: tuple, angle: float, bend: float, tilt: float, back: bool) -> None:
+    """Navy trousers into a brown boot with a folded cuff."""
+    knee, foot = limb_points(root, angle, bend, 15, 14)
+    dim = 0.3 if back else 0.0
+    thigh = p.tapered([root, knee], 11.5, 10)
+    shin = p.tapered([knee, along(knee, foot, 0.6)], 10, 9)
+    trousers = np.maximum(thigh, shin)
+    part(p, trousers, mix(PANTS, rgb("101226"), dim), mix(PANTS_SH, rgb("101226"), dim))
+    bdir = math.atan2(foot[0] - knee[0], foot[1] - knee[1])
+    toe = (foot[0] + math.cos(bdir) * 5.5 + 1.5, foot[1] - math.sin(bdir) * 5.5 + 1.0)
+    boot = np.maximum(p.tapered([along(knee, foot, 0.5), foot], 10, 10.5),
+                      p.ellipse((foot[0] + toe[0]) / 2 + 1, (foot[1] + toe[1]) / 2 + 1.5, 8.2, 5.2, tilt))
+    part(p, boot, mix(LEATHER, rgb("1d120c"), dim), LEATHER_SH, None if back else LEATHER_HI)
+    cuff = p.tapered([along(knee, foot, 0.42), along(knee, foot, 0.62)], 12.4, 12.2)
+    part(p, cuff, mix(LEATHER_HI, LEATHER_SH, dim + 0.15), LEATHER_SH, ink=1.0)
+    sole = p.ellipse((foot[0] + toe[0]) / 2 + 1, (foot[1] + toe[1]) / 2 + 5.2, 8.4, 1.6, tilt)
+    p.fill(sole * (boot > 0.5), rgb("2c1a12"))
 
 
 def pell(pose: dict) -> Paint:
@@ -45,105 +98,174 @@ def pell(pose: dict) -> Paint:
     bob = pose.get("bob", 0.0)
     lean = pose.get("lean", 0.0)
     flare = pose.get("flare", 0.0)
-    hip = (46.0, 92.0 + bob)
-    shoulder_y = 74.0 + bob
-    head_c = (50.0 + lean * 0.3, 50.0 + bob + pose.get("head_dy", 0.0))
+    sway = pose.get("hood_tip", 0.0) - flare * 10  # hair and scarf sway, degrees
+    hip = (60.0 + lean * 0.4, 119.0 + bob)
+    sy = 97.0 + bob  # shoulder line
+    hx, hy = 64.0 + lean * 0.8, 62.0 + bob + pose.get("head_dy", 0.0)
 
-    # cloak back panel (behind everything), flaring with speed
-    tail = [(36, shoulder_y - 4), (28 - flare * 14, shoulder_y + 10 + flare * 2),
-            (22 - flare * 20, shoulder_y + 30 - flare * 8), (34 - flare * 6, shoulder_y + 34 - flare * 4),
-            (44, shoulder_y + 26), (52, shoulder_y + 6)]
-    cm = p.poly(smooth_closed(tail, 8))
-    p.fill(cm, CLOAK_SH)
-    p.shade_edge(cm, -2.0, -1.5, CLOAK_IN, 0.9)
+    # --- scarf tails (behind everything): Pell's long amber kite-tail scarf, streaming back
+    w = pose.get("wave", 0.0)
+    for k, (length, width, dy) in enumerate(((1.0, 10.0, 0.0), (0.75, 8.0, 4.0))):
+        x0, y0 = hx - 12, sy - 6 + dy
+        reach, drop = (28 + 20 * flare) * length, (26 - 22 * flare) * length
+        end = (x0 - reach, y0 + drop + w * 4 + k * 3)
+        pts = bezier((x0, y0), (x0 - reach * 0.35, y0 + drop * 0.1 - w * 2),
+                     (x0 - reach * 0.6, y0 + drop * 0.9 + w * 3), end, 18)
+        tail = p.tapered(pts, width, width * 0.35)
+        part(p, tail, SCARF if k == 0 else mix(SCARF, SCARF_SH, 0.5), SCARF_SH, SCARF_HI if k == 0 else None, sd=(1.2, 2.0))
+        stripe = p.tapered(pts[-6:-4], width, width)
+        p.fill(stripe * tail, COAT)  # a teal band near the tip
+        p.ink(stripe * tail, INK, 0.6)
 
-    # back arm and back leg (darker, behind the body)
-    back_hand = limb(p, (44, shoulder_y + 2), pose.get("back_arm", -20), pose.get("back_elbow", -20), 9, 9,
-                     6.5, 5.5, mix(TUNIC_SH, CLOAK_SH, 0.3), CLOAK_IN)
-    p.fill(p.ellipse(*back_hand, 3.4, 3.4), SKIN_SH)
-    foot = limb(p, (hip[0] - 2, hip[1]), pose.get("back_leg", -10), pose.get("back_knee", 10), 13, 13,
-                8, 6.5, PANTS_SH, rgb("1c1e36"))
-    boot = p.poly(ellipse_points(foot[0] + 2.5, foot[1] + 0.5, 6.2, 3.8, pose.get("back_foot_tilt", 0)))
-    p.fill(boot, mix(BOOT, rgb("000000"), 0.25))
+    # --- coat tails behind the legs
+    ct = smooth_closed([(hip[0] - 10, hip[1] - 6), (hip[0] + 4, hip[1] - 2), (hip[0] + 2, hip[1] + 13),
+                        (hip[0] - 12 - flare * 10, hip[1] + 16 - flare * 8), (hip[0] - 15 - flare * 4, hip[1] + 4)], 8)
+    ctm = p.poly(ct)
+    part(p, ctm, COAT_SH, COAT_DK)
+    p.fill(p.tapered(bezier((hip[0] + 2, hip[1] + 12), (hip[0] - 4, hip[1] + 14), (hip[0] - 8 - flare * 6, hip[1] + 15 - flare * 4),
+                            (hip[0] - 12 - flare * 10, hip[1] + 15 - flare * 8), 10), 2.2, 2.0) * ctm, TRIM_SH)
 
-    # body: tunic with a ribbon belt
-    torso = smooth_closed([(38, shoulder_y - 2), (56, shoulder_y - 3), (59, hip[1] + 2), (48, hip[1] + 6),
-                           (35, hip[1] + 2)], 8)
-    tm = p.poly(torso)
-    p.fill(tm, TUNIC)
-    p.shade_edge(tm, 2.5, 0, TUNIC_SH)
-    belt = p.poly([(35, hip[1] - 3), (59, hip[1] - 4), (59.5, hip[1]), (35, hip[1] + 1)])
-    p.fill(belt, RIBBON)
-    p.fill(p.poly([(35, hip[1] - 1), (59.5, hip[1] - 2), (59.5, hip[1]), (35, hip[1] + 1)]), RIBBON_SH)
+    # --- back arm and leg
+    arm(p, (hip[0] - 5, sy + 1), pose.get("back_arm", -20), pose.get("back_elbow", -20), back=True)
+    leg(p, (hip[0] - 4, hip[1]), pose.get("back_leg", -10), pose.get("back_knee", 10), pose.get("back_foot_tilt", 0), True)
+    leg(p, (hip[0] + 4, hip[1]), pose.get("front_leg", 10), pose.get("front_knee", 10), pose.get("front_foot_tilt", 0), False)
 
-    # front leg
-    foot = limb(p, (hip[0] + 4, hip[1]), pose.get("front_leg", 10), pose.get("front_knee", 10), 13, 13,
-                8.5, 7, PANTS, PANTS_SH)
-    boot = p.poly(ellipse_points(foot[0] + 2.5, foot[1] + 0.5, 6.6, 4.0, pose.get("front_foot_tilt", 0)))
-    p.fill(boot, BOOT)
-    p.shade_edge(boot, 0, -1.6, BOOT_HI)
+    # --- torso: teal coat open over a cream shirt, belt with buckle and pouch
+    cx = hip[0] + 2
+    coat = p.poly(smooth_closed([(cx - 11, sy - 4), (cx + 10, sy - 4), (cx + 14, sy + 10), (cx + 15, hip[1] + 7),
+                                 (cx + 2, hip[1] + 10), (cx - 13, hip[1] + 7), (cx - 13, sy + 9)], 8, 0.8))
+    part(p, coat, COAT, COAT_SH, COAT_HI, sd=(3, 1.5))
+    shirt = p.poly(smooth_closed([(cx + 2, sy - 4), (cx + 9, sy - 4), (cx + 10, hip[1] + 4), (cx + 5, hip[1] + 6),
+                                  (cx + 1, sy + 6)], 6, 0.6))
+    part(p, shirt, SHIRT, SHIRT_SH, ink=1.0, sd=(1.5, 0))
+    for side in (shirt,):  # gold trim along the coat's opening
+        p.ink(np.clip(np.maximum(side, 0) * coat, 0, 1), TRIM, 1.6)
+    p.ink(coat, INK, 1.1)
+    belt = p.poly([(cx - 13, hip[1] - 2), (cx + 15, hip[1] - 3), (cx + 15.5, hip[1] + 3), (cx - 13, hip[1] + 4)]) * coat
+    part(p, belt, LEATHER, LEATHER_SH, LEATHER_HI, ink=0.9, sd=(0, 1.4), hd=(0, -1))
+    buckle = p.poly(smooth_closed([(cx + 5, hip[1] - 4), (cx + 11, hip[1] - 4.5), (cx + 11, hip[1] + 4), (cx + 5, hip[1] + 4.5)], 4, 0.3))
+    part(p, buckle, TRIM, TRIM_SH, rgb("fff3c0"), ink=0.9, sd=(1, 1), hd=(-0.8, -0.8))
+    pouch = p.poly(smooth_closed([(cx - 14, hip[1] + 1), (cx - 5, hip[1] + 1), (cx - 5, hip[1] + 10), (cx - 13, hip[1] + 10)], 5, 0.5))
+    part(p, pouch, LEATHER, LEATHER_SH, LEATHER_HI, sd=(1.6, 1.6))
+    p.fill(p.ellipse(cx - 9.5, hip[1] + 3.5, 1.6, 1.6), TRIM)
 
-    # head: kite-tip of the hood, hood, face, fringe
-    hx, hy = head_c
-    tip_angle = pose.get("hood_tip", 0.0) + flare * -18
-    hood_tip = rotate([(hx - 18, hy - 20), (hx - 36, hy - 30), (hx - 26, hy - 8)], tip_angle, (hx - 16, hy - 12))
-    ht = p.poly(smooth_closed(hood_tip, 6, 0.3))
-    p.fill(ht, CLOAK)
-    p.shade_edge(ht, 0, 2, CLOAK_SH)
-    hood = p.ellipse(hx - 1, hy - 1, 26, 24)
-    p.fill(hood, CLOAK)
-    p.shade_edge(hood, 3, 3, CLOAK_SH)
-    p.shade_edge(hood, -2, -2.5, CLOAK_HI, 0.9)
-    face = p.poly(smooth_closed([(hx - 6, hy - 12), (hx + 18, hy - 12), (hx + 21, hy + 6), (hx + 10, hy + 17),
-                                 (hx - 4, hy + 15), (hx - 9, hy + 2)], 8))
-    p.fill(face, CLOAK_IN)
-    face_skin = p.poly(smooth_closed([(hx - 3, hy - 9), (hx + 17, hy - 9), (hx + 19, hy + 6), (hx + 9, hy + 15),
-                                      (hx - 2, hy + 13), (hx - 6, hy + 2)], 8))
-    p.fill(face_skin, SKIN)
-    p.shade_edge(face_skin, -2.2, 0, SKIN_SH)
-    fringe = p.poly(smooth_closed([(hx - 6, hy - 13), (hx + 20, hy - 13), (hx + 18, hy - 5), (hx + 12, hy - 8),
-                                   (hx + 7, hy - 3), (hx + 2, hy - 8), (hx - 4, hy - 2)], 6, 0.35))
-    p.fill(fringe, HAIR)
-    p.shade_edge(fringe, 0, 1.5, HAIR_SH)
+    # --- scarf wrapped round the neck, with a knot at the front
+    neck = p.poly(smooth_closed([(hx - 15, sy - 9), (hx + 9, sy - 11), (hx + 12, sy - 3), (hx - 2, sy + 1), (hx - 15, sy - 1)], 8))
+    part(p, neck, SCARF, SCARF_SH, SCARF_HI, sd=(0, 2.4))
+    p.fill(p.tapered(bezier((hx - 12, sy - 5), (hx - 4, sy - 7), (hx + 3, sy - 7), (hx + 9, sy - 6), 8), 1.2, 1.2) * neck, SCARF_SH)
+    knot = p.ellipse(hx + 8, sy - 3, 4.6, 4.2)
+    part(p, knot, SCARF, SCARF_SH, SCARF_HI, ink=1.0)
+    flap = p.tapered(bezier((hx + 8, sy - 1), (hx + 10, sy + 5), (hx + 8 - flare * 4, sy + 9), (hx + 6 - flare * 8, sy + 13 - flare * 3), 8), 6, 3.5)
+    part(p, flap, SCARF, SCARF_SH, None, ink=1.0, sd=(1.6, 0))
+
+    # --- head: back hair, face, ear, front hair, features
+    def lock(root, mid, tip, w0, rot=0.0):
+        pts = rotate(bezier(root, along(root, mid, 0.7), mid, tip, 12), rot, root)
+        return p.tapered(pts, w0, 0.8)
+
+    back_locks = [
+        lock((hx - 10, hy - 22), (hx - 28, hy - 30), (hx - 40, hy - 24), 18, sway),
+        lock((hx - 16, hy - 8), (hx - 34, hy - 10), (hx - 43, hy - 1), 18, sway * 0.8),
+        lock((hx - 16, hy + 6), (hx - 30, hy + 10), (hx - 36, hy + 20), 15, sway * 0.6),
+        lock((hx - 8, hy + 12), (hx - 20, hy + 20), (hx - 26, hy + 30), 10, sway * 0.4),
+    ]
+    cap = p.poly(smooth_closed([
+        (hx - 22, hy + 18), (hx - 30, hy + 2), (hx - 28, hy - 16), (hx - 16, hy - 30), (hx + 2, hy - 34),
+        (hx + 20, hy - 28), (hx + 30, hy - 12), (hx + 31, hy + 6),             # brow line starts on the right
+        (hx + 25, hy - 4), (hx + 21, hy + 4), (hx + 16, hy - 7), (hx + 10, hy + 2), (hx + 5, hy - 8),
+        (hx - 1, hy + 2), (hx - 4, hy - 6), (hx - 10, hy + 6), (hx - 13, hy - 2), (hx - 16, hy + 16)], 6, 0.45))
+    cowlick = lock((hx - 2, hy - 30), (hx - 6, hy - 42), (hx - 16, hy - 46), 9, sway * 0.5)
+    hair = np.maximum.reduce([cap, cowlick] + back_locks)
+
+    face = p.poly(smooth_closed([(hx - 18, hy - 10), (hx - 6, hy - 22), (hx + 14, hy - 20), (hx + 27, hy - 4), (hx + 26, hy + 12),
+                                 (hx + 16, hy + 24), (hx + 6, hy + 27), (hx - 6, hy + 23), (hx - 16, hy + 12)], 10))
+    under_hair = p.poly(smooth_closed([(hx - 26, hy - 4), (hx - 8, hy - 20), (hx - 10, hy + 20), (hx - 24, hy + 16)], 6))
+    part(p, under_hair, HAIR_DK, None, None, ink=0)
+    part(p, face, SKIN, SKIN_SH, SKIN_HI, sd=(-2.4, 2.2), hd=(2, -1.5))
+
+    part(p, hair, HAIR, HAIR_SH, HAIR_HI, ink=1.2, sd=(1.5, 3.0), hd=(-1.6, -2.2))
+    # strands and a glossy shine band across the crown
+    for (a, b, c, d) in (((hx - 6, hy - 26), (hx - 16, hy - 22), (hx - 26, hy - 18), (hx - 38, hy - 22)),
+                         ((hx - 12, hy - 6), (hx - 22, hy - 6), (hx - 30, hy - 6), (hx - 40, hy - 4)),
+                         ((hx + 14, hy - 18), (hx + 18, hy - 10), (hx + 20, hy - 4), (hx + 21, hy + 2)),
+                         ((hx + 4, hy - 20), (hx + 6, hy - 12), (hx + 6, hy - 6), (hx + 5, hy - 2))):
+        p.fill(p.tapered(bezier(a, b, c, d, 10), 1.6, 0.4) * hair, HAIR_SH, 0.9)
+    shine = p.tapered(bezier((hx - 14, hy - 22), (hx - 4, hy - 30), (hx + 10, hy - 30), (hx + 20, hy - 22), 14), 2.0, 4.0)
+    p.fill(shine * hair, HAIR_HI, 0.95)
+    for sx in (hx - 6, hx + 4, hx + 12):
+        p.fill(p.ellipse(sx, hy - 26 + abs(sx - hx - 3) * 0.12, 1.6, 2.6, -20) * hair, rgb("ffd2a0"), 0.9)
+    # kite-shaped hairpin
+    pin = p.poly(rotate([(hx - 16, hy - 18), (hx - 12, hy - 24), (hx - 8, hy - 18), (hx - 12, hy - 12)], 15, (hx - 12, hy - 18)))
+    part(p, pin, COAT_HI, COAT, rgb("c8fff6"), ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
+
+    ear = p.ellipse(hx - 10, hy + 6, 4.4, 6.2, 10)
+    part(p, ear, SKIN, SKIN_SH, ink=1.0, sd=(1.2, 1.2))
+    p.fill(p.ellipse(hx - 10, hy + 6.5, 1.6, 3.0, 10), SKIN_SH)
+
     eyes = pose.get("eyes", "open")
-    for ex in (hx + 3, hx + 13):
+    mood = pose.get("mouth", "calm")
+    for ex, scale in ((hx + 3, 0.84), (hx + 18, 1.0)):
+        ey = hy + 7
         if eyes == "closed":
-            p.fill(p.line_mask(bezier((ex - 3, hy + 1), (ex - 1, hy + 3), (ex + 1, hy + 3), (ex + 3, hy + 1), 8), 1.4),
-                   EYE)
+            p.fill(p.tapered(bezier((ex - 4.5 * scale, ey + 1), (ex - 2, ey + 3.8), (ex + 2, ey + 3.8), (ex + 4.5 * scale, ey + 1), 10),
+                             1.6, 1.0), EYE_DK)
         elif eyes == "hurt":
-            p.fill(p.line_mask([(ex - 3, hy - 2), (ex + 3, hy + 2)], 1.5), EYE)
-            p.fill(p.line_mask([(ex - 3, hy + 2), (ex + 3, hy - 2)], 1.5), EYE)
+            p.fill(p.tapered([(ex - 4 * scale, ey - 3), (ex + 3 * scale, ey), (ex - 4 * scale, ey + 3)], 1.8, 1.6), EYE_DK)
         else:
-            p.fill(p.ellipse(ex, hy + 1, 2.9, 4.4), EYE)
-            p.fill(p.ellipse(ex, hy + 3.5, 2.2, 1.6), rgb("3f6fa0"))
-            p.fill(p.ellipse(ex + 0.9, hy - 1.2, 1.2, 1.4), EYE_HI)
-    p.fill(p.ellipse(hx + 1, hy + 7, 3, 1.8), BLUSH)
-    p.fill(p.ellipse(hx + 16, hy + 7, 2.6, 1.6), BLUSH)
-    if pose.get("mouth", "calm") == "shout":
-        p.fill(p.ellipse(hx + 9, hy + 10, 2.2, 2.0), rgb("7a2a32"))
+            white = p.ellipse(ex, ey + 0.5, 4.6 * scale, 6.4)
+            p.fill(white, rgb("ffffff"))
+            iris = p.ellipse(ex + 0.6 * scale, ey + 1.2, 3.6 * scale, 5.4) * white
+            p.fill(iris, p.linear((0, ey - 4), (0, ey + 6), IRIS_TOP, IRIS_BOT))
+            p.fill(p.ellipse(ex + 0.6 * scale, ey + 0.2, 1.9 * scale, 3.0) * white, EYE_DK)
+            p.fill(p.ellipse(ex + 1.8 * scale, ey - 1.6, 1.4, 1.8), EYE_HI)
+            p.fill(p.ellipse(ex - 0.8 * scale, ey + 4.2, 0.8, 0.8), EYE_HI, 0.9)
+            p.ink(white, EYE_DK, 0.6)
+            lash = p.tapered(bezier((ex - 5.2 * scale, ey - 3.2), (ex - 2, ey - 7.4), (ex + 3, ey - 7.4), (ex + 5.6 * scale, ey - 3.6), 12),
+                             2.0, 3.0)
+            p.fill(lash, EYE_DK)
+        brow_tilt = {"shout": 2.2, "calm": 0.0}.get(mood, 0.0) * (1 if ex > hx + 10 else -1)
+        if eyes == "hurt":
+            brow_tilt = -2.5 * (1 if ex > hx + 10 else -1)
+        p.fill(p.tapered([(ex - 4 * scale, hy - 3 - brow_tilt * 0.5), (ex + 4 * scale, hy - 3 + brow_tilt * 0.5)], 1.8, 1.2),
+               HAIR_DK)
+    p.fill(p.ellipse(hx + 1, hy + 15, 3.4, 2.0), BLUSH)
+    p.fill(p.ellipse(hx + 21, hy + 15, 3.0, 1.8), BLUSH)
+    p.fill(p.line_mask([(hx + 24.5, hy + 11), (hx + 25.5, hy + 12.5)], 0.9), SKIN_SH)  # nose
+    if mood == "shout":
+        mouth = p.poly(smooth_closed([(hx + 9, hy + 17), (hx + 17, hy + 16.5), (hx + 15, hy + 22), (hx + 11, hy + 22)], 6, 0.6))
+        p.fill(mouth, rgb("6a1f2c"))
+        p.fill(p.ellipse(hx + 13, hy + 21, 2.6, 1.4) * mouth, rgb("ff8a8a"))
+        p.ink(mouth, EYE_DK, 0.6)
     else:
-        p.fill(p.line_mask(bezier((hx + 7, hy + 10), (hx + 8.5, hy + 11.2), (hx + 10, hy + 11.2), (hx + 11.5, hy + 10), 6),
-                           1.0), rgb("8a4a44"))
-    rim = p.tapered(bezier((hx - 8, hy - 15), (hx + 4, hy - 20), (hx + 22, hy - 16), (hx + 24, hy + 2), 14), 3.2, 2)
-    p.fill(rim, CLOAK_HI)
-    tie = p.poly(smooth_closed([(hx - 2, hy + 16), (hx + 12, hy + 15), (hx + 8, hy + 20), (hx + 1, hy + 21)], 5))
-    p.fill(tie, RIBBON)
-    p.fill(p.tapered(bezier((hx, hy + 19), (hx - 6, hy + 22 + flare * 2), (hx - 12 - flare * 6, hy + 21),
-                            (hx - 18 - flare * 10, hy + 24 - flare * 4), 10), 3.5, 1.5), RIBBON_SH)
+        p.fill(p.tapered(bezier((hx + 9, hy + 18), (hx + 11, hy + 20.2), (hx + 14, hy + 20.2), (hx + 16, hy + 17.6), 8), 1.1, 0.9),
+               rgb("7a3a3a"))
 
-    # front arm with the spar (a wooden kite-spar blade)
-    hand = limb(p, (54, shoulder_y + 2), pose.get("front_arm", 20), pose.get("front_elbow", 20), 9, 9, 7, 6,
-                TUNIC, TUNIC_SH)
+    # --- front arm holding the blade
+    hand = arm(p, (hip[0] + 7, sy + 1), pose.get("front_arm", 20), pose.get("front_elbow", 20), back=False)
     wa = math.radians(pose.get("weapon", 140))
-    base = (hand[0] - math.sin(wa) * 5, hand[1] - math.cos(wa) * 5)
-    tipp = (hand[0] + math.sin(wa) * 30, hand[1] + math.cos(wa) * 30)
-    blade = p.tapered([base, ((base[0] + tipp[0]) / 2, (base[1] + tipp[1]) / 2), tipp], 4.6, 1.2)
-    p.fill(blade, SPAR)
-    p.shade_edge(blade, 1.0, 1.0, SPAR_SH)
-    p.shade_edge(blade, -0.8, -0.8, SPAR_HI)
-    p.fill(p.tapered([base, (hand[0] + math.sin(wa) * 4, hand[1] + math.cos(wa) * 4)], 5, 5), RIBBON_SH)
-    p.fill(p.ellipse(hand[0], hand[1], 3.6, 3.6), SKIN)
-    p.outline(OUTLINE, 1.3)
+    dx, dy = math.sin(wa), math.cos(wa)
+    nx, ny = -dy, dx
+    guard_c = (hand[0] + dx * 5, hand[1] + dy * 5)
+    tip = (hand[0] + dx * 44, hand[1] + dy * 44)
+    blade = p.poly([(guard_c[0] + nx * 3.4, guard_c[1] + ny * 3.4), (guard_c[0] + dx * 30 + nx * 3.6, guard_c[1] + dy * 30 + ny * 3.6),
+                    tip, (guard_c[0] + dx * 30 - nx * 3.6, guard_c[1] + dy * 30 - ny * 3.6),
+                    (guard_c[0] - nx * 3.4, guard_c[1] - ny * 3.4)])
+    p.fill(blade, p.linear((guard_c[0] - nx * 3, guard_c[1] - ny * 3), (guard_c[0] + nx * 3, guard_c[1] + ny * 3), STEEL_SH, STEEL))
+    p.fill(p.tapered([along(guard_c, tip, 0.05), along(guard_c, tip, 0.75)], 1.4, 1.0) * blade, rgb("7fd8e0"))  # fuller
+    p.fill(p.tapered([(guard_c[0] + nx * 2.6 + dx * 4, guard_c[1] + ny * 2.6 + dy * 4), along(guard_c, tip, 0.9)], 1.0, 0.5) * blade,
+           STEEL_HI)
+    p.ink(blade, INK, 1.0)
+    grip = p.tapered([(hand[0] - dx * 7, hand[1] - dy * 7), guard_c], 4.2, 4.2)
+    part(p, grip, COAT_SH, COAT_DK, ink=0.9)
+    pommel = p.ellipse(hand[0] - dx * 8.5, hand[1] - dy * 8.5, 3.0, 3.0)
+    part(p, pommel, TRIM, TRIM_SH, rgb("fff3c0"), ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
+    guard = p.tapered([(guard_c[0] + nx * 7.5, guard_c[1] + ny * 7.5), guard_c, (guard_c[0] - nx * 7.5, guard_c[1] - ny * 7.5)], 3.6, 3.6)
+    part(p, guard, TRIM, TRIM_SH, rgb("fff3c0"), ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
+    p.fill(p.ellipse(guard_c[0], guard_c[1], 2.2, 2.2), COAT_HI)
+    fist = p.ellipse(hand[0], hand[1], 4.6, 4.6)
+    part(p, fist, SKIN, SKIN_SH, SKIN_HI, ink=1.0, sd=(1.4, 1.4), hd=(-1, -1))
+
+    p.outline(OUTLINE, 2.2)
     return p
 
 
@@ -158,7 +280,7 @@ def pell_poses() -> tuple:
     for i in range(4):
         breathe = math.sin(i / 4 * 2 * math.pi)
         idle.append(dict(bob=breathe * 1.0, front_leg=6, back_leg=-8, front_knee=-4, back_knee=6,
-                         front_arm=10 + breathe * 3, front_elbow=-60, weapon=150, back_arm=-12 - breathe * 3,
+                         front_arm=14 + breathe * 2, front_elbow=-24, weapon=62, wave=breathe, back_arm=-12 - breathe * 3,
                          eyes="closed" if i == 3 else "open"))
     add("idle", idle, 5, True)
     run = []
@@ -167,7 +289,7 @@ def pell_poses() -> tuple:
         s = math.sin(t)
         run.append(dict(bob=-abs(math.cos(t)) * 3 + 1, lean=4, flare=0.6 + 0.2 * abs(s),
                         front_leg=s * 42, front_knee=max(0, -s) * 60 - 10, back_leg=-s * 42, back_knee=max(0, s) * 60 - 10,
-                        front_arm=-s * 30 + 5, front_elbow=-50, weapon=125, back_arm=s * 35 - 5, back_elbow=-30))
+                        front_arm=-s * 30 + 5, front_elbow=-50, weapon=-125, wave=s, back_arm=s * 35 - 5, back_elbow=-30))
     add("run", run, 12, True)
     add("jump", [dict(bob=-2, flare=0.3, front_leg=30, front_knee=-50, back_leg=-15, back_knee=40,
                       front_arm=-60, front_elbow=-30, weapon=110, back_arm=-60, back_elbow=-20, mouth="shout",
@@ -195,35 +317,89 @@ def pell_poses() -> tuple:
 
 # ---------------------------------------------------------------- the Hush
 
-HUSH_HI, HUSH_SH, HUSH_DK = rgb("c3b7dc"), rgb("665a88"), rgb("413962")
-HUSH_EYE = rgb("eaf6ff")
+HUSH, HUSH_HI, HUSH_SH, HUSH_DK = rgb("c9bfe0"), rgb("f1ecff"), rgb("8577ad"), rgb("4b4070")
+HUSH_EYE, HUSH_GLOW, HUSH_HOLE = rgb("f4fdff"), rgb("8fe6ff"), rgb("1d1630")
+ROPE, ROPE_SH = rgb("dcb877"), rgb("94703d")
+PATCH, PATCH_SH = rgb("9fcbc6"), rgb("5f8f8f")
+HUSH_INK = rgb("2e2240")
 
 
-def hush(phase: int) -> Paint:
-    """A hush: a lost, dust-grey shroud that creeps along the ground, two pale lights for eyes."""
-    p = Paint(96, 64)
-    t = phase / 4 * 2 * math.pi
-    squash = math.sin(t) * 2.5
-    ground = 62
-    body = [(14, ground - 2), (12, ground - 16 - squash * 0.3), (22, ground - 34 - squash), (44, ground - 44 - squash),
-            (66, ground - 40 - squash * 0.6), (80, ground - 24), (86, ground - 6), (74, ground - 1)]
-    m = p.poly(smooth_closed(body, 10))
-    p.fill(m, p.linear((0, ground - 46), (0, ground), HUSH_HI, HUSH_SH))
-    p.shade_edge(m, -4, -3, HUSH_DK, 0.75, soft=1.5)
-    for k in range(6):  # ragged hem: cloth tongues that shuffle forward
-        x = 18 + k * 11 + math.sin(t + k) * 2
-        tongue = p.poly(smooth_closed([(x - 5, ground - 6), (x + 5, ground - 6), (x + 1 + math.sin(t + k * 1.7) * 2, ground)],
-                                      4, 0.3))
-        p.fill(tongue, HUSH_SH)
-    for x in (34, 50):  # fold lines
-        p.fill(p.tapered(bezier((x, ground - 38 - squash), (x - 4, ground - 26), (x + 2, ground - 16), (x - 2, ground - 6), 10),
-                         2.2, 0.8), HUSH_DK, 0.6)
-    p.fill(p.ellipse(64, ground - 26 - squash * 0.5, 11, 8), rgb("231c36"))  # the hollow, facing right
-    for ex in (60, 69):
-        eye = p.ellipse(ex, ground - 26 - squash * 0.5, 2.2, 3.2)
-        p.glow(eye, rgb("9fd8ff", 0.9), 2.5)
-        p.fill(eye, HUSH_EYE)
-    p.outline(rgb("241a33"), 1.3)
+def hush(phase: int, frames: int = 6) -> Paint:
+    """A hush: a lost shroud from the old kite-festivals, tied with frayed rope, that creeps
+    along the ground and peers out with two pale lights."""
+    p = Paint(128, 88)
+    t = phase / frames * 2 * math.pi
+    sq = math.sin(t)  # inchworm squash: +1 tall and narrow, -1 low and long
+    ground = 78.0
+    top = ground - 50 - sq * 4
+    back = 16 - sq * 3
+    front = 108 + sq * 2
+
+    # floppy hood tip, behind the body
+    tip = p.tapered(bezier((54, top + 10), (44, top - 4), (30 - sq * 2, top - 8), (22 - sq * 3, top + 2 + math.cos(t) * 3), 16), 22, 4)
+    part(p, tip, HUSH_SH, HUSH_DK, None, ink=1.1)
+
+    # ragged hem: cloth tongues that shuffle along
+    for k in range(8):
+        x = back + 6 + k * (front - back - 10) / 7 + math.sin(t + k) * 2
+        tongue = p.poly(smooth_closed([(x - 6, ground - 8), (x + 6, ground - 8), (x + 1 + math.sin(t + k * 1.7) * 3, ground + 2)], 4, 0.3))
+        part(p, tongue, HUSH_SH if k % 2 else mix(HUSH_SH, HUSH_DK, 0.3), HUSH_DK, ink=1.0, sd=(1.5, 0))
+    body = p.poly(smooth_closed([(back + 2, ground - 2), (back - 2, ground - 18), (back + 10, ground - 36 - sq * 2),
+                                 (52, top), (78, top + 4), (front - 6, ground - 34 + sq), (front + 2, ground - 12),
+                                 (front - 4, ground - 1), (62, ground + 1)], 10))
+    p.fill(body, p.linear((0, top), (0, ground), HUSH, HUSH_SH))
+    p.shade_edge(body, 4, 4, HUSH_SH, 0.9, soft=1.0)
+    p.shade_edge(body, -2.4, -2.4, HUSH_HI, 0.9)
+    # cloth folds
+    for x in (36, 50, 64):
+        p.fill(p.tapered(bezier((x + 4, top + 12 + abs(x - 52) * 0.4), (x - 2, ground - 34), (x + 3, ground - 20), (x - 1, ground - 6), 12),
+                         2.6, 0.8) * body, HUSH_DK, 0.55)
+    # stitched patch
+    patch = p.poly(rotate([(28, ground - 30), (42, ground - 31), (43, ground - 18), (29, ground - 17)], -8, (35, ground - 24)))
+    part(p, patch, PATCH, PATCH_SH, None, ink=0.9, sd=(1.4, 1.4))
+    for k in range(4):
+        px = 29 + k * 4.2
+        p.fill(p.line_mask([(px, ground - 33 + k * 0.3), (px + 1.6, ground - 29 + k * 0.3)], 0.9), HUSH_INK)
+    p.ink(body, HUSH_INK, 1.2)
+
+    # the hollow: a dark face opening with a soft inner glow
+    fx, fy = 84 + sq * 1.5, ground - 30 - sq * 2
+    hole = p.poly(smooth_closed([(fx - 14, fy - 4), (fx - 4, fy - 14), (fx + 12, fy - 12), (fx + 17, fy + 2), (fx + 8, fy + 13),
+                                 (fx - 8, fy + 12)], 8))
+    rim = p.poly(smooth_closed([(fx - 17, fy - 5), (fx - 5, fy - 17), (fx + 14, fy - 15), (fx + 20, fy + 2), (fx + 10, fy + 16),
+                                (fx - 10, fy + 15)], 8))
+    part(p, rim, HUSH_HI, HUSH, None, ink=1.0, sd=(-2, -2))
+    p.fill(hole, p.radial(fx + 2, fy, 16, rgb("3a2d5e"), HUSH_HOLE))
+    p.ink(hole, HUSH_INK, 1.0)
+    blink = phase == frames - 1
+    for ex in (fx - 5, fx + 7):
+        if blink:
+            p.fill(p.tapered([(ex - 3.5, fy + 1), (ex + 3.5, fy + 1)], 1.6, 1.6), HUSH_EYE)
+            continue
+        eye = p.ellipse(ex, fy, 3.4, 5.2)
+        p.glow(eye, rgb("8fe6ff", 0.9), 3.5)
+        p.fill(eye, p.linear((0, fy - 5), (0, fy + 5), HUSH_EYE, HUSH_GLOW))
+        p.fill(p.ellipse(ex + 0.6, fy - 1.6, 1.2, 1.6), rgb("ffffff"))
+    # frayed rope tied round the neck, knot and loose ends at the back
+    rope_pts = bezier((fx - 22, top + 12), (fx - 26, fy - 4), (fx - 24, fy + 10), (fx - 16, ground - 6), 16)
+    rope = p.tapered(rope_pts, 4.4, 4.0) * body
+    part(p, rope, ROPE, ROPE_SH, rgb("f6dfa8"), ink=0.8, sd=(1.2, 0), hd=(-1, 0))
+    for k in range(5):
+        a, b = rope_pts[2 + k * 3], rope_pts[3 + k * 3]
+        p.fill(p.line_mask([(a[0] - 1.8, a[1]), (b[0] + 1.8, b[1] + 1)], 0.8) * rope, ROPE_SH)
+    kx, ky = rope_pts[3]
+    for ang in (-35, 35):  # a little bow on the knot
+        loop = p.ellipse(kx - 1 + math.sin(math.radians(ang)) * 5, ky - 4, 3.2, 4.6, ang)
+        part(p, loop, ROPE, ROPE_SH, None, ink=0.8, sd=(1, 1))
+    knot = p.ellipse(kx - 1, ky, 4, 3.6)
+    part(p, knot, ROPE, ROPE_SH, rgb("f6dfa8"), ink=0.8, sd=(1, 1), hd=(-0.8, -0.8))
+    p.outline(rgb("201830"), 2.0)
+    # dust motes trailing behind
+    for k, (dx, dy, r) in enumerate(((-6, -10, 3.2), (-14, -20, 2.2), (-3, -26, 1.6))):
+        drift = (phase + k * 2) % frames / frames
+        m = p.ellipse(back + dx - drift * 8, ground + dy - drift * 6, r, r)
+        p.fill(m, rgb("e6ddff", 0.55 * (1 - drift)))
+
     return p
 
 
@@ -261,6 +437,6 @@ def ember(frame: int) -> Paint:
 if __name__ == "__main__":
     frames, anims = pell_poses()
     write_sheet("pell", frames, 8, anims)
-    write_sheet("hush", [hush(i).result() for i in range(4)], 4, {"crawl": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}})
+    write_sheet("hush", [hush(i).result() for i in range(6)], 6, {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}})
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

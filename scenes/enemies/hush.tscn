@@ -27,7 +27,7 @@ shape = SubResource("RectangleShape2D_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
-position = Vector2(0, -2)
+position = Vector2(0.5, -3.5)
 scale = Vector2(0.25, 0.25)
 sprite_frames = ExtResource("5_frames")
 animation = &"crawl"
