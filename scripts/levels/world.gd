@@ -1,0 +1,123 @@
+class_name World
+extends Node2D
+## Runs the game: loads rooms, moves the player between them, and handles death and respawn.
+
+## The room a new game starts in.
+@export_file("*.tscn") var start_room: String = "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"
+## Seconds the death screen shows before respawning.
+@export var respawn_delay: float = 1.8
+## Seconds after arriving in a room before its doorways react (avoids bouncing back).
+@export var exit_cooldown: float = 0.25
+## How far below a room's bottom edge the player can fall before being sent back (px).
+@export var fall_out_margin: float = 48.0
+## Load the saved game on start. Turn off to always start fresh while testing.
+@export var load_save_on_start: bool = true
+
+var current_room: Room = null
+var current_room_path: String = ""
+
+var _exit_cooldown_left: float = 0.0
+var _changing_room: bool = false
+
+@onready var player: Player = $Player
+@onready var _room_holder: Node2D = $Rooms
+@onready var _hud: Hud = $Hud
+@onready var _death_screen: DeathScreen = $DeathScreen
+
+
+func _ready() -> void:
+	if load_save_on_start:
+		GameState.load_game()
+	player.can_glide = GameState.has_ability(&"glide")
+	GameState.ability_unlocked.connect(_on_ability_unlocked)
+	player.died.connect(_on_player_died)
+	_hud.bind_player(player)
+	if GameState.checkpoint_room != "" and ResourceLoader.exists(GameState.checkpoint_room):
+		_load_room(GameState.checkpoint_room)
+		_place_player(GameState.checkpoint_position)
+	else:
+		_load_room(start_room)
+		_place_player(current_room.get_player_start())
+
+
+func _physics_process(delta: float) -> void:
+	_exit_cooldown_left = maxf(_exit_cooldown_left - delta, 0.0)
+	# Safety net: if the player ever falls out of the room, put them back on solid ground.
+	if current_room != null and not player.is_dead():
+		if player.global_position.y > current_room.get_bounds().end.y + fall_out_margin:
+			player.return_to_safe_ground()
+
+
+func _load_room(path: String) -> void:
+	if current_room != null:
+		_room_holder.remove_child(current_room)
+		current_room.queue_free()
+	current_room = (load(path) as PackedScene).instantiate()
+	current_room_path = path
+	_room_holder.add_child(current_room)
+	for exit: RoomExit in current_room.get_exits():
+		exit.player_entered.connect(_on_exit_entered)
+	_apply_camera_limits(current_room.get_bounds())
+	if GameState.has_lost_embers_in(path):
+		LostEmbers.spawn(current_room, GameState.lost_embers_position)
+	_exit_cooldown_left = exit_cooldown
+	_hud.show_room_title(current_room.room_title, current_room.area_name)
+
+
+func _apply_camera_limits(bounds: Rect2i) -> void:
+	var camera: Camera2D = player.camera
+	camera.limit_left = bounds.position.x
+	camera.limit_top = bounds.position.y
+	camera.limit_right = bounds.end.x
+	camera.limit_bottom = bounds.end.y
+
+
+func _place_player(at_position: Vector2) -> void:
+	player.global_position = at_position
+	player.set_safe_position(at_position)
+	player.camera.reset_smoothing()
+
+
+func _on_exit_entered(exit: RoomExit) -> void:
+	if _exit_cooldown_left > 0.0 or _changing_room or player.is_dead():
+		return
+	_changing_room = true
+	_go_through.call_deferred(exit.target_room, exit.target_exit)
+
+
+func _go_through(target_room: String, target_exit: StringName) -> void:
+	_load_room(target_room)
+	var arrival: RoomExit = current_room.find_exit(target_exit)
+	if arrival != null:
+		_place_player(arrival.get_arrival_position())
+	else:
+		push_warning("Exit '%s' not found in %s" % [target_exit, target_room])
+		_place_player(current_room.get_player_start())
+	player.velocity.y = 0.0
+	_changing_room = false
+
+
+func _on_player_died() -> void:
+	GameState.drop_embers_on_death(current_room_path, player.global_position)
+	_death_screen.play()
+	await get_tree().create_timer(respawn_delay).timeout
+	_respawn()
+
+
+func _respawn() -> void:
+	var room_path: String = GameState.checkpoint_room
+	var spawn_position: Vector2
+	if room_path == "" or not ResourceLoader.exists(room_path):
+		_load_room(start_room)
+		spawn_position = current_room.get_player_start()
+	else:
+		_load_room(room_path)
+		spawn_position = GameState.checkpoint_position
+	player.respawn(spawn_position)
+	player.set_safe_position(spawn_position)
+	_death_screen.clear()
+
+
+func _on_ability_unlocked(ability: StringName) -> void:
+	if ability == &"glide":
+		player.can_glide = true
