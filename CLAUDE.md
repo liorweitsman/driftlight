@@ -57,3 +57,10 @@ filtering, 2D transforms snapped to whole pixels. Renderer: Compatibility.
 - Launch the game: `godot --path .`
 - Smoke-launch headless (checks for script errors): `godot --headless --path . --quit-after 120`
 - Open the editor: `godot --path . --editor`
+- Web export (needs 4.8 export templates): `godot --headless --path . --export-release "Web" build/web/index.html`
+
+## Browser build
+`.github/workflows/web.yml` runs the tests, exports the "Web" preset (`export_presets.cfg`) and
+publishes it to GitHub Pages on every push to `main`. If tests fail, nothing is published. Keep
+the Web preset single-threaded (`variant/thread_support=false`): GitHub Pages can't send the
+headers a multi-threaded build needs.

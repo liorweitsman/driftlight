@@ -15,3 +15,7 @@ Format: date · decision · why.
 - **2026-12-14 · Starting movement values** (player.gd): run 120 px/s, jump speed 320 px/s,
   gravity 800 px/s², so a jump is about 64 px high. These are placeholders, to be tuned in
   Milestone 1.
+- **2026-12-14 · Browser build on GitHub Pages.** So progress can be played from any computer
+  without installing Godot. GitHub Actions builds it on every push to `main`, after the tests pass.
+- **2026-12-14 · Single-threaded web export.** Multi-threaded web builds need special server
+  headers that GitHub Pages can't send; single-threaded works everywhere and is plenty for this game.
