@@ -58,3 +58,29 @@ Realistically, the options are:
 
 A common path is (3) or (2) for an early public demo, then (1) for the final look.
 Claude won't download or add third-party art without Lior's explicit OK.
+
+## Open decision for Lior: commercial-quality music and art
+**What's being done now (free, by Claude):** music composed and rendered in code (a synthesizer
+written in Python) with a distinct theme for each area, sound effects made the same way, and
+pixel art drawn by Claude as code-generated sprites, tiles and backgrounds. This gives the game a
+real identity to build on and makes it feel much more finished. It will not, however, match a
+top commercial game.
+
+**What a truly commercial soundtrack needs beyond that:**
+- A composer, freelance or indie. Typical scope is 8 to 12 area and boss tracks of 2 to 4 minutes,
+  plus stingers, a title theme and ambience.
+- Recorded or high-end sampled instruments, then mixing and mastering.
+- Optionally, adaptive music: layers that fade in during combat, and boss phases.
+- Cost varies widely by composer and scope, from a few thousand dollars to much more. Lior needs
+  to set the budget and rights terms; a buy-out or license must cover the game and its soundtrack.
+
+**What commercial-quality art needs beyond that:**
+- A pixel artist (or a small team) for character animation (many frames per action), region
+  tilesets, backgrounds, effects and UI, and an illustrator for key art (title, boss cards, store
+  capsule images).
+- An art bible: palette, proportions and lighting rules, so everything looks like one game.
+- This usually takes months of paid work for a game of this scope.
+
+**Ways to get there:** (1) keep Claude's self-made assets for the demo and replace them gradually,
+(2) hire a composer and a pixel artist once the core game is fun, or (3) buy licensed asset packs
+for some parts. Claude will only add third-party assets with Lior's OK.

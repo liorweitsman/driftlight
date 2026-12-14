@@ -205,6 +205,17 @@ Full scope (single-player, PC, browser build for playtesting):
 | Death and saving | Small lighthouses are save and respawn points. When you die you drop the embers (money) you carry, and you can get them back once. |
 | Map | Fills in as you explore, and you can place your own markers. |
 
+### Audio and art requirement (Lior, 2026-12-14)
+- **A unique soundtrack for every area.** Each region (Windlight, Rope Shoals, Glass Wood, Under the
+  Clouds, the Silent Tower) and each boss gets its own original musical theme with its own
+  instruments and mood, so you can tell where you are with your eyes closed. Music crossfades
+  between areas. Silence is used on purpose: the Silence's domains get quieter, not louder.
+- **High-quality, original, striking art.** Hand-crafted 2D pixel art at 480×270: animated
+  characters, region-specific tilesets, layered parallax backgrounds, lighting and particle effects
+  (wind, embers, cloth), and illustrated key art (title screen, boss intros, area title cards).
+- Everything is original. Nothing is copied from existing games. Third-party or bought assets are
+  only used with Lior's explicit OK and a license that allows it.
+
 Out of scope remains: online play, procedurally generated worlds, complex crafting, voice acting.
 
 The roadmap that delivers this is in `docs/milestones.md`.
