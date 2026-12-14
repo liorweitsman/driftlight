@@ -1,0 +1,59 @@
+# Driftlight: instructions for Claude Code
+
+Driftlight is a single-player 2D action-platformer with light RPG systems, built in
+**Godot 4.8 (Standard, not .NET) with GDScript**. The full design is in `docs/design.md`
+(written in Hebrew). Progress is in `docs/milestones.md`, and decisions with their
+reasons are in `docs/decisions.md`. Read both at the start of a session.
+
+The owner is new to game development: briefly explain what you do and why, in plain words.
+
+## Workflow
+- One feature per session. Propose a plan and wait for approval before writing code.
+- **Small commits:** commit after each step that works, with a message that says what
+  changed and why. Use a separate branch for experiments that may be thrown away.
+- Before saying you're done: run the tests and launch the game headless (commands below),
+  and fix any errors or warnings.
+- At the end of a session, update `docs/milestones.md` and `docs/decisions.md`.
+- **Never download assets** (art, sound, fonts) from the internet without asking. Use
+  placeholder shapes (ColorRect, Polygon2D) until real art exists.
+
+## GDScript conventions
+- **Typed GDScript everywhere:** type every variable, parameter and return value
+  (`var speed: float = 120.0`, `func hit(amount: int) -> void:`). Use `:=` only when the type
+  is obvious from the right-hand side.
+- **Every value that affects game feel is an `@export`** (speeds, gravity, timings, damage,
+  knockback, camera smoothing…), grouped with `@export_group` and documented with a `##` comment
+  that gives its unit. No magic numbers in the logic.
+- **One script per scene**, attached to the scene's root node. The script lives under `scripts/`
+  in the folder that mirrors the scene (`scenes/player/player.tscn` → `scripts/player/player.gd`).
+  Reusable behaviour (health, hitbox, hurtbox, knockback) becomes a component scene with its own
+  script in `scripts/components/`.
+- Give scripts that other code refers to a `class_name`.
+- Naming: `snake_case` files, variables and functions; `PascalCase` classes and nodes;
+  `UPPER_SNAKE_CASE` constants.
+- Put game logic that can be tested in functions that take plain values (see
+  `Player.next_horizontal_velocity`) so GUT can test it without simulating input.
+- Use the input actions (`move_left`, `move_right`, `move_up`, `move_down`, `jump`, `attack`,
+  `dash`, `interact`, `pause`), never raw keys or buttons.
+
+## Project layout
+```
+scenes/    player/ enemies/ levels/ towns/ ui/   (.tscn)
+scripts/   mirrors scenes/, plus components/ and systems/ (save, xp, loot, quests)
+data/      .tres resources: items, enemies, classes, quests
+assets/    sprites/ tiles/ audio/ fonts/
+tests/     GUT tests: files named test_*.gd, extending GutTest
+addons/gut GUT 9.7.1 (do not edit)
+```
+
+## Display
+480×270 internal resolution, `viewport` stretch mode with `integer` scaling, nearest texture
+filtering, 2D transforms snapped to whole pixels. Renderer: Compatibility.
+
+## Commands (run from the project folder; `godot` is the Godot 4.8 binary on PATH)
+- First time, or after adding files outside the editor: `godot --headless --path . --import`
+- Run all tests: `godot --headless --path . -s res://addons/gut/gut_cmdln.gd`
+  (settings in `.gutconfig.json`; exits with code 0 when all tests pass)
+- Launch the game: `godot --path .`
+- Smoke-launch headless (checks for script errors): `godot --headless --path . --quit-after 120`
+- Open the editor: `godot --path . --editor`
