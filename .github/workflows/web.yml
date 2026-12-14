@@ -59,12 +59,18 @@ jobs:
           ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.pck
 
-      - uses: actions/configure-pages@v6
+      # A downloadable copy of every build, even while GitHub Pages is off.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: driftlight-web
+          path: build/web
 
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
 
+  # Fails until GitHub Pages is turned on for the repo (Settings → Pages → Source: GitHub Actions).
+  # The build job above still shows whether the tests and export pass.
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -72,5 +78,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v6
+
       - id: deployment
         uses: actions/deploy-pages@v5
