@@ -177,3 +177,34 @@ When you finish, list what you created and what I should try in the editor.
 | כמה RPG | באמצע: רמות, שלל ומקצועות עוזרים, אבל רק יכולות פותחות את המפה | שומר על זרימת החקירה ועדיין נותן את הכיף של לעלות רמות ולאסוף ציוד | RPG כבד (הרבה גריינד וציוד) מאריך את המשחק אבל מאט את הבנייה; RPG קל (רק שדרוגים) פשוט יותר אבל מאבד את הצד של העיירות והמקצועות |
 
 גם שם המשחק פתוח: Driftlight הוא שם עבודה, ואפשר להחליף אותו בכל שלב.
+
+---
+
+## Addendum (2026-12-14): full scope, confirmed by Lior
+
+*Added in English after the export above. When it differs from the Hebrew text above, this addendum wins.*
+
+Lior's direction: **the mood and tight combat of a dark, hand-crafted metroidvania, combined with the
+depth of a classic side-scrolling MMO's RPG layer**, at the visual quality of a commercial (Steam) 2D game.
+Driftlight stays an **original** game: its own world (the Wind Archipelago), names, characters, art,
+music, systems and levels. No names, characters, art, music, maps or levels are taken from any existing game.
+
+Full scope (single-player, PC, browser build for playtesting):
+
+| System | Scope |
+| --- | --- |
+| Open world | One large, seamlessly connected world of islands. You can explore it freely; new movement abilities (glide, dash, grapple, dive) open new routes. No level-select screens. |
+| Combat | Tight melee (forward, up and down strikes, pogo off enemies), knockback, invincibility frames, floating damage numbers. |
+| Resources | HP and MP (Focus). MP fuels skills; potions go on quick-use keys. |
+| Levels and stats | XP from enemies and quests. Each level gives 3 points to spend on **Might** (melee damage), **Finesse** (crit chance and reach), **Focus** (MP and skill power) and **Vitality** (HP). |
+| Classes and skills | At level 10, choose one of three: **Blade** (melee), **Ink** (ranged magic), **Wind** (kite arrows and mobility). Each has 4 to 6 skills on a skill bar, unlocked and ranked up with skill points. |
+| Loot and gear | Drops from enemies and bosses. Rarities: Common, Fine, Rare, Relic, with random bonus stats. Slots: weapon, hat, cloak, two charms. |
+| Quests | A quest board (slay, gather, deliver) and story quests from the town's NPCs; story quests open new islands. |
+| Bosses | A boss guards each great lighthouse, starting with the **Anchor Warden**. Bosses drop guaranteed loot and give abilities or story progress. |
+| Towns | Windlight is the hub, with Tamsin (story), Bisk (shop), Orio (gear upgrades and class training) and the quest board. |
+| Death and saving | Small lighthouses are save and respawn points. When you die you drop the embers (money) you carry, and you can get them back once. |
+| Map | Fills in as you explore, and you can place your own markers. |
+
+Out of scope remains: online play, procedurally generated worlds, complex crafting, voice acting.
+
+The roadmap that delivers this is in `docs/milestones.md`.

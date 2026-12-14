@@ -8,7 +8,10 @@ reasons are in `docs/decisions.md`. Read both at the start of a session.
 The owner is new to game development: briefly explain what you do and why, in plain words.
 
 ## Workflow
-- One feature per session. Propose a plan and wait for approval before writing code.
+- Lior approved (2026-12-14) working through milestones end to end without stopping for
+  approval between features. Still plan each feature before coding it, keep every step playable,
+  and stop to ask before anything outside the repo: repo settings or visibility, purchases,
+  sign-ups, or third-party assets.
 - **Small commits:** commit after each step that works, with a message that says what
   changed and why. Use a separate branch for experiments that may be thrown away.
 - Before saying you're done: run the tests and launch the game headless (commands below),
@@ -26,8 +29,8 @@ The owner is new to game development: briefly explain what you do and why, in pl
   that gives its unit. No magic numbers in the logic.
 - **One script per scene**, attached to the scene's root node. The script lives under `scripts/`
   in the folder that mirrors the scene (`scenes/player/player.tscn` → `scripts/player/player.gd`).
-  Reusable behaviour (health, hitbox, hurtbox, knockback) becomes a component scene with its own
-  script in `scripts/components/`.
+  Reusable behaviour (health, hitbox, hurtbox) is a component: a node with a `class_name`
+  script in `scripts/components/`, added as a child inside the scene that uses it.
 - Give scripts that other code refers to a `class_name`.
 - Naming: `snake_case` files, variables and functions; `PascalCase` classes and nodes;
   `UPPER_SNAKE_CASE` constants.
