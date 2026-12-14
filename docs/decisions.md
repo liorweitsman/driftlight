@@ -84,6 +84,17 @@ Format: date · decision · why.
   is thicker. The Hush got the same treatment: a layered shroud with a floppy hood tip, a stitched
   patch, a rope collar with a bow, glowing eyes that blink and dust drifting behind it.
 
+- **2026-12-14 · MMO-sized numbers.** With stats in, HP, damage and potions use bigger numbers
+  (about 50 HP at level 1, hits of 10-16, a Hush has 40 HP), so stat points make visible
+  differences. Damage is rolled per swing from Might (top damage), Finesse (lowest damage and
+  critical chance) and the weapon's attack; critical hits deal 1.5x and show as big orange numbers.
+- **2026-12-14 · Windows don't pause.** The inventory, character and key bindings windows stay
+  open while you play, like a classic side-scrolling MMO; only Esc pauses. Each window is a
+  `GameWindow` (shared frame, draggable title bar, close button) laid out in the HUD's 1920x1080 space.
+- **2026-12-14 · Keys swap when rebound.** Rebinding replaces an action's first key; if another
+  action used the new key, the two swap, so no key ever does two things. Gamepad buttons and
+  Esc are fixed. Z moved from Jump to Pick up.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

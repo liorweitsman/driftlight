@@ -135,3 +135,30 @@ func test_damage_rolls_stay_in_range() -> void:
 		var hit: Array = state.roll_damage(rng)
 		var top: int = int(round(spread.y * state.crit_multiplier)) if hit[1] else spread.y
 		assert_between(int(hit[0]), spread.x, top)
+
+
+func test_rebinding_a_used_key_swaps_the_two_actions() -> void:
+	var inventory_key: Key = KeyBindings.primary_key(&"inventory")
+	var stats_key: Key = KeyBindings.primary_key(&"stats_window")
+	var swapped: StringName = KeyBindings.rebind(&"inventory", stats_key)
+	assert_eq(swapped, &"stats_window")
+	assert_eq(KeyBindings.primary_key(&"inventory"), stats_key)
+	assert_eq(KeyBindings.primary_key(&"stats_window"), inventory_key, "the other action gets the old key")
+	var path: String = "user://test_keys.json"
+	KeyBindings.save(path)
+	InputMap.load_from_project_settings()
+	assert_eq(KeyBindings.primary_key(&"inventory"), inventory_key, "defaults again")
+	KeyBindings.load_saved(path)
+	assert_eq(KeyBindings.primary_key(&"inventory"), stats_key, "saved bindings come back")
+	KeyBindings.reset_to_defaults(path)
+	assert_eq(KeyBindings.primary_key(&"inventory"), inventory_key)
+	assert_false(FileAccess.file_exists(path))
+
+
+func test_rebinding_keeps_the_other_keys_of_an_action() -> void:
+	var keys: Array[Key] = KeyBindings.keys_of(&"move_left")
+	assert_gt(keys.size(), 1, "move left has a letter key and an arrow")
+	KeyBindings.rebind(&"move_left", KEY_H)
+	assert_eq(KeyBindings.keys_of(&"move_left")[0], KEY_H)
+	assert_true(keys[1] in KeyBindings.keys_of(&"move_left"), "the arrow still works")
+	InputMap.load_from_project_settings()

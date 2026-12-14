@@ -52,15 +52,15 @@ Known limits: enemies respawn whenever you re-enter a room; no title menu yet
 - [ ] Still plain: menus (pause, death screen); no particles yet (wind streaks, dust on landing).
       These come with Milestone 6's polish.
 
-## Milestone 2: RPG core (fields, stats, inventory, keys)
+## Milestone 2: RPG core (fields, stats, inventory, keys) ✅ (2026-12-14)
 Re-planned 2026-12-14 after Lior asked for gameplay close to a classic side-scrolling MMO
 (see design.md, Addendum 2). Started early: levels, EXP and mana in `GameState`, the HUD gauges.
 - [x] Natural ground art (earth, rock, grassy tops)
-- [ ] Enemies respawn in fields; drops (embers and items) fall to the ground and are picked up
-- [ ] Items as data (`data/items/*.tres`), an inventory with Equip / Use / Etc tabs and tooltips
-- [ ] Potions (HP and MP) usable from hotkeys
-- [ ] Ability points on level-up and a stats window (Might, Finesse, Focus, Vitality)
-- [ ] Key bindings window: rebind actions, windows and hotkeys; saved
+- [x] Enemies respawn in fields; drops (embers and items) fall to the ground and are picked up (Z)
+- [x] Items as data (`data/items/*.tres`), an inventory (I) with Equip / Use / Etc tabs and item details
+- [x] Potions (HP and MP) on quick slots 1-4 (drag from the inventory)
+- [x] Ability points on level-up and a Character window (C): Might, Finesse, Focus, Vitality
+- [x] Key bindings window (O): rebind actions, windows and hotkeys; saved to user://keys.json
 
 ## Milestone 3: classes and skills
 Wanderer → Blade / Ink / Wind at level 10, a trainer NPC, skill points and a skills window,

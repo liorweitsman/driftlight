@@ -18,3 +18,20 @@ func toggle() -> void:
 	var paused: bool = not get_tree().paused
 	get_tree().paused = paused
 	visible = paused
+	if paused:
+		($Controls as Label).text = controls_text()
+
+
+## The controls as currently bound, e.g. "Move: A / D   Jump: Space ...".
+static func controls_text() -> String:
+	var k: Callable = func(action: StringName) -> String: return KeyBindings.key_text(KeyBindings.primary_key(action))
+	return "\n".join([
+		"Move: %s / %s   Jump: %s (hold to jump higher)" % [k.call(&"move_left"), k.call(&"move_right"), k.call(&"jump")],
+		"Strike: %s (hold %s / %s to aim)   Pick up: %s" % [k.call(&"attack"), k.call(&"move_up"), k.call(&"move_down"), k.call(&"pickup")],
+		"Glide: hold %s while falling (once found)   Rest at a lighthouse: %s" % [k.call(&"jump"), k.call(&"move_up")],
+		"Inventory: %s   Character: %s   Key bindings: %s   Quick slots: %s %s %s %s" % [
+			k.call(&"inventory"), k.call(&"stats_window"), k.call(&"keys_window"),
+			k.call(&"quick_1"), k.call(&"quick_2"), k.call(&"quick_3"), k.call(&"quick_4")],
+		"Gamepad: stick or D-pad, A jump, X strike, Y interact",
+		"",
+		"Esc / P / Start to resume"])

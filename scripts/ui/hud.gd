@@ -22,12 +22,14 @@ extends CanvasLayer
 
 const INVENTORY_SCENE: PackedScene = preload("res://scenes/ui/inventory_window.tscn")
 const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
+const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1548, 880)
 const QUICK_SLOT_STEP: float = 92.0
 
 var inventory_window: InventoryWindow
 var stats_window: StatsWindow
+var keys_window: KeyBindingsWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 
@@ -69,6 +71,9 @@ func _ready() -> void:
 	$Root.add_child(inventory_window)
 	stats_window = STATS_SCENE.instantiate()
 	$Root.add_child(stats_window)
+	keys_window = KEYS_SCENE.instantiate()
+	$Root.add_child(keys_window)
+	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
 
@@ -80,6 +85,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("stats_window"):
 		stats_window.toggle()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("keys_window"):
+		keys_window.toggle()
+		get_viewport().set_input_as_handled()
+
+
+func _refresh_key_labels() -> void:
+	($Root/Slot1/Key as Label).text = key_name(&"attack")
+	($Root/Slot2/Key as Label).text = key_name(&"jump")
+	_refresh_quick_slots()
 
 
 func _build_quick_slots() -> void:

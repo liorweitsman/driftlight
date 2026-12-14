@@ -12,6 +12,8 @@ signal mana_changed(current: int, maximum: int)
 signal quick_slots_changed
 ## Stats or ability points changed (HP, MP and damage may have too).
 signal stats_changed
+## Key bindings changed (HUD key labels refresh).
+signal keys_changed
 
 ## The four stats, in the order the stats window shows them.
 const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
@@ -89,6 +91,7 @@ var quick_slots: Array[StringName] = []
 
 
 func _ready() -> void:
+	KeyBindings.load_saved()
 	reset()
 
 
