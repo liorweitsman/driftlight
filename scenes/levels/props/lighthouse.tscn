@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/props/lighthouse.gd" id="1_lh"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lh"]
+size = Vector2(28, 36)
+
+[node name="Lighthouse" type="Area2D"]
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_lh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_lh")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="ColorRect" parent="Visual"]
+offset_left = -14.0
+offset_top = -46.0
+offset_right = 14.0
+offset_bottom = -22.0
+mouse_filter = 2
+color = Color(1, 0.75, 0.35, 0.18)
+
+[node name="Tower" type="ColorRect" parent="Visual"]
+offset_left = -5.0
+offset_top = -32.0
+offset_right = 5.0
+mouse_filter = 2
+color = Color(0.78, 0.76, 0.72, 1)
+
+[node name="Stripe" type="ColorRect" parent="Visual"]
+offset_left = -5.0
+offset_top = -20.0
+offset_right = 5.0
+offset_bottom = -15.0
+mouse_filter = 2
+color = Color(0.55, 0.32, 0.28, 1)
+
+[node name="Base" type="ColorRect" parent="Visual"]
+offset_left = -8.0
+offset_top = -4.0
+offset_right = 8.0
+mouse_filter = 2
+color = Color(0.4, 0.4, 0.44, 1)
+
+[node name="Lamp" type="ColorRect" parent="Visual"]
+offset_left = -4.0
+offset_top = -38.0
+offset_right = 4.0
+offset_bottom = -32.0
+mouse_filter = 2
+color = Color(0.35, 0.33, 0.3, 1)
+
+[node name="Roof" type="ColorRect" parent="Visual"]
+offset_left = -6.0
+offset_top = -41.0
+offset_right = 6.0
+offset_bottom = -38.0
+mouse_filter = 2
+color = Color(0.3, 0.28, 0.32, 1)
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = -30.0
+offset_top = -58.0
+offset_right = 30.0
+offset_bottom = -46.0
+theme_override_colors/font_outline_color = Color(0.06, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "↑ Rest"
+horizontal_alignment = 1
