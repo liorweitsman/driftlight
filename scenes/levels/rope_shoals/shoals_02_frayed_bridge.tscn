@@ -1,0 +1,174 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_nxjyw"]
+[ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_7ux5r"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_1cd8x"]
+[ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="4_ruynx"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="5_ka3ov"]
+[ext_resource type="Script" path="res://scripts/enemies/hush.gd" id="6_8g5cn"]
+
+[sub_resource type="Gradient" id="Gradient_pxh20"]
+colors = PackedColorArray(0.07, 0.08, 0.14, 1, 0.22, 0.27, 0.35, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_x4s8m"]
+gradient = SubResource("Gradient_pxh20")
+width = 4
+height = 128
+fill_to = Vector2(0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j8ter"]
+size = Vector2(320, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pdgne"]
+size = Vector2(16, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lfwi4"]
+size = Vector2(16, 48)
+
+[node name="Shoals02FrayedBridge" type="Node2D" unique_id=1162051440]
+script = ExtResource("1_nxjyw")
+room_title = "Frayed Bridge"
+
+[node name="Sky" type="TextureRect" parent="." unique_id=1246936508]
+z_index = -20
+texture_filter = 2
+offset_right = 800.0
+offset_bottom = 272.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_x4s8m")
+expand_mode = 1
+
+[node name="FarIslands" type="Parallax2D" parent="." unique_id=1444299048]
+z_index = -15
+scroll_scale = Vector2(0.4, 0.6)
+
+[node name="Island0" type="Polygon2D" parent="FarIslands" unique_id=1800253663]
+color = Color(0.13, 0.15, 0.22, 0.9)
+polygon = PackedVector2Array(11.564043, 73.517845, 24.070993, 62.16472, 67.84532, 59.894093, 86.60574, 73.517845, 61.591843, 99.87326, 49.084892, 117.443535, 34.076553, 95.48069)
+
+[node name="Island1" type="Polygon2D" parent="FarIslands" unique_id=669134240]
+color = Color(0.13, 0.15, 0.22, 0.9)
+polygon = PackedVector2Array(125.53387, 146.09215, 138.16483, 138.24725, 182.37318, 136.67827, 201.31961, 146.09215, 176.0577, 179.15457, 163.42674, 201.19618, 148.26959, 173.64417)
+
+[node name="Island2" type="Polygon2D" parent="FarIslands" unique_id=981880384]
+color = Color(0.13, 0.15, 0.22, 0.9)
+polygon = PackedVector2Array(263.8293, 121.92371, 271.61496, 110.22194, 298.8647, 107.88159, 310.54315, 121.92371, 294.97186, 149.37292, 287.18625, 167.6724, 277.84348, 144.79805)
+
+[node name="Island3" type="Polygon2D" parent="FarIslands" unique_id=2035429028]
+color = Color(0.13, 0.15, 0.22, 0.9)
+polygon = PackedVector2Array(376.70007, 101.32649, 387.97513, 89.55614, 427.43787, 87.202065, 444.35046, 101.32649, 421.80032, 126.39739, 410.52527, 143.11133, 396.99518, 122.21891)
+
+[node name="LowClouds" type="Parallax2D" parent="." unique_id=1798845927]
+z_index = -12
+scroll_scale = Vector2(0.7, 0.85)
+
+[node name="Cloud0" type="ColorRect" parent="LowClouds" unique_id=1785102401]
+offset_left = 590.7445
+offset_top = 167.21237
+offset_right = 697.33875
+offset_bottom = 179.23518
+mouse_filter = 2
+color = Color(0.55, 0.6, 0.7, 0.12)
+
+[node name="Cloud1" type="ColorRect" parent="LowClouds" unique_id=597345406]
+offset_left = 133.29375
+offset_top = 213.77966
+offset_right = 219.80989
+offset_bottom = 219.83832
+mouse_filter = 2
+color = Color(0.55, 0.6, 0.7, 0.12)
+
+[node name="Cloud2" type="ColorRect" parent="LowClouds" unique_id=558345908]
+offset_left = 348.12543
+offset_top = 133.36116
+offset_right = 481.98334
+offset_bottom = 146.66971
+mouse_filter = 2
+color = Color(0.55, 0.6, 0.7, 0.12)
+
+[node name="Cloud3" type="ColorRect" parent="LowClouds" unique_id=858896309]
+offset_left = 619.90607
+offset_top = 135.74008
+offset_right = 750.28564
+offset_bottom = 141.90602
+mouse_filter = 2
+color = Color(0.55, 0.6, 0.7, 0.12)
+
+[node name="Cloud4" type="ColorRect" parent="LowClouds" unique_id=224847733]
+offset_left = 471.0216
+offset_top = 151.75784
+offset_right = 608.04553
+offset_bottom = 165.36821
+mouse_filter = 2
+color = Color(0.55, 0.6, 0.7, 0.12)
+
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=325356132]
+tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAABAAAAAAADAAAAAAACAAAAAAADAAAAAAADAAAAAAADAAAAAAAEAAAAAAADAAAAAAAFAAAAAAADAAAAAAAGAAAAAAADAAAAAAAHAAAAAAADAAAAAAAIAAAAAAADAAAAAAAJAAAAAAADAAAAAAAKAAAAAAADAAAAAAALAAAAAAADAAAAAAAMAAAAAAADAAAAAAANAAAAAAADAAAAAAAOAAAAAAADAAAAAAAPAAAAAAADAAAAAAAQAAAAAAADAAAAAAARAAAAAAADAAAAAAASAAAAAAADAAAAAAATAAAAAAADAAAAAAAUAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAZAAAAAAAAAAAAAAAaAAAAAAAAAAAAAAAbAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAdAAAAAAADAAAAAAAeAAAAAAADAAAAAAAfAAAAAAADAAAAAAAgAAAAAAADAAAAAAAhAAAAAAADAAAAAAAiAAAAAAADAAAAAAAjAAAAAAADAAAAAAAkAAAAAAADAAAAAAAlAAAAAAADAAAAAAAmAAAAAAADAAAAAAAnAAAAAAADAAAAAAAoAAAAAAADAAAAAAApAAAAAAADAAAAAAAqAAAAAAADAAAAAAArAAAAAAADAAAAAAAsAAAAAAADAAAAAAAtAAAAAAADAAAAAAAuAAAAAAADAAAAAAAvAAAAAAADAAAAAAAwAAAAAAADAAAAAAAxAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAUAAEAAAAAAAAAAAAVAAEAAAAAAAAAAAAWAAEAAAAAAAAAAAAXAAEAAAAAAAAAAAAYAAEAAAAAAAAAAAAZAAEAAAAAAAAAAAAaAAEAAAAAAAAAAAAbAAEAAAAAAAAAAAAcAAEAAAAAAAAAAAAxAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAUAAIAAAAAAAAAAAAVAAIAAAAAAAAAAAAWAAIAAAAAAAAAAAAXAAIAAAAAAAAAAAAYAAIAAAAAAAAAAAAZAAIAAAAAAAAAAAAaAAIAAAAAAAAAAAAbAAIAAAAAAAAAAAAcAAIAAAAAAAAAAAAxAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAAUAAMAAAADAAAAAAAVAAMAAAADAAAAAAAWAAMAAAADAAAAAAAXAAMAAAADAAAAAAAYAAMAAAADAAAAAAAZAAMAAAADAAAAAAAaAAMAAAADAAAAAAAbAAMAAAADAAAAAAAcAAMAAAADAAAAAAAxAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAxAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAAxAAUAAAAAAAAAAAAAAAYAAAAAAAAAAAAxAAYAAAAAAAAAAAAAAAcAAAAAAAAAAAAxAAcAAAAAAAAAAAAAAAgAAAAAAAAAAAAxAAgAAAAAAAAAAAAAAAkAAAAAAAAAAAAxAAkAAAAAAAAAAAAAAAoAAAADAAAAAAAxAAoAAAADAAAAAAAAAA4AAAABAAAAAAABAA4AAAABAAAAAAACAA4AAAABAAAAAAADAA4AAAABAAAAAAAEAA4AAAABAAAAAAAFAA4AAAABAAAAAAAGAA4AAAABAAAAAAAHAA4AAAABAAAAAAAIAA4AAAABAAAAAAAJAA4AAAABAAAAAAAKAA4AAAABAAAAAAALAA4AAAABAAAAAAAMAA4AAAABAAAAAAANAA4AAAABAAAAAAAOAA4AAAABAAAAAAAPAA4AAAACAAAAAAAQAA4AAAACAAAAAAARAA4AAAACAAAAAAASAA4AAAACAAAAAAAWAA4AAAACAAAAAAAXAA4AAAACAAAAAAAYAA4AAAACAAAAAAAZAA4AAAACAAAAAAAdAA4AAAACAAAAAAAeAA4AAAACAAAAAAAfAA4AAAACAAAAAAAjAA4AAAABAAAAAAAkAA4AAAABAAAAAAAlAA4AAAABAAAAAAAmAA4AAAABAAAAAAAnAA4AAAABAAAAAAAoAA4AAAABAAAAAAApAA4AAAABAAAAAAAqAA4AAAABAAAAAAArAA4AAAABAAAAAAAsAA4AAAABAAAAAAAtAA4AAAABAAAAAAAuAA4AAAABAAAAAAAvAA4AAAABAAAAAAAwAA4AAAABAAAAAAAxAA4AAAABAAAAAAAAAA8AAAAAAAAAAAABAA8AAAAAAAAAAAACAA8AAAAAAAAAAAADAA8AAAAAAAAAAAAEAA8AAAAAAAAAAAAFAA8AAAAAAAAAAAAGAA8AAAAAAAAAAAAHAA8AAAAAAAAAAAAIAA8AAAAAAAAAAAAJAA8AAAAAAAAAAAAKAA8AAAAAAAAAAAALAA8AAAAAAAAAAAAMAA8AAAAAAAAAAAANAA8AAAAAAAAAAAAOAA8AAAAAAAAAAAAjAA8AAAAAAAAAAAAkAA8AAAAAAAAAAAAlAA8AAAAAAAAAAAAmAA8AAAAAAAAAAAAnAA8AAAAAAAAAAAAoAA8AAAAAAAAAAAApAA8AAAAAAAAAAAAqAA8AAAAAAAAAAAArAA8AAAAAAAAAAAAsAA8AAAAAAAAAAAAtAA8AAAAAAAAAAAAuAA8AAAAAAAAAAAAvAA8AAAAAAAAAAAAwAA8AAAAAAAAAAAAxAA8AAAAAAAAAAAAAABAAAAAAAAAAAAABABAAAAAAAAAAAAACABAAAAAAAAAAAAADABAAAAAAAAAAAAAEABAAAAAAAAAAAAAFABAAAAAAAAAAAAAGABAAAAAAAAAAAAAHABAAAAAAAAAAAAAIABAAAAAAAAAAAAAJABAAAAAAAAAAAAAKABAAAAAAAAAAAAALABAAAAAAAAAAAAAMABAAAAAAAAAAAAANABAAAAAAAAAAAAAOABAAAAAAAAAAAAAjABAAAAAAAAAAAAAkABAAAAAAAAAAAAAlABAAAAAAAAAAAAAmABAAAAAAAAAAAAAnABAAAAAAAAAAAAAoABAAAAAAAAAAAAApABAAAAAAAAAAAAAqABAAAAAAAAAAAAArABAAAAAAAAAAAAAsABAAAAAAAAAAAAAtABAAAAAAAAAAAAAuABAAAAAAAAAAAAAvABAAAAAAAAAAAAAwABAAAAAAAAAAAAAxABAAAAAAAAAAAAA=")
+tile_set = ExtResource("2_7ux5r")
+
+[node name="Hazards" type="Node2D" parent="." unique_id=2044250244]
+z_index = 3
+
+[node name="CloudSea_15_16" type="Area2D" parent="Hazards" unique_id=291768573]
+position = Vector2(400, 264)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_1cd8x")
+knockback_force = 40.0
+knockback_lift = 100.0
+is_hazard = true
+
+[node name="@CollisionShape2D@12" type="CollisionShape2D" parent="Hazards/CloudSea_15_16" unique_id=1990217824]
+shape = SubResource("RectangleShape2D_j8ter")
+
+[node name="Fog" type="ColorRect" parent="Hazards/CloudSea_15_16" unique_id=911952236]
+offset_left = -160.0
+offset_top = -4.0
+offset_right = 160.0
+offset_bottom = 44.0
+mouse_filter = 2
+color = Color(0.78, 0.82, 0.88, 0.85)
+
+[node name="Wave" type="Polygon2D" parent="Hazards/CloudSea_15_16" unique_id=279418745]
+color = Color(0.86, 0.89, 0.94, 0.9)
+polygon = PackedVector2Array(-160, -8.263675, -152, -5.1120625, -144, -7.4982724, -136, -4.9376073, -128, -8.584225, -120, -4.976944, -112, -8.650744, -104, -4.7429733, -96, -7.700119, -88, -5.776664, -80, -8.45503, -72, -4.650148, -64, -8.802102, -56, -4.9597096, -48, -7.471601, -40, -5.1298127, -32, -8.905634, -24, -5.5943623, -16, -8.664955, -8, -4.802595, 0, -7.245073, 8, -4.078215, 16, -7.53596, 24, -5.3414097, 32, -7.8143435, 40, -4.4808187, 48, -8.139639, 56, -5.816161, 64, -8.618414, 72, -4.213284, 80, -7.047192, 88, -4.325717, 96, -7.242687, 104, -4.7106915, 112, -7.2779093, 120, -4.921009, 128, -8.237821, 136, -5.5969024, 144, -7.6634393, 152, -5.4303846, 160, -8.66145, 160, 40, -160, 40)
+
+[node name="Exits" type="Node2D" parent="." unique_id=1963636512]
+
+[node name="Exit_a" type="Area2D" parent="Exits" unique_id=138486248]
+position = Vector2(0, 200)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_ruynx")
+target_room = "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"
+arrival_offset = Vector2(40, 14)
+
+[node name="@CollisionShape2D@13" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=1200358517]
+shape = SubResource("RectangleShape2D_pdgne")
+
+[node name="Exit_b" type="Area2D" parent="Exits" unique_id=436597830]
+position = Vector2(800, 200)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_ruynx")
+exit_id = &"b"
+target_room = "res://scenes/levels/rope_shoals/shoals_03_rope_ladder.tscn"
+arrival_offset = Vector2(-40, 14)
+
+[node name="@CollisionShape2D@14" type="CollisionShape2D" parent="Exits/Exit_b" unique_id=1949772380]
+shape = SubResource("RectangleShape2D_lfwi4")
+
+[node name="Props" type="Node2D" parent="." unique_id=1108090759]
+z_index = 1
+
+[node name="Enemies" type="Node2D" parent="." unique_id=291145586]
+z_index = 2
+
+[node name="Hush" type="CharacterBody2D" parent="Enemies" unique_id=570042849 instance=ExtResource("5_ka3ov")]
+position = Vector2(680, 218)
+collision_layer = 4
+floor_snap_length = 4.0
+script = ExtResource("6_8g5cn")
