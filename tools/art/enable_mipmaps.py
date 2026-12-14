@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 changed = 0
-for folder in ("assets/sprites", "assets/tiles", "assets/backdrops"):
+for folder in ("assets/sprites", "assets/tiles", "assets/backdrops", "assets/ui"):
     for imp in (ROOT / folder).rglob("*.png.import"):
         if "layout" in imp.name:
             continue

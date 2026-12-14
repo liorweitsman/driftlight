@@ -7,6 +7,8 @@ images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
     python3 tools/art/draw_props.py        # lighthouse, shrine, relic, Anchor Lighthouse, glow, cloud sea, spikes
     python3 tools/art/make_spriteframes.py # sheets + JSON -> Godot SpriteFrames (.tres)
     python3 tools/art/draw_tiles.py        # Rope Shoals ground tiles + art TileSet
+    python3 tools/art/draw_decor.py        # scenery scattered on platforms (bushes, grass, vines...)
+    python3 tools/art/draw_ui.py           # HUD: status bar, gauges, badge, slots, icons, panel
     python3 tools/art/draw_backdrops.py    # Rope Shoals parallax layers (takes about a minute)
     godot --headless --path . --import && python3 tools/art/enable_mipmaps.py && godot --headless --path . --import
 
