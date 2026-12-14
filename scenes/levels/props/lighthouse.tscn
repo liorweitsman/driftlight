@@ -1,6 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/props/lighthouse.gd" id="1_lh"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/lighthouse/lighthouse_frames.tres" id="5_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/glow.png" id="6_glow"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lh"]
 size = Vector2(28, 36)
@@ -17,51 +22,18 @@ shape = SubResource("RectangleShape2D_lh")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Glow" type="ColorRect" parent="Visual"]
-offset_left = -14.0
-offset_top = -46.0
-offset_right = 14.0
-offset_bottom = -22.0
-mouse_filter = 2
-color = Color(1, 0.75, 0.35, 0.18)
+[node name="Glow" type="Sprite2D" parent="Visual"]
+modulate = Color(1, 0.78, 0.42, 0.55)
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, -37)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("6_glow")
 
-[node name="Tower" type="ColorRect" parent="Visual"]
-offset_left = -5.0
-offset_top = -32.0
-offset_right = 5.0
-mouse_filter = 2
-color = Color(0.78, 0.76, 0.72, 1)
-
-[node name="Stripe" type="ColorRect" parent="Visual"]
-offset_left = -5.0
-offset_top = -20.0
-offset_right = 5.0
-offset_bottom = -15.0
-mouse_filter = 2
-color = Color(0.55, 0.32, 0.28, 1)
-
-[node name="Base" type="ColorRect" parent="Visual"]
-offset_left = -8.0
-offset_top = -4.0
-offset_right = 8.0
-mouse_filter = 2
-color = Color(0.4, 0.4, 0.44, 1)
-
-[node name="Lamp" type="ColorRect" parent="Visual"]
-offset_left = -4.0
-offset_top = -38.0
-offset_right = 4.0
-offset_bottom = -32.0
-mouse_filter = 2
-color = Color(0.35, 0.33, 0.3, 1)
-
-[node name="Roof" type="ColorRect" parent="Visual"]
-offset_left = -6.0
-offset_top = -41.0
-offset_right = 6.0
-offset_bottom = -38.0
-mouse_filter = 2
-color = Color(0.3, 0.28, 0.32, 1)
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -24)
+sprite_frames = ExtResource("5_frames")
+animation = &"unlit"
+autoplay = "unlit"
 
 [node name="Prompt" type="Label" parent="."]
 offset_left = -30.0

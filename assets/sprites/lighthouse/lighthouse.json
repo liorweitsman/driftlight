@@ -1,0 +1,29 @@
+{
+ "frame_size": [
+  24,
+  48
+ ],
+ "columns": 4,
+ "animations": {
+  "unlit": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "lit": {
+   "frames": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "fps": 6,
+   "loop": true
+  }
+ }
+}

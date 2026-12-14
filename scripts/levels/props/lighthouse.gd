@@ -2,17 +2,17 @@ class_name Lighthouse
 extends Area2D
 ## A small wind lighthouse: rest here (Up or Interact) to heal, save, and respawn here after dying.
 
-## Color of the lamp once lit.
-@export var lit_color: Color = Color(1.0, 0.78, 0.42)
-## Color of the lamp before you first rest here.
-@export var unlit_color: Color = Color(0.35, 0.33, 0.3)
+## How fast the lamp's glow breathes once lit (cycles per second).
+@export var glow_pulse_speed: float = 0.6
+## How much the glow's brightness varies while breathing (0 to 1).
+@export var glow_pulse_amount: float = 0.2
 ## Where the player stands when respawning, relative to the lighthouse (px).
 @export var respawn_offset: Vector2 = Vector2(0, -10)
 
 var _player_inside: Player = null
 
-@onready var _lamp: ColorRect = $Visual/Lamp
-@onready var _glow: ColorRect = $Visual/Glow
+@onready var _sprite: AnimatedSprite2D = $Visual/Sprite
+@onready var _glow: Sprite2D = $Visual/Glow
 @onready var _prompt: Label = $Prompt
 
 
@@ -21,6 +21,12 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	_prompt.visible = false
 	_set_lit(_is_current_checkpoint())
+
+
+func _process(_delta: float) -> void:
+	if _glow.visible:
+		var breath: float = sin(Time.get_ticks_msec() / 1000.0 * glow_pulse_speed * TAU)
+		_glow.self_modulate.a = 1.0 - glow_pulse_amount * (0.5 + 0.5 * breath)
 
 
 func _physics_process(_delta: float) -> void:
@@ -50,7 +56,7 @@ func _is_current_checkpoint() -> bool:
 
 
 func _set_lit(lit: bool) -> void:
-	_lamp.color = lit_color if lit else unlit_color
+	_sprite.play(&"lit" if lit else &"unlit")
 	_glow.visible = lit
 
 

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/props/anchor_beacon.gd" id="1_beacon"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/anchor_beacon/anchor_beacon_frames.tres" id="5_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_beacon"]
 size = Vector2(48, 96)
@@ -17,26 +18,8 @@ shape = SubResource("RectangleShape2D_beacon")
 
 [node name="Visual" type="Node2D" parent="."]
 
-[node name="Tower" type="Polygon2D" parent="Visual"]
-color = Color(0.36, 0.36, 0.42, 1)
-polygon = PackedVector2Array(-14, 0, 14, 0, 9, -84, -9, -84)
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -60)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle"
 
-[node name="Stripe" type="ColorRect" parent="Visual"]
-offset_left = -12.0
-offset_top = -46.0
-offset_right = 12.0
-offset_bottom = -38.0
-mouse_filter = 2
-color = Color(0.3, 0.22, 0.24, 1)
-
-[node name="Lantern" type="ColorRect" parent="Visual"]
-offset_left = -10.0
-offset_top = -100.0
-offset_right = 10.0
-offset_bottom = -84.0
-mouse_filter = 2
-color = Color(0.2, 0.2, 0.24, 1)
-
-[node name="Roof" type="Polygon2D" parent="Visual"]
-color = Color(0.25, 0.23, 0.28, 1)
-polygon = PackedVector2Array(-14, -100, 14, -100, 0, -112)

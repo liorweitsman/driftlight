@@ -1,6 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/pickups/lost_embers.gd" id="1_lost"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/ember/ember_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/glow.png" id="3_glow"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lost"]
 radius = 10.0
@@ -14,18 +19,13 @@ script = ExtResource("1_lost")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_lost")
 
-[node name="Glow" type="ColorRect" parent="."]
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
-mouse_filter = 2
-color = Color(1, 0.5, 0.2, 0.35)
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 0.6, 0.25, 0.8)
+material = SubResource("CanvasItemMaterial_add")
+texture = ExtResource("3_glow")
 
-[node name="Core" type="ColorRect" parent="."]
-offset_left = -4.0
-offset_top = -4.0
-offset_right = 4.0
-offset_bottom = 4.0
-mouse_filter = 2
-color = Color(1, 0.8, 0.4, 1)
+[node name="Core" type="AnimatedSprite2D" parent="."]
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("2_frames")
+animation = &"glow"
+autoplay = "glow"

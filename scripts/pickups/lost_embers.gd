@@ -11,7 +11,7 @@ const SCENE_PATH: String = "res://scenes/pickups/lost_embers.tscn"
 
 var _age: float = 0.0
 
-@onready var _glow: ColorRect = $Glow
+@onready var _glow: Sprite2D = $Glow
 
 
 static func spawn(parent: Node, at_position: Vector2) -> LostEmbers:
@@ -22,7 +22,7 @@ static func spawn(parent: Node, at_position: Vector2) -> LostEmbers:
 
 
 func _process(_delta: float) -> void:
-	_glow.modulate.a = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * pulse_speed * TAU)
+	_glow.self_modulate.a = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * pulse_speed * TAU)
 
 
 func _physics_process(delta: float) -> void:
