@@ -38,6 +38,15 @@ func heal(amount: int) -> int:
 	return healed
 
 
+## Changes the maximum (a stat changed or you levelled up). Gaining maximum hit points also
+## adds them to the current ones; losing some never kills.
+func set_max_health(value: int) -> void:
+	var gained: int = value - max_health
+	max_health = maxi(1, value)
+	current = clampi(current + maxi(gained, 0), 1 if current > 0 else 0, max_health)
+	changed.emit(current, max_health)
+
+
 func restore_full() -> void:
 	current = max_health
 	changed.emit(current, max_health)

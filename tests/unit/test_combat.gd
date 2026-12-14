@@ -63,13 +63,13 @@ func test_hush_turns_at_walls_and_ledges() -> void:
 	assert_false(hush.should_turn(false, true), "open floor")
 
 
-func test_hush_dies_after_three_strikes() -> void:
+func test_hush_takes_a_few_strikes() -> void:
 	var hush: Hush = HUSH_SCENE.instantiate()
 	hush.ember_drop = 0
 	hush.xp_reward = 0
 	add_child_autofree(hush)
 	for i: int in 2:
-		hush.health.take_damage(1)
-	assert_false(hush.health.is_dead(), "still alive after two")
-	hush.health.take_damage(1)
+		hush.health.take_damage(15)
+	assert_false(hush.health.is_dead(), "still alive after two strong hits")
+	hush.health.take_damage(15)
 	assert_true(hush.health.is_dead(), "defeated by the third")

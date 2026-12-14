@@ -72,7 +72,10 @@ func _face(dir: float) -> void:
 
 func _on_hurt(hitbox: Hitbox) -> void:
 	var dealt: int = health.take_damage(hitbox.damage)
-	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -12), dealt, Color(1.0, 0.78, 0.25))
+	if hitbox.critical:
+		DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(1.0, 0.45, 0.2), 1.45)
+	else:
+		DamageNumber.spawn(get_parent(), global_position + Vector2(0, -12), dealt, Color(1.0, 0.78, 0.25))
 	_flash_left = flash_time
 	_stun_left = hurt_stun_time
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken

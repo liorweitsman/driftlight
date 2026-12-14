@@ -96,3 +96,42 @@ func test_xp_fills_the_bar_and_levels_up() -> void:
 
 func test_load_without_save_returns_false() -> void:
 	assert_false(state.load_game("user://does_not_exist.json"))
+
+
+func test_levels_give_ability_points_and_stats_shape_the_character() -> void:
+	var state: Node = load("res://scripts/systems/game_state.gd").new()
+	add_child_autofree(state)
+	state.reset()
+	assert_eq(state.max_hp(), 30 + 5 * 4, "base plus Vitality")
+	assert_eq(state.ability_points, 0)
+	assert_false(state.add_stat_point(&"might"), "no points to spend yet")
+	state.add_xp(state.xp_to_next(1))
+	assert_eq(state.ability_points, state.ability_points_per_level)
+	var hp_before: int = state.max_hp()
+	assert_true(state.add_stat_point(&"vitality"))
+	assert_eq(state.max_hp(), hp_before + state.hp_per_vitality)
+	var high_before: int = state.damage_range().y
+	assert_true(state.add_stat_point(&"might"))
+	assert_gt(state.damage_range().y, high_before, "Might raises damage")
+	var crit_before: float = state.crit_chance()
+	state.add_stat_point(&"finesse")
+	assert_gt(state.crit_chance(), crit_before, "Finesse raises critical chance")
+	var copy: Node = load("res://scripts/systems/game_state.gd").new()
+	add_child_autofree(copy)
+	copy.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
+	assert_eq(copy.stat(&"vitality"), state.stat(&"vitality"), "stats survive saving")
+	assert_eq(copy.ability_points, state.ability_points)
+
+
+func test_damage_rolls_stay_in_range() -> void:
+	var state: Node = load("res://scripts/systems/game_state.gd").new()
+	add_child_autofree(state)
+	state.reset()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var spread: Vector2i = state.damage_range()
+	assert_lt(spread.x, spread.y)
+	for i in 200:
+		var hit: Array = state.roll_damage(rng)
+		var top: int = int(round(spread.y * state.crit_multiplier)) if hit[1] else spread.y
+		assert_between(int(hit[0]), spread.x, top)

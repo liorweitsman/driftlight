@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/stats_window.gd" id="1_script"]
+
+[node name="StatsWindow" type="NinePatchRect"]
+offset_left = 120.0
+offset_top = 150.0
+offset_right = 640.0
+offset_bottom = 900.0
+script = ExtResource("1_script")

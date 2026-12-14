@@ -7,7 +7,7 @@ extends Area2D
 signal landed_hit(hurtbox: Area2D)
 
 ## Damage dealt per hit (hit points).
-@export var damage: int = 1
+@export var damage: int = 10
 ## Horizontal push given to whoever is hit (px/s).
 @export var knockback_force: float = 160.0
 ## Upward push given to whoever is hit (px/s).
@@ -16,6 +16,9 @@ signal landed_hit(hurtbox: Area2D)
 @export var active: bool = true
 ## Hazards (spikes, the cloud sea) also send the player back to safe ground.
 @export var is_hazard: bool = false
+
+## Set by an attack that rolled a critical hit (shown as a bigger, orange number).
+var critical: bool = false
 
 
 func register_hit(hurtbox: Area2D) -> void:

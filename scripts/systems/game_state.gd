@@ -10,6 +10,11 @@ signal xp_changed(level: int, xp: int, needed: int)
 signal leveled_up(level: int)
 signal mana_changed(current: int, maximum: int)
 signal quick_slots_changed
+## Stats or ability points changed (HP, MP and damage may have too).
+signal stats_changed
+
+## The four stats, in the order the stats window shows them.
+const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
 
 ## Number of quick slots on the HUD (keys 1-4 by default).
 const QUICK_SLOT_COUNT: int = 4
@@ -22,16 +27,49 @@ const SAVE_VERSION: int = 1
 @export var xp_base: int = 15
 ## How much more experience each next level needs (1.4 = 40% more per level).
 @export var xp_growth: float = 1.4
-@export_group("Mana")
-## Mana (MP) at level 1. Skills will spend it (Milestone 5).
+## Ability points gained per level, spent on stats in the stats window.
+@export var ability_points_per_level: int = 5
+@export_group("Stats")
+## Each stat's value at the start of the game.
+@export var starting_stat: int = 4
+## Hit points before Vitality and levels.
+@export var base_max_hp: int = 30
+## Extra hit points per point of Vitality.
+@export var hp_per_vitality: int = 5
+## Extra hit points per level gained.
+@export var hp_per_level: int = 6
+## Mana before Focus and levels. Skills spend it.
 @export var base_max_mana: int = 10
+## Extra mana per point of Focus.
+@export var mp_per_focus: int = 3
 ## Extra maximum mana per level gained.
-@export var mana_per_level: int = 2
+@export var mana_per_level: int = 4
+@export_group("Damage")
+## Attack of the weapon in hand (the bare Wanderer's blade until gear exists).
+@export var weapon_attack: int = 12
+## Extra damage per point of Might (0.08 = +8%).
+@export var might_damage_bonus: float = 0.08
+## Lowest hit as a share of the highest, before Finesse (0..1).
+@export var base_mastery: float = 0.5
+## Mastery added per point of Finesse.
+@export var mastery_per_finesse: float = 0.03
+## Mastery never goes above this.
+@export var max_mastery: float = 0.9
+## Chance of a critical hit before Finesse (0..1).
+@export var base_crit_chance: float = 0.05
+## Critical chance added per point of Finesse.
+@export var crit_per_finesse: float = 0.01
+## A critical hit deals this many times the damage.
+@export var crit_multiplier: float = 1.5
 
 var level: int = 1
 var xp: int = 0
 var mana: int = 10
 var embers: int = 0
+## Might, Finesse, Focus, Vitality.
+var stats: Dictionary[StringName, int] = {}
+## Points not yet spent on stats.
+var ability_points: int = 0
 var abilities: Dictionary = {}
 var checkpoint_room: String = ""
 var checkpoint_position: Vector2 = Vector2.ZERO
@@ -108,7 +146,49 @@ func xp_to_next(at_level: int) -> int:
 
 
 func max_mana() -> int:
-	return base_max_mana + mana_per_level * (level - 1)
+	return base_max_mana + mp_per_focus * stat(&"focus") + mana_per_level * (level - 1)
+
+
+func max_hp() -> int:
+	return base_max_hp + hp_per_vitality * stat(&"vitality") + hp_per_level * (level - 1)
+
+
+func stat(stat_name: StringName) -> int:
+	return stats.get(stat_name, starting_stat)
+
+
+## Spends one ability point on a stat. Returns false if there are no points or no such stat.
+func add_stat_point(stat_name: StringName) -> bool:
+	if ability_points <= 0 or not stat_name in STAT_NAMES:
+		return false
+	ability_points -= 1
+	stats[stat_name] = stat(stat_name) + 1
+	if stat_name == &"focus":
+		mana = mini(mana + mp_per_focus, max_mana())
+		mana_changed.emit(mana, max_mana())
+	stats_changed.emit()
+	return true
+
+
+## Lowest and highest damage of a normal hit with the current stats.
+func damage_range() -> Vector2i:
+	var high: int = int(round(weapon_attack * (1.0 + might_damage_bonus * stat(&"might"))))
+	var mastery: float = minf(max_mastery, base_mastery + mastery_per_finesse * stat(&"finesse"))
+	return Vector2i(maxi(1, int(round(high * mastery))), high)
+
+
+func crit_chance() -> float:
+	return clampf(base_crit_chance + crit_per_finesse * stat(&"finesse"), 0.0, 1.0)
+
+
+## Rolls one hit: [damage, is_critical].
+func roll_damage(rng: RandomNumberGenerator) -> Array:
+	var spread: Vector2i = damage_range()
+	var amount: int = rng.randi_range(spread.x, spread.y)
+	var critical: bool = rng.randf() < crit_chance()
+	if critical:
+		amount = int(round(amount * crit_multiplier))
+	return [amount, critical]
 
 
 ## Adds up to `amount` mana (never above the maximum). Returns how much was added.
@@ -149,17 +229,24 @@ func add_xp(amount: int) -> int:
 		xp -= xp_to_next(level)
 		level += 1
 		gained += 1
+		ability_points += ability_points_per_level
 		mana = max_mana()
 		leveled_up.emit(level)
 	xp_changed.emit(level, xp, xp_to_next(level))
 	if gained > 0:
 		mana_changed.emit(mana, max_mana())
+		stats_changed.emit()
 	return gained
 
 
 func reset() -> void:
 	level = 1
 	xp = 0
+	stats.clear()
+	for stat_name: StringName in STAT_NAMES:
+		stats[stat_name] = starting_stat
+	ability_points = 0
+	stats_changed.emit()
 	mana = max_mana()
 	xp_changed.emit(level, xp, xp_to_next(level))
 	mana_changed.emit(mana, max_mana())
@@ -186,6 +273,8 @@ func to_dict() -> Dictionary:
 		"level": level,
 		"xp": xp,
 		"mana": mana,
+		"stats": stats.duplicate(),
+		"ability_points": ability_points,
 		"embers": embers,
 		"abilities": abilities.keys().map(func(a: Variant) -> String: return str(a)),
 		"checkpoint_room": checkpoint_room,
@@ -202,6 +291,12 @@ func from_dict(data: Dictionary) -> void:
 	reset()
 	level = maxi(1, int(data.get("level", 1)))
 	xp = int(data.get("xp", 0))
+	var saved_stats: Variant = data.get("stats")
+	if saved_stats is Dictionary:
+		for stat_name: StringName in STAT_NAMES:
+			stats[stat_name] = int(saved_stats.get(String(stat_name), starting_stat))
+	ability_points = int(data.get("ability_points", 0))
+	stats_changed.emit()
 	mana = clampi(int(data.get("mana", max_mana())), 0, max_mana())
 	xp_changed.emit(level, xp, xp_to_next(level))
 	mana_changed.emit(mana, max_mana())

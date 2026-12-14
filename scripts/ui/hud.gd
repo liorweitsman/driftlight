@@ -21,11 +21,13 @@ extends CanvasLayer
 @export var pickup_log_lines: int = 5
 
 const INVENTORY_SCENE: PackedScene = preload("res://scenes/ui/inventory_window.tscn")
+const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1548, 880)
 const QUICK_SLOT_STEP: float = 92.0
 
 var inventory_window: InventoryWindow
+var stats_window: StatsWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 
@@ -65,6 +67,8 @@ func _ready() -> void:
 	_build_pickup_log()
 	inventory_window = INVENTORY_SCENE.instantiate()
 	$Root.add_child(inventory_window)
+	stats_window = STATS_SCENE.instantiate()
+	$Root.add_child(stats_window)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
 
@@ -72,6 +76,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
 		inventory_window.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("stats_window"):
+		stats_window.toggle()
 		get_viewport().set_input_as_handled()
 
 

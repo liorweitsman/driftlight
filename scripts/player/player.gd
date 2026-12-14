@@ -38,8 +38,6 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var glide_fall_speed: float = 40.0
 
 @export_group("Attack")
-## Damage per strike (hit points).
-@export var attack_damage: int = 1
 ## Seconds the strike can hit.
 @export var attack_active_time: float = 0.12
 ## Seconds between strikes (counted from the start of a strike).
@@ -80,6 +78,7 @@ var _grounded_time: float = 0.0
 var _is_dead: bool = false
 var _was_on_floor: bool = true
 var _was_gliding: bool = false
+var _rng := RandomNumberGenerator.new()
 var _pickup_cooldown_left: float = 0.0
 var _item_cooldown_left: float = 0.0
 
@@ -95,6 +94,9 @@ var _item_cooldown_left: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	health.max_health = GameState.max_hp()
+	health.current = health.max_health
+	GameState.stats_changed.connect(func() -> void: health.set_max_health(GameState.max_hp()))
 	_safe_position = global_position
 	hurtbox.invincibility_time = hurt_invincibility_time
 	hurtbox.hurt.connect(_on_hurt)
@@ -193,7 +195,9 @@ func _start_attack(direction: AttackDirection) -> void:
 	_attack_direction = direction
 	_attack_active_left = attack_active_time
 	_attack_cooldown_left = attack_cooldown
-	attack_hitbox.damage = attack_damage
+	var hit: Array = GameState.roll_damage(_rng)
+	attack_hitbox.damage = hit[0]
+	attack_hitbox.critical = hit[1]
 	var offset: Vector2 = attack_offset(direction, facing, attack_reach)
 	attack_hitbox.position = offset
 	var shape: RectangleShape2D = _attack_shape.shape as RectangleShape2D

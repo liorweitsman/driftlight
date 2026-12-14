@@ -16,11 +16,13 @@ const SCENE_PATH: String = "res://scenes/ui/damage_number.tscn"
 @onready var _label: Label = $Label
 
 
-## Creates a damage number under `parent` at `at_position` (global).
-static func spawn(parent: Node, at_position: Vector2, amount: int, color: Color = Color.WHITE) -> void:
+## Creates a damage number under `parent` at `at_position` (global). `size` 1.4 or so makes
+## it stand out (critical hits).
+static func spawn(parent: Node, at_position: Vector2, amount: int, color: Color = Color.WHITE, size: float = 1.0) -> void:
 	var number: DamageNumber = (load(SCENE_PATH) as PackedScene).instantiate()
 	parent.add_child(number)
 	number.global_position = at_position
+	number.scale = Vector2.ONE * size
 	number.show_amount(amount, color)
 
 

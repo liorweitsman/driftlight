@@ -130,4 +130,5 @@ func _on_ability_unlocked(ability: StringName) -> void:
 func _on_leveled_up(level: int) -> void:
 	player.health.restore_full()
 	Audio.play_sfx(&"ability", -4.0)
-	_hud.show_message("Level up!  You reached level %d." % level, 2.5)
+	_hud.show_message("Level up!  You reached level %d.\n+%d ability points: press %s to spend them." % [
+		level, GameState.ability_points_per_level, Hud.key_name(&"stats_window")], 3.5)

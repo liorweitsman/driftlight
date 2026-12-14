@@ -167,6 +167,19 @@ def close_button() -> Paint:
     return p
 
 
+def plus_button() -> Paint:
+    """The round gold "+" for spending a point."""
+    p = Paint(52, 52)
+    disc = p.ellipse(26, 26, 24, 24)
+    p.fill(disc, p.linear((0, 2), (0, 50), GOLD_HI, GOLD_SH))
+    inner = p.ellipse(26, 26, 19.5, 19.5)
+    p.fill(inner, p.linear((0, 8), (0, 44), rgb("5cc48a"), rgb("1f7a4a")))
+    p.shade_edge(inner, 0, -2.5, rgb("ffffff"), 0.25)
+    for a, b in (((26, 15), (26, 37)), ((15, 26), (37, 26))):
+        p.fill(p.line_mask([a, b], 5.4), rgb("fffbea"))
+    return p
+
+
 def highlight() -> Paint:
     """Selection ring drawn over a slot (84x84)."""
     p = Paint(84, 84)
@@ -178,6 +191,7 @@ def highlight() -> Paint:
 
 if __name__ == "__main__":
     save(window(), "window")
+    save(plus_button(), "plus")
     save(tab(True), "tab_on")
     save(tab(False), "tab_off")
     save(close_button(), "close")
