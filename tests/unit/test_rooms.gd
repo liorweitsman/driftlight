@@ -47,3 +47,17 @@ func test_every_exit_leads_to_a_matching_exit() -> void:
 			assert_eq(arrival.target_room, path, label + " → leads back here")
 			assert_true(Rect2(target.get_bounds()).has_point(arrival.get_arrival_position()), label + " → arrival is inside the room")
 
+
+
+func test_rock_tiles_follow_their_open_sides() -> void:
+	assert_eq(Room.rock_atlas(Room.OPEN_UP, 0), Vector2i(1, 1), "grass top")
+	assert_eq(Room.rock_atlas(Room.OPEN_UP | Room.OPEN_LEFT | Room.OPEN_DOWN | Room.OPEN_RIGHT, 0), Vector2i(7, 2))
+	for v: int in 20:
+		var interior: Vector2i = Room.rock_atlas(0, v)
+		assert_true(interior == Vector2i(0, 1) or interior.y == 3, "interior variants only")
+
+
+func test_planks_get_rope_ends() -> void:
+	assert_eq(Room.plank_atlas(true, true), Vector2i(6, 0))
+	assert_eq(Room.plank_atlas(false, false), Vector2i(2, 0))
+	assert_true(Room.is_plank(Room.plank_atlas(true, false)))
