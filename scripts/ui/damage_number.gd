@@ -1,0 +1,29 @@
+class_name DamageNumber
+extends Node2D
+## A number that floats up and fades out where a hit landed.
+
+const SCENE_PATH: String = "res://scenes/ui/damage_number.tscn"
+
+## How far the number rises (px).
+@export var rise_distance: float = 14.0
+## How long it stays on screen (seconds).
+@export var lifetime: float = 0.6
+
+@onready var _label: Label = $Label
+
+
+## Creates a damage number under `parent` at `at_position` (global).
+static func spawn(parent: Node, at_position: Vector2, amount: int, color: Color = Color.WHITE) -> void:
+	var number: DamageNumber = (load(SCENE_PATH) as PackedScene).instantiate()
+	parent.add_child(number)
+	number.global_position = at_position
+	number.show_amount(amount, color)
+
+
+func show_amount(amount: int, color: Color) -> void:
+	_label.text = str(amount)
+	_label.modulate = color
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(self, "position:y", position.y - rise_distance, lifetime).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(self, "modulate:a", 0.0, lifetime).set_delay(lifetime * 0.5)
+	tween.chain().tween_callback(queue_free)
