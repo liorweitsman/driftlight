@@ -61,3 +61,12 @@ func test_planks_get_rope_ends() -> void:
 	assert_eq(Room.plank_atlas(true, true), Vector2i(6, 0))
 	assert_eq(Room.plank_atlas(false, false), Vector2i(2, 0))
 	assert_true(Room.is_plank(Room.plank_atlas(true, false)))
+
+
+func test_rooms_grow_scenery_and_keep_it_the_same() -> void:
+	var room: Room = (load("res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn") as PackedScene).instantiate()
+	add_child_autofree(room)
+	var decor: Node = room.get_node_or_null("Decor")
+	assert_not_null(decor, "scenery holder is created")
+	assert_gt(decor.get_child_count(), 3, "some bushes, grass or vines")
+	assert_eq(Room.cell_hash(Vector2i(3, 7), 1), Room.cell_hash(Vector2i(3, 7), 1), "same cell, same pick")

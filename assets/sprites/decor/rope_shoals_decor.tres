@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DecorSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/decor_set.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/bush_big.png" id="2_bush_big"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/bush_plain.png" id="3_bush_plain"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/bush_small.png" id="4_bush_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/fern.png" id="5_fern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/kite_post.png" id="6_kite_post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/rock.png" id="7_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tuft_a.png" id="8_tuft_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tuft_b.png" id="9_tuft_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/vine_long.png" id="10_vine_long"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/vine_short.png" id="11_vine_short"]
+
+[resource]
+script = ExtResource("1_script")
+ground = Array[Texture2D]([ExtResource("4_bush_small"), ExtResource("2_bush_big"), ExtResource("3_bush_plain"), ExtResource("4_bush_small"), ExtResource("8_tuft_a"), ExtResource("9_tuft_b"), ExtResource("8_tuft_a"), ExtResource("5_fern"), ExtResource("7_rock"), ExtResource("6_kite_post")])
+hanging = Array[Texture2D]([ExtResource("11_vine_short"), ExtResource("10_vine_long"), ExtResource("11_vine_short")])

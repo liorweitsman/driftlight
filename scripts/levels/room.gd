@@ -15,6 +15,8 @@ extends Node2D
 @export var decorate_tiles: bool = true
 ## The area's painted ground tiles (drawn at higher resolution than the 16-unit grid and scaled down).
 @export var art_tile_set: TileSet
+## Scenery scattered along the platforms when the room loads (bushes, grass, vines).
+@export var decor: DecorSet
 
 ## Open-side bits used to pick a rock tile (see tools/art/draw_tiles.py).
 const OPEN_UP: int = 1
@@ -84,6 +86,52 @@ func _decorate() -> void:
 	add_child(art)
 	move_child(art, tiles.get_index() + 1)
 	tiles.visible = false  # still collides; the art layer is what you see
+	if decor != null:
+		_scatter_decor(used)
+
+
+## A fixed pseudo-random number for a cell, so a room's scenery is the same every visit.
+static func cell_hash(cell: Vector2i, salt: int = 0) -> int:
+	var h: int = (cell.x * 73856093) ^ (cell.y * 19349663) ^ (salt * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	return absi(h ^ (h >> 16))
+
+
+func _scatter_decor(used: Rect2i) -> void:
+	var holder := Node2D.new()
+	holder.name = "Decor"
+	add_child(holder)
+	move_child(holder, tiles.get_index() + 2)
+	var size: Vector2 = Vector2(tiles.tile_set.tile_size)
+	for cell: Vector2i in tiles.get_used_cells():
+		if is_plank(tiles.get_cell_atlas_coords(cell)):
+			continue
+		var above: Vector2i = cell + Vector2i.UP
+		var below: Vector2i = cell + Vector2i.DOWN
+		if used.has_point(above) and tiles.get_cell_source_id(above) == -1 and not decor.ground.is_empty():
+			if (cell_hash(cell, 1) % 1000) / 1000.0 < decor.ground_chance:
+				var tex: Texture2D = decor.ground[cell_hash(cell, 2) % decor.ground.size()]
+				var x: float = (cell.x + 0.5) * size.x + _jitter(cell)
+				_add_piece(holder, tex, Vector2(x, cell.y * size.y + decor.sink), true, cell)
+		if used.has_point(below) and tiles.get_cell_source_id(below) == -1 and not decor.hanging.is_empty():
+			if (cell_hash(cell, 3) % 1000) / 1000.0 < decor.hanging_chance:
+				var tex: Texture2D = decor.hanging[cell_hash(cell, 4) % decor.hanging.size()]
+				var x: float = (cell.x + 0.5) * size.x + _jitter(cell)
+				_add_piece(holder, tex, Vector2(x, (cell.y + 1) * size.y - 1.0), false, cell)
+
+
+func _jitter(cell: Vector2i) -> float:
+	return ((cell_hash(cell, 5) % 1000) / 500.0 - 1.0) * decor.jitter
+
+
+func _add_piece(holder: Node2D, tex: Texture2D, at: Vector2, standing: bool, cell: Vector2i) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = tex
+	sprite.scale = Vector2.ONE * decor.art_scale
+	sprite.offset = Vector2(0, -tex.get_height() / 2.0 if standing else tex.get_height() / 2.0)
+	sprite.flip_h = cell_hash(cell, 6) % 2 == 0
+	sprite.position = at
+	holder.add_child(sprite)
 
 
 func _is_plank_at(cell: Vector2i) -> bool:

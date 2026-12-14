@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="4_bpk2y"]
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="9_backdrop"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
+[ext_resource type="Resource" path="res://assets/sprites/decor/rope_shoals_decor.tres" id="13_decor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k1pb4"]
 size = Vector2(16, 48)
@@ -20,6 +21,7 @@ size = Vector2(16, 48)
 [node name="Shoals03RopeLadder" type="Node2D" unique_id=651455987]
 script = ExtResource("1_o0siq")
 art_tile_set = ExtResource("10_art_tiles")
+decor = ExtResource("13_decor")
 room_title = "Rope Ladder"
 music = ExtResource("2_o0siq")
 
