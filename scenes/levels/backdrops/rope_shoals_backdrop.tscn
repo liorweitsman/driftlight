@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/backdrops/rope_shoals/mid_islands.png" id="4_mid_islands"]
 [ext_resource type="Texture2D" path="res://assets/backdrops/rope_shoals/near_clouds.png" id="5_near_clouds"]
 [ext_resource type="Texture2D" path="res://assets/backdrops/rope_shoals/fog.png" id="6_fog"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/rope_shoals/foliage.png" id="7_foliage"]
 
 [node name="RopeShoalsBackdrop" type="Node2D"]
 
@@ -62,8 +63,19 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("5_near_clouds")
 centered = false
 
-[node name="Fog" type="Parallax2D" parent="."]
+[node name="Foliage" type="Parallax2D" parent="."]
 z_index = -24
+scroll_scale = Vector2(0.6, 0.24)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Foliage"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_foliage")
+centered = false
+
+[node name="Fog" type="Parallax2D" parent="."]
+z_index = -23
 scroll_scale = Vector2(0.75, 0.3)
 repeat_size = Vector2(480, 0)
 repeat_times = 3

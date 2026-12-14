@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+from draw_decor import leaf_clump
 from paint import Paint, bezier, rgb, smooth_closed
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -148,6 +149,41 @@ def mid_islands() -> Image.Image:
     return to_image(p, 0.6)
 
 
+def tree(p: Paint, x: float, ground: float, height: float, lean: float, seed: int) -> None:
+    """A wind-bent tree: a curved trunk and a few leaf clumps for a crown."""
+    top = (x + lean, ground - height)
+    trunk = p.tapered(bezier((x, ground + 6), (x + lean * 0.1, ground - height * 0.4), (x + lean * 0.7, ground - height * 0.7),
+                             top, 16), height * 0.09, height * 0.04)
+    p.fill(trunk, p.linear((x - 10, 0), (x + 10, 0), rgb("8a6a58"), rgb("4a3530")))
+    rng = np.random.default_rng(seed)
+    for k in range(4):
+        cx = top[0] + float(rng.uniform(-0.35, 0.35)) * height * 0.6
+        cy = top[1] + float(rng.uniform(-0.12, 0.15)) * height
+        r = height * float(rng.uniform(0.22, 0.32))
+        leaf_clump(p, cx, cy, r, r * 0.8, seed * 10 + k)
+
+
+def foliage_band() -> Image.Image:
+    """A dense layer of trees and bushes on a nearer island, hazed by the dusk air."""
+    p = Paint(W, H + 180, SS)  # extra rows below so tall rooms never show a gap
+    rng = np.random.default_rng(77)
+    ground = 452.0
+    for x, hgt, lean in ((60, 130, 20), (330, 105, -14), (600, 150, 26), (850, 120, -18)):
+        for off in (-W, 0, W):
+            tree(p, x + off, ground, hgt, lean, int(x))
+    x = -40.0
+    while x < W + 40:
+        r = float(rng.uniform(24, 44))
+        for off in (-W, 0, W):
+            leaf_clump(p, x + off, ground - r * 0.3, r * 1.2, r * 0.8, abs(int(x)) + 3)
+        x += r * float(rng.uniform(1.1, 1.6))
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    below = (yy > ground - 4).astype(np.float32) * np.ones((1, p.W), np.float32)
+    p.fill(below, p.linear((0, ground), (0, H + 180), rgb("2f6a4a"), rgb("1c3a34")))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("6a5a96"), 0.55)  # distance haze toward the sky colour
+    return to_image(p, 0.4)
+
+
 def fog() -> Image.Image:
     p = Paint(W, H, SS)
     rng = np.random.default_rng(99)
@@ -161,19 +197,26 @@ def fog() -> Image.Image:
 
 
 def rope_shoals() -> dict:
+    """Layer name -> function that paints it."""
     return {
-        "sky": sky(),
-        "far_islands": far_islands(),
-        "far_clouds": cloud_band(365, 46, 5, rgb("f6c6c0"), rgb("a184aa"), rgb("6f5d8c", 0.8)),
-        "mid_islands": mid_islands(),
-        "near_clouds": cloud_band(462, 58, 9, rgb("fff0ec"), rgb("c9a6c0"), rgb("8a6f9e", 0.9), extra_bottom=180),
-        "fog": fog(),
+        "sky": sky,
+        "far_islands": far_islands,
+        "far_clouds": lambda: cloud_band(365, 46, 5, rgb("f6c6c0"), rgb("a184aa"), rgb("6f5d8c", 0.8)),
+        "mid_islands": mid_islands,
+        "near_clouds": lambda: cloud_band(462, 58, 9, rgb("fff0ec"), rgb("c9a6c0"), rgb("8a6f9e", 0.9), extra_bottom=180),
+        "foliage": foliage_band,
+        "fog": fog,
     }
 
 
 if __name__ == "__main__":
     out_dir = ROOT / "assets" / "backdrops" / "rope_shoals"
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, img in rope_shoals().items():
+    import sys
+    wanted = set(sys.argv[1:])  # e.g. "foliage fog" to redraw only those layers
+    for name, paint_layer in rope_shoals().items():
+        if wanted and name not in wanted:
+            continue
+        img = paint_layer()
         img.save(out_dir / f"{name}.png", optimize=True)
         print("wrote", (out_dir / f"{name}.png").relative_to(ROOT), img.size)
