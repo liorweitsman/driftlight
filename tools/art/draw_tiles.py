@@ -1,4 +1,4 @@
-"""Paints the Rope Shoals ground tiles in the smooth 2D style: soft dusk-blue stone blocks under a
+"""Paints the Rope Shoals ground tiles in the smooth 2D style: natural earth with rocks set in it, under a
 thick, scalloped grass top, rounded where they meet the air, shadowed with hanging roots below,
 plus rope-bound wooden planks.
 
@@ -25,12 +25,13 @@ ROOT = Path(__file__).resolve().parents[2]
 T = 64
 UP, RIGHT, DOWN, LEFT = 1, 2, 4, 8
 
-MORTAR = rgb("3a3558")
-STONE_HI, STONE, STONE_SH = rgb("7d7ca8"), rgb("65639a"), rgb("4e4b7a")
-EDGE = rgb("231f33")
-DEEP = rgb("1b1930")[:3]
-DEPTH_DARKNESS = 0.62  # how dark stone gets far from the air (0..1)
-GRASS_HI, GRASS, GRASS_SH, GRASS_DK = rgb("d8f08a"), rgb("8fd05a"), rgb("4f9a44"), rgb("2f6a3c")
+SOIL_HI, SOIL, SOIL_SH, SOIL_DK = rgb("a8744c"), rgb("85573a"), rgb("66402b"), rgb("4c2e20")
+STONE_HI, STONE, STONE_SH = rgb("c9b195"), rgb("9a8168"), rgb("6c5643")
+STONE_INK = rgb("3b2a22")
+EDGE = rgb("2a1810")
+DEEP = rgb("24150f")[:3]
+DEPTH_DARKNESS = 0.6  # how dark the earth gets far from the air (0..1)
+GRASS_HI, GRASS, GRASS_SH, GRASS_DK = rgb("dcf590"), rgb("8fd05a"), rgb("4f9a44"), rgb("2f6a3c")
 ROOT_C = rgb("5a4033")
 WOOD_HI, WOOD, WOOD_SH = rgb("e0a66a"), rgb("b87843"), rgb("7f4e2c")
 ROPE, ROPE_SH = rgb("efe0b4"), rgb("b39e72")
@@ -53,25 +54,35 @@ def rounded_rect(x0: float, y0: float, x1: float, y1: float, radii: tuple) -> li
 
 
 def stones(p: Paint, seed: int) -> None:
-    """Brick-like rounded stones on a 64-pixel repeat, so neighbouring tiles line up."""
-    p.fill(np.ones((p.H, p.W), np.float32), MORTAR)
-    rows = [(0, [(0, 26), (26, 64)]), (32, [(-20, 18), (18, 44), (44, 84)])]  # irregular, repeats every 64 px
-    for y0, spans in rows:
-        for i, (xa, xb) in enumerate(spans):
-            shade = ((i * 37 + y0 * 3) % 7) / 7.0 * 0.10  # same pattern in every tile
-            m = p.poly(rounded_rect(xa + 1.2, y0 + 1.2, xb - 1.2, y0 + 30.8, (10, 9, 11, 9)))
-            top = tuple(c * (1 - shade) for c in STONE_HI[:3]) + (1.0,)
-            p.fill(m, p.linear((0, y0), (0, y0 + 31), top, STONE_SH))
-            p.shade_edge(m, 2.5, 2.5, STONE_SH, 0.8, soft=0.8)
-            p.shade_edge(m, -1.5, -1.5, STONE_HI, 0.6)
+    """Natural earth: warm soil with wavy darker strata and rounded rocks of different sizes."""
+    yy, xx = np.mgrid[0:p.H, 0:p.W].astype(np.float32) / p.ss
+    p.fill(np.ones((p.H, p.W), np.float32), SOIL)
+    for base, amp, width in ((20, 3.0, 5.0), (47, 2.5, 4.0)):  # strata that line up tile to tile
+        centre = base + amp * np.sin(2 * np.pi * xx / T) + 1.2 * np.sin(4 * np.pi * xx / T + 1.0)
+        band = np.clip(1 - np.abs(yy - centre) / width, 0, 1) ** 0.6
+        p.fill(band, SOIL_DK, 0.45)
+        p.fill(np.clip(1 - np.abs(yy - centre + width) / 1.4, 0, 1), SOIL_HI, 0.35)
+    rng = np.random.default_rng(seed * 7 + 1)
+    placed: list = []
+    for _ in range(int(rng.integers(1, 4))):  # a few rocks, each fully inside the tile so edges still join
+        rx = float(rng.uniform(4, 11)) if rng.random() < 0.7 else float(rng.uniform(2.5, 4))
+        ry = rx * float(rng.uniform(0.6, 0.8))
+        x, y = float(rng.uniform(rx + 3, T - rx - 3)), float(rng.uniform(ry + 10, T - ry - 3))
+        if any(abs(x - px) < rx + pr + 2 and abs(y - py) < ry + pr for px, py, pr in placed):
+            continue
+        placed.append((x, y, rx))
+        m = p.ellipse(x, y, rx, ry, float(rng.uniform(-15, 15)))
+        p.fill(m, p.linear((0, y - ry), (0, y + ry), STONE_HI, STONE_SH))
+        p.shade_edge(m, 1.6, 2.0, STONE_SH, 0.9)
+        p.shade_edge(m, -1.0, -1.2, rgb("efe2cc"), 0.7)
+        p.ink(m, STONE_INK, 0.9)
     rng = np.random.default_rng(seed)
-    for _ in range(int(rng.integers(0, 3))):  # small cracks and pebbles inside, never crossing an edge
-        x, y = float(rng.uniform(10, 54)), float(rng.uniform(10, 54))
-        pts = [(x, y)]
-        for _ in range(4):
-            x += float(rng.uniform(-3, 3)); y += float(rng.uniform(2, 4))
-            pts.append((x, y))
-        p.fill(p.tapered(pts, 1.6, 0.4), MORTAR, 0.8)
+    for _ in range(int(rng.integers(3, 7))):  # pebbles and specks inside the tile, never crossing an edge
+        x, y, r = float(rng.uniform(6, 58)), float(rng.uniform(6, 58)), float(rng.uniform(0.8, 1.8))
+        p.fill(p.ellipse(x, y, r * 1.3, r), SOIL_HI if rng.random() < 0.5 else SOIL_DK, 0.9)
+    if rng.random() < 0.5:  # a thin root
+        x, y = float(rng.uniform(12, 50)), float(rng.uniform(12, 40))
+        p.fill(p.tapered(bezier((x, y), (x + 4, y + 3), (x + 2, y + 7), (x + 6, y + 11), 10), 1.6, 0.4), SOIL_DK, 0.9)
 
 
 def rock(mask: int, seed: int) -> Paint:
@@ -93,11 +104,11 @@ def rock(mask: int, seed: int) -> Paint:
             lit = np.maximum(lit, np.clip(1 - dist / T, 0, 1) ** 1.3)
     p.fill(1 - lit, DEEP + (1.0,), DEPTH_DARKNESS)
     if down:
-        p.fill(sil, p.linear((0, T - 26), (0, T), rgb("1c1a2c", 0.0), rgb("1c1a2c", 0.75)))
+        p.fill(sil, p.linear((0, T - 26), (0, T), rgb("1e120c", 0.0), rgb("1e120c", 0.75)))
     if right:
-        p.fill(sil, p.linear((T - 18, 0), (T, 0), rgb("1c1a2c", 0.0), rgb("1c1a2c", 0.45)))
+        p.fill(sil, p.linear((T - 18, 0), (T, 0), rgb("1e120c", 0.0), rgb("1e120c", 0.45)))
     if left:
-        p.fill(sil, p.linear((18, 0), (0, 0), rgb("ffffff", 0.0), rgb("b8b9e0", 0.25)))
+        p.fill(sil, p.linear((18, 0), (0, 0), rgb("ffffff", 0.0), rgb("ffd9b0", 0.22)))
     p.img[..., 3] *= sil
     # dark rim along open edges
     rim = np.clip(sil - p.shift(p.blur_mask(sil, 0.01), 0, 0) + 0, 0, 1)

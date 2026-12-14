@@ -90,11 +90,11 @@ def fern(seed: int) -> Paint:
 def rock() -> Paint:
     p = Paint(72, 44)
     m = p.poly(smooth_closed([(4, 43), (8, 22), (24, 8), (46, 6), (64, 18), (69, 43)], 8, 0.8))
-    p.fill(m, p.linear((10, 6), (60, 44), rgb("9a98c4"), rgb("4e4b7a")))
-    p.shade_edge(m, 4, 3, rgb("3a3860"), 0.8, soft=1)
+    p.fill(m, p.linear((10, 6), (60, 44), rgb("cdb79a"), rgb("6c5643")))
+    p.shade_edge(m, 4, 3, rgb("4f3d30"), 0.8, soft=1)
     moss = p.poly(smooth_closed([(16, 16), (30, 7), (48, 6), (60, 16), (46, 14), (30, 16)], 6, 0.7))
     p.fill(moss * m, LEAF)
-    p.fill(p.ellipse(24, 26, 4, 2, -20), rgb("c6c4ea", 0.7))
+    p.fill(p.ellipse(24, 26, 4, 2, -20), rgb("f2e6d2", 0.7))
     p.outline(OUTLINE, 1.3)
     return p
 
