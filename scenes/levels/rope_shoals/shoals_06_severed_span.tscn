@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="1_4kfqr"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/rope_shoals.ogg" id="2_dh38n"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/shoals_storm.ogg" id="2_dh38n"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_fkacs"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="3_dh38n"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="4_ibq00"]

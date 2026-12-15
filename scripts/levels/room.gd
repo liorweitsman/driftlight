@@ -7,7 +7,7 @@ extends Node2D
 @export var room_title: String = ""
 ## Region name shown with the title.
 @export var area_name: String = "Rope Shoals"
-## The area's music. Rooms of one area share a track, so it keeps playing between them.
+## This map's music. Neighbouring maps that share a track keep it playing as you walk between them.
 @export var music: AudioStream
 
 ## Build the painted ground when the room loads: each collision tile gets the art tile that fits

@@ -133,7 +133,7 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
       top, its own music, a lighthouse checkpoint before the fight. Always drops the Warden Core, and
       may drop the Wardenglass Crown or a class weapon (Warden Edge, Aurora Quill, Heartglass Bow).
       Its first defeat is saved; it fights again each time you re-enter the arena.
-- [ ] A distinct look for every map: its own sky and hour, a landmark, weather particles and light
+- [x] A distinct look for every map: its own sky and hour, a landmark, weather particles and light
   - [x] Rope Shoals: dawn and a lighthouse (feathers), noon and rope bridges (leaves), golden hour and
         hanging ladders (seed fluff), a grey gale, twilight full of kites (petals), a thunderstorm
         (rain, lightning) and moonlit night with a giant anchor chain (fireflies)
@@ -142,4 +142,6 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
   - [x] Glass Reach: a rainbow-lit day, a crystal cave (Shard Hollow), icy spires with glass snow, a
         lantern-strung night grove, a pink-moon moth glade, the aurora, and the Aurora Heart's giant crystal
   - [x] Towns: Windlight at dusk under paper lanterns and petals; Prism Hollow at golden hour with rainbows
-  - [ ] Music per map
+  - [x] Music per part of each region: 6 new tracks (a storm, a kite-day romp, a dusk lullaby, a glass
+        stair, a lantern-night music box, the aurora) plus the cave and silent themes now in use;
+        15 tracks across 23 maps

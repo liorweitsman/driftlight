@@ -20,21 +20,23 @@ def godot_color(hex_value: str) -> str:
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# scene -> (look, weather or None, light tint hex or None)
+# scene -> (look, weather or None, light tint hex or None, music track or None to keep the region's)
 ROOMS = {
     "rope_shoals/shoals_01_landing_isle.tscn": ("shoals_dawn", "feathers", None),
     "rope_shoals/shoals_02_frayed_bridge.tscn": ("shoals_noon", "leaves", None),
     "rope_shoals/shoals_03_rope_ladder.tscn": ("shoals_gold", "fluff", "fff2e0"),
-    "rope_shoals/shoals_04_wind_hollow.tscn": ("shoals_gale", "leaves", "dde4ea"),
+    "rope_shoals/shoals_04_wind_hollow.tscn": ("shoals_gale", "leaves", "dde4ea", "shoals_storm"),
     "rope_shoals/shoals_05_kite_shrine.tscn": ("shoals_twilight", "petals", "f0dcec"),
-    "rope_shoals/shoals_06_severed_span.tscn": ("shoals_storm", "rain", "b8bcd8"),
-    "rope_shoals/shoals_07_silent_anchor.tscn": ("shoals_night", "fireflies", "a8b4e0"),
+    "rope_shoals/shoals_06_severed_span.tscn": ("shoals_storm", "rain", "b8bcd8", "shoals_storm"),
+    "rope_shoals/shoals_07_silent_anchor.tscn": ("shoals_night", "fireflies", "a8b4e0", "silent_tower"),
 }
 BACKDROP = re.compile(r'path="res://scenes/levels/backdrops/[\w/]+\.tscn" id="9_backdrop"')
 
 
-def apply(text: str, look: str, weather: str | None, tint: str | None) -> str:
+def apply(text: str, look: str, weather: str | None, tint: str | None, music: str | None = None) -> str:
     text = BACKDROP.sub(f'path="res://scenes/levels/backdrops/looks/{look}.tscn" id="9_backdrop"', text)
+    if music:
+        text = re.sub(r'path="res://assets/audio/music/\w+\.ogg"', f'path="res://assets/audio/music/{music}.ogg"', text, count=1)
     # Take out what an earlier run added.
     text = re.sub(r'\[ext_resource type="(PackedScene|Resource)" path="res://(scenes/levels/props/weather\.tscn|data/weather/\w+\.tres)" id="look_\w+"\]\n', "", text)
     text = re.sub(r'\[node name="Weather" parent="\." instance=ExtResource\("look_weather"\)\]\nstyle = ExtResource\("look_style"\)\n\n', "", text)
@@ -56,7 +58,7 @@ def apply(text: str, look: str, weather: str | None, tint: str | None) -> str:
 
 
 if __name__ == "__main__":
-    for scene, (look, weather, tint) in ROOMS.items():
+    for scene, (look, weather, tint, *music) in ROOMS.items():
         path = ROOT / "scenes/levels" / scene
-        path.write_text(apply(path.read_text(), look, weather, tint))
+        path.write_text(apply(path.read_text(), look, weather, tint, *music))
         print("looked", scene, look, weather or "-", tint or "-")

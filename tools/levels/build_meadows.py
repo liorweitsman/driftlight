@@ -46,6 +46,7 @@ def meadow_path() -> FieldMap:
 def kite_hill() -> FieldMap:
     m = FieldMap(M2, "Kite Hill", REGION, 100, 36)
     m.look, m.weather, m.tint = "meadow_kites", "petals", None
+    m.music = "res://assets/audio/music/meadow_kites.ogg"
     m.ground([(0, 32), (24, 31), (46, 29), (70, 27), (86, 26)])
     m.ledge(8, 30, 24)
     m.rope(10, 24)
@@ -71,6 +72,7 @@ def kite_hill() -> FieldMap:
 def windmill_rise() -> FieldMap:
     m = FieldMap(M3, "Windmill Rise", REGION, 110, 28)
     m.look, m.weather, m.tint = "meadow_golden", "fluff", "fff0dc"
+    m.music = "res://assets/audio/music/meadow_kites.ogg"
     m.ground([(0, 24), (16, 23), (34, 24), (50, 22), (64, 20), (84, 22), (98, 24)])
     m.plank(6, 14, 20)
     m.plank(20, 30, 19)
@@ -95,6 +97,7 @@ def windmill_rise() -> FieldMap:
 def ferry_landing() -> FieldMap:
     m = FieldMap(M4, "Ferry Landing", REGION, 72, 22)
     m.look, m.weather, m.tint = "meadow_sunset", "feathers", "ffe4d8"
+    m.music = "res://assets/audio/music/meadow_dusk.ogg"
     m.ground([(0, 18), (40, 17), (56, 18)])
     m.plank(14, 24, 14)
     m.plank(30, 38, 13)
@@ -117,6 +120,7 @@ def ferry_landing() -> FieldMap:
 def breezy_hollow() -> FieldMap:
     m = FieldMap(HOLLOW, "Breezy Hollow", REGION, 80, 26)
     m.look, m.weather, m.tint = "meadow_evening", "fireflies", "c4c8f0"
+    m.music = "res://assets/audio/music/meadow_dusk.ogg"
     m.ground([(0, 22), (20, 21), (44, 22), (60, 21)])
     m.plank(8, 18, 18)
     m.plank(26, 36, 17)

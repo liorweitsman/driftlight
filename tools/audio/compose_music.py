@@ -323,6 +323,165 @@ def boss_prism_warden() -> None:
     sc.render("boss_prism_warden", 1.0, -17.0)
 
 
+# --- Severed Span / Wind Hollow: "Snapped Lines" — D minor, 112 bpm. Rain, gusts and a driving pulse. --
+
+def shoals_storm() -> None:
+    sc = Score(112, 4, 16)
+    prog = ["Dm", "Bb", "C", "Am", "Dm", "Bb", "Gm", "A"]
+    voicings = {"Dm": [50, 57, 62, 65], "Bb": [46, 53, 58, 62], "C": [48, 55, 60, 64], "Am": [45, 52, 57, 60],
+                "Gm": [43, 50, 55, 58], "A": [45, 52, 57, 61]}
+    roots = {"Dm": 38, "Bb": 34, "C": 36, "Am": 33, "Gm": 31, "A": 33}
+    sc.chords(prog, voicings, bars_each=2, gain=0.55, wet=0.5)
+    for bar in range(16):
+        name = prog[bar // 2]
+        for k in range(8):  # restless eighth-note plucks, like rain on taut rope
+            note = voicings[name][1 + (k * 2) % 3] + (12 if k % 4 == 3 else 0)
+            sc.mix.add(s.pluck(note, 0.35, tone=1.6), sc.t(bar, k * 0.5), pan=-0.5 + (k % 4) * 0.33, gain=0.28, wet=0.3)
+        sc.mix.add(s.bass(roots[name], 1.8 * sc.beat), sc.t(bar, 0), gain=0.7, wet=0.1)
+        sc.mix.add(s.bass(roots[name], 1.6 * sc.beat), sc.t(bar, 2.5), gain=0.55, wet=0.1)
+        sc.mix.add(s.kick(0.7), sc.t(bar, 0), wet=0.2)
+        sc.mix.add(s.kick(0.5), sc.t(bar, 2.5), wet=0.2)
+        sc.mix.add(s.snare(0.45), sc.t(bar, 1), wet=0.35)
+        sc.mix.add(s.snare(0.45), sc.t(bar, 3), wet=0.35)
+    melody = [
+        (0, 0, 3, 74), (0, 3, 1, 72), (1, 0, 2, 69), (1, 2, 2, 70), (2, 0, 3, 72), (2, 3, 1, 74), (3, 0, 4, 69),
+        (4, 0, 2, 77), (4, 2, 1, 76), (4, 3, 1, 74), (5, 0, 4, 70), (6, 0, 2, 67), (6, 2, 2, 70), (7, 0, 4, 73),
+        (8, 0, 1, 74), (8, 1, 1, 76), (8, 2, 2, 77), (9, 0, 2, 81), (9, 2, 2, 79), (10, 0, 4, 76),
+        (11, 0, 2, 72), (11, 2, 2, 74), (12, 0, 3, 77), (12, 3, 1, 76), (13, 0, 4, 74),
+        (14, 0, 2, 70), (14, 2, 2, 69), (15, 0, 4, 69),
+    ]
+    sc.melody(melody, s.lead, gain=0.45, wet=0.4)
+    sc.render("shoals_storm", 1.1, -20.0, extra=s.wind_bed(sc.seconds, 1500, 7000, (4, 9)) * 0.55)
+
+
+# --- Kite Hill / Windmill Rise: "Kite Day" — G major, 120 bpm. Bright, bouncy and sunny. ----------
+
+def meadow_kites() -> None:
+    sc = Score(120, 4, 16)
+    prog = ["G", "D", "Em", "C", "G", "D", "C", "D"]
+    voicings = {"G": [55, 59, 62, 67], "D": [50, 57, 62, 66], "Em": [52, 59, 64, 67], "C": [48, 55, 60, 64]}
+    roots = {"G": 43, "D": 38, "Em": 40, "C": 36}
+    sc.chords(prog, voicings, bars_each=2, gain=0.4, wet=0.4)
+    for bar in range(16):
+        name = prog[bar // 2]
+        v = voicings[name]
+        for k, note in enumerate((v[0], v[2], v[1], v[2])):  # a strummed off-beat guitar
+            sc.mix.add(s.pluck(note + 12, 0.4, tone=1.2), sc.t(bar, k + 0.5), pan=0.35, gain=0.3, wet=0.25)
+        sc.mix.add(s.bass(roots[name], 0.9 * sc.beat), sc.t(bar, 0), gain=0.6, wet=0.1)
+        sc.mix.add(s.bass(roots[name] + 7, 0.9 * sc.beat), sc.t(bar, 2), gain=0.5, wet=0.1)
+        sc.mix.add(s.kick(0.5), sc.t(bar, 0), wet=0.15)
+        sc.mix.add(s.snare(0.3), sc.t(bar, 2), wet=0.25)
+        for off in (0.5, 1.5, 2.5, 3.5):
+            sc.mix.add(s.shaker(0.6), sc.t(bar, off), pan=-0.4, wet=0.2)
+    melody = [
+        (0, 0, 1, 74), (0, 1, 1, 76), (0, 2, 2, 79), (1, 0, 1, 78), (1, 1, 1, 76), (1, 2, 2, 74),
+        (2, 0, 1, 76), (2, 1, 0.5, 74), (2, 1.5, 0.5, 72), (2, 2, 2, 71), (3, 0, 4, 74),
+        (4, 0, 1, 79), (4, 1, 1, 81), (4, 2, 2, 83), (5, 0, 1, 81), (5, 1, 1, 79), (5, 2, 2, 78),
+        (6, 0, 1, 76), (6, 1, 1, 79), (6, 2, 1, 76), (6, 3, 1, 72), (7, 0, 4, 74),
+        (8, 0, 2, 83), (8, 2, 1, 81), (8, 3, 1, 79), (9, 0, 4, 78), (10, 0, 1, 76), (10, 1, 1, 78),
+        (10, 2, 2, 79), (11, 0, 4, 76), (12, 0, 1, 74), (12, 1, 1, 76), (12, 2, 2, 79),
+        (13, 0, 2, 83), (13, 2, 2, 81), (14, 0, 1, 79), (14, 1, 1, 76), (14, 2, 2, 72), (15, 0, 4, 74),
+    ]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.06, vibrato=0.2), gain=0.65, wet=0.35)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=2.0, index=0.8), gain=0.2, wet=0.45, pan=-0.3, transpose=12)
+    sc.render("meadow_kites", 0.9, extra=s.wind_bed(sc.seconds, 800, 3000, (3, 6)) * 0.2)
+
+
+# --- Ferry Landing / Breezy Hollow: "Fireflies over the Barley" — F major, 66 bpm, 3/4. A lullaby. --
+
+def meadow_dusk() -> None:
+    sc = Score(66, 3, 24)
+    prog = ["F", "Dm", "Bb", "C", "F", "Am", "Bb", "C"] * 3
+    voicings = {"F": [53, 57, 60, 65], "Dm": [50, 57, 62, 65], "Bb": [46, 53, 58, 62], "C": [48, 55, 60, 64],
+                "Am": [45, 52, 57, 60]}
+    roots = {"F": 41, "Dm": 38, "Bb": 34, "C": 36, "Am": 33}
+    sc.chords(prog, voicings, gain=0.5, wet=0.6)
+    for bar, name in enumerate(prog):
+        v = voicings[name]
+        sc.mix.add(s.bass(roots[name], 2.8 * sc.beat), sc.t(bar, 0), gain=0.5, wet=0.2)
+        for k, note in enumerate((v[1], v[2], v[3])):
+            sc.mix.add(s.pluck(note + 12, 0.9, tone=0.8), sc.t(bar, k), pan=-0.3 + 0.3 * k, gain=0.22, wet=0.5)
+    melody = [
+        (0, 0, 2, 72), (0, 2, 1, 69), (1, 0, 3, 74), (2, 0, 2, 70), (2, 2, 1, 72), (3, 0, 3, 67),
+        (4, 0, 1, 69), (4, 1, 1, 72), (4, 2, 1, 77), (5, 0, 3, 76), (6, 0, 2, 74), (6, 2, 1, 72), (7, 0, 3, 72),
+    ]
+    for rep, (voice, gain, tr) in enumerate(((lambda n, d: s.bell(n, d * 1.4, ratio=3.0, index=0.7), 0.45, 0),
+                                            (lambda n, d: s.flute(n, d, breath=0.12, vibrato=0.15), 0.55, -12),
+                                            (lambda n, d: s.bell(n, d * 1.4, ratio=2.0, index=0.5), 0.35, 12))):
+        sc.melody(melody, voice, gain=gain, wet=0.55, transpose=tr, bar_offset=rep * 8)
+    crickets = np.random.default_rng(12)
+    for _ in range(40):
+        sc.mix.add(s.bell(96 + crickets.integers(0, 3), 0.08, ratio=1.0, index=0.3),
+                   float(crickets.uniform(0, sc.seconds - 0.2)), pan=float(crickets.uniform(-0.9, 0.9)), gain=0.06, wet=0.3)
+    sc.render("meadow_dusk", 1.3, -21.0, extra=s.wind_bed(sc.seconds, 300, 1200, (1, 3)) * 0.25)
+
+
+# --- Crystal Stair: "Glass Stair" — B minor, 96 bpm. Climbing arpeggios of cold bells. ------------
+
+def glass_ice() -> None:
+    sc = Score(96, 4, 16)
+    prog = ["Bm", "G", "D", "A", "Bm", "G", "Em", "F#"]
+    voicings = {"Bm": [47, 54, 59, 62], "G": [43, 50, 55, 59], "D": [50, 54, 57, 62], "A": [45, 52, 57, 61],
+                "Em": [40, 47, 52, 55], "F#": [42, 49, 54, 58]}
+    sc.chords(prog, voicings, bars_each=2, gain=0.55, wet=0.65)
+    for bar in range(16):
+        name = prog[bar // 2]
+        tones = [n + 24 for n in voicings[name]] + [voicings[name][1] + 36]
+        for i in range(8):  # always climbing, like the stair
+            sc.mix.add(s.bell(tones[i % 5] + (12 if i >= 5 else 0) - 12, 0.6, ratio=3.5, index=1.2),
+                       sc.t(bar, i * 0.5), pan=-0.6 + i * 0.17, gain=0.3, wet=0.55)
+        sc.mix.add(s.bass(voicings[name][0] - 12, 3.6 * sc.beat), sc.t(bar, 0), gain=0.5, wet=0.2)
+    melody = [
+        (0, 0, 4, 78), (1, 0, 2, 76), (1, 2, 2, 74), (2, 0, 4, 74), (3, 0, 2, 73), (3, 2, 2, 76),
+        (4, 0, 3, 78), (4, 3, 1, 81), (5, 0, 4, 79), (6, 0, 2, 76), (6, 2, 2, 74), (7, 0, 4, 73),
+        (8, 0, 2, 83), (8, 2, 2, 81), (9, 0, 4, 79), (10, 0, 2, 78), (10, 2, 2, 81), (11, 0, 4, 76),
+        (12, 0, 3, 78), (12, 3, 1, 79), (13, 0, 4, 76), (14, 0, 2, 74), (14, 2, 2, 73), (15, 0, 4, 71),
+    ]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.14, vibrato=0.12), gain=0.6, wet=0.6, transpose=-12)
+    sc.render("glass_ice", 1.5, extra=s.wind_bed(sc.seconds, 3000, 8000, (2, 4)) * 0.3)
+
+
+# --- Lantern Grove / Moth Glade: "Paper Lanterns" — Db lydian, 72 bpm, 3/4. A music box at night. -
+
+def glass_night() -> None:
+    sc = Score(72, 3, 32)
+    prog = ["Db", "Eb", "Fm", "Eb", "Db", "Bbm", "Gb", "Ab"] * 4
+    voicings = {"Db": [49, 56, 61, 65], "Eb": [51, 58, 63, 67], "Fm": [53, 56, 60, 65], "Bbm": [46, 53, 58, 61],
+                "Gb": [54, 58, 61, 66], "Ab": [44, 51, 56, 60]}
+    roots = {"Db": 37, "Eb": 39, "Fm": 41, "Bbm": 34, "Gb": 42, "Ab": 32}
+    sc.chords(prog, voicings, gain=0.45, wet=0.65)
+    for bar, name in enumerate(prog):
+        v = voicings[name]
+        sc.mix.add(s.bass(roots[name], 2.6 * sc.beat), sc.t(bar, 0), gain=0.45, wet=0.25)
+        for k, note in enumerate((v[1] + 24, v[3] + 12, v[2] + 24, v[3] + 24, v[2] + 24, v[3] + 12)):
+            sc.mix.add(s.bell(note, 0.7, ratio=5.0, index=0.6), sc.t(bar, k * 0.5), pan=0.4 - 0.15 * k, gain=0.2, wet=0.5)
+    melody = [
+        (0, 0, 2, 77), (0, 2, 1, 79), (1, 0, 3, 80), (2, 0, 1, 79), (2, 1, 1, 77), (2, 2, 1, 75), (3, 0, 3, 73),
+        (4, 0, 2, 77), (4, 2, 1, 80), (5, 0, 3, 82), (6, 0, 1, 80), (6, 1, 1, 79), (6, 2, 1, 77), (7, 0, 3, 75),
+    ]
+    for rep, (voice, gain, tr) in enumerate(((lambda n, d: s.bell(n, d * 1.2, ratio=3.5, index=0.9), 0.4, 0),
+                                            (lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.1), 0.5, -12),
+                                            (lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.1), 0.45, 0),
+                                            (lambda n, d: s.bell(n, d * 1.2, ratio=2.0, index=0.5), 0.35, -12))):
+        sc.melody(melody, voice, gain=gain, wet=0.6, transpose=tr, bar_offset=rep * 8)
+    sc.render("glass_night", 1.4, -21.0, extra=s.wind_bed(sc.seconds, 1500, 5000, (1, 3)) * 0.2)
+
+
+# --- Aurora Deep: "Northern Hush" — F# minor, 60 bpm. Vast slow pads under the aurora. -----------
+
+def glass_aurora() -> None:
+    sc = Score(60, 4, 12)
+    prog = ["F#m", "D", "A", "E", "F#m", "Bm"]
+    voicings = {"F#m": [42, 49, 54, 57, 61], "D": [38, 45, 50, 54, 57], "A": [45, 52, 57, 61, 64],
+                "E": [40, 47, 52, 56, 59], "Bm": [47, 54, 59, 62, 66]}
+    sc.chords(prog, voicings, voice=lambda n, d: s.pad(n, d, bright=4.0, detune=0.18), bars_each=2, gain=0.75, wet=0.7)
+    melody = [(0, 2, 2, 73), (1, 0, 4, 76), (2, 2, 2, 74), (3, 0, 4, 73), (4, 2, 2, 69), (5, 0, 4, 71),
+              (6, 2, 2, 73), (7, 0, 4, 78), (8, 2, 2, 76), (9, 0, 4, 73), (10, 2, 2, 71), (11, 0, 4, 69)]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.2, vibrato=0.08), gain=0.5, wet=0.75)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=1.41, index=0.7), gain=0.2, wet=0.8, transpose=12, pan=0.4)
+    sc.render("glass_aurora", 1.8, -22.0, extra=s.wind_bed(sc.seconds, 200, 1200, (1, 2)) * 0.4)
+
+
 TRACKS = {
     "rope_shoals": rope_shoals,
     "windlight": windlight,
@@ -333,6 +492,12 @@ TRACKS = {
     "silent_tower": silent_tower,
     "boss_anchor_warden": boss_anchor_warden,
     "boss_prism_warden": boss_prism_warden,
+    "shoals_storm": shoals_storm,
+    "meadow_kites": meadow_kites,
+    "meadow_dusk": meadow_dusk,
+    "glass_ice": glass_ice,
+    "glass_night": glass_night,
+    "glass_aurora": glass_aurora,
 }
 
 if __name__ == "__main__":

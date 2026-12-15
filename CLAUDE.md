@@ -65,7 +65,8 @@ addons/gut GUT 9.7.1 (do not edit)
 - Field maps from the Meadows on are generated: describe them in `tools/levels/build_<area>.py` with
   `tools/levels/roomgen.py` (ground, planks, ledges, `Rope`s, enemies, doorways) and re-run it.
   Each map has its own look: `m.look` (sky, landmark and colours: `tools/art/draw_map_looks.py`),
-  `m.weather` (particles: `tools/art/draw_weather.py`, the `Weather` scene) and `m.tint` (light colour).
+  `m.weather` (particles: `tools/art/draw_weather.py`, the `Weather` scene), `m.tint` (light colour) and
+  `m.music` (a track from `tools/audio/compose_music.py`).
   The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`.
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
