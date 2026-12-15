@@ -12,8 +12,11 @@ from pathlib import Path
 
 import numpy as np
 
+import draw_characters
 from draw_characters import INK, OUTLINE, part
 from paint import Paint, bezier, mix, rgb, smooth_closed
+
+draw_characters.RICH = True  # icons get the richer four-tone shading, like the creatures
 
 ROOT = Path(__file__).resolve().parents[2]
 S = 96
