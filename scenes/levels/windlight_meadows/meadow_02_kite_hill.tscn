@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/props/portal.tscn" id="portal"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gustling.tscn" id="enemy_gustling"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="enemy_hush"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tufthop.tscn" id="enemy_tufthop"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/weather.tscn" id="weather"]
 [ext_resource type="Resource" path="res://data/weather/petals.tres" id="weather_style"]
 
@@ -116,7 +117,7 @@ start_direction = -1
 position = Vector2(424, 378)
 start_direction = -1
 
-[node name="Hush4" parent="Enemies" instance=ExtResource("enemy_hush")]
+[node name="Tufthop4" parent="Enemies" instance=ExtResource("enemy_tufthop")]
 position = Vector2(648, 282)
 start_direction = -1
 
@@ -128,7 +129,7 @@ start_direction = -1
 position = Vector2(1064, 186)
 start_direction = -1
 
-[node name="Hush7" parent="Enemies" instance=ExtResource("enemy_hush")]
+[node name="Tufthop7" parent="Enemies" instance=ExtResource("enemy_tufthop")]
 position = Vector2(1256, 186)
 start_direction = -1
 

@@ -317,3 +317,17 @@ system, not any names or numbers tables: movement is two percent stats on top of
   goes through enemies but never into walls (`SkillCaster.blink_reach`, tested with plain values).
 - The reachability test still uses the plain base movement, so none of this is ever needed to get
   through the world.
+
+## Creature movement styles (2026-12-15)
+Lior asked for much more varied monsters, each region with its own. The art already had a palette per
+region, so the biggest gap was behaviour: everything either crawled or drifted. Rather than a new
+script per creature, `Hush` (walkers) got a `gait` (CRAWL, HOP, CHARGE, SCUTTLE, AMBUSH, ROLL) and
+`Floater` (fliers) a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT), each tuned with exports in the
+creature's scene. Squash and stretch, leaning, waddling and spinning are done in code on the Visual
+node, so the same drawn frames read very differently. Within a region no two creatures move the
+same way (`tests/unit/test_creatures.gd` checks it), and each region mixes ground and air.
+Ambushers switch their hurtbox and contact hitbox off while hidden, so you can't hit or be hit by
+something under the ground; `Hurtbox` now skips its overlap check while switched off. Two new
+creatures fill out the regions that had only two: the Tufthop (Windward) and the Geodite (Glass
+Reach), each with its own drop (Tuft Down, Geode Chip). They take over some Hush and Shardling
+spots on the maps.

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/looks/glass_moths.tscn" id="backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/rope.tscn" id="rope"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/portal.tscn" id="portal"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/geodite.tscn" id="enemy_geodite"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/prism_moth.tscn" id="enemy_prism_moth"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/shardling.tscn" id="enemy_shardling"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/weather.tscn" id="weather"]
@@ -115,7 +116,7 @@ start_direction = -1
 position = Vector2(840, 154)
 start_direction = -1
 
-[node name="Shardling12" parent="Enemies" instance=ExtResource("enemy_shardling")]
+[node name="Geodite12" parent="Enemies" instance=ExtResource("enemy_geodite")]
 position = Vector2(1160, 186)
 start_direction = -1
 

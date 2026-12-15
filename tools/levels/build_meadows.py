@@ -34,7 +34,7 @@ def meadow_path() -> FieldMap:
     m.exit_left("west", TOWN, "meadow")
     m.exit_right("east", M2, "west")
     for x in (14, 26, 66, 92, 112):
-        m.enemy("hush", x, direction=1 if x % 2 else -1)
+        m.enemy("tufthop" if x in (26, 92) else "hush", x, direction=1 if x % 2 else -1)
     for x, row in ((48, 11), (56, 11), (90, 10), (96, 10)):
         m.enemy("hush", x, row)
     for x in (38, 70, 108):
@@ -62,7 +62,7 @@ def kite_hill() -> FieldMap:
     m.exit_right("east", M3, "west")
     m.portal("hollow", 86, HOLLOW, "kite", "Breezy Hollow", 7)
     for x, row in ((6, 0), (20, 26), (16, 24), (26, 24), (40, 18), (50, 18), (66, 12), (78, 12), (60, 28), (80, 27)):
-        m.enemy("hush", x, row)
+        m.enemy("tufthop" if (x, row) in ((40, 18), (78, 12)) else "hush", x, row)
     for x, row in ((14, 18), (44, 12), (72, 22), (30, 12), (88, 20), (76, 4)):
         m.enemy("gustling", x, row)
     m.player_start(3)
@@ -87,7 +87,7 @@ def windmill_rise() -> FieldMap:
     m.exit_left("west", M2, "east")
     m.exit_right("east", M4, "west")
     for x, row in ((10, 0), (24, 0), (42, 0), (58, 0), (90, 0), (104, 0), (22, 12), (28, 12), (72, 13), (78, 13)):
-        m.enemy("hush", x, row)
+        m.enemy("tufthop" if (x, row) in ((24, 0), (90, 0), (72, 13)) else "hush", x, row)
     for x, row in ((14, 14), (36, 14), (60, 12), (86, 14), (96, 10), (74, 5)):
         m.enemy("gustling", x, row)
     m.player_start(3)
@@ -110,7 +110,7 @@ def ferry_landing() -> FieldMap:
         "Folk in Prism Hollow trade in crystal. Bring embers, and bring potions.",
     ], on_planks=True)
     for x in (10, 22, 46):
-        m.enemy("hush", x)
+        m.enemy("tufthop" if x == 22 else "hush", x)
     for x, row in ((18, 10), (34, 9), (52, 12)):
         m.enemy("gustling", x, row)
     m.player_start(3)
@@ -132,7 +132,7 @@ def breezy_hollow() -> FieldMap:
     m.rope(64, 11)
     m.portal("kite", 6, M2, "hollow", "Kite Hill")
     for x, row in ((22, 0), (40, 0), (70, 0), (20, 11), (56, 11)):
-        m.enemy("hush", x, row)
+        m.enemy("tufthop" if (x, row) in ((40, 0), (56, 11)) else "hush", x, row)
     for x, row in ((12, 14), (24, 13), (34, 12), (44, 14), (54, 13), (68, 12), (30, 6), (58, 6)):
         m.enemy("gustling", x, row)
     m.player_start(8)

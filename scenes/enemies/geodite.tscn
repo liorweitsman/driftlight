@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/hush.gd" id="1_hush"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/geodite/geodite_frames.tres" id="5_frames"]
+[ext_resource type="Resource" path="res://data/loot/geodite_loot.tres" id="6_loot"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(18, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(14, 10)
+
+[node name="Geodite" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 4.0
+script = ExtResource("1_hush")
+kind_id = &"geodite"
+loot = ExtResource("6_loot")
+ember_drop = 12
+xp_reward = 36
+gait = 4
+walk_speed = 38.0
+ambush_range = 60.0
+ambush_give_up = 130.0
+death_sound = &"hush_die"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -6.5)
+scale = Vector2(0.25, 0.25)
+sprite_frames = ExtResource("5_frames")
+animation = &"crawl"
+autoplay = "crawl"
+
+[node name="EdgeRay" type="RayCast2D" parent="."]
+position = Vector2(-8, 0)
+target_position = Vector2(0, 14)
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 220
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("3_hurtbox")
+invincibility_time = 0.2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+damage = 28
+knockback_force = 180.0
+knockback_lift = 150.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("RectangleShape2D_contact")

@@ -106,6 +106,39 @@ def wisp_bead() -> Paint:
     return p
 
 
+def tuft_down() -> Paint:
+    """A little bundle of dandelion seeds tied with a scrap of orange kite ribbon."""
+    p = Paint(S, S)
+    for k in range(7):
+        a = -math.pi / 2 + (k - 3) * 0.32
+        tip = (48 + math.cos(a) * 34, 60 + math.sin(a) * 40)
+        p.fill(p.tapered([(48, 66), tip], 1.6, 1.0), rgb("c8c0a0"))
+        puff = p.ellipse(tip[0], tip[1], 9, 8)
+        p.fill(puff, rgb("ffffff"))
+        p.ink(puff, INK, 1.0)
+    bow = p.poly(smooth_closed([(36, 62), (48, 68), (60, 62), (58, 74), (48, 70), (38, 74)], 6, 0.6))
+    part(p, bow, rgb("ff9a4a"), rgb("c0602a"), rgb("ffd0a0"), ink=1.2)
+    p.fill(p.tapered(bezier((48, 70), (44, 80), (52, 84), (46, 92), 8), 3, 1.5), rgb("ff9a4a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def geode_chip() -> Paint:
+    """Half a cracked geode: grey rind outside, a nest of violet and teal crystals inside."""
+    p = Paint(S, S)
+    rind = p.ellipse(48, 56, 34, 28)
+    part(p, rind, rgb("8e8aa0"), rgb("4a4660"), rgb("c8c4d8"), ink=1.4)
+    hollow = p.ellipse(48, 54, 24, 18)
+    p.fill(hollow, rgb("2a2040"))
+    for k, (x, y, h, c) in enumerate(((34, 62, 14, "c890ff"), (44, 64, 20, "8ac8ff"), (54, 64, 18, "e8b0ff"), (63, 62, 12, "90f0e0"))):
+        crystal = p.poly([(x - 4, y), (x - 2, y - h), (x + 1, y - h - 6), (x + 4, y - h), (x + 5, y)]) * hollow
+        p.glow(crystal, rgb(c, 0.6), 2)
+        part(p, crystal, rgb(c), mix(rgb(c), rgb("302050"), 0.45), mix(rgb(c), rgb("ffffff"), 0.6), ink=0.8)
+    p.fill(p.ellipse(36, 40, 6, 3, -20), rgb("ffffff", 0.7))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 def warden_core() -> Paint:
     """The Prism Warden's heart: a glowing orb of aurora light in a cage of violet crystal."""
     p = Paint(S, S)
@@ -702,6 +735,8 @@ ITEMS = {
     "frayed_thread": thread_spool,
     "hush_dust": dust_pouch,
     "gust_wisp": wisp_bead,
+    "tuft_down": tuft_down,
+    "geode_chip": geode_chip,
     "glow_tonic": lambda: flask(rgb("3ad8b8"), rgb("1f8a7a"), rgb("bffff0"), rgb("a88ad8")),
     "crystal_dew": lambda: flask(rgb("8a5ae2"), rgb("4a2a9a"), rgb("d8c0ff"), rgb("6ad8c8")),
     "glass_shard": glass_shard,

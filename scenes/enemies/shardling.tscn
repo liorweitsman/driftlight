@@ -25,7 +25,10 @@ kind_id = &"shardling"
 ember_drop = 10
 loot = ExtResource("6_loot")
 xp_reward = 30
-walk_speed = 34.0
+gait = 3
+walk_speed = 52.0
+scuttle_burst = 0.5
+scuttle_pause = 0.55
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

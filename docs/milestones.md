@@ -197,3 +197,11 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         for 120 s. Each class has a way to move: Blade's Rushing Edge, Ink's new Ink Step (an
         instant step forward through enemies, stopping at walls, even in mid-air) and Wind's Kite
         Glide. The HUD's glide slot only shows once Kite Glide is learned
+  - [x] Varied creatures (2026-12-15, Lior: each region's monsters should feel its own): every region
+        has three creatures that each move differently, with squash, stretch, leaning and spinning
+        on top of their frames. Windward: Hush crawls, Gustling drifts, new Tufthop (a dandelion
+        puff) hops. Glass Reach: Shardling scuttles, Prism Moth flutters, new Geodite hides in the
+        ground as a rock and bursts out. Deepwood: Mossling waddles, Thornback paws and charges,
+        Sporepuff floats like a balloon. Sunfall: Nutling rolls, Snapclaw scuttles sideways,
+        Jellybloom swims in pulses. Sandsea: Scarabite lies buried in the sand, Cactling waddles,
+        Duneray dives at you. Frostpeak: Snowbun hops, Icehorn charges, Frostwisp circles and spins

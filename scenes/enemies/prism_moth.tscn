@@ -26,6 +26,8 @@ ember_drop = 8
 loot = ExtResource("6_loot")
 xp_reward = 26
 death_sound = &"glide"
+flight = 1
+float_speed = 34.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_body")

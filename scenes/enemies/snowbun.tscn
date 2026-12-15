@@ -26,6 +26,10 @@ ember_drop = 36
 loot = ExtResource("6_loot")
 xp_reward = 200
 walk_speed = 40
+gait = 1
+hop_power = 220.0
+hop_speed = 58.0
+hop_rest = 0.45
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

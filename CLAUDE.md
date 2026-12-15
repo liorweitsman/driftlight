@@ -76,8 +76,9 @@ addons/gut GUT 9.7.1 (do not edit)
   (`GameState.speed_multiplier()`/`jump_multiplier()`, capped at `MAX_SPEED` 140% and `MAX_JUMP` 123%).
   Each class has one movement skill: Blade's rush (DASH), Ink's Ink Step (BLINK), Wind's Kite Glide
   passive (`GameState.bonus(&"glide")`).
-- Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
-  (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,
+- Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
+  SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
+  region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.

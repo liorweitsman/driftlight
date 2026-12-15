@@ -79,7 +79,7 @@ def glimmer_path() -> FieldMap:
     m.exit_left("west", TOWN, "east")
     m.exit_right("east", GW2, "west")
     for x in (16, 30, 48, 70, 90, 106):
-        m.enemy("shardling", x, direction=1 if x % 4 else -1)
+        m.enemy("geodite" if x in (48, 90) else "shardling", x, direction=1 if x % 4 else -1)
     for x, row in ((66, 11), (76, 11)):
         m.enemy("shardling", x, row)
     for x, row in ((36, 11), (84, 12), (100, 14)):
@@ -107,7 +107,7 @@ def shard_hollow() -> FieldMap:
     m.exit_right("east", GW3, "west")
     m.portal("grove", 36, GROVE, "hollow", "Lantern Grove", 11)
     for x, row in ((8, 0), (20, 0), (34, 0), (44, 0), (60, 0), (78, 0), (96, 0), (30, 15), (38, 15), (66, 16), (76, 16)):
-        m.enemy("shardling", x, row)
+        m.enemy("geodite" if (x, row) in ((34, 0), (78, 0)) else "shardling", x, row)
     for x, row in ((24, 16), (50, 16), (70, 10), (88, 15), (40, 6)):
         m.enemy("prism_moth", x, row)
     m.player_start(3)
@@ -138,7 +138,7 @@ def crystal_stair() -> FieldMap:
     m.portal("glade", 60, GLADE, "stair", "Moth Glade", 8)
     for x, row in ((14, 0), (32, 0), (50, 0), (70, 0), (84, 0), (14, 33), (24, 33), (40, 26), (50, 26),
                    (20, 19), (30, 19), (56, 12), (68, 12)):
-        m.enemy("shardling", x, row)
+        m.enemy("geodite" if (x, row) in ((50, 0), (40, 26)) else "shardling", x, row)
     for x, row in ((22, 26), (46, 20), (64, 30), (30, 10), (80, 24), (60, 4)):
         m.enemy("prism_moth", x, row)
     m.player_start(3)
@@ -161,7 +161,7 @@ def lantern_grove() -> FieldMap:
     for x, row in ((14, 14), (22, 13), (30, 14), (40, 15), (48, 13), (58, 14), (66, 13), (74, 15), (36, 6), (46, 6)):
         m.enemy("prism_moth", x, row)
     for x, row in ((44, 0), (64, 0), (36, 11), (46, 11)):
-        m.enemy("shardling", x, row)
+        m.enemy("geodite" if (x, row) == (64, 0) else "shardling", x, row)
     m.player_start(9)
     return m
 
@@ -185,7 +185,7 @@ def moth_glade() -> FieldMap:
     for x, row in ((14, 16), (26, 15), (36, 16), (46, 14), (56, 16), (68, 13), (84, 16), (30, 7), (50, 5), (70, 6)):
         m.enemy("prism_moth", x, row)
     for x, row in ((32, 0), (52, 0), (72, 0), (88, 0), (28, 13), (36, 13), (66, 12), (74, 12)):
-        m.enemy("shardling", x, row)
+        m.enemy("geodite" if (x, row) == (72, 0) else "shardling", x, row)
     m.player_start(9)
     return m
 
@@ -209,7 +209,7 @@ def aurora_deep() -> FieldMap:
     m.exit_left("west", GW3, "east")
     m.exit_right("east", HEART, "west")
     for x, row in ((10, 0), (26, 0), (42, 0), (58, 0), (76, 0), (96, 0), (60, 17), (68, 17), (90, 15), (100, 15)):
-        m.enemy("shardling", x, row)
+        m.enemy("geodite" if (x, row) in ((42, 0), (96, 0)) else "shardling", x, row)
     for x, row in ((20, 16), (38, 15), (50, 14), (66, 8), (82, 14), (96, 6), (74, 10)):
         m.enemy("prism_moth", x, row)
     m.player_start(3)

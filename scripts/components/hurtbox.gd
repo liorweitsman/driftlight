@@ -16,6 +16,8 @@ var _invincible_left: float = 0.0
 
 func _physics_process(delta: float) -> void:
 	_invincible_left = maxf(_invincible_left - delta, 0.0)
+	if not monitoring:
+		return  # switched off (e.g. a creature hiding underground)
 	for area: Area2D in get_overlapping_areas():
 		var hitbox: Hitbox = area as Hitbox
 		if hitbox == null or not hitbox.active:

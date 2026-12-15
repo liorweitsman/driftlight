@@ -25,7 +25,11 @@ kind_id = &"snapclaw"
 ember_drop = 26
 loot = ExtResource("6_loot")
 xp_reward = 120
-walk_speed = 48
+gait = 3
+walk_speed = 70.0
+scuttle_burst = 0.35
+scuttle_pause = 0.4
+scuttle_turn_chance = 0.45
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

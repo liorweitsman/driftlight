@@ -14,6 +14,8 @@ Snapclaw (a sand crab with stalk eyes and a big claw) and the Jellybloom (a floa
 glowing tentacles).
 Sandsea: the Scarabite (a gold-shelled scarab beetle), the Cactling (a little walking cactus
 with a flower on its head) and the Duneray (a sand-coloured ray that glides on the hot air).
+New with the varied creatures: the Tufthop (Windward: a hopping dandelion puff with a ribbon tail)
+and the Geodite (Glass Reach: a boulder that hides in the ground and cracks open on crystals).
 Frostpeak: the Snowbun (a round snow-rabbit puffball with ice-blue ears), the Icehorn (a stocky
 mountain ram with crystal horns) and the Frostwisp (a floating snowflake spirit).
 All face right; the game flips them.
@@ -742,6 +744,114 @@ def frostwisp(phase: int, frames: int = 4) -> Paint:
     return p
 
 
+def scarabite_buried(phase: int) -> Paint:
+    """The Scarabite lying in wait: a low mound of sand with its horn tip and two eyes peeking out."""
+    p = Paint(136, 100)
+    ground = 94.0
+    wig = (phase % 2) * 1.5
+    mound = p.poly(smooth_closed([(30, ground), (44, ground - 12), (66, ground - 18 - wig), (90, ground - 13), (106, ground)], 10, 0.8))
+    part(p, mound, rgb("e8c890"), rgb("b08a50"), rgb("fff0c8"), ink=1.2, sd=(3, 3), hd=(-2, -2))
+    for k in range(6):  # sand grains
+        p.fill(p.ellipse(42 + k * 11, ground - 6 - (k % 3) * 3, 1.6, 1.2), rgb("a07a40", 0.8))
+    horn = p.tapered(bezier((84, ground - 12), (90, ground - 20), (92, ground - 28 - wig), (88, ground - 34 - wig), 8), 5, 1.4)
+    part(p, horn, rgb("3a4a4a"), rgb("1a2424"), ink=1.0, sd=(1, 1))
+    for ex in (68, 78):
+        p.fill(p.ellipse(ex, ground - 15 - wig, 3.2, 2.6), rgb("fff0c0"))
+        p.fill(p.ellipse(ex + 1, ground - 15 - wig, 1.6, 1.8), rgb("1a1010"))
+    p.outline(rgb("201810"), 1.3)
+    return p
+
+
+def tufthop(phase: int) -> Paint:
+    """A Tufthop: a dandelion clock that grew two leaf feet and a kite-ribbon tail, and bounds
+    across the Windward meadows. Frames: 0 crouched, 1 rising, 2 at the top, 3 coming down."""
+    p = Paint(120, 128)
+    ground = 122.0
+    squash = {0: 0.82, 1: 1.14, 2: 1.0, 3: 1.06}[phase]
+    lift = {0: 0, 1: 8, 2: 12, 3: 8}[phase]
+    cy = ground - 40 * squash - lift
+    p.fill(p.blur_mask(p.ellipse(60, ground - 2, 22 - lift, 4), 2), rgb("4a6a8a", 0.3))
+    sway = {0: 0, 1: -6, 2: 4, 3: 8}[phase]
+    ribbon = p.tapered(bezier((40, cy + 14), (22, cy + 22 + sway), (12, cy + 4 - sway), (2, cy + 12 + sway), 14), 5, 2)
+    part(p, ribbon, rgb("ff9a4a"), rgb("c0602a"), ink=1.0, sd=(0.8, 0.8))
+    for d in (-1, 1):  # leaf feet
+        spread = 10 if phase == 0 else 4
+        foot = p.poly(smooth_closed([(60 + d * spread - 10, ground - 2 - lift), (60 + d * spread, ground - 10 - lift),
+                                     (60 + d * spread + 12, ground - 4 - lift), (60 + d * spread + 2, ground - lift)], 8, 0.7))
+        part(p, foot, rgb("8ad06a"), rgb("3a8040"), ink=1.0, sd=(1, 1))
+    stem = p.tapered([(60, ground - 8 - lift), (60, cy + 10)], 7, 5)
+    part(p, stem, rgb("9ad878"), rgb("4a9050"), ink=1.0, sd=(1, 0))
+    puff = p.ellipse(60, cy - 6, 34 / squash ** 0.5, 30 * squash ** 0.5)
+    part(p, puff, rgb("fffbf0"), rgb("d8d0c0"), rgb("ffffff"), ink=1.2, sd=(3, 3), hd=(-3, -3))
+    for k in range(16):  # seed tufts on the rim
+        a = k / 16 * 2 * math.pi
+        x, y = 60 + math.cos(a) * 32 / squash ** 0.5, cy - 6 + math.sin(a) * 28 * squash ** 0.5
+        p.fill(p.ellipse(x, y, 5, 4), rgb("ffffff"))
+        p.fill(p.tapered([(x, y), (x + math.cos(a) * 7, y + math.sin(a) * 7)], 1.0, 0.4), rgb("e8e0c8"))
+    if phase in (1, 2):  # a few seeds shaken loose
+        for k in range(3):
+            sx, sy = 28 + k * 30, cy - 42 - k * 4
+            p.fill(p.tapered([(sx, sy), (sx, sy + 8)], 0.8, 0.6), rgb("c0b8a0"))
+            p.fill(p.ellipse(sx, sy, 3, 2), rgb("ffffff"))
+    eyes_open = phase != 0
+    for ex in (66, 80):
+        if eyes_open:
+            p.fill(p.ellipse(ex, cy - 4, 3.4, 4.4), rgb("2a3048"))
+            p.fill(p.ellipse(ex + 1, cy - 6, 1.3, 1.3), rgb("ffffff"))
+        else:
+            p.fill(p.tapered(bezier((ex - 4, cy - 4), (ex - 2, cy - 1), (ex + 2, cy - 1), (ex + 4, cy - 4), 6), 1.6, 1.6), rgb("2a3048"))
+    p.fill(p.ellipse(60, cy + 2, 4, 2.4), rgb("ffb0a0", 0.7))
+    p.fill(p.ellipse(88, cy + 2, 4, 2.4), rgb("ffb0a0", 0.7))
+    p.fill(p.tapered(bezier((70, cy + 5), (73, cy + 9), (77, cy + 9), (80, cy + 5), 6), 1.4, 1.4), rgb("2a3048"))
+    p.outline(rgb("1e2a40"), 1.4)
+    return p
+
+
+def geodite(phase: int, frames: int = 6, buried: bool = False) -> Paint:
+    """A Geodite: a grey boulder on stubby legs whose top has cracked open on a nest of glowing
+    violet crystals, two eyes shining from the dark split. Buried, it's only the boulder's top."""
+    p = Paint(132, 112)
+    ground = 106.0
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    rock, rock_sh, rock_hi = rgb("8e8aa0"), rgb("4a4660"), rgb("c8c4d8")
+    if buried:
+        cy = ground - 4
+        top = p.ellipse(66, cy, 40, 22) * p.poly([(0, 0), (132, 0), (132, ground), (0, ground)])
+        part(p, top, rock, rock_sh, rock_hi, ink=1.3, sd=(3, 3), hd=(-3, -3))
+        p.fill(p.tapered([(46, cy - 14), (58, cy - 8), (66, cy - 18), (80, cy - 10)], 1.8, 1.4), rgb("3a3650"))
+        glint = p.ellipse(64, cy - 14, 2.4 + phase, 2.4 + phase)
+        p.glow(glint, rgb("d8a8ff", 0.8), 4)
+        p.fill(glint, rgb("ffffff"))
+        p.outline(rgb("1e1a30"), 1.3)
+        return p
+    for d in (-1, 1):  # stubby legs
+        step = s * 5 * d
+        leg = p.ellipse(66 + d * 18 + step, ground - 7, 10, 8)
+        part(p, leg, rock_sh, rgb("2e2a40"), ink=1.1, sd=(1, 1))
+    bob = abs(s) * 2
+    cy = ground - 38 - bob
+    body = p.ellipse(66, cy, 42, 32)
+    part(p, body, rock, rock_sh, rock_hi, ink=1.3, sd=(4, 4), hd=(-3, -3))
+    for x, y, r in ((40, cy + 12, 5), (86, cy + 16, 4), (54, cy + 22, 3)):  # pits in the stone
+        p.fill(p.ellipse(x, y, r, r * 0.7) * body, rock_sh, 0.7)
+    split = p.poly(smooth_closed([(36, cy - 12), (52, cy - 26), (66, cy - 20), (82, cy - 28), (96, cy - 12), (66, cy - 2)], 8, 0.6))
+    p.fill(split * body, rgb("241c3a"))
+    for k, (x, h, lean) in enumerate(((48, 22, -0.3), (58, 30, -0.1), (68, 36, 0.05), (78, 28, 0.2), (88, 18, 0.35))):
+        hue = (rgb("c890ff"), rgb("8ac8ff"), rgb("e8b0ff"), rgb("90f0e0"), rgb("b890ff"))[k]
+        base_y = cy - 12
+        crystal = p.poly([(x - 5, base_y), (x - 3 + lean * h, base_y - h), (x + lean * h, base_y - h - 7),
+                          (x + 4 + lean * h, base_y - h), (x + 5, base_y)])
+        p.glow(crystal, mix(hue, rgb("ffffff", 0.5), 0.3), 3)
+        part(p, crystal, hue, mix(hue, rgb("302050"), 0.45), mix(hue, rgb("ffffff"), 0.6), ink=1.0, sd=(1.5, 0), hd=(-1, 0))
+    for ex in (70, 84):
+        eye = p.ellipse(ex, cy - 4, 3.6, 3)
+        p.glow(eye, rgb("ffe0ff", 0.7), 2)
+        p.fill(eye, rgb("fff4ff"))
+    p.outline(rgb("1e1a30"), 1.4)
+    return p
+
+
 CREATURES = {
     "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
@@ -759,8 +869,16 @@ CREATURES = {
                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
     "frostwisp": lambda: write_sheet("frostwisp", [frostwisp(i).result() for i in range(4)], 4,
                                      {"float": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}}),
-    "scarabite": lambda: write_sheet("scarabite", [scarabite(i).result() for i in range(6)], 6,
-                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 11, "loop": True}}),
+    "scarabite": lambda: write_sheet("scarabite", [scarabite(i).result() for i in range(6)]
+                                     + [scarabite_buried(i).result() for i in range(2)], 8,
+                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 11, "loop": True},
+                                      "hidden": {"frames": [6, 7], "fps": 2, "loop": True}}),
+    "tufthop": lambda: write_sheet("tufthop", [tufthop(i).result() for i in range(4)], 4,
+                                   {"crawl": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}}),
+    "geodite": lambda: write_sheet("geodite", [geodite(i).result() for i in range(6)]
+                                   + [geodite(i, buried=True).result() for i in range(2)], 8,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True},
+                                    "hidden": {"frames": [6, 7], "fps": 2, "loop": True}}),
     "cactling": lambda: write_sheet("cactling", [cactling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
     "duneray": lambda: write_sheet("duneray", [duneray(i).result() for i in range(4)], 4,

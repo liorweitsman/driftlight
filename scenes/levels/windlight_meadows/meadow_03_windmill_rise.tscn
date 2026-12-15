@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/props/portal.tscn" id="portal"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/gustling.tscn" id="enemy_gustling"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="enemy_hush"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tufthop.tscn" id="enemy_tufthop"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/weather.tscn" id="weather"]
 [ext_resource type="Resource" path="res://data/weather/fluff.tres" id="weather_style"]
 
@@ -104,7 +105,7 @@ z_index = 2
 position = Vector2(168, 314)
 start_direction = -1
 
-[node name="Hush1" parent="Enemies" instance=ExtResource("enemy_hush")]
+[node name="Tufthop1" parent="Enemies" instance=ExtResource("enemy_tufthop")]
 position = Vector2(392, 186)
 start_direction = -1
 
@@ -116,7 +117,7 @@ start_direction = -1
 position = Vector2(936, 282)
 start_direction = -1
 
-[node name="Hush4" parent="Enemies" instance=ExtResource("enemy_hush")]
+[node name="Tufthop4" parent="Enemies" instance=ExtResource("enemy_tufthop")]
 position = Vector2(1448, 282)
 start_direction = -1
 
@@ -132,7 +133,7 @@ start_direction = -1
 position = Vector2(456, 186)
 start_direction = -1
 
-[node name="Hush8" parent="Enemies" instance=ExtResource("enemy_hush")]
+[node name="Tufthop8" parent="Enemies" instance=ExtResource("enemy_tufthop")]
 position = Vector2(1160, 202)
 start_direction = -1
 
