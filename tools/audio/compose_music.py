@@ -482,7 +482,99 @@ def glass_aurora() -> None:
     sc.render("glass_aurora", 1.8, -22.0, extra=s.wind_bed(sc.seconds, 200, 1200, (1, 2)) * 0.4)
 
 
+# --- Deepwood: "Under the Old Trees" — G dorian, 96 bpm, 6/8 feel. A walking folk tune: plucked
+# strings, a wooden flute, soft hand drums, birdsong-like bell trills. ------------------------------
+
+def deepwood() -> None:
+    sc = Score(96, 6, 16)
+    sc.beat = 60.0 / 96 / 2  # eighth notes: six to a bar
+    sc.seconds = sc.bars * sc.bpb * sc.beat
+    sc.mix = s.Mix(sc.seconds)
+    prog = ["Gm", "F", "C", "Gm", "Gm", "Bb", "F", "D"]
+    voicings = {"Gm": [55, 58, 62, 67], "F": [53, 57, 60, 65], "C": [55, 60, 64, 67], "Bb": [53, 58, 62, 65], "D": [54, 57, 62, 66]}
+    roots = {"Gm": 43, "F": 41, "C": 36, "Bb": 46, "D": 38}
+    sc.chords(prog, voicings, bars_each=2, gain=0.4, wet=0.55)
+    for bar in range(16):
+        name = prog[bar // 2]
+        v = voicings[name]
+        for k, note in enumerate((v[0], v[2], v[3], v[1] + 12, v[3], v[2])):  # a lilting arpeggio
+            sc.mix.add(s.pluck(note, 0.8, tone=0.9), sc.t(bar, k), pan=-0.35 + 0.14 * k, gain=0.34, wet=0.35)
+        sc.mix.add(s.bass(roots[name], 2.8 * sc.beat), sc.t(bar, 0), gain=0.55, wet=0.15)
+        sc.mix.add(s.bass(roots[name] + 7, 2.0 * sc.beat), sc.t(bar, 3), gain=0.35, wet=0.15)
+        sc.mix.add(s.kick(0.5), sc.t(bar, 0), gain=0.5, wet=0.2)
+        sc.mix.add(s.kick(0.35), sc.t(bar, 3), gain=0.4, wet=0.2)
+        for off in (2, 5):
+            sc.mix.add(s.shaker(0.6), sc.t(bar, off), pan=0.35, gain=0.6, wet=0.25)
+    melody = [  # (bar, eighth, eighths long, note)
+        (0, 0, 2, 74), (0, 2, 1, 72), (0, 3, 3, 70), (1, 0, 2, 69), (1, 2, 1, 70), (1, 3, 3, 67),
+        (2, 0, 2, 72), (2, 2, 1, 74), (2, 3, 3, 76), (3, 0, 6, 74),
+        (4, 0, 2, 79), (4, 2, 1, 77), (4, 3, 3, 74), (5, 0, 2, 72), (5, 2, 1, 74), (5, 3, 3, 70),
+        (6, 0, 2, 69), (6, 2, 1, 70), (6, 3, 2, 72), (6, 5, 1, 69), (7, 0, 6, 66),
+        (8, 0, 2, 67), (8, 2, 1, 70), (8, 3, 3, 74), (9, 0, 2, 77), (9, 2, 1, 76), (9, 3, 3, 74),
+        (10, 0, 2, 72), (10, 2, 1, 76), (10, 3, 3, 79), (11, 0, 6, 77),
+        (12, 0, 2, 74), (12, 2, 1, 77), (12, 3, 3, 82), (13, 0, 2, 81), (13, 2, 1, 79), (13, 3, 3, 77),
+        (14, 0, 2, 74), (14, 2, 1, 72), (14, 3, 2, 69), (14, 5, 1, 66), (15, 0, 6, 67),
+    ]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.14, vibrato=0.12), gain=0.62, wet=0.4)
+    for bar in (3, 7, 11, 15):  # birdsong trills at the ends of phrases
+        for k in range(4):
+            sc.mix.add(s.bell(91 + (k % 2) * 2, 0.15, ratio=2.0, index=0.6), sc.t(bar, 3 + k * 0.4), pan=0.6, gain=0.18, wet=0.6)
+    sc.render("deepwood", 1.1, extra=s.wind_bed(sc.seconds, 300, 1400, (2, 5)) * 0.3)
+
+
+# --- Mossbell: "Lanterns in the Branches" — F major, 84 bpm, 3/4. A warm village waltz. -------
+
+def mossbell() -> None:
+    sc = Score(84, 3, 32)
+    prog = ["F", "C", "Dm", "Bb", "F", "Gm", "C", "C", "F", "Am", "Bb", "F", "Gm", "C", "F", "F"]
+    voicings = {"F": [53, 57, 60, 65], "C": [52, 55, 60, 64], "Dm": [50, 57, 62, 65], "Bb": [50, 53, 58, 62],
+                "Gm": [50, 55, 58, 62], "Am": [52, 57, 60, 64]}
+    roots = {"F": 41, "C": 36, "Dm": 38, "Bb": 46, "Gm": 43, "Am": 45}
+    full = prog + prog
+    sc.chords(full, voicings, gain=0.4, wet=0.55)
+    for bar, name in enumerate(full):
+        v = voicings[name]
+        sc.mix.add(s.bass(roots[name], 0.9 * sc.beat), sc.t(bar, 0), gain=0.6, wet=0.15)
+        for k in (1, 2):  # oom-pah-pah
+            sc.mix.add(s.pluck(v[1] + 12, 0.4, tone=0.8), sc.t(bar, k), pan=-0.3, gain=0.24, wet=0.3)
+            sc.mix.add(s.pluck(v[3], 0.4, tone=0.8), sc.t(bar, k), pan=0.3, gain=0.2, wet=0.3)
+    melody = [
+        (0, 0, 2, 72), (0, 2, 1, 74), (1, 0, 1, 76), (1, 1, 2, 72), (2, 0, 2, 74), (2, 2, 1, 69), (3, 0, 3, 70),
+        (4, 0, 1, 69), (4, 1, 1, 70), (4, 2, 1, 72), (5, 0, 2, 74), (5, 2, 1, 72), (6, 0, 3, 72), (7, 0, 3, 67),
+        (8, 0, 2, 77), (8, 2, 1, 76), (9, 0, 2, 76), (9, 2, 1, 72), (10, 0, 2, 74), (10, 2, 1, 70), (11, 0, 3, 72),
+        (12, 0, 1, 70), (12, 1, 1, 69), (12, 2, 1, 67), (13, 0, 2, 72), (13, 2, 1, 70), (14, 0, 3, 69), (15, 0, 3, 65),
+    ]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.14), gain=0.6, wet=0.45)
+    sc.melody(melody, lambda n, d: s.bell(n, d * 1.2, ratio=3.5, index=0.8), gain=0.4, wet=0.5, transpose=12, bar_offset=16)
+    sc.melody(melody, lambda n, d: s.pluck(n, d * 0.9, tone=1.0), gain=0.35, wet=0.4, bar_offset=16, pan=-0.2)
+    sc.render("mossbell", 1.2, extra=s.wind_bed(sc.seconds, 300, 1200, (2, 4)) * 0.2)
+
+
+# --- Glowcap Hollow: "Spores and Starlight" — E minor, 66 bpm. Slow bells over a deep drone. ----
+
+def deep_glow() -> None:
+    sc = Score(66, 4, 16)
+    prog = ["Em", "C", "Am", "B"]
+    voicings = {"Em": [40, 47, 52, 55, 59], "C": [36, 48, 52, 55, 60], "Am": [45, 52, 57, 60, 64], "B": [47, 54, 59, 63, 66]}
+    sc.chords(prog * 2, voicings, voice=lambda n, d: s.pad(n, d, bright=3.0, detune=0.2), bars_each=2, gain=0.6, wet=0.7)
+    rng = np.random.default_rng(11)
+    scale = [64, 66, 67, 71, 74, 76, 79, 83]
+    for bar in range(16):
+        for k in range(6):  # drifting spore-bells, sparse and random but fixed
+            if rng.random() < 0.55:
+                sc.mix.add(s.bell(int(rng.choice(scale)) + 12, 1.5, ratio=3.5, index=0.7), sc.t(bar, k * 0.66),
+                           pan=float(rng.uniform(-0.7, 0.7)), gain=0.18, wet=0.7)
+    melody = [(0, 0, 3, 71), (1, 0, 4, 67), (2, 0, 2, 69), (2, 2, 2, 71), (3, 0, 4, 66),
+              (4, 0, 3, 76), (5, 0, 4, 74), (6, 0, 2, 72), (6, 2, 2, 71), (7, 0, 4, 71)]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.18, vibrato=0.1), gain=0.45, wet=0.7)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=2.0, index=0.5), gain=0.3, wet=0.75, bar_offset=8, transpose=12)
+    sc.render("deep_glow", 1.6, -21.5, extra=s.wind_bed(sc.seconds, 150, 900, (1, 3)) * 0.35)
+
+
 TRACKS = {
+    "deepwood": deepwood,
+    "mossbell": mossbell,
+    "deep_glow": deep_glow,
     "rope_shoals": rope_shoals,
     "windlight": windlight,
     "windlight_meadows": windlight_meadows,

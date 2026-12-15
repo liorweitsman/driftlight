@@ -153,3 +153,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
 - [ ] Biomes: Deepwood forest, tropical coast, desert, snowy peaks
   - [x] Big trees on every field map (round, tall, and glass-leaved in the Glass Reach), planted behind
         the ground and spaced apart; towns stay clear
+  - [x] The Deepwood (levels 20-30), a forest continent reached by Bram's ferry from Prism Hollow:
+        Mossbell, a lantern-lit town among giant trunks (mushroom house, moss cottages, shop, mirror),
+        and five field maps (Mossy Trail, Fallen Giant, Glowcap Hollow, Rootbound Ruins, Elder Grove),
+        each with its own sky, weather and light. Forest tiles, trees and undergrowth, three creatures
+        (Mossling, Thornback, Sporepuff), 15 pieces of gear, 2 tonics, 3 music tracks, the world map,
+        5 new story quests (story 7-11) and 4 side quests

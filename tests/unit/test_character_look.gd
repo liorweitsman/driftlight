@@ -6,6 +6,7 @@ const TEST_SAVE_PATH: String = "user://test_look_save.json"
 const TOWNS: Array[String] = [
 	"res://scenes/levels/windward_isles/windlight.tscn",
 	"res://scenes/levels/glass_reach/prism_hollow.tscn",
+	"res://scenes/levels/deepwood/mossbell.tscn",
 ]
 
 var state: Node

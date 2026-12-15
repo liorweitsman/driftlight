@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_11_elder"
+title = "Under the Elder Tree"
+giver = "Rowan"
+kind = 0
+target = &"thornback"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 27
+requires = &"story_10_spores"
+story = true
+offer_text = "The Elder Grove is overrun. The oldest Thornbacks guard the roots now, as if someone set them there. Clear twenty of them, and look closely at the Elder Tree while you are there."
+progress_text = "Twenty Thornbacks. The Elder Grove lies east of the Rootbound Ruins."
+done_text = "And the roots? Glowing, you say, and humming... Then the thief is not in the forest. It is under it, and under the sky itself. We will need to go further than any ferry sails."
+reward_xp = 900
+reward_embers = 650
+reward_items = Array[StringName]([&"eldergrove_circlet"])
+reward_counts = Array[int]([1])

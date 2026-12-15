@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_8_moss"
+title = "Moss Gone Grey"
+giver = "Rowan"
+kind = 1
+target = &"mossy_bark"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 21
+requires = &"story_7_deepwood"
+story = true
+offer_text = "The Mosslings carry the forest's moss on their backs. Lately it has turned grey, like Hush dust. Bring me twelve pieces of their bark and I will read what is written in it."
+progress_text = "Twelve pieces of Mossy Bark, from the Mosslings on the Mossy Trail."
+done_text = "Grey to the root. Something is pulling the green out of them, the same way the Hush pulled the light from your lighthouses."
+reward_xp = 520
+reward_embers = 350
+reward_items = Array[StringName]([&"nectar_draught"])
+reward_counts = Array[int]([5])

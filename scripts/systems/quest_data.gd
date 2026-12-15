@@ -73,13 +73,27 @@ func shown_title() -> String:
 ## Every quest, story quests first (each group in file-name order).
 static func in_offer_order() -> Array[QuestData]:
 	var out: Array[QuestData] = []
+	var story: Array[QuestData] = []
 	for quest: QuestData in all():
 		if quest.story:
-			out.append(quest)
+			story.append(quest)
+	# Story steps in chain order (file names sort "story_10" before "story_2", so follow `requires`).
+	story.sort_custom(func(a: QuestData, b: QuestData) -> bool: return _chain_depth(a) < _chain_depth(b))
+	out.append_array(story)
 	for quest: QuestData in all():
 		if not quest.story:
 			out.append(quest)
 	return out
+
+
+## How many quests come before this one along its `requires` chain.
+static func _chain_depth(quest: QuestData) -> int:
+	var depth: int = 0
+	var step: QuestData = quest
+	while step != null and step.requires != &"" and depth < 100:
+		step = find(step.requires)
+		depth += 1
+	return depth
 
 
 ## The person you hand it in to.

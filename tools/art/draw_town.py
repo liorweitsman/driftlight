@@ -11,6 +11,9 @@ that links maps. Sprites are drawn at 4x and shown at 0.25, standing on their bo
   ferry                       the sky ferry: a kite-winged wooden boat that sails between continents
   glass_cottage, glass_hall,  Prism Hollow (the Glass Reach): the same buildings in lilac stone and
   glass_shop, crystal_lamp    slate wood under crystal roofs, with cool glowing windows
+  moss_cottage, moss_hall,    Mossbell (the Deepwood): log cabins under moss and bark roofs, a
+  moss_shop, toad_house,      house in a giant toadstool, and a lantern hung from a crooked branch
+  branch_lamp
 
 Writes assets/sprites/town/<name>.png and assets/sprites/portal/portal.png + .json.
 Run:  python3 tools/art/draw_town.py [names...]
@@ -32,7 +35,8 @@ STONE, STONE_SH, STONE_HI = rgb("b8aa98"), rgb("857766"), rgb("ddd2c2")
 GLASS_LIT, GLASS_EDGE = rgb("ffd98a"), rgb("e09a3a")
 ROOFS = {"teal": (rgb("3f9aa0"), rgb("23646e"), rgb("7fd0cc")), "rust": (rgb("c8603a"), rgb("8a3a22"), rgb("f0946a")),
          "plum": (rgb("7a4ab0"), rgb("4a2a74"), rgb("b08ae0")),
-         "crystal": (rgb("8ad0e8"), rgb("4a7ab0"), rgb("e4fbff")), "lilac": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff"))}
+         "crystal": (rgb("8ad0e8"), rgb("4a7ab0"), rgb("e4fbff")), "lilac": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff")),
+         "moss": (rgb("5aa840"), rgb("2f7a34"), rgb("b8e870")), "bark": (rgb("8a6040"), rgb("553820"), rgb("b88a60"))}
 WINDLIGHT = {"PLASTER": PLASTER, "PLASTER_SH": PLASTER_SH, "PLASTER_HI": PLASTER_HI, "TIMBER": TIMBER,
              "TIMBER_SH": TIMBER_SH, "TIMBER_HI": TIMBER_HI, "STONE": STONE, "STONE_SH": STONE_SH, "STONE_HI": STONE_HI,
              "GLASS_LIT": GLASS_LIT, "GLASS_EDGE": GLASS_EDGE}
@@ -40,6 +44,13 @@ PRISM = {"PLASTER": rgb("ece4f8"), "PLASTER_SH": rgb("bfb2dc"), "PLASTER_HI": rg
          "TIMBER": rgb("5a5288"), "TIMBER_SH": rgb("3a3460"), "TIMBER_HI": rgb("8a82b8"),
          "STONE": rgb("a8b4cc"), "STONE_SH": rgb("74809e"), "STONE_HI": rgb("d8e2f0"),
          "GLASS_LIT": rgb("bff4ff"), "GLASS_EDGE": rgb("5ab8e0")}
+
+HALL_WALL = (rgb("e8e0f0"), rgb("bdb0cc"), rgb("fbf8ff"))
+AWNING = rgb("2f8f95")
+MOSS = {"HALL_WALL": (rgb("d8b888"), rgb("a8885c"), rgb("f0d8b0")), "AWNING": rgb("5a9a3a"), "PLASTER": rgb("c8a478"), "PLASTER_SH": rgb("94744e"), "PLASTER_HI": rgb("e8c898"),
+        "TIMBER": rgb("5a4030"), "TIMBER_SH": rgb("3a2818"), "TIMBER_HI": rgb("8a6448"),
+        "STONE": rgb("8a9878"), "STONE_SH": rgb("5c6a50"), "STONE_HI": rgb("b8c4a0"),
+        "GLASS_LIT": rgb("ffe08a"), "GLASS_EDGE": rgb("e0a040")}
 
 
 def themed(colours: dict, fn):
@@ -137,7 +148,7 @@ def hall(roof_name: str = "plum") -> Paint:
     base = p.poly(rounded_rect(40, 380, 400, 436, (6, 6, 0, 0)))
     part(p, base, STONE, STONE_SH, STONE_HI, sd=(0, 3))
     wall = p.poly([(56, 170), (384, 170), (384, 382), (56, 382)])
-    part(p, wall, rgb("e8e0f0"), rgb("bdb0cc"), rgb("fbf8ff"), sd=(4, 0))
+    part(p, wall, HALL_WALL[0], HALL_WALL[1], HALL_WALL[2], sd=(4, 0))
     for x in (56, 140, 300, 384):
         col = p.tapered([(x, 170), (x, 382)], 14, 14)
         part(p, col, STONE, STONE_SH, STONE_HI, ink=1.0, sd=(2.5, 0))
@@ -185,11 +196,11 @@ def shop() -> Paint:
     for k in range(0, 12, 2):
         x0 = 18 + k * 27
         stripe = p.poly([(x0, 120), (x0 + 27, 120), (x0 + 32, 40), (x0 + 5, 40)]) * awning
-        p.fill(stripe, rgb("2f8f95"))
+        p.fill(stripe, AWNING)
     for k in range(12):
         x = 32 + k * 27
         scallop = p.ellipse(x, 118, 14, 10)
-        p.fill(scallop, rgb("2f8f95") if k % 2 == 0 else rgb("fbf3e1"))
+        p.fill(scallop, AWNING if k % 2 == 0 else rgb("fbf3e1"))
         p.ink(scallop, OUTLINE, 1.0)
     sign = p.poly(rounded_rect(130, 12, 230, 52, (8, 8, 8, 8)))
     part(p, sign, TIMBER, TIMBER_SH, TIMBER_HI, sd=(2, 2))
@@ -323,7 +334,60 @@ def portal(frame: int, frames: int = 6) -> Paint:
     return p
 
 
+def toad_house() -> Paint:
+    """A home in a giant toadstool: a round pale stem with a door and windows, under a wide red cap
+    with white spots and a little chimney poking through."""
+    p = Paint(380, 400)
+    stem = p.poly(smooth_closed([(110, 396), (122, 250), (130, 190), (250, 190), (258, 250), (270, 396)], 8, 0.6))
+    part(p, stem, rgb("f4ead4"), rgb("c8b494"), rgb("fffaf0"), sd=(6, 0))
+    for k in range(5):
+        x = 140 + k * 25
+        p.fill(p.tapered([(x, 200), (x - 3, 300), (x + 2, 392)], 2.2, 1.6) * stem, rgb("d8c8a8"), 0.7)
+    door(p, 160, 220, 316, 396)
+    for wx, wy in ((150, 250), (232, 236)):
+        win = p.ellipse(wx, wy, 18, 18)
+        part(p, win, MOSS["TIMBER"], MOSS["TIMBER_SH"], ink=1.0)
+        glass = p.ellipse(wx, wy, 13, 13)
+        p.glow(glass, rgb("ffe08a", 0.6), 8)
+        p.fill(glass, p.linear((0, wy - 13), (0, wy + 13), rgb("fff0b0"), rgb("e0a040")))
+    chimney = p.poly([(260, 40), (288, 40), (290, 120), (258, 120)])
+    part(p, chimney, MOSS["STONE"], MOSS["STONE_SH"], MOSS["STONE_HI"], sd=(3, 0))
+    cap = p.poly(smooth_closed([(10, 200), (40, 120), (110, 70), (190, 56), (270, 70), (340, 120), (370, 200),
+                                (300, 214), (190, 220), (80, 214)], 10, 0.8))
+    part(p, cap, rgb("d84a3a"), rgb("8a2a22"), rgb("ff8a6a"), sd=(6, 8), hd=(-4, -5))
+    for x, y, r in ((90, 130, 18), (170, 96, 22), (250, 110, 16), (310, 160, 14), (60, 180, 12), (200, 170, 15), (140, 168, 10)):
+        spot = p.ellipse(x, y, r, r * 0.8) * cap
+        part(p, spot, rgb("fff8ec"), rgb("e0d4c0"), ink=0.8, sd=(1.4, 1.4))
+    gills = p.poly(smooth_closed([(40, 202), (190, 222), (340, 202), (300, 214), (190, 230), (80, 214)], 6))
+    p.fill(gills, rgb("e8c8b0"))
+    pennant(p, 190, 60, rgb("ffd04a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def branch_lamp() -> Paint:
+    """A crooked wooden post with a branch arm and a round paper lantern glowing gold."""
+    p = Paint(120, 260)
+    post = p.tapered(bezier((50, 258), (44, 180), (58, 110), (52, 40), 16), 12, 8)
+    part(p, post, MOSS["TIMBER"], MOSS["TIMBER_SH"], MOSS["TIMBER_HI"], sd=(2, 0))
+    arm = p.tapered(bezier((52, 52), (70, 40), (86, 42), (96, 54), 10), 7, 5)
+    part(p, arm, MOSS["TIMBER"], MOSS["TIMBER_SH"], ink=1.0, sd=(0, 1.5))
+    p.fill(p.tapered([(96, 54), (96, 74)], 2, 2), rgb("3a2818"))
+    lantern = p.ellipse(96, 94, 17, 21)
+    p.glow(lantern, rgb("ffd08a", 0.7), 16)
+    part(p, lantern, rgb("ffd890"), rgb("e09a3a"), rgb("fff4d0"), ink=1.2, sd=(3, 3))
+    for k in (-1, 1):
+        p.fill(p.tapered([(96 + k * 8, 76), (96 + k * 10, 112)], 1.4, 1.4) * lantern, rgb("c08030"), 0.6)
+    moss = p.ellipse(48, 246, 16, 9)
+    p.fill(moss, rgb("5aa840"))
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
 PIECES = {
+    "moss_cottage": themed(MOSS, lambda: cottage("moss")), "moss_cottage_bark": themed(MOSS, lambda: cottage("bark")),
+    "moss_hall": themed(MOSS, lambda: hall("moss")), "moss_shop": themed(MOSS, shop),
+    "toad_house": toad_house, "branch_lamp": branch_lamp,
     "cottage_teal": lambda: cottage("teal"), "cottage_rust": lambda: cottage("rust"), "hall": hall, "shop": shop,
     "lamp": lamp, "sign": sign, "ferry": ferry, "crystal_lamp": crystal_lamp,
     "glass_cottage": themed(PRISM, lambda: cottage("crystal")), "glass_cottage_lilac": themed(PRISM, lambda: cottage("lilac")),

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fennel_mosslings"
+title = "Shy Little Mosslings"
+giver = "Fennel"
+kind = 0
+target = &"mossling"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 20
+requires = &""
+story = false
+offer_text = "The Mosslings have wandered right up to the town gate and they keep eating the lamp moss! Could you shoo twelve of them back down the trail?"
+progress_text = "Twelve Mosslings, on the Mossy Trail east of town."
+done_text = "The lamps are glowing again! Thank you. Hazel says these boots are too big for her, they should fit you."
+reward_xp = 420
+reward_embers = 260
+reward_items = Array[StringName]([&"fernstep_boots"])
+reward_counts = Array[int]([1])

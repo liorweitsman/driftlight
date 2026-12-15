@@ -263,3 +263,10 @@ top commercial game.
 **Ways to get there:** (1) keep Claude's self-made assets for the demo and replace them gradually,
 (2) hire a composer and a pixel artist once the core game is fun, or (3) buy licensed asset packs
 for some parts. Claude will only add third-party assets with Lior's OK.
+
+## New biomes are new continents after the Glass Reach (2026-12-15)
+Lior asked for forest, tropical, desert and snowy maps. Each one becomes its own continent with
+its own level range: the Deepwood is 20-30, and the next ones follow. Every continent gets the
+full set: tiles, trees, a town, music, creatures, gear and quests. It is reached by ferry, so the
+world grows outward and the early maps stay as they were. Story quests are now sorted by their
+`requires` chain rather than by file name, because file names put "story_10" before "story_2".

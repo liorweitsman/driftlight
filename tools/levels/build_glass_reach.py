@@ -1,5 +1,5 @@
 """Builds the Glass Reach, the second continent (levels 10-22): Prism Hollow, its town, where the sky
-ferry from the Windward Isles lands, and the Glass Wood: six field maps east of town, home of the
+ferry from the Windward Isles lands (and another leaves for the Deepwood), and the Glass Wood: six field maps east of town, home of the
 Shardlings (crystal beetles that crawl) and Prism Moths (glass-winged moths that flutter).
 
   Prism Hollow -> Glimmer Path -> Shard Hollow -> Crystal Stair -> Aurora Deep
@@ -19,6 +19,7 @@ GW1, GW2, GW3, GROVE, GLADE, DEEP = (DIR + n + ".tscn" for n in (
     "glass_05_moth_glade", "glass_06_aurora_deep"))
 HEART = DIR + "glass_07_aurora_heart.tscn"
 FERRY_LANDING = "res://scenes/levels/windlight_meadows/meadow_04_ferry_landing.tscn"
+MOSSBELL = "res://scenes/levels/deepwood/mossbell.tscn"
 REGION = Region(area_name="Glass Reach", music="res://assets/audio/music/glass_wood.ogg",
                 art_tiles="res://assets/tiles/glass_reach_art_tileset.tres",
                 decor="res://assets/sprites/decor/glass_reach_decor.tres",
@@ -57,6 +58,7 @@ def prism_hollow() -> FieldMap:
         "A mirror framed in grown glass. Your reflection shimmers in every colour.",
         "Fancy a new look before the Glass Wood?",
     ])
+    m.ferry("deepwood", 94, MOSSBELL, "ferry", "Deepwood", 60)
     m.exit_right("east", GW1, "west")
     m.player_start(22)
     return m

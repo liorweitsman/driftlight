@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fennel_puffs"
+title = "Spores on the Wind"
+giver = "Fennel"
+kind = 0
+target = &"sporepuff"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 25
+requires = &"fennel_mosslings"
+story = false
+offer_text = "The Sporepuffs are drifting out of Glowcap Hollow and Mossbell's washing is all glittery. Fifteen should thin them out!"
+progress_text = "Fifteen Sporepuffs, in Glowcap Hollow and Rootbound Ruins."
+done_text = "Clean sheets at last! My grandmother wove this hood, she'd want someone brave to wear it."
+reward_xp = 700
+reward_embers = 450
+reward_items = Array[StringName]([&"leafcrown_hood"])
+reward_counts = Array[int]([1])

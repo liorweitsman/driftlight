@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/corran_seed.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"corran_seed"
+display_name = "Lighthouse Seed"
+description = "A warm, faintly glowing seed from the garden of the old lighthouse. For Rowan, in Mossbell. (Quest item.)"
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 1
+price = 0

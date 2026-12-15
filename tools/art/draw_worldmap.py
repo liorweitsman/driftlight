@@ -1,5 +1,5 @@
 """Paints the world map shown in the World Map window (M): a dusk sky over a sea of clouds with the
-three continents as groups of floating islands. Map pins, names and paths are drawn in Godot on top
+continents as groups of floating islands. Map pins, names and paths are drawn in Godot on top
 (scripts/ui/world_map_window.gd), so this is only the painted background.
 
 The map is 1440x720 at the HUD's 1920x1080 layout size. Continent centres must match
@@ -101,6 +101,25 @@ def main() -> None:
     p.fill(tower, rgb("d8cfc0"))
     p.fill(p.poly([(1046, 452), (1060, 428), (1074, 452)]), rgb("6a5a8a"))
     p.ink(tower, OUTLINE, 1.2, 0.7)
+    # Deepwood: dark mossy islands crowded with tall trees and glowing caps, lower left
+    deep = ((300, 518, 165, 100, 31), (565, 548, 100, 74, 32), (120, 575, 62, 50, 33))
+    for cx, cy, rx, d, s in deep:
+        island(p, cx, cy, rx, d, rgb("5f9a52"), rgb("35633a"), rgb("7a5a44"), rgb("3e2c28"), s)
+    for cx, cy, rx, _d, _s in deep:
+        n = int(rx // 12)
+        for k in range(n):
+            x = cx - rx * 0.8 + k * rx * 1.6 / (n - 1) + rng.uniform(-3, 3)
+            tree(p, x, cy - 3 + rng.uniform(-2, 3), rng.uniform(1.3, 1.9), rgb(rng.choice(["3f7d46", "4d8f4a", "2f6a44"])))
+        for _ in range(int(rx // 40)):  # glowing mushrooms between the trunks
+            x = cx + rng.uniform(-rx * 0.7, rx * 0.7)
+            p.glow(p.ellipse(x, cy - 2, 3, 2), rgb("9ff0c0"), 7, 0.8)
+    big = sum(p.ellipse(612 + dx, 488 + dy, r, r * 0.9)  # the Elder Tree: a clumpy crown on a thick trunk
+              for dx, dy, r in ((0, 0, 20), (-16, 8, 14), (16, 8, 14), (-8, -14, 13), (10, -12, 13))).clip(0, 1)
+    p.fill(p.tapered([(612, 546), (612, 494)], 10, 5), rgb("5a3e2c"))
+    p.glow(big, rgb("c8ffb0"), 10, 0.4)
+    p.fill(big, rgb("4f9a58"))
+    p.shade_edge(big, 4, 4, rgb("2d5a38"))
+    p.ink(big, OUTLINE, 1.2, 0.7)
     for _ in range(26):  # the cloud sea along the bottom
         cloud(p, rng.uniform(-100, W + 100), rng.uniform(H * 0.82, H * 1.02), rng.uniform(240, 420), rgb("fff0f0"), 0.55)
     for _ in range(10):  # wisps drifting over the islands

@@ -8,6 +8,9 @@ flips them to face the player.
   bram    the ferry captain at Ferry Landing: an old sailor with a grey beard and a sea-blue coat
   vessa   Prism Hollow's glass-seller: a violet headscarf and a crystal-blue apron
   oren    Prism Hollow's guide: a young lamplighter with braids and a lilac cap
+  fennel  Mossbell's guide: a forest ranger with green braids and a leaf cap
+  hazel   Mossbell's shopkeeper: a honey-brown headscarf and a moss-green apron
+  rowan   Mossbell's elder: white-haired, with a bark-brown cloak
   mirror  a tall standing mirror in a carved driftwood frame (change your look there)
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
@@ -82,6 +85,34 @@ NPCS = {
         "lower": (rgb("3a3460"), rgb("221e40"), rgb("5a5288")),
         "cap": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff")),
         "style": "braids",
+    },
+    "fennel": {
+        "skin": (rgb("f0c8a0"), rgb("c8946c"), rgb("fbe4cc")),
+        "hair": (rgb("5a8a3a"), rgb("34561e"), rgb("8ac060")),
+        "iris": (rgb("6a4a1a"), rgb("d8a040")),
+        "top": (rgb("8a6a48"), rgb("5a4028"), rgb("b89470")),
+        "lower": (rgb("3a4a2a"), rgb("222e18"), rgb("5a6a40")),
+        "cap": (rgb("5aa840"), rgb("2f7a34"), rgb("b8e870")),
+        "style": "braids",
+    },
+    "hazel": {
+        "skin": (rgb("a87050"), rgb("7a4a30"), rgb("c89070")),
+        "hair": (rgb("2a1e18"), rgb("140e0a"), rgb("4a3a2e")),
+        "iris": (rgb("3a5a2a"), rgb("90c860")),
+        "top": (rgb("f4e8cc"), rgb("cbb894"), rgb("fffaea")),
+        "lower": (rgb("7a4a30"), rgb("4e2e1c"), rgb("a8704a")),
+        "apron": (rgb("8ac060"), rgb("5a8a3a")),
+        "scarf": (rgb("d8a040"), rgb("a87020"), rgb("f8d080")),
+        "style": "scarf",
+    },
+    "rowan": {
+        "skin": (rgb("e8c0a0"), rgb("c09070"), rgb("f8dcc4")),
+        "hair": (rgb("f4f4ec"), rgb("c0c0b4"), rgb("ffffff")),
+        "iris": (rgb("3a5a3a"), rgb("8ac08a")),
+        "top": (rgb("6a8a4a"), rgb("44602e"), rgb("94b470")),
+        "lower": (rgb("4a3a2a"), rgb("2e2418"), rgb("6a5440")),
+        "cloak": (rgb("7a5a38"), rgb("4e3820"), rgb("a8845c")),
+        "style": "elder",
     },
 }
 

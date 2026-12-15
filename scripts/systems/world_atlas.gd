@@ -58,7 +58,24 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(1248, 318), "levels": "20"},
 		],
 	},
-	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "20-35", "label_at": Vector2(1060, 640), "maps": []},
+	{
+		"id": &"deepwood", "name": "Deepwood", "levels": "20-30", "label_at": Vector2(330, 650),
+		"maps": [
+			{"path": "res://scenes/levels/deepwood/mossbell.tscn", "name": "Mossbell", "town": true,
+				"at": Vector2(200, 505), "levels": "Town"},
+			{"path": "res://scenes/levels/deepwood/deep_01_mossy_trail.tscn", "name": "Mossy Trail",
+				"at": Vector2(275, 502), "levels": "20-22"},
+			{"path": "res://scenes/levels/deepwood/deep_02_fallen_giant.tscn", "name": "Fallen Giant",
+				"at": Vector2(355, 500), "levels": "21-24"},
+			{"path": "res://scenes/levels/deepwood/deep_03_glowcap_hollow.tscn", "name": "Glowcap Hollow",
+				"at": Vector2(385, 552), "levels": "23-26"},
+			{"path": "res://scenes/levels/deepwood/deep_04_rootbound_ruins.tscn", "name": "Rootbound Ruins",
+				"at": Vector2(530, 536), "levels": "24-27"},
+			{"path": "res://scenes/levels/deepwood/deep_05_elder_grove.tscn", "name": "Elder Grove",
+				"at": Vector2(605, 532), "levels": "26-30"},
+		],
+	},
+	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "30-40", "label_at": Vector2(1060, 640), "maps": []},
 ]
 
 

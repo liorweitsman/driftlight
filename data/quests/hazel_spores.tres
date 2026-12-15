@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hazel_spores"
+title = "Glow Honey"
+giver = "Hazel"
+kind = 1
+target = &"spore_dust"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 24
+requires = &"hazel_bristles"
+story = false
+offer_text = "If I stir spore dust into honey, it glows in the jar. The children love it. Twelve pinches?"
+progress_text = "Twelve pinches of Spore Dust, from the Sporepuffs in Glowcap Hollow."
+done_text = "Ooh, it's glowing already! You've earned a jar. And these scrolls a traveller left me."
+reward_xp = 600
+reward_embers = 420
+reward_items = Array[StringName]([&"nectar_draught", &"scroll_gloves_60", &"scroll_hat_60"])
+reward_counts = Array[int]([6, 1, 1])

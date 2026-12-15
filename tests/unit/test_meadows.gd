@@ -44,11 +44,11 @@ func test_the_ferry_prompt_names_the_fare() -> void:
 
 func test_the_ferries_cost_embers_both_ways() -> void:
 	for path: String in ["res://scenes/levels/windlight_meadows/meadow_04_ferry_landing.tscn",
-			"res://scenes/levels/glass_reach/prism_hollow.tscn"]:
+			"res://scenes/levels/glass_reach/prism_hollow.tscn", "res://scenes/levels/deepwood/mossbell.tscn"]:
 		var room: Node = (load(path) as PackedScene).instantiate()
 		add_child_autofree(room)
 		var ferries: Array[Node] = room.find_children("*", "Area2D", true, false).filter(
 			func(n: Node) -> bool: return n is Ferry)
-		assert_eq(ferries.size(), 1, "%s has a ferry" % path.get_file())
-		if ferries.size() == 1:
-			assert_gt((ferries[0] as Ferry).fare, 0)
+		assert_gt(ferries.size(), 0, "%s has a ferry" % path.get_file())
+		for ferry: Node in ferries:
+			assert_gt((ferry as Ferry).fare, 0)

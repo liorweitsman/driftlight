@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_7_deepwood"
+title = "Whispers in the Deepwood"
+giver = "Corran"
+kind = 2
+target = &""
+count = 1
+parcel = &"corran_seed"
+turn_in = "Rowan"
+min_level = 20
+requires = &"story_6_core"
+story = true
+offer_text = "The Warden was taught to drink the light, and the trail leads into the Deepwood. Take this seed from the old lighthouse garden to Rowan in Mossbell. Bram's ferry sails there from Prism Hollow."
+progress_text = "Take the seed to Rowan in Mossbell. Bram's ferry leaves from the east pier of Prism Hollow."
+done_text = "A lighthouse seed... I have not seen one in fifty years. Corran was right to send you. The forest is sick, child, and the sickness has a smell of old light."
+reward_xp = 420
+reward_embers = 300
+reward_items = Array[StringName]([&"forest_tonic"])
+reward_counts = Array[int]([5])

@@ -4,6 +4,7 @@ extends GutTest
 const GAME_STATE_SCRIPT: GDScript = preload("res://scripts/systems/game_state.gd")
 const TEST_SAVE_PATH: String = "user://test_quests_save.json"
 const TOWNS: Array[String] = ["res://scenes/levels/windward_isles/windlight.tscn",
+		"res://scenes/levels/deepwood/mossbell.tscn",
 	"res://scenes/levels/glass_reach/prism_hollow.tscn"]
 
 var state: Node
@@ -201,7 +202,8 @@ func _enemy_kinds() -> Array[StringName]:
 	var kinds: Array[StringName] = []
 	for path: String in ["res://scenes/enemies/hush.tscn", "res://scenes/enemies/gustling.tscn",
 			"res://scenes/enemies/shardling.tscn", "res://scenes/enemies/prism_moth.tscn",
-			"res://scenes/enemies/prism_warden.tscn"]:
+			"res://scenes/enemies/prism_warden.tscn", "res://scenes/enemies/mossling.tscn",
+			"res://scenes/enemies/thornback.tscn", "res://scenes/enemies/sporepuff.tscn"]:
 		var enemy: Enemy = (load(path) as PackedScene).instantiate() as Enemy
 		kinds.append(enemy.kind_id)
 		enemy.free()

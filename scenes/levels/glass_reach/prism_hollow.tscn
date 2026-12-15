@@ -130,6 +130,15 @@ destination_name = "Windward Isles"
 arrival_offset = Vector2(64, -12)
 fare = 30
 
+[node name="Ferry_deepwood" parent="Exits" instance=ExtResource("ferry")]
+position = Vector2(1512, 240)
+exit_id = &"deepwood"
+target_room = "res://scenes/levels/deepwood/mossbell.tscn"
+target_exit = &"ferry"
+destination_name = "Deepwood"
+arrival_offset = Vector2(-56, -12)
+fare = 60
+
 [node name="Npcs" type="Node2D" parent="."]
 
 [node name="Bram" parent="Npcs" instance=ExtResource("npc")]

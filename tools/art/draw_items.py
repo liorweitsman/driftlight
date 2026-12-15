@@ -232,6 +232,22 @@ def parcel() -> Paint:
     return p
 
 
+def seed() -> Paint:
+    """The Lighthouse Seed: a warm acorn-shaped seed with a soft golden glow and a little sprout."""
+    p = Paint(S, S)
+    body = p.ellipse(50, 58, 20, 24)
+    p.glow(body, rgb("ffe08a"), 14, 0.55)
+    part(p, body, rgb("e8a050"), rgb("a8602a"), rgb("ffe0a0"), ink=1.2, sd=(3, 3))
+    p.fill(p.ellipse(44, 50, 5, 8), rgb("fff2c0", 0.7))
+    cap = p.poly([(30, 44), (36, 34), (50, 30), (64, 34), (70, 44), (50, 40)])
+    part(p, cap, rgb("8a5a34"), rgb("5a3820"), ink=1.2, sd=(0, 2))
+    p.fill(p.tapered([(50, 32), (52, 20), (58, 14)], 3, 1.5), rgb("6ac84a"))
+    leaf = p.ellipse(62, 14, 7, 3.5)
+    p.fill(leaf, rgb("7ad85a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 def crown() -> Paint:
     """The Wardenglass Crown: a band of violet glass topped with crystal spires and a green gem."""
     p = Paint(S, S)
@@ -523,6 +539,7 @@ ITEMS = {
     "tali_letter": letter,
     "corran_letter": letter,
     "bram_parcel": parcel,
+    "corran_seed": seed,
     "prism_dust": dust_heap,
     "warden_core": warden_core,
     "mossy_bark": bark_chip,

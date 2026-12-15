@@ -16,6 +16,7 @@ SLAY, COLLECT, DELIVER = 0, 1, 2
 PARCELS = [
     ("tali_letter", "Tali's Letter", "A folded letter sealed with a kite stamp, addressed to Mira."),
     ("corran_letter", "Corran's Letter", "Sealed with grey wax and tied with kite-string. For Oren, the lamplighter of Prism Hollow."),
+    ("corran_seed", "Lighthouse Seed", "A warm, faintly glowing seed from the garden of the old lighthouse. For Rowan, in Mossbell."),
     ("bram_parcel", "Bram's Parcel", "A heavy little box wrapped in sailcloth. It clinks. For Mira, in Windlight."),
 ]
 
@@ -69,6 +70,45 @@ QUESTS = [
          done="So much light in so small a stone. The isles' lighthouse is burning bright again, thanks to you. But"
               " the Hush did not drink this light for themselves... someone taught them. We will speak of it again.",
          xp=300, embers=400, items=[("scroll_weapon_60", 2), ("glow_tonic", 5)]),
+    dict(id="story_7_deepwood", title="Whispers in the Deepwood", giver="Corran", kind=DELIVER,
+         parcel="corran_seed", turn_in="Rowan", level=20, requires="story_6_core", story=True,
+         offer="The Warden was taught to drink the light, and the trail leads into the Deepwood. Take this seed from"
+               " the old lighthouse garden to Rowan in Mossbell. Bram's ferry sails there from Prism Hollow.",
+         progress="Take the seed to Rowan in Mossbell. Bram's ferry leaves from the east pier of Prism Hollow.",
+         done="A lighthouse seed... I have not seen one in fifty years. Corran was right to send you. The forest is"
+              " sick, child, and the sickness has a smell of old light.",
+         xp=420, embers=300, items=[("forest_tonic", 5)]),
+    dict(id="story_8_moss", title="Moss Gone Grey", giver="Rowan", kind=COLLECT, target="mossy_bark", count=12,
+         level=21, requires="story_7_deepwood", story=True,
+         offer="The Mosslings carry the forest's moss on their backs. Lately it has turned grey, like Hush dust. Bring"
+               " me twelve pieces of their bark and I will read what is written in it.",
+         progress="Twelve pieces of Mossy Bark, from the Mosslings on the Mossy Trail.",
+         done="Grey to the root. Something is pulling the green out of them, the same way the Hush pulled the light"
+              " from your lighthouses.",
+         xp=520, embers=350, items=[("nectar_draught", 5)]),
+    dict(id="story_9_thorns", title="Thorns on the Path", giver="Rowan", kind=SLAY, target="thornback", count=15,
+         level=23, requires="story_8_moss", story=True,
+         offer="The Thornbacks have gone wild and charge anything that moves on the Fallen Giant. The pilgrims to the"
+               " Elder Tree cannot pass. Calm fifteen of them.",
+         progress="Fifteen Thornbacks, on the Fallen Giant and in the Rootbound Ruins.",
+         done="The path is open. You fight like the wind and wait like a tree. That is rare.",
+         xp=640, embers=420, items=[("scroll_weapon_60", 1)]),
+    dict(id="story_10_spores", title="The Glowing Rot", giver="Rowan", kind=COLLECT, target="spore_dust", count=10,
+         level=25, requires="story_9_thorns", story=True,
+         offer="The Sporepuffs of Glowcap Hollow shine brighter every night, brighter than any mushroom should. Bring"
+               " me ten pinches of their dust. If they glow with stolen light, I will know.",
+         progress="Ten pinches of Spore Dust. Glowcap Hollow is through the hollow trunk on the Fallen Giant.",
+         done="Stolen light, just as I feared. It drains down the roots to the Elder Tree... and something there"
+              " is drinking it.",
+         xp=760, embers=500, items=[("forest_tonic", 5), ("scroll_coat_60", 1)]),
+    dict(id="story_11_elder", title="Under the Elder Tree", giver="Rowan", kind=SLAY, target="thornback", count=20,
+         level=27, requires="story_10_spores", story=True,
+         offer="The Elder Grove is overrun. The oldest Thornbacks guard the roots now, as if someone set them there."
+               " Clear twenty of them, and look closely at the Elder Tree while you are there.",
+         progress="Twenty Thornbacks. The Elder Grove lies east of the Rootbound Ruins.",
+         done="And the roots? Glowing, you say, and humming... Then the thief is not in the forest. It is under it,"
+              " and under the sky itself. We will need to go further than any ferry sails.",
+         xp=900, embers=650, items=[("eldergrove_circlet", 1)]),
     # ---- Townspeople's quests
     dict(id="tali_quiet_shoals", title="Quiet the Shoals", giver="Tali", kind=SLAY, target="hush", count=8, level=1,
          offer="The Hush have crept all over the Rope Shoals. Could you clear out eight of them? Then the kite-runners can"
@@ -165,6 +205,32 @@ QUESTS = [
          progress="Fifteen pinches of Prism Dust from the Prism Moths.",
          done="It turned out beautiful. The traveller won't miss a pair of boots from the scraps, I think.",
          xp=260, embers=300, items=[("aurora_striders", 1)]),
+    dict(id="fennel_mosslings", title="Shy Little Mosslings", giver="Fennel", kind=SLAY, target="mossling", count=12,
+         level=20,
+         offer="The Mosslings have wandered right up to the town gate and they keep eating the lamp moss! Could you"
+               " shoo twelve of them back down the trail?",
+         progress="Twelve Mosslings, on the Mossy Trail east of town.",
+         done="The lamps are glowing again! Thank you. Hazel says these boots are too big for her, they should fit you.",
+         xp=420, embers=260, items=[("fernstep_boots", 1)]),
+    dict(id="hazel_bristles", title="Bristle Brushes", giver="Hazel", kind=COLLECT, target="thorn_bristle", count=10,
+         level=22,
+         offer="Nothing sweeps a hive like a Thornback bristle brush. Bring me ten bristles and I'll pay well.",
+         progress="Ten Thorn Bristles, from the Thornbacks past the Mossy Trail.",
+         done="Look at these, stiff as a broom! Here, your pay, and a little honey tonic besides.",
+         xp=480, embers=400, items=[("forest_tonic", 6)]),
+    dict(id="hazel_spores", title="Glow Honey", giver="Hazel", kind=COLLECT, target="spore_dust", count=12, level=24,
+         requires="hazel_bristles",
+         offer="If I stir spore dust into honey, it glows in the jar. The children love it. Twelve pinches?",
+         progress="Twelve pinches of Spore Dust, from the Sporepuffs in Glowcap Hollow.",
+         done="Ooh, it's glowing already! You've earned a jar. And these scrolls a traveller left me.",
+         xp=600, embers=420, items=[("nectar_draught", 6), ("scroll_gloves_60", 1), ("scroll_hat_60", 1)]),
+    dict(id="fennel_puffs", title="Spores on the Wind", giver="Fennel", kind=SLAY, target="sporepuff", count=15,
+         level=25, requires="fennel_mosslings",
+         offer="The Sporepuffs are drifting out of Glowcap Hollow and Mossbell's washing is all glittery. Fifteen"
+               " should thin them out!",
+         progress="Fifteen Sporepuffs, in Glowcap Hollow and Rootbound Ruins.",
+         done="Clean sheets at last! My grandmother wove this hood, she'd want someone brave to wear it.",
+         xp=700, embers=450, items=[("leafcrown_hood", 1)]),
 ]
 
 
