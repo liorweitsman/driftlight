@@ -21,7 +21,20 @@ extends CharacterBody2D
 ## Sound played when it's defeated.
 @export var death_sound: StringName = &"hush_die"
 
+@export_group("Defeat")
+## Seconds the defeat takes: pop up, tip over and fade away.
+@export var death_time: float = 0.6
+## How high it pops when defeated (px).
+@export var death_pop: float = 8.0
+## How far it tips over as it falls (radians).
+@export var death_tilt: float = 0.7
+## Size of the cloud-and-stars puff (1 = sized for a small creature).
+@export var puff_scale: float = 1.0
+
+const PUFF_FRAMES: SpriteFrames = preload("res://assets/sprites/defeat_puff/defeat_puff_frames.tres")
+
 var _rng := RandomNumberGenerator.new()
+var _dying: bool = false
 var _stun_left: float = 0.0
 var _flash_left: float = 0.0
 
@@ -65,4 +78,57 @@ func _on_died() -> void:
 			ItemDrop.spawn(get_parent(), global_position + Vector2(0, -6), drop[0], drop[1])
 	GameState.record_kill(kind_id)
 	GameState.add_xp(xp_reward)
-	queue_free()
+	_play_defeat()
+
+
+func is_dying() -> bool:
+	return _dying
+
+
+## The defeat: it stops, can't hurt or be hit, flashes, pops up, tips over and squashes while a
+## puff of cloud and stars bursts, then fades out and is removed.
+func _play_defeat() -> void:
+	_dying = true
+	set_physics_process(false)
+	collision_layer = 0
+	collision_mask = 0
+	hurtbox.set_deferred("monitoring", false)
+	var contact: Area2D = get_node_or_null("ContactHitbox") as Area2D
+	if contact != null:
+		contact.set_deferred("monitorable", false)
+	var sprite: AnimatedSprite2D = _visual.get_node_or_null("Sprite") as AnimatedSprite2D
+	if sprite != null and sprite.sprite_frames != null:
+		for anim: StringName in [&"die", &"hurt"]:
+			if sprite.sprite_frames.has_animation(anim):
+				sprite.play(anim)
+				break
+		if not sprite.sprite_frames.has_animation(&"die"):
+			sprite.speed_scale = 0.0
+	_spawn_puff()
+	var facing: float = signf(_visual.scale.x) if not is_zero_approx(_visual.scale.x) else 1.0
+	var size: Vector2 = Vector2(absf(_visual.scale.x), absf(_visual.scale.y))
+	_visual.modulate = Color(3, 3, 3)
+	var t: Tween = create_tween()
+	t.tween_property(_visual, "modulate", Color.WHITE, death_time * 0.15)
+	t.parallel().tween_property(_visual, "position:y", _visual.position.y - death_pop, death_time * 0.3) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t.parallel().tween_property(_visual, "rotation", -death_tilt * facing, death_time * 0.6)
+	t.tween_property(_visual, "position:y", _visual.position.y + death_pop * 0.25, death_time * 0.7) \
+		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.parallel().tween_property(_visual, "scale", Vector2(size.x * 1.2 * facing, size.y * 0.55), death_time * 0.7)
+	t.parallel().tween_property(_visual, "modulate:a", 0.0, death_time * 0.6).set_delay(death_time * 0.1)
+	t.tween_callback(queue_free)
+
+
+func _spawn_puff() -> void:
+	var holder: Node = get_parent()
+	if holder == null:
+		return
+	var puff := AnimatedSprite2D.new()
+	puff.sprite_frames = PUFF_FRAMES
+	puff.scale = Vector2.ONE * 0.25 * puff_scale
+	puff.z_index = 4
+	holder.add_child(puff)
+	puff.global_position = global_position + Vector2(0, -6)
+	puff.play(&"puff")
+	puff.animation_finished.connect(puff.queue_free)

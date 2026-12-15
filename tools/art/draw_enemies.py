@@ -852,6 +852,37 @@ def geodite(phase: int, frames: int = 6, buried: bool = False) -> Paint:
     return p
 
 
+def defeat_puff(phase: int, frames: int = 6) -> Paint:
+    """The burst when a creature is defeated: a ring of soft cloud puffs that swells and thins out,
+    with little four-pointed stars flying outward. Shown at 0.25, centred on the creature."""
+    p = Paint(160, 160)
+    t = (phase + 1) / frames
+    cx, cy = 80, 84
+    fade = 1.0 - t ** 1.6
+    for k in range(9):
+        a = k / 9 * 2 * math.pi + 0.3
+        r = 18 + 40 * t
+        x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.8
+        size = (16 - 8 * t) * (0.8 + 0.3 * (k % 3) / 2)
+        puff = p.ellipse(x, y, size, size * 0.9)
+        p.fill(puff, rgb("ffffff", 0.9 * fade))
+        p.shade_edge(puff, 2, 2, rgb("c8d4e8", 0.8 * fade))
+    if phase < 2:  # the bright pop at the middle
+        core = p.ellipse(cx, cy, 22 - phase * 6, 22 - phase * 6)
+        p.glow(core, rgb("fff6d0", 0.9), 6)
+        p.fill(core, rgb("ffffff", 0.95))
+    for k in range(5):
+        a = k / 5 * 2 * math.pi + 1.0
+        r = 24 + 56 * t
+        x, y = cx + math.cos(a) * r, cy + math.sin(a) * r - 10 * t
+        arm = 9 * (1.0 - 0.5 * t)
+        star = p.poly([(x, y - arm), (x + arm * 0.28, y - arm * 0.28), (x + arm, y), (x + arm * 0.28, y + arm * 0.28),
+                       (x, y + arm), (x - arm * 0.28, y + arm * 0.28), (x - arm, y), (x - arm * 0.28, y - arm * 0.28)])
+        p.glow(star, rgb("ffe890", 0.7 * fade), 2)
+        p.fill(star, rgb("fff8d8", fade))
+    return p
+
+
 CREATURES = {
     "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
@@ -891,6 +922,8 @@ CREATURES = {
         {"walk": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True},
          "windup": {"frames": [4], "fps": 1, "loop": True},
          "leap": {"frames": [5], "fps": 1, "loop": True}}),
+    "defeat_puff": lambda: write_sheet("defeat_puff", [defeat_puff(i).result() for i in range(6)], 6,
+                                       {"puff": {"frames": [0, 1, 2, 3, 4, 5], "fps": 16, "loop": False}}),
     "warden_shard": lambda: write_single("warden_shard", warden_shard()),
     "warden_glint": lambda: write_single("warden_glint", warden_glint()),
     "warden_shockwave": lambda: write_single("warden_shockwave", warden_shockwave()),

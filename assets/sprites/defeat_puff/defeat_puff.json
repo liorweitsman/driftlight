@@ -1,0 +1,22 @@
+{
+ "frame_size": [
+  160,
+  160
+ ],
+ "columns": 6,
+ "world_scale": 4,
+ "animations": {
+  "puff": {
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fps": 16,
+   "loop": false
+  }
+ }
+}
