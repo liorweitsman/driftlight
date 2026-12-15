@@ -21,6 +21,7 @@ collision_layer = 4
 collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_floater")
+kind_id = &"prism_moth"
 ember_drop = 8
 loot = ExtResource("6_loot")
 xp_reward = 26

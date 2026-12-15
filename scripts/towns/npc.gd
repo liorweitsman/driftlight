@@ -22,6 +22,16 @@ enum Role { TALK, SHOP, TRAINER }
 
 var _player_inside: Player = null
 var _next_line: int = 0
+var _quest_mark := Label.new()
+
+@export_group("Quest marker")
+## Height of the "!" / "?" above the townsperson's feet (world pixels; up is negative).
+@export var quest_mark_height: float = -50.0
+## How far the marker bobs up and down (world pixels).
+@export var quest_mark_bob: float = 1.5
+## Speed of the bob (radians per second; 4.0 is one bob every ~1.6 s).
+@export var quest_mark_bob_speed: float = 4.0
+@export_group("")
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _name_tag: Label = $NameTag
@@ -34,6 +44,9 @@ func _ready() -> void:
 	_sprite.play(&"idle")
 	_name_tag.text = display_name
 	_prompt.visible = false
+	_build_quest_mark()
+	for change: Signal in [GameState.quests_changed, GameState.leveled_up, GameState.inventory.changed]:
+		change.connect(_on_progress_changed)
 	body_entered.connect(func(body: Node2D) -> void:
 		if body is Player:
 			_player_inside = body
@@ -83,3 +96,62 @@ func next_line() -> String:
 ## The portrait shown in the dialogue box.
 func portrait() -> Texture2D:
 	return frames.get_frame_texture(&"idle", 0) if frames != null else null
+
+
+# ---------------------------------------------------------------- quests
+
+## The first quest they can give you right now, or null.
+func quest_to_offer() -> QuestData:
+	for quest: QuestData in QuestData.all():
+		if quest.giver == display_name and GameState.can_take_quest(quest):
+			return quest
+	return null
+
+
+## The first quest you can hand in to them right now, or null.
+func quest_to_complete() -> QuestData:
+	for quest: QuestData in QuestData.all():
+		if quest.turn_in_name() == display_name and GameState.quest_ready(quest):
+			return quest
+	return null
+
+
+## Quests you've taken that they're waiting on (not finished yet).
+func quests_in_progress() -> Array[QuestData]:
+	var out: Array[QuestData] = []
+	for quest: QuestData in QuestData.all():
+		if quest.turn_in_name() == display_name and GameState.quest_state(quest.id) == GameState.QUEST_ACTIVE \
+				and not GameState.quest_ready(quest):
+			out.append(quest)
+	return out
+
+
+## A gold "!" above their head when they have a quest for you, a "?" when you can hand one in.
+func _build_quest_mark() -> void:
+	_quest_mark.add_theme_font_size_override("font_size", 16)
+	_quest_mark.add_theme_color_override("font_color", Color(1.0, 0.86, 0.3))
+	_quest_mark.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.02))
+	_quest_mark.add_theme_constant_override("outline_size", 4)
+	_quest_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_quest_mark.position = Vector2(-10, quest_mark_height)
+	_quest_mark.size = Vector2(20, 18)
+	add_child(_quest_mark)
+	_refresh_quest_mark()
+
+
+func _on_progress_changed(_value: Variant = null) -> void:
+	_refresh_quest_mark()
+
+
+func _refresh_quest_mark() -> void:
+	if quest_to_complete() != null:
+		_quest_mark.text = "?"
+	elif quest_to_offer() != null:
+		_quest_mark.text = "!"
+	else:
+		_quest_mark.text = ""
+
+
+func _process(_delta: float) -> void:
+	if _quest_mark.text != "":
+		_quest_mark.position.y = quest_mark_height + sin(Time.get_ticks_msec() / 1000.0 * quest_mark_bob_speed) * quest_mark_bob

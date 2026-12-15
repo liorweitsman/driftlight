@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"corran_gusts"
+title = "Restless Winds"
+giver = "Corran"
+kind = 0
+target = &"gustling"
+count = 10
+parcel = &""
+turn_in = ""
+min_level = 5
+requires = &""
+offer_text = "The Gustlings in the Meadows grow restless and knock the kites from the sky. Calm ten of them, and learn something of the wind while you do."
+progress_text = "The Gustlings drift east of town, in Windlight Meadows."
+done_text = "Well done. The wind remembers kindness and firmness both. These gloves served me once."
+reward_xp = 90
+reward_embers = 80
+reward_items = Array[StringName]([&"rope_gloves"])
+reward_counts = Array[int]([1])

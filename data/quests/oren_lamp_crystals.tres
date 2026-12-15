@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"oren_lamp_crystals"
+title = "Lamp Crystals"
+giver = "Oren"
+kind = 1
+target = &"glass_shard"
+count = 10
+parcel = &""
+turn_in = ""
+min_level = 10
+requires = &""
+offer_text = "Three lamps went dark last night. Shardlings grow the right kind of crystal on their backs. Could you bring me ten Glass Shards?"
+progress_text = "Ten Glass Shards. The Shardlings on the Glimmer Path drop them."
+done_text = "These will glow for a year! Prism Hollow thanks you. Take some Glow Tonic, it's what I drink on long nights."
+reward_xp = 180
+reward_embers = 120
+reward_items = Array[StringName]([&"glow_tonic"])
+reward_counts = Array[int]([3])

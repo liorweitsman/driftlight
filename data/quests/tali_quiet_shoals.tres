@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tali_quiet_shoals"
+title = "Quiet the Shoals"
+giver = "Tali"
+kind = 0
+target = &"hush"
+count = 8
+parcel = &""
+turn_in = ""
+min_level = 1
+requires = &""
+offer_text = "The Hush have crept all over the Rope Shoals. Could you clear out eight of them? Then the kite-runners can practise again."
+progress_text = "Still Hush out on the Shoals? Keep at it!"
+done_text = "You did it! Listen... you can hear the wind again. Here, take these tonics."
+reward_xp = 30
+reward_embers = 30
+reward_items = Array[StringName]([&"kelp_tonic"])
+reward_counts = Array[int]([3])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"vessa_moths"
+title = "Moths at the Window"
+giver = "Vessa"
+kind = 0
+target = &"prism_moth"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 14
+requires = &"vessa_dust"
+offer_text = "The moths have found my shop's light and they're cracking the windows! Could you chase off twelve?"
+progress_text = "They come from the Lantern Grove and the Moth Glade."
+done_text = "Quiet at last. Take these tonics, and come back for more whenever you like."
+reward_xp = 450
+reward_embers = 250
+reward_items = Array[StringName]([&"glow_tonic"])
+reward_counts = Array[int]([5])

@@ -138,6 +138,37 @@ def dust_heap() -> Paint:
     return p
 
 
+def letter() -> Paint:
+    """A folded letter with a red wax seal stamped with a kite."""
+    p = Paint(S, S)
+    paper = p.poly([(12, 30), (84, 22), (88, 72), (16, 80)])
+    part(p, paper, rgb("fbf3e1"), rgb("d8c9a8"), rgb("ffffff"), ink=1.4, sd=(2, 2))
+    p.fill(p.line_mask([(12, 30), (52, 56), (84, 22)], 2.0), rgb("c4b494"))
+    seal = p.ellipse(52, 54, 11, 11)
+    part(p, seal, rgb("d0584c"), rgb("943a36"), rgb("f0948a"), ink=1.2, sd=(1.5, 1.5))
+    p.fill(p.poly([(52, 47), (58, 54), (52, 61), (46, 54)]), rgb("f0c0a0"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def parcel() -> Paint:
+    """A small box wrapped in sailcloth and tied with rope."""
+    p = Paint(S, S)
+    top = p.poly([(18, 34), (50, 22), (82, 34), (50, 46)])
+    left = p.poly([(18, 34), (50, 46), (50, 82), (18, 68)])
+    right = p.poly([(50, 46), (82, 34), (82, 68), (50, 82)])
+    part(p, left, rgb("e8dcc0"), rgb("b8a888"), ink=1.2, sd=(0, 0))
+    part(p, right, rgb("c8b894"), rgb("9a8a6a"), ink=1.2, sd=(0, 0))
+    part(p, top, rgb("f4eedc"), rgb("d8c9a8"), rgb("ffffff"), ink=1.2, sd=(0, 1))
+    for a, b in (((34, 28), (66, 40)), ((34, 40), (66, 28))):
+        p.fill(p.line_mask([a, b], 2.6), rgb("b98352"))
+    p.fill(p.line_mask([(34, 40), (34, 76)], 2.6), rgb("b98352"))
+    p.fill(p.line_mask([(66, 40), (66, 76)], 2.6), rgb("9a6a3a"))
+    p.fill(p.ellipse(50, 34, 6, 4), rgb("d8a06a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 # ---------------------------------------------------------------- gear
 STEEL, STEEL_SH, STEEL_HI = rgb("cfd8e6"), rgb("7f8ca6"), rgb("ffffff")
 
@@ -342,6 +373,8 @@ ITEMS = {
     "glow_tonic": lambda: flask(rgb("3ad8b8"), rgb("1f8a7a"), rgb("bffff0"), rgb("a88ad8")),
     "crystal_dew": lambda: flask(rgb("8a5ae2"), rgb("4a2a9a"), rgb("d8c0ff"), rgb("6ad8c8")),
     "glass_shard": glass_shard,
+    "tali_letter": letter,
+    "bram_parcel": parcel,
     "prism_dust": dust_heap,
     **GEAR,
 }

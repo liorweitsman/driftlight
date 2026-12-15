@@ -22,6 +22,10 @@ signal skills_changed
 signal buffs_changed
 ## Gear was put on or taken off.
 signal equipment_changed
+## A quest was taken, moved forward or finished.
+signal quests_changed
+## A hunting quest counted a kill: what to show ("Hush defeated: 3/8").
+signal quest_progressed(quest: QuestData, text: String)
 
 ## The four stats, in the order the stats window shows them.
 const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
@@ -113,6 +117,12 @@ var _autosave_left: float = 0.0
 var inventory: Inventory = Inventory.new()
 ## Gear worn: ItemData.Slot -> item id.
 var equipped: Dictionary[int, StringName] = {}
+## Quests taken: id -> {"state": QUEST_ACTIVE or QUEST_DONE, "kills": int}.
+var quests: Dictionary = {}
+
+const QUEST_NONE: int = 0
+const QUEST_ACTIVE: int = 1
+const QUEST_DONE: int = 2
 ## Item or skill id on each quick slot ("" = empty).
 var quick_slots: Array[StringName] = []
 
@@ -132,7 +142,7 @@ func _ready() -> void:
 	KeyBindings.load_saved()
 	reset()
 	for change: Signal in [stats_changed, skills_changed, job_changed, quick_slots_changed, leveled_up,
-			embers_changed, ability_unlocked, inventory.changed]:
+			embers_changed, ability_unlocked, inventory.changed, quests_changed]:
 		change.connect(func(_a: Variant = null) -> void: request_save())
 
 
@@ -492,6 +502,8 @@ func add_xp(amount: int) -> int:
 
 
 func reset() -> void:
+	quests.clear()
+	quests_changed.emit()
 	level = 1
 	xp = 0
 	stats.clear()
@@ -557,6 +569,7 @@ func to_dict() -> Dictionary:
 		"inventory": inventory.to_dict(),
 		"equipped": _equipped_to_dict(),
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
+		"quests": _quests_to_dict(),
 	}
 
 
@@ -615,6 +628,96 @@ func from_dict(data: Dictionary) -> void:
 		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):
 			quick_slots[i] = StringName(str(saved_slots[i]))
 		quick_slots_changed.emit()
+	var saved_quests: Variant = data.get("quests")
+	if saved_quests is Dictionary:
+		for quest_id: Variant in saved_quests:
+			var entry: Variant = saved_quests[quest_id]
+			if QuestData.find(StringName(str(quest_id))) != null and entry is Dictionary:
+				quests[StringName(str(quest_id))] = {"state": clampi(int(entry.get("state", QUEST_NONE)), QUEST_NONE, QUEST_DONE),
+					"kills": maxi(0, int(entry.get("kills", 0)))}
+		quests_changed.emit()
+
+
+func _quests_to_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for quest_id: StringName in quests:
+		out[String(quest_id)] = quests[quest_id].duplicate()
+	return out
+
+
+# ---------------------------------------------------------------- quests
+
+func quest_state(quest_id: StringName) -> int:
+	return int(quests.get(quest_id, {}).get("state", QUEST_NONE))
+
+
+## True if `quest` can be taken now: not taken yet, level high enough, earlier quest finished.
+func can_take_quest(quest: QuestData) -> bool:
+	return quest_state(quest.id) == QUEST_NONE and level >= quest.min_level \
+		and (quest.requires == &"" or quest_state(quest.requires) == QUEST_DONE)
+
+
+## Takes a quest; a delivery puts the parcel in your bag. Returns false if it can't be taken.
+func accept_quest(quest_id: StringName) -> bool:
+	var quest: QuestData = QuestData.find(quest_id)
+	if quest == null or not can_take_quest(quest):
+		return false
+	quests[quest_id] = {"state": QUEST_ACTIVE, "kills": 0}
+	if quest.kind == QuestData.Kind.DELIVER and quest.parcel != &"":
+		inventory.add(ItemData.find(quest.parcel), 1)
+	quests_changed.emit()
+	return true
+
+
+## How far along an active quest is: kills for a hunt, items in the bag for the others.
+func quest_progress(quest: QuestData) -> int:
+	match quest.kind:
+		QuestData.Kind.SLAY:
+			return int(quests.get(quest.id, {}).get("kills", 0))
+		QuestData.Kind.COLLECT:
+			return inventory.count_of(quest.target)
+	return mini(inventory.count_of(quest.parcel), 1)
+
+
+func quest_ready(quest: QuestData) -> bool:
+	return quest_state(quest.id) == QUEST_ACTIVE and quest_progress(quest) >= quest.count
+
+
+## Counts a defeated creature for every active hunt that wants it.
+func record_kill(enemy_kind: StringName) -> void:
+	if enemy_kind == &"":
+		return
+	for quest_id: StringName in quests:
+		var quest: QuestData = QuestData.find(quest_id)
+		if quest == null or quest.kind != QuestData.Kind.SLAY or quest.target != enemy_kind:
+			continue
+		var entry: Dictionary = quests[quest_id]
+		if int(entry["state"]) != QUEST_ACTIVE or int(entry["kills"]) >= quest.count:
+			continue
+		entry["kills"] = int(entry["kills"]) + 1
+		quest_progressed.emit(quest, quest.progress_line(int(entry["kills"])))
+		quests_changed.emit()
+
+
+## Hands in a finished quest: takes the items it asked for and gives the rewards.
+func complete_quest(quest_id: StringName) -> bool:
+	var quest: QuestData = QuestData.find(quest_id)
+	if quest == null or not quest_ready(quest):
+		return false
+	match quest.kind:
+		QuestData.Kind.COLLECT:
+			inventory.remove(quest.target, quest.count)
+		QuestData.Kind.DELIVER:
+			inventory.remove(quest.parcel, 1)
+	quests[quest_id]["state"] = QUEST_DONE
+	for i: int in quest.reward_items.size():
+		var item: ItemData = ItemData.find(quest.reward_items[i])
+		if item != null:
+			inventory.add(item, quest.reward_counts[i] if i < quest.reward_counts.size() else 1)
+	add_embers(quest.reward_embers)
+	quests_changed.emit()
+	add_xp(quest.reward_xp)
+	return true
 
 
 func _equipped_to_dict() -> Dictionary:

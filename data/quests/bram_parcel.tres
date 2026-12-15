@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bram_parcel"
+title = "Over the Cloud Sea"
+giver = "Bram"
+kind = 2
+target = &""
+count = 1
+parcel = &"bram_parcel"
+turn_in = "Mira"
+min_level = 10
+requires = &""
+offer_text = "Got a parcel for Mira in Windlight, but I can't leave the boat. Carry it over for me? The fare's on me when you get back... well, half of it."
+progress_text = "Mira's shop is in Windlight, on the Windward Isles. Take the ferry back over."
+done_text = "From Bram? He remembered! It's the glass vials I ordered. Thank you for carrying it all that way."
+reward_xp = 120
+reward_embers = 60
+reward_items = Array[StringName]([])
+reward_counts = Array[int]([])

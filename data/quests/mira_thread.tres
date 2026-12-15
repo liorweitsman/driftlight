@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mira_thread"
+title = "Thread for Mending"
+giver = "Mira"
+kind = 1
+target = &"frayed_thread"
+count = 5
+parcel = &""
+turn_in = ""
+min_level = 2
+requires = &""
+offer_text = "My tonic bags keep tearing. The Hush drop frayed kite thread. Could you bring me five pieces?"
+progress_text = "Five pieces of frayed thread, dear. The Hush on the Shoals carry it."
+done_text = "Lovely, that's plenty for mending. Take some Skyberry Juice for your trouble."
+reward_xp = 40
+reward_embers = 40
+reward_items = Array[StringName]([&"skyberry_juice"])
+reward_counts = Array[int]([3])

@@ -33,14 +33,25 @@ func _ready() -> void:
 	add_child(_buttons)
 
 
-## Opens the box for `who`, showing their next line and what they offer.
+## Opens the box for `who`, showing their next line and what they offer (quests first).
 func talk_to(who: Npc) -> void:
 	npc = who
 	_title_label().text = who.display_name
 	_portrait.texture = who.portrait()
 	_text.text = who.next_line()
-	for child: Node in _buttons.get_children():
-		child.queue_free()
+	_clear_buttons()
+	var to_hand_in: QuestData = who.quest_to_complete()
+	var offer: QuestData = who.quest_to_offer()
+	if to_hand_in != null:
+		_text.text = "%s\n\n[?] %s: ready to hand in." % [to_hand_in.progress_text, to_hand_in.title]
+		_add_button("Hand in", func() -> void: _hand_in(to_hand_in))
+	elif offer != null:
+		_text.text += "\n\n[!] %s has a quest: %s" % [who.display_name, offer.title]
+		_add_button("Quest", func() -> void: _show_offer(offer))
+	else:
+		for quest: QuestData in who.quests_in_progress():
+			_text.text = "%s\n%s: %s" % [quest.progress_text, quest.title, quest.progress_line(GameState.quest_progress(quest))]
+			break
 	match who.role:
 		Npc.Role.SHOP:
 			_add_button("Buy and sell", func() -> void: shop_requested.emit(who))
@@ -54,6 +65,37 @@ func talk_to(who: Npc) -> void:
 				_add_button("My skills", func() -> void: skills_requested.emit())
 	_add_button("Goodbye", close)
 	open()
+
+
+func _show_offer(quest: QuestData) -> void:
+	_text.text = "%s\nReward: %s" % [quest.offer_text, quest.rewards_text()]
+	_clear_buttons()
+	_add_button("Accept", func() -> void:
+		if GameState.accept_quest(quest.id):
+			Audio.play_sfx(&"ui_open", -4.0)
+			get_tree().call_group("hud", "show_message", "New quest: %s  (Q: quest log)" % quest.title, 3.0)
+		_text.text = "%s\n%s" % [quest.progress_text, quest.progress_line(GameState.quest_progress(quest))]
+		_clear_buttons()
+		_add_button("Goodbye", close))
+	_add_button("Not now", func() -> void: talk_to(npc))
+
+
+func _hand_in(quest: QuestData) -> void:
+	if not GameState.complete_quest(quest.id):
+		return
+	Audio.play_sfx(&"level_up", -6.0)
+	get_tree().call_group("hud", "show_message", "Quest complete: %s" % quest.title, 3.0)
+	_text.text = "%s\nReward: %s" % [quest.done_text, quest.rewards_text()]
+	_clear_buttons()
+	if npc.quest_to_complete() != null or npc.quest_to_offer() != null:
+		_add_button("More", func() -> void: talk_to(npc))
+	_add_button("Goodbye", close)
+
+
+func _clear_buttons() -> void:
+	for child: Node in _buttons.get_children():
+		_buttons.remove_child(child)
+		child.queue_free()
 
 
 func _add_button(text: String, action: Callable) -> void:

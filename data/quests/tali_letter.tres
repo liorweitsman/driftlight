@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tali_letter"
+title = "A Letter for Mira"
+giver = "Tali"
+kind = 2
+target = &""
+count = 1
+parcel = &"tali_letter"
+turn_in = "Mira"
+min_level = 1
+requires = &""
+offer_text = "Would you take this letter to Mira at the shop? I'd go, but I promised to watch the kites."
+progress_text = "Mira's shop is just down the road."
+done_text = "A letter from Tali? She still writes with a kite stamp. Thank you, dear, here's something for the walk."
+reward_xp = 15
+reward_embers = 20
+reward_items = Array[StringName]([])
+reward_counts = Array[int]([])

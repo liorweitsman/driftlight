@@ -47,7 +47,7 @@ The owner is new to game development: briefly explain what you do and why, in pl
 ```
 scenes/    player/ enemies/ levels/ towns/ ui/   (.tscn)
 scripts/   mirrors scenes/, plus components/ and systems/ (save, xp, loot, quests)
-data/      .tres resources: items, loot, skills (gear items come from tools/data/build_gear.py)
+data/      .tres resources: items, loot, skills, quests (gear and quests come from tools/data/build_*.py)
 assets/    sprites/ tiles/ audio/ fonts/
 tests/     GUT tests: files named test_*.gd, extending GutTest
 addons/gut GUT 9.7.1 (do not edit)
@@ -68,6 +68,8 @@ addons/gut GUT 9.7.1 (do not edit)
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
   (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
+- Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
+  hunts count the enemy's `kind_id`). `tests/unit/test_quests.gd` checks every name they use.
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

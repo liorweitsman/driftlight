@@ -93,7 +93,7 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       and worth more than the Windward Isles' creatures
 - [x] Glass Reach loot: Glass Shard and Prism Dust (Etc), Glow Tonic and Crystal Dew (sold by Vessa
       too), and 9 pieces of level 12-18 gear from Uncommon up to the Legendary Halo Circlet
-- [ ] Quest board
+- [x] Quests from townspeople instead of a quest board (see Milestone 5)
 
 ## Milestone 5: gear, loot and quests
 - [x] Gear: five slots (weapon, hat, coat, gloves, shoes), an Equipment window (G), double-click or
@@ -102,7 +102,12 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       a pillar of light and a chime for rare finds; rarer gear drops far less often
 - [x] Gear data from one table (`tools/data/build_gear.py`): 12 pieces for the Windward Isles, 9 for the Glass Reach
 - [ ] Random bonus rolls on gear, more gear per region
-- [ ] Quests (slay, gather, deliver) and story quests
+- [x] Quests from townspeople: hunt (slay N creatures), collect (bring N items) and deliver (carry a
+      parcel to someone). A gold "!" over a townsperson means a quest for you, "?" means you can hand
+      one in. Quest log window (Q). Rewards: EXP, embers and items. Saved with the game.
+- [x] 10 quests (`tools/data/build_quests.py`): Tali, Mira, Corran in Windlight; Oren, Vessa, Bram in
+      Prism Hollow; some unlock at a level or after an earlier quest
+- [ ] Story quests and quests in the field (talking to creatures, finding things)
 
 ## Milestone 6: bosses, the wider world and polish
 The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, audio and art pass.

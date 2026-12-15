@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"vessa_dust"
+title = "Dust for the Furnace"
+giver = "Vessa"
+kind = 1
+target = &"prism_dust"
+count = 8
+parcel = &""
+turn_in = ""
+min_level = 11
+requires = &""
+offer_text = "My glass furnace needs Prism Dust to make colours. The moths shed it. Eight pinches, please?"
+progress_text = "Prism Moths, out in the Glass Wood. Their wings shed the dust."
+done_text = "Look at that sparkle! I'll make something beautiful. Here, I sewed this hood from moth silk."
+reward_xp = 200
+reward_embers = 150
+reward_items = Array[StringName]([&"glasswing_hood"])
+reward_counts = Array[int]([1])

@@ -159,6 +159,14 @@ Tiles, scenery and buildings for a new area are the same drawing code in the are
 pieces of its own (the Glass Reach's crystals). Areas look different with little new code, and
 fixes to the shapes improve every area at once.
 
+## Quests come from townspeople, described in one script (2026-12-15)
+Quests are `QuestData` resources in `data/quests/`, written by `tools/data/build_quests.py` (like gear),
+so adding a quest means adding one row and re-running it. Three kinds cover most of what classic MMO
+quests ask: hunt (count kills of one creature, by the enemy's `kind_id`), collect (have N of an item;
+they're taken when you hand in) and deliver (you get a parcel item, the receiver takes it). Townspeople
+show a gold "!" or "?" instead of a separate quest board, so quests stay part of the town. Rewards are
+about one level's worth of EXP at the quest's level, so quests speed up levelling without replacing hunting.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

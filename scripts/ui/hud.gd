@@ -21,7 +21,7 @@ extends CanvasLayer
 ## Top-right corner of the menu buttons (HUD layout pixels, 1920x1080).
 @export var menu_bar_right_top: Vector2 = Vector2(1900, 20)
 ## Size of each menu button (HUD layout pixels).
-@export var menu_button_size: Vector2 = Vector2(176, 64)
+@export var menu_button_size: Vector2 = Vector2(150, 60)
 ## Gap between menu buttons (HUD layout pixels).
 @export var menu_button_gap: float = 8.0
 @export_group("")
@@ -30,7 +30,8 @@ extends CanvasLayer
 const MENU_BUTTONS: Array[Array] = [
 	[&"inventory", "Items", &"inventory"], [&"equipment", "Gear", &"equip_window"],
 	[&"stats", "Stats", &"stats_window"], [&"map", "Map", &"world_map"],
-	[&"skills", "Skills", &"skills_window"], [&"keys", "Keys", &"keys_window"],
+	[&"skills", "Skills", &"skills_window"], [&"quests", "Quests", &"quest_log"],
+	[&"keys", "Keys", &"keys_window"],
 	[&"pause", "Menu", &"pause"],
 ]
 
@@ -43,6 +44,7 @@ const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_window.tsc
 const EQUIPMENT_SCENE: PackedScene = preload("res://scenes/ui/equipment_window.tscn")
 const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.tscn")
 const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
+const QUEST_LOG_SCENE: PackedScene = preload("res://scenes/ui/quest_log_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
 const QUICK_SLOT_STEP: float = 92.0
@@ -56,6 +58,7 @@ var dialogue_window: DialogueWindow
 var equipment_window: EquipmentWindow
 var world_map_window: WorldMapWindow
 var shop_window: ShopWindow
+var quest_log_window: QuestLogWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 var _buff_row := HBoxContainer.new()
@@ -115,6 +118,9 @@ func _ready() -> void:
 	$Root.add_child(dialogue_window)
 	shop_window = SHOP_SCENE.instantiate()
 	$Root.add_child(shop_window)
+	quest_log_window = QUEST_LOG_SCENE.instantiate()
+	$Root.add_child(quest_log_window)
+	GameState.quest_progressed.connect(func(_quest: QuestData, text: String) -> void: show_message(text, 1.6))
 	dialogue_window.shop_requested.connect(func(npc: Npc) -> void:
 		dialogue_window.close()
 		shop_window.open_shop(npc.display_name, npc.shop_items))
@@ -155,6 +161,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("world_map"):
 		world_map_window.toggle()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("quest_log"):
+		quest_log_window.toggle()
+		get_viewport().set_input_as_handled()
 
 
 func _refresh_key_labels() -> void:
@@ -179,7 +188,7 @@ func _build_menu_bar() -> void:
 	_menu_bar.size = Vector2(width, menu_button_size.y)
 	$Root.add_child(_menu_bar)
 	for entry: Array in MENU_BUTTONS:
-		var button: Button = GameWindow.make_button("", 24)
+		var button: Button = GameWindow.make_button("", 22)
 		button.name = String(entry[0]).capitalize()
 		button.custom_minimum_size = menu_button_size
 		button.focus_mode = Control.FOCUS_NONE  # so Space/Enter keep controlling the game
@@ -196,7 +205,7 @@ func _refresh_menu_bar() -> void:
 		return
 	for button: Button in _menu_bar.get_children():
 		var key: String = key_name(button.get_meta(&"action"))
-		button.text = "%s  [%s]" % [button.get_meta(&"label"), "Esc" if key == "Escape" else key]
+		button.text = "%s [%s]" % [button.get_meta(&"label"), "Esc" if key == "Escape" else key]
 
 
 ## Opens (or closes) a window from the menu bar: inventory, stats, skills, keys or pause.
@@ -208,6 +217,7 @@ func open_from_menu(target: StringName) -> void:
 		&"stats": stats_window.toggle()
 		&"skills": skills_window.toggle()
 		&"keys": keys_window.toggle()
+		&"quests": quest_log_window.toggle()
 		&"pause": get_tree().call_group("pause_menu", "toggle")
 
 
@@ -215,7 +225,7 @@ func open_from_menu(target: StringName) -> void:
 func close_open_windows() -> bool:
 	var any: bool = false
 	for window: GameWindow in [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
-			class_window, dialogue_window, shop_window]:
+			class_window, dialogue_window, shop_window, quest_log_window]:
 		if window.visible:
 			window.close()
 			any = true

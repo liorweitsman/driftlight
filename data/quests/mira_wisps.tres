@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mira_wisps"
+title = "Bottled Breezes"
+giver = "Mira"
+kind = 1
+target = &"gust_wisp"
+count = 6
+parcel = &""
+turn_in = ""
+min_level = 6
+requires = &"mira_thread"
+offer_text = "I've an idea for a new tonic: a breath of wind in every bottle. Bring me six Gust Wisps from the Gustlings?"
+progress_text = "Six Gust Wisps, dear. The Gustlings in the Meadows have them."
+done_text = "Oh, they're tugging at the jar! Perfect. Here, a few tonics to keep you on your feet."
+reward_xp = 110
+reward_embers = 90
+reward_items = Array[StringName]([&"kelp_tonic"])
+reward_counts = Array[int]([5])

@@ -4,6 +4,8 @@ extends CharacterBody2D
 ## numbers, and when defeated drops embers and loot and gives experience. Each kind of creature
 ## extends this and adds how it moves. Needs Health, Hurtbox and Visual child nodes.
 
+## What kind of creature this is, for hunting quests (e.g. &"hush").
+@export var kind_id: StringName = &""
 ## Embers dropped when defeated.
 @export var ember_drop: int = 3
 ## Items it may drop when defeated.
@@ -61,5 +63,6 @@ func _on_died() -> void:
 	if loot != null:
 		for drop: Array in loot.roll(_rng):
 			ItemDrop.spawn(get_parent(), global_position + Vector2(0, -6), drop[0], drop[1])
+	GameState.record_kill(kind_id)
 	GameState.add_xp(xp_reward)
 	queue_free()
