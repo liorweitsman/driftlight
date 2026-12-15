@@ -26,6 +26,7 @@ var _changing_room: bool = false
 
 
 func _ready() -> void:
+	add_to_group("world")
 	if load_save_on_start:
 		GameState.load_game()
 	player.can_glide = GameState.has_ability(&"glide")
@@ -65,6 +66,7 @@ func _load_room(path: String) -> void:
 		current_room.queue_free()
 	current_room = (load(path) as PackedScene).instantiate()
 	current_room_path = path
+	GameState.mark_visited(path)
 	_room_holder.add_child(current_room)
 	for exit: RoomExit in current_room.get_exits():
 		exit.player_entered.connect(_on_exit_entered)

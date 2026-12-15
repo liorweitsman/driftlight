@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/world_map_window.gd" id="1_script"]
+
+[node name="WorldMapWindow" type="NinePatchRect"]
+offset_left = 210.0
+offset_top = 100.0
+offset_right = 1710.0
+offset_bottom = 940.0
+script = ExtResource("1_script")

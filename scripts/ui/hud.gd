@@ -21,7 +21,7 @@ extends CanvasLayer
 ## Top-right corner of the menu buttons (HUD layout pixels, 1920x1080).
 @export var menu_bar_right_top: Vector2 = Vector2(1900, 20)
 ## Size of each menu button (HUD layout pixels).
-@export var menu_button_size: Vector2 = Vector2(196, 64)
+@export var menu_button_size: Vector2 = Vector2(176, 64)
 ## Gap between menu buttons (HUD layout pixels).
 @export var menu_button_gap: float = 8.0
 @export_group("")
@@ -29,7 +29,7 @@ extends CanvasLayer
 ## The menu buttons: window to open (or &"pause"), label, action whose key is shown.
 const MENU_BUTTONS: Array[Array] = [
 	[&"inventory", "Items", &"inventory"], [&"equipment", "Gear", &"equip_window"],
-	[&"stats", "Stats", &"stats_window"],
+	[&"stats", "Stats", &"stats_window"], [&"map", "Map", &"world_map"],
 	[&"skills", "Skills", &"skills_window"], [&"keys", "Keys", &"keys_window"],
 	[&"pause", "Menu", &"pause"],
 ]
@@ -41,6 +41,7 @@ const SKILLS_SCENE: PackedScene = preload("res://scenes/ui/skills_window.tscn")
 const CLASS_SCENE: PackedScene = preload("res://scenes/ui/class_window.tscn")
 const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_window.tscn")
 const EQUIPMENT_SCENE: PackedScene = preload("res://scenes/ui/equipment_window.tscn")
+const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.tscn")
 const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
@@ -53,6 +54,7 @@ var skills_window: SkillsWindow
 var class_window: ClassWindow
 var dialogue_window: DialogueWindow
 var equipment_window: EquipmentWindow
+var world_map_window: WorldMapWindow
 var shop_window: ShopWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
@@ -101,6 +103,8 @@ func _ready() -> void:
 	$Root.add_child(stats_window)
 	keys_window = KEYS_SCENE.instantiate()
 	$Root.add_child(keys_window)
+	world_map_window = WORLD_MAP_SCENE.instantiate()
+	$Root.add_child(world_map_window)
 	equipment_window = EQUIPMENT_SCENE.instantiate()
 	$Root.add_child(equipment_window)
 	skills_window = SKILLS_SCENE.instantiate()
@@ -147,6 +151,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("equip_window"):
 		equipment_window.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("world_map"):
+		world_map_window.toggle()
 		get_viewport().set_input_as_handled()
 
 
@@ -197,6 +204,7 @@ func open_from_menu(target: StringName) -> void:
 	match target:
 		&"inventory": inventory_window.toggle()
 		&"equipment": equipment_window.toggle()
+		&"map": world_map_window.toggle()
 		&"stats": stats_window.toggle()
 		&"skills": skills_window.toggle()
 		&"keys": keys_window.toggle()
@@ -206,7 +214,7 @@ func open_from_menu(target: StringName) -> void:
 ## Closes every open window. Returns true if one was open (so Esc closes windows before pausing).
 func close_open_windows() -> bool:
 	var any: bool = false
-	for window: GameWindow in [inventory_window, equipment_window, stats_window, keys_window, skills_window,
+	for window: GameWindow in [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
 			class_window, dialogue_window, shop_window]:
 		if window.visible:
 			window.close()

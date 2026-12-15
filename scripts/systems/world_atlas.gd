@@ -1,0 +1,80 @@
+class_name WorldAtlas
+extends RefCounted
+## The world as the World Map window (M) shows it: continents, and on each the maps (rooms) with
+## where their pin sits on the painted map (assets/ui/world_map.png, 1440x720) and the levels
+## they suit. Paths between maps are read from the rooms' own doorways, so they never drift.
+## Every room scene must be listed here (tests/unit/test_world_atlas.gd checks).
+
+const CONTINENTS: Array[Dictionary] = [
+	{
+		"id": &"windward", "name": "Windward Isles", "levels": "1-12", "label_at": Vector2(250, 150),
+		"maps": [
+			{"path": "res://scenes/levels/windward_isles/windlight.tscn", "name": "Windlight", "town": true,
+				"at": Vector2(330, 300), "levels": "Town"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn", "name": "Landing Isle",
+				"at": Vector2(250, 408), "levels": "1-2"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_02_frayed_bridge.tscn", "name": "Frayed Bridge",
+				"at": Vector2(168, 414), "levels": "2-3"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_03_rope_ladder.tscn", "name": "Rope Ladder",
+				"at": Vector2(160, 246), "levels": "3-4"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_04_wind_hollow.tscn", "name": "Wind Hollow",
+				"at": Vector2(212, 232), "levels": "4-5"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_05_kite_shrine.tscn", "name": "Kite Shrine",
+				"at": Vector2(118, 238), "levels": "4-5"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_06_severed_span.tscn", "name": "Severed Span",
+				"at": Vector2(438, 404), "levels": "5-6"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_07_silent_anchor.tscn", "name": "Silent Anchor",
+				"at": Vector2(498, 400), "levels": "6-8"},
+		],
+	},
+	{"id": &"glass", "name": "Glass Reach", "levels": "10-22", "label_at": Vector2(1000, 90), "maps": []},
+	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "20-35", "label_at": Vector2(1060, 640), "maps": []},
+]
+
+
+## Every map, each with "continent" (the continent's id) added.
+static func all_maps() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for continent: Dictionary in CONTINENTS:
+		for entry: Dictionary in continent["maps"]:
+			var map: Dictionary = entry.duplicate()
+			map["continent"] = continent["id"]
+			out.append(map)
+	return out
+
+
+## The map entry for a room scene path, or an empty Dictionary.
+static func find_map(path: String) -> Dictionary:
+	for map: Dictionary in all_maps():
+		if map["path"] == path:
+			return map
+	return {}
+
+
+## Rooms a room's doorways lead to (read from the scene file without building the room).
+static func neighbours(path: String) -> Array[String]:
+	var out: Array[String] = []
+	var scene: PackedScene = load(path) as PackedScene
+	if scene == null:
+		return out
+	var state: SceneState = scene.get_state()
+	for i: int in state.get_node_count():
+		for j: int in state.get_node_property_count(i):
+			if state.get_node_property_name(i, j) == &"target_room":
+				var target: String = str(state.get_node_property_value(i, j))
+				if target != "" and not target in out:
+					out.append(target)
+	return out
+
+
+## Each path between two maps once, as [path_a, path_b].
+static func links() -> Array[Array]:
+	var out: Array[Array] = []
+	var seen: Dictionary = {}
+	for map: Dictionary in all_maps():
+		for other: String in neighbours(map["path"]):
+			var key: String = "|".join([map["path"], other] if map["path"] < other else [other, map["path"]])
+			if not seen.has(key):
+				seen[key] = true
+				out.append([map["path"], other])
+	return out

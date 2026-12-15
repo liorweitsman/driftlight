@@ -102,6 +102,8 @@ var lost_embers_position: Vector2 = Vector2.ZERO
 ## Where you are: room scene path and position, restored when the game starts again.
 var location_room: String = ""
 var location_position: Vector2 = Vector2.ZERO
+## Rooms you've been to (scene paths), shown on the world map.
+var visited_rooms: Array[String] = []
 ## Hit points when last saved (-1 = full).
 var saved_hp: int = -1
 ## The world turns this on while playing; tests leave it off so they never touch the real save.
@@ -232,6 +234,12 @@ func unlock_ability(ability: StringName) -> void:
 
 func has_ability(ability: StringName) -> bool:
 	return abilities.get(ability, false)
+
+
+## Remembers that you've been to a room (for the world map).
+func mark_visited(room: String) -> void:
+	if room != "" and not room in visited_rooms:
+		visited_rooms.append(room)
 
 
 func set_checkpoint(room: String, at_position: Vector2) -> void:
@@ -509,6 +517,7 @@ func reset() -> void:
 	checkpoint_position = Vector2.ZERO
 	location_room = ""
 	location_position = Vector2.ZERO
+	visited_rooms.clear()
 	saved_hp = -1
 	lost_embers = 0
 	lost_embers_room = ""
@@ -540,6 +549,7 @@ func to_dict() -> Dictionary:
 		"checkpoint_position": [checkpoint_position.x, checkpoint_position.y],
 		"location_room": location_room,
 		"location_position": [location_position.x, location_position.y],
+		"visited_rooms": visited_rooms.duplicate(),
 		"hp": saved_hp,
 		"lost_embers": lost_embers,
 		"lost_embers_room": lost_embers_room,
@@ -579,6 +589,10 @@ func from_dict(data: Dictionary) -> void:
 	checkpoint_room = str(data.get("checkpoint_room", ""))
 	checkpoint_position = _to_vector(data.get("checkpoint_position", [0, 0]))
 	location_room = str(data.get("location_room", ""))
+	var saved_visits: Variant = data.get("visited_rooms")
+	if saved_visits is Array:
+		for room: Variant in saved_visits:
+			mark_visited(str(room))
 	location_position = _to_vector(data.get("location_position", [0, 0]))
 	saved_hp = int(data.get("hp", -1))
 	lost_embers = int(data.get("lost_embers", 0))

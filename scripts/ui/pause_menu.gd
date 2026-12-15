@@ -39,6 +39,7 @@ static func controls_text() -> String:
 		"Inventory: %s   Equipment: %s   Character: %s   Skills: %s   Key bindings: %s" % [
 			k.call(&"inventory"), k.call(&"equip_window"), k.call(&"stats_window"), k.call(&"skills_window"),
 			k.call(&"keys_window")],
+		"World map: %s" % k.call(&"world_map"),
 		"Quick slots (potions and skills): %s %s %s %s %s %s" % [
 			k.call(&"quick_1"), k.call(&"quick_2"), k.call(&"quick_3"), k.call(&"quick_4"),
 			k.call(&"quick_5"), k.call(&"quick_6")],
