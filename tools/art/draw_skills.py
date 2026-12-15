@@ -59,17 +59,19 @@ def arc(p: Paint, cx: float, cy: float, r: float, a0: float, a1: float, w0: floa
     p.fill(m, colour)
 
 
-def arrow(p: Paint, tail: tuple, tip: tuple, ribbon: tuple) -> None:
+def arrow(p: Paint, tail: tuple, tip: tuple, ribbon: tuple, k: float = 1.0) -> None:
+    """An arrow with a kite-tail ribbon; `k` scales its thickness."""
     dx, dy = tip[0] - tail[0], tip[1] - tail[1]
     ln = math.hypot(dx, dy)
     ux, uy = dx / ln, dy / ln
-    shaft = p.tapered([tail, (tip[0] - ux * 10, tip[1] - uy * 10)], 4, 4)
+    shaft = p.tapered([tail, (tip[0] - ux * 10, tip[1] - uy * 10)], 4 * k, 4 * k)
     part(p, shaft, rgb("d9a866"), rgb("8a5a32"), ink=1.1, sd=(1, 1))
-    head = p.poly([tip, (tip[0] - ux * 14 - uy * 7, tip[1] - uy * 14 + ux * 7), (tip[0] - ux * 14 + uy * 7, tip[1] - uy * 14 - ux * 7)])
+    hl, hw = 14 * k, 7 * k
+    head = p.poly([tip, (tip[0] - ux * hl - uy * hw, tip[1] - uy * hl + ux * hw), (tip[0] - ux * hl + uy * hw, tip[1] - uy * hl - ux * hw)])
     part(p, head, STEEL, STEEL_SH, STEEL_HI, ink=1.1, sd=(1, 1), hd=(-0.8, -0.8))
-    rib = p.tapered(bezier(tail, (tail[0] - ux * 8 + uy * 6, tail[1] - uy * 8 - ux * 6),
-                           (tail[0] - ux * 14 - uy * 4, tail[1] - uy * 14 + ux * 4),
-                           (tail[0] - ux * 22 + uy * 3, tail[1] - uy * 22 - ux * 3), 12), 5, 2)
+    rib = p.tapered(bezier(tail, (tail[0] - ux * 8 * k + uy * 6 * k, tail[1] - uy * 8 * k - ux * 6 * k),
+                           (tail[0] - ux * 14 * k - uy * 4 * k, tail[1] - uy * 14 * k + ux * 4 * k),
+                           (tail[0] - ux * 22 * k + uy * 3 * k, tail[1] - uy * 22 * k - ux * 3 * k), 12), 5 * k, 2 * k)
     part(p, rib, ribbon, mix(ribbon, rgb("000000"), 0.35), ink=1.0, sd=(0, 1.2))
 
 
@@ -193,8 +195,8 @@ def ink_bolt_shot() -> Paint:
 
 def kite_arrow_shot() -> Paint:
     """The flying kite arrow (shown at 0.25), pointing right, its ribbon streaming behind."""
-    p = Paint(144, 48)
-    arrow(p, (40, 24), (138, 24), rgb("ffb238"))
+    p = Paint(160, 56)
+    arrow(p, (52, 28), (154, 28), rgb("ffb238"), 1.7)
     p.outline(OUTLINE, 1.6)
     return p
 

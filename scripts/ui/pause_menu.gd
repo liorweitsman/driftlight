@@ -29,9 +29,11 @@ static func controls_text() -> String:
 		"Move: %s / %s   Jump: %s (hold to jump higher)" % [k.call(&"move_left"), k.call(&"move_right"), k.call(&"jump")],
 		"Strike: %s (hold %s / %s to aim)   Pick up: %s" % [k.call(&"attack"), k.call(&"move_up"), k.call(&"move_down"), k.call(&"pickup")],
 		"Glide: hold %s while falling (once found)   Rest at a lighthouse: %s" % [k.call(&"jump"), k.call(&"move_up")],
-		"Inventory: %s   Character: %s   Key bindings: %s   Quick slots: %s %s %s %s" % [
-			k.call(&"inventory"), k.call(&"stats_window"), k.call(&"keys_window"),
-			k.call(&"quick_1"), k.call(&"quick_2"), k.call(&"quick_3"), k.call(&"quick_4")],
+		"Inventory: %s   Character: %s   Skills: %s   Key bindings: %s" % [
+			k.call(&"inventory"), k.call(&"stats_window"), k.call(&"skills_window"), k.call(&"keys_window")],
+		"Quick slots (potions and skills): %s %s %s %s %s %s" % [
+			k.call(&"quick_1"), k.call(&"quick_2"), k.call(&"quick_3"), k.call(&"quick_4"),
+			k.call(&"quick_5"), k.call(&"quick_6")],
 		"Gamepad: stick or D-pad, A jump, X strike, Y interact",
 		"",
 		"Esc / P / Start to resume"])

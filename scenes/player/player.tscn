@@ -7,6 +7,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/sprites/pell/pell_frames.tres" id="5_frames"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/slash/slash_frames.tres" id="6_slash"]
 [ext_resource type="FontVariation" path="res://assets/ui/bold_font.tres" id="7_bold"]
+[ext_resource type="Script" path="res://scripts/components/skill_caster.gd" id="8_skills"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 20)
@@ -47,6 +48,9 @@ autoplay = "idle"
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+
+[node name="SkillCaster" type="Node2D" parent="."]
+script = ExtResource("8_skills")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")

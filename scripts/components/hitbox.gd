@@ -17,9 +17,26 @@ signal landed_hit(hurtbox: Area2D)
 ## Hazards (spikes, the cloud sea) also send the player back to safe ground.
 @export var is_hazard: bool = false
 
+## Skills: hit each target at most once per activation (call clear_targets() to hit again),
+## and ignore the target's invincibility, so one skill can hit many enemies, many times.
+@export var once_per_target: bool = false
+
 ## Set by an attack that rolled a critical hit (shown as a bigger, orange number).
 var critical: bool = false
 
+var _hit_targets: Array[Area2D] = []
+
 
 func register_hit(hurtbox: Area2D) -> void:
+	if once_per_target:
+		_hit_targets.append(hurtbox)
 	landed_hit.emit(hurtbox)
+
+
+func has_hit(hurtbox: Area2D) -> bool:
+	return hurtbox in _hit_targets
+
+
+## Lets a once_per_target hitbox hit everything again (the next pulse of a multi-hit skill).
+func clear_targets() -> void:
+	_hit_targets.clear()

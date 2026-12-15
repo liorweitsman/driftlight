@@ -33,16 +33,26 @@ func _ready() -> void:
 	GameState.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_player_died)
 	_hud.bind_player(player)
-	if GameState.checkpoint_room != "" and ResourceLoader.exists(GameState.checkpoint_room):
+	if GameState.location_room != "" and ResourceLoader.exists(GameState.location_room):
+		_load_room(GameState.location_room)
+		_place_player(GameState.location_position)
+	elif GameState.checkpoint_room != "" and ResourceLoader.exists(GameState.checkpoint_room):
 		_load_room(GameState.checkpoint_room)
 		_place_player(GameState.checkpoint_position)
 	else:
 		_load_room(start_room)
 		_place_player(current_room.get_player_start())
+	if GameState.saved_hp > 0 and GameState.saved_hp < player.health.max_health:
+		player.health.take_damage(player.health.max_health - GameState.saved_hp)
+	GameState.autosave_enabled = load_save_on_start
 
 
 func _physics_process(delta: float) -> void:
 	_exit_cooldown_left = maxf(_exit_cooldown_left - delta, 0.0)
+	if not player.is_dead():
+		GameState.location_room = current_room_path
+		GameState.location_position = player.safe_position()
+		GameState.saved_hp = player.health.current
 	# Safety net: if the player ever falls out of the room, put them back on solid ground.
 	if current_room != null and not player.is_dead():
 		if player.global_position.y > current_room.get_bounds().end.y + fall_out_margin:
@@ -98,6 +108,9 @@ func _go_through(target_room: String, target_exit: StringName) -> void:
 		_place_player(current_room.get_player_start())
 	player.velocity.y = 0.0
 	_changing_room = false
+	GameState.location_room = current_room_path
+	GameState.location_position = player.global_position
+	GameState.request_save()
 
 
 func _on_player_died() -> void:

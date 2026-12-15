@@ -57,6 +57,13 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## Blinks per second while invincible.
 @export var blink_rate: float = 12.0
 
+@export_group("Regeneration")
+## Seconds between small HP and MP refills.
+@export var regen_interval: float = 5.0
+## HP restored each time (percent of max HP, at least 1).
+@export var hp_regen_percent: float = 2.0
+## MP restored each time (percent of max MP, at least 1).
+@export var mp_regen_percent: float = 4.0
 @export_group("Items")
 ## While the pickup key is held, seconds between picking up one item and the next.
 @export var pickup_repeat_time: float = 0.12
@@ -81,6 +88,10 @@ var _was_gliding: bool = false
 var _rng := RandomNumberGenerator.new()
 var _pickup_cooldown_left: float = 0.0
 var _item_cooldown_left: float = 0.0
+var _cast_left: float = 0.0
+var _rush_left: float = 0.0
+var _rush_speed: float = 0.0
+var _regen_left: float = 0.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -90,6 +101,7 @@ var _item_cooldown_left: float = 0.0
 @onready var _body_visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/Sprite
 @onready var camera: Camera2D = $Camera2D
+@onready var skills: SkillCaster = $SkillCaster
 
 
 func _ready() -> void:
@@ -111,11 +123,20 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	_stun_left = tick_timer(_stun_left, delta)
+	_cast_left = tick_timer(_cast_left, delta)
+	_update_regen(delta)
+	if _rush_left > 0.0:
+		_rush_left = tick_timer(_rush_left, delta)
+		velocity = Vector2(_rush_speed, 0.0)
+		move_and_slide()
+		_update_visuals()
+		return
 	var input_dir: float = 0.0 if _stun_left > 0.0 else Input.get_axis("move_left", "move_right")
-	if not is_zero_approx(input_dir) and _attack_active_left <= 0.0:
+	if not is_zero_approx(input_dir) and _attack_active_left <= 0.0 and _cast_left <= 0.0:
 		facing = signf(input_dir)
 	if _stun_left <= 0.0:
-		velocity.x = next_horizontal_velocity(velocity.x, input_dir, is_on_floor(), delta)
+		velocity.x = next_horizontal_velocity(velocity.x, input_dir, is_on_floor(), delta,
+			GameState.speed_multiplier())
 	_update_jump(delta)
 	velocity.y = next_vertical_velocity(velocity.y, delta, is_gliding())
 	_update_attack(delta)
@@ -153,8 +174,64 @@ func _update_items(delta: float) -> void:
 				_pickup_cooldown_left = pickup_repeat_time
 				break
 	for i: int in GameState.QUICK_SLOT_COUNT:
-		if Input.is_action_just_pressed("quick_%d" % (i + 1)):
-			use_item(GameState.quick_slots[i])
+		var action: StringName = StringName("quick_%d" % (i + 1))
+		var id: StringName = GameState.quick_slots[i]
+		# Skills repeat while the key is held; potions need a fresh press.
+		if SkillData.find(id) != null:
+			if Input.is_action_pressed(action):
+				use_quick_slot(i)
+		elif Input.is_action_just_pressed(action):
+			use_quick_slot(i)
+
+
+## Uses whatever sits on a quick slot: a skill or a potion.
+func use_quick_slot(index: int) -> bool:
+	if index < 0 or index >= GameState.QUICK_SLOT_COUNT:
+		return false
+	var id: StringName = GameState.quick_slots[index]
+	if SkillData.find(id) != null:
+		return skills.cast(id)
+	return use_item(id)
+
+
+## True when the player is free to start an attack or a skill.
+func can_act() -> bool:
+	return not _is_dead and _stun_left <= 0.0 and _rush_left <= 0.0 and _attack_active_left <= 0.0
+
+
+## Plays the strike pose for a skill and keeps facing fixed for `seconds`.
+func play_cast_animation(seconds: float) -> void:
+	_cast_left = seconds
+	_sprite.play(attack_animation(AttackDirection.FORWARD))
+	_sprite.frame = 0
+
+
+## Rushes at `speed` (px/s, negative = left) for `seconds`, untouchable while rushing.
+func start_rush(speed: float, seconds: float) -> void:
+	_rush_speed = speed
+	_rush_left = seconds
+	hurtbox.make_invincible(seconds + 0.1)
+
+
+func _update_regen(delta: float) -> void:
+	_regen_left -= delta
+	if _regen_left > 0.0:
+		return
+	_regen_left = regen_interval
+	if health.current < health.max_health:
+		health.heal(regen_amount(health.max_health, hp_regen_percent))
+	if GameState.mana < GameState.max_mana():
+		GameState.restore_mana(regen_amount(GameState.max_mana(), mp_regen_percent))
+
+
+## How much a regeneration tick restores: `percent` of `maximum`, at least 1.
+static func regen_amount(maximum: int, percent: float) -> int:
+	return maxi(1, int(round(maximum * percent / 100.0)))
+
+
+## Damage left after defense (a share from 0 to 1) blocks part of it; at least 1.
+static func reduced_damage(amount: int, defense_share: float) -> int:
+	return maxi(1, int(round(amount * (1.0 - clampf(defense_share, 0.0, 1.0)))))
 
 
 ## Uses one of an item from the inventory (drinks a potion). Returns true if it was used.
@@ -185,7 +262,8 @@ func _update_attack(delta: float) -> void:
 		_attack_active_left = tick_timer(_attack_active_left, delta)
 		if _attack_active_left <= 0.0:
 			_end_attack()
-	if Input.is_action_just_pressed("attack") and _attack_cooldown_left <= 0.0 and _stun_left <= 0.0:
+	if Input.is_action_just_pressed("attack") and _attack_cooldown_left <= 0.0 and _stun_left <= 0.0 \
+			and _cast_left <= 0.0 and _rush_left <= 0.0:
 		var up: bool = Input.is_action_pressed("move_up")
 		var down: bool = Input.is_action_pressed("move_down")
 		_start_attack(choose_attack_direction(up, down, is_on_floor()))
@@ -230,7 +308,7 @@ func _on_attack_landed(_hurtbox: Area2D) -> void:
 func _on_hurt(hitbox: Hitbox) -> void:
 	if _is_dead:
 		return
-	var dealt: int = health.take_damage(hitbox.damage)
+	var dealt: int = health.take_damage(reduced_damage(hitbox.damage, GameState.defense()))
 	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(0.9, 0.45, 1.0))
 	Audio.play_sfx(&"hurt")
 	if health.is_dead():
@@ -243,6 +321,7 @@ func _on_hurt(hitbox: Hitbox) -> void:
 
 func _on_died() -> void:
 	_is_dead = true
+	_rush_left = 0.0
 	_end_attack()
 	died.emit()
 
@@ -266,6 +345,11 @@ func return_to_safe_ground() -> void:
 
 
 ## Called when entering a room so hazards send the player back to the room's entrance.
+## The last spot where the player stood safely on the ground (used to save your location).
+func safe_position() -> Vector2:
+	return _safe_position
+
+
 func set_safe_position(at_position: Vector2) -> void:
 	_safe_position = at_position
 	_grounded_time = 0.0
@@ -293,7 +377,7 @@ func _track_safe_ground(delta: float) -> void:
 func _update_visuals() -> void:
 	_body_visual.scale.x = facing
 	var attack_anim_playing: bool = _sprite.is_playing() and String(_sprite.animation).begins_with("attack")
-	var attacking: bool = _attack_active_left > 0.0 or attack_anim_playing
+	var attacking: bool = _attack_active_left > 0.0 or _cast_left > 0.0 or attack_anim_playing
 	var wanted: StringName = choose_animation(is_on_floor(), velocity, is_gliding(), attacking, _stun_left > 0.0)
 	if wanted != &"" and wanted != _sprite.animation:
 		_sprite.play(wanted)
@@ -313,8 +397,10 @@ func is_dead() -> bool:
 
 
 ## Returns the new horizontal velocity after one physics step.
-func next_horizontal_velocity(current: float, input_dir: float, on_floor: bool, delta: float) -> float:
-	var target: float = input_dir * run_speed
+## `speed_multiplier` comes from buffs such as Tailwind (1 = normal speed).
+func next_horizontal_velocity(current: float, input_dir: float, on_floor: bool, delta: float,
+		speed_multiplier: float = 1.0) -> float:
+	var target: float = input_dir * run_speed * speed_multiplier
 	var rate: float
 	if not on_floor:
 		rate = air_acceleration

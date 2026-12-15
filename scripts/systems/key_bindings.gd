@@ -13,8 +13,9 @@ const ACTIONS: Array[Array] = [
 	[&"move_left", "Move left"], [&"move_right", "Move right"], [&"move_up", "Up / rest"],
 	[&"move_down", "Down"], [&"jump", "Jump / glide"], [&"attack", "Strike"], [&"dash", "Dash"],
 	[&"interact", "Talk"], [&"pickup", "Pick up"], [&"inventory", "Inventory"],
-	[&"stats_window", "Character"], [&"keys_window", "Key bindings"], [&"quick_1", "Quick slot 1"],
-	[&"quick_2", "Quick slot 2"], [&"quick_3", "Quick slot 3"], [&"quick_4", "Quick slot 4"],
+	[&"stats_window", "Character"], [&"skills_window", "Skills"], [&"keys_window", "Key bindings"],
+	[&"quick_1", "Quick slot 1"], [&"quick_2", "Quick slot 2"], [&"quick_3", "Quick slot 3"],
+	[&"quick_4", "Quick slot 4"], [&"quick_5", "Quick slot 5"], [&"quick_6", "Quick slot 6"],
 ]
 
 

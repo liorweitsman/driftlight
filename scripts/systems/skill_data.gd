@@ -76,6 +76,8 @@ static var _cache: Dictionary[StringName, SkillData] = {}
 ## Seconds a buff lasts.
 @export var buff_duration: float = 60.0
 @export_group("Look")
+## Sound played when it's used (a name in assets/audio/sfx).
+@export var cast_sound: StringName = &"cleave"
 ## Tint of its effects.
 @export var effect_color: Color = Color(0.75, 0.95, 1.0)
 

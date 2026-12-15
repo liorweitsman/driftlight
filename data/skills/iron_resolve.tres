@@ -21,4 +21,5 @@ bonus_2_per_rank = 1
 buff_duration = 90
 bonus_stat = &"defense"
 bonus_stat_2 = &"damage"
+cast_sound = &"ability"
 effect_color = Color(1.0, 0.7, 0.4, 1)

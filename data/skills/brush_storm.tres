@@ -19,4 +19,5 @@ damage_per_rank = 10
 hit_count = 2
 reach = 0
 area_size = Vector2(104, 56)
+cast_sound = &"cleave"
 effect_color = Color(0.7, 0.45, 1.0, 1)

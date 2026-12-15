@@ -21,4 +21,5 @@ projectile_count = 2
 projectile_speed = 410
 projectile_range = 240
 projectile_texture = ExtResource("3_shot")
+cast_sound = &"arrow"
 effect_color = Color(0.7, 1.0, 0.75, 1)

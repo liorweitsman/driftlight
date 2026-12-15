@@ -141,7 +141,40 @@ def ui_click() -> np.ndarray:
     return np.sin(2 * np.pi * 1300 * t) * env(t, 0.001, 70) * 0.5
 
 
+def cleave() -> np.ndarray:
+    """A heavy blade swing: a low whoosh under a bright swish."""
+    t = s.time_axis(0.32)
+    low = noise(len(t), 200, 900) * env(t, 0.05, 9)
+    swish = noise(len(t), 1800, 8000) * env(t, 0.03, 16)
+    return (low * 0.7 + swish * 0.5) * np.linspace(0.7, 1.0, len(t))
+
+
+def dash() -> np.ndarray:
+    """A rush forward: rising filtered wind."""
+    t = s.time_axis(0.35)
+    wind = noise(len(t), 600, 4000) * env(t, 0.04, 8)
+    return wind * (0.6 + 0.4 * sweep(t, 3, 14)) * 0.8
+
+
+def bolt() -> np.ndarray:
+    """An ink bolt: a soft magical zap that falls in pitch, with a sparkle."""
+    t = s.time_axis(0.4)
+    zap = sweep(t, 900, 240, 0.6) * env(t, 0.01, 9)
+    sparkle = sweep(t, 2400, 3200) * env(t, 0.005, 18) * 0.3
+    return zap * 0.7 + sparkle + noise(len(t), 2000, 6000) * env(t, 0.005, 25) * 0.2
+
+
+def arrow() -> np.ndarray:
+    """A bow shot: a plucked string twang and a short air hiss."""
+    t = s.time_axis(0.3)
+    twang = sweep(t, 330, 300) * env(t, 0.002, 14)
+    twang += 0.4 * sweep(t, 660, 600) * env(t, 0.002, 20)
+    hiss = noise(len(t), 3000, 9000) * env(t, 0.01, 24) * 0.35
+    return twang * 0.8 + hiss
+
+
 SOUNDS = {
+    "cleave": cleave, "dash": dash, "bolt": bolt, "arrow": arrow,
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,

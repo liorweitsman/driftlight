@@ -22,7 +22,7 @@ const INVENTORY_SCENE: PackedScene = preload("res://scenes/ui/inventory_window.t
 const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
 const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
-const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1548, 880)
+const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
 const QUICK_SLOT_STEP: float = 92.0
 
 var inventory_window: InventoryWindow
@@ -30,6 +30,8 @@ var stats_window: StatsWindow
 var keys_window: KeyBindingsWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
+var _buff_row := HBoxContainer.new()
+var _buff_labels: Dictionary[StringName, Label] = {}
 
 var _message_tween: Tween = null
 var _title_tween: Tween = null
@@ -66,6 +68,7 @@ func _ready() -> void:
 	_refresh_slots()
 	_build_quick_slots()
 	_build_pickup_log()
+	_build_buff_row()
 	inventory_window = INVENTORY_SCENE.instantiate()
 	$Root.add_child(inventory_window)
 	stats_window = STATS_SCENE.instantiate()
@@ -110,6 +113,46 @@ func _build_quick_slots() -> void:
 func _refresh_quick_slots() -> void:
 	for slot: QuickSlot in _quick_slots:
 		slot.refresh()
+
+
+func _build_buff_row() -> void:
+	_buff_row.position = Vector2(1300, 24)
+	_buff_row.size = Vector2(596, 96)
+	_buff_row.alignment = BoxContainer.ALIGNMENT_END
+	_buff_row.add_theme_constant_override("separation", 10)
+	_buff_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Root.add_child(_buff_row)
+	GameState.buffs_changed.connect(_rebuild_buffs)
+	GameState.skills_changed.connect(_refresh_quick_slots)
+
+
+## One icon per running buff, with the seconds it has left.
+func _rebuild_buffs() -> void:
+	for child: Node in _buff_row.get_children():
+		child.queue_free()
+	_buff_labels.clear()
+	for skill_id: StringName in GameState.buffs:
+		var skill: SkillData = SkillData.find(skill_id)
+		if skill == null:
+			continue
+		var icon := TextureRect.new()
+		icon.texture = skill.icon
+		icon.custom_minimum_size = Vector2(64, 64)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.tooltip_text = skill.display_name
+		var seconds: Label = GameWindow.make_label("", 20, Color.WHITE, 6)
+		seconds.position = Vector2(0, 62)
+		seconds.size = Vector2(64, 28)
+		seconds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon.add_child(seconds)
+		_buff_row.add_child(icon)
+		_buff_labels[skill_id] = seconds
+
+
+func _process(_delta: float) -> void:
+	for skill_id: StringName in _buff_labels:
+		if GameState.buffs.has(skill_id):
+			_buff_labels[skill_id].text = "%ds" % ceili(GameState.buffs[skill_id])
 
 
 func _build_pickup_log() -> void:

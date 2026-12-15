@@ -24,8 +24,8 @@ signal buffs_changed
 ## The four stats, in the order the stats window shows them.
 const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
 
-## Number of quick slots on the HUD (keys 1-4 by default).
-const QUICK_SLOT_COUNT: int = 4
+## Number of quick slots on the HUD (keys 1-6 by default).
+const QUICK_SLOT_COUNT: int = 6
 
 const SAVE_PATH: String = "user://save.json"
 const SAVE_VERSION: int = 1
@@ -97,23 +97,73 @@ var lost_embers: int = 0
 var lost_embers_room: String = ""
 var lost_embers_position: Vector2 = Vector2.ZERO
 ## What you carry (Equip / Use / Etc tabs).
+## Where you are: room scene path and position, restored when the game starts again.
+var location_room: String = ""
+var location_position: Vector2 = Vector2.ZERO
+## Hit points when last saved (-1 = full).
+var saved_hp: int = -1
+## The world turns this on while playing; tests leave it off so they never touch the real save.
+var autosave_enabled: bool = false
+var _save_delay_left: float = -1.0
+var _autosave_left: float = 0.0
 var inventory: Inventory = Inventory.new()
-## Item id on each quick slot ("" = empty).
+## Item or skill id on each quick slot ("" = empty).
 var quick_slots: Array[StringName] = []
 
+@export_group("Saving")
+## Seconds after a change (level, item, skill...) before the game saves itself.
+@export var autosave_delay: float = 1.5
+## Seconds between saves while playing, even without changes (keeps your position).
+@export var autosave_interval: float = 20.0
 @export_group("New game")
 ## Items you start with: id -> count.
 @export var starting_items: Dictionary[StringName, int] = {&"kelp_tonic": 5, &"skyberry_juice": 3}
 ## Items on the quick slots at the start.
-@export var starting_quick_slots: Array[StringName] = [&"kelp_tonic", &"skyberry_juice", &"", &""]
+@export var starting_quick_slots: Array[StringName] = [&"kelp_tonic", &"skyberry_juice", &"", &"", &"", &""]
 
 
 func _ready() -> void:
 	KeyBindings.load_saved()
 	reset()
+	for change: Signal in [stats_changed, skills_changed, job_changed, quick_slots_changed, leveled_up,
+			embers_changed, ability_unlocked, inventory.changed]:
+		change.connect(func(_a: Variant = null) -> void: request_save())
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT,
+			NOTIFICATION_APPLICATION_PAUSED]:
+		autosave_now()
+
+
+## Asks for a save soon (changes close together are saved once).
+func request_save() -> void:
+	if autosave_enabled and _save_delay_left < 0.0:
+		_save_delay_left = autosave_delay
+
+
+## Saves right away if autosave is on.
+func autosave_now() -> void:
+	if not autosave_enabled:
+		return
+	_save_delay_left = -1.0
+	_autosave_left = autosave_interval
+	save_game()
 
 
 func _process(delta: float) -> void:
+	if autosave_enabled:
+		_autosave_left -= delta
+		if _save_delay_left >= 0.0:
+			_save_delay_left -= delta
+			if _save_delay_left < 0.0:
+				autosave_now()
+		elif _autosave_left <= 0.0:
+			autosave_now()
+	_tick_buffs(delta)
+
+
+func _tick_buffs(delta: float) -> void:
 	if buffs.is_empty():
 		return
 	var ended: Array[StringName] = []
@@ -271,6 +321,10 @@ func add_skill_point(skill_id: StringName) -> bool:
 		return false
 	skill_points -= 1
 	skill_ranks[skill_id] = skill_rank(skill_id) + 1
+	if skill_ranks[skill_id] == 1 and skill.is_active() and not skill_id in quick_slots:
+		var empty: int = quick_slots.find(&"")
+		if empty >= 0:
+			set_quick_slot(empty, skill_id)
 	skills_changed.emit()
 	stats_changed.emit()
 	mana_changed.emit(mini(mana, max_mana()), max_mana())
@@ -371,6 +425,9 @@ func reset() -> void:
 	abilities = {}
 	checkpoint_room = ""
 	checkpoint_position = Vector2.ZERO
+	location_room = ""
+	location_position = Vector2.ZERO
+	saved_hp = -1
 	lost_embers = 0
 	lost_embers_room = ""
 	lost_embers_position = Vector2.ZERO
@@ -399,6 +456,9 @@ func to_dict() -> Dictionary:
 		"abilities": abilities.keys().map(func(a: Variant) -> String: return str(a)),
 		"checkpoint_room": checkpoint_room,
 		"checkpoint_position": [checkpoint_position.x, checkpoint_position.y],
+		"location_room": location_room,
+		"location_position": [location_position.x, location_position.y],
+		"hp": saved_hp,
 		"lost_embers": lost_embers,
 		"lost_embers_room": lost_embers_room,
 		"lost_embers_position": [lost_embers_position.x, lost_embers_position.y],
@@ -435,6 +495,9 @@ func from_dict(data: Dictionary) -> void:
 		abilities[StringName(str(ability))] = true
 	checkpoint_room = str(data.get("checkpoint_room", ""))
 	checkpoint_position = _to_vector(data.get("checkpoint_position", [0, 0]))
+	location_room = str(data.get("location_room", ""))
+	location_position = _to_vector(data.get("location_position", [0, 0]))
+	saved_hp = int(data.get("hp", -1))
 	lost_embers = int(data.get("lost_embers", 0))
 	lost_embers_room = str(data.get("lost_embers_room", ""))
 	lost_embers_position = _to_vector(data.get("lost_embers_position", [0, 0]))

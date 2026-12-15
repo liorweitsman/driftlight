@@ -20,6 +20,10 @@ func _physics_process(delta: float) -> void:
 		var hitbox: Hitbox = area as Hitbox
 		if hitbox == null or not hitbox.active:
 			continue
+		if hitbox.once_per_target:
+			if not hitbox.has_hit(self):
+				receive_hit(hitbox)
+			continue
 		if not is_invincible():
 			receive_hit(hitbox)
 			return

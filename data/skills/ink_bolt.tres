@@ -21,4 +21,5 @@ projectile_speed = 300
 projectile_range = 210
 pierce = 1
 projectile_texture = ExtResource("3_shot")
+cast_sound = &"bolt"
 effect_color = Color(0.65, 0.5, 1.0, 1)
