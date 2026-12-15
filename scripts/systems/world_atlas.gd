@@ -37,7 +37,13 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(505, 190), "levels": "9-12"},
 		],
 	},
-	{"id": &"glass", "name": "Glass Reach", "levels": "10-22", "label_at": Vector2(1000, 90), "maps": []},
+	{
+		"id": &"glass", "name": "Glass Reach", "levels": "10-22", "label_at": Vector2(1000, 90),
+		"maps": [
+			{"path": "res://scenes/levels/glass_reach/prism_hollow.tscn", "name": "Prism Hollow", "town": true,
+				"at": Vector2(905, 212), "levels": "Town"},
+		],
+	},
 	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "20-35", "label_at": Vector2(1060, 640), "maps": []},
 ]
 

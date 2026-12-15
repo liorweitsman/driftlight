@@ -84,7 +84,10 @@ continents, the second continent (the Glass Reach) with its own town and fields.
 - [x] Windlight Meadows, five field maps east of town (levels 5-12), built by a generator
       (`tools/levels/roomgen.py`, `build_meadows.py`) with their own music and sunny backdrop
 - [x] The Gustling: a flying enemy that drifts back and forth, with its own drops
-- [ ] The ferry from Ferry Landing to the Glass Reach, its town and its fields
+- [x] The sky ferry: Captain Bram's boat at Ferry Landing sails to the Glass Reach for 30 embers
+- [x] Prism Hollow, the Glass Reach town: its own crystal ground tiles, glass scenery, an evening
+      backdrop with aurora, a town waltz, and three new townspeople (Bram, Oren, Vessa's shop)
+- [ ] The Glass Wood fields east of Prism Hollow, new enemies and stronger gear
 - [ ] Quest board
 
 ## Milestone 5: gear, loot and quests

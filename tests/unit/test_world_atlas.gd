@@ -3,7 +3,8 @@ extends GutTest
 ## listed rooms.
 
 const ROOM_DIRS: Array[String] = ["res://scenes/levels/rope_shoals/", "res://scenes/levels/windward_isles/",
-	"res://scenes/levels/windlight_meadows/"]
+	"res://scenes/levels/windlight_meadows/",
+	"res://scenes/levels/glass_reach/"]
 
 
 func test_every_room_is_on_the_world_map() -> void:

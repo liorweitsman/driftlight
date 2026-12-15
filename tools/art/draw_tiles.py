@@ -9,8 +9,11 @@ Tiles are 64x64 (4x the 16-unit world grid). The art layer is built when a room 
             at (index % 8, 1 + index // 8)
   row 3: (0..3, 3) extra interior rock variants
 
-Writes assets/tiles/rope_shoals_tiles.png and rope_shoals_art_tileset.tres.
-Run:  python3 tools/art/draw_tiles.py
+Each area has a theme (THEMES): the same tile shapes in its own colours. The Glass Reach swaps the
+rocks for faceted crystals and the grass for blue-green glowmoss.
+
+Writes assets/tiles/<theme>_tiles.png and <theme>_art_tileset.tres.
+Run:  python3 tools/art/draw_tiles.py [rope_shoals|glass_reach]
 """
 from __future__ import annotations
 
@@ -35,6 +38,37 @@ GRASS_HI, GRASS, GRASS_SH, GRASS_DK = rgb("dcf590"), rgb("8fd05a"), rgb("4f9a44"
 ROOT_C = rgb("5a4033")
 WOOD_HI, WOOD, WOOD_SH = rgb("e0a66a"), rgb("b87843"), rgb("7f4e2c")
 ROPE, ROPE_SH = rgb("efe0b4"), rgb("b39e72")
+CRYSTALS = False  # faceted crystals instead of round rocks
+STONE_GLINT = rgb("efe2cc")
+GRASS_GLEAM = rgb("f2ffc0")
+
+THEMES = {
+    "rope_shoals": {},
+    "glass_reach": {
+        "SOIL_HI": rgb("9a8cb8"), "SOIL": rgb("6e6290"), "SOIL_SH": rgb("554a74"), "SOIL_DK": rgb("3e355a"),
+        "STONE_HI": rgb("e8fbff"), "STONE": rgb("9fe0f0"), "STONE_SH": rgb("5aa8c8"), "STONE_INK": rgb("26304a"),
+        "STONE_GLINT": rgb("ffffff"),
+        "EDGE": rgb("1c1630"), "DEEP": rgb("181228")[:3],
+        "GRASS_HI": rgb("c8fff0"), "GRASS": rgb("6ad8c8"), "GRASS_SH": rgb("3a9aa8"), "GRASS_DK": rgb("23607a"),
+        "GRASS_GLEAM": rgb("eafffa"),
+        "ROOT_C": rgb("4a3f6a"),
+        "WOOD_HI": rgb("d8c0e8"), "WOOD": rgb("a088c0"), "WOOD_SH": rgb("6a5590"),
+        "ROPE": rgb("e8f4ff"), "ROPE_SH": rgb("9ab0c8"),
+        "CRYSTALS": True,
+    },
+}
+
+
+def apply_theme(name: str) -> None:
+    globals().update(THEMES[name])
+
+
+def crystal_pts(x: float, y: float, rx: float, ry: float, tilt: float) -> list:
+    """A six-sided crystal: a long hexagon leaning by `tilt` degrees."""
+    a = math.radians(tilt)
+    ca, sa = math.cos(a), math.sin(a)
+    local = [(0, -ry * 1.25), (rx * 0.75, -ry * 0.45), (rx * 0.75, ry * 0.7), (0, ry), (-rx * 0.75, ry * 0.7), (-rx * 0.75, -ry * 0.45)]
+    return [(x + px * ca - py * sa, y + px * sa + py * ca) for px, py in local]
 
 
 def rounded_rect(x0: float, y0: float, x1: float, y1: float, radii: tuple) -> list:
@@ -71,10 +105,17 @@ def stones(p: Paint, seed: int) -> None:
         if any(abs(x - px) < rx + pr + 2 and abs(y - py) < ry + pr for px, py, pr in placed):
             continue
         placed.append((x, y, rx))
-        m = p.ellipse(x, y, rx, ry, float(rng.uniform(-15, 15)))
-        p.fill(m, p.linear((0, y - ry), (0, y + ry), STONE_HI, STONE_SH))
+        tilt = float(rng.uniform(-15, 15))
+        if CRYSTALS:
+            m = p.poly(crystal_pts(x, y, rx, ry * 1.1, tilt * 1.5))
+            p.glow(m, STONE[:3] + (0.5,), 3)
+            p.fill(m, p.linear((x - rx, y - ry), (x + rx, y + ry), STONE_HI, STONE_SH))
+            p.fill(p.poly(crystal_pts(x - rx * 0.2, y - ry * 0.15, rx * 0.35, ry * 0.7, tilt * 1.5)), STONE_GLINT, 0.55)
+        else:
+            m = p.ellipse(x, y, rx, ry, tilt)
+            p.fill(m, p.linear((0, y - ry), (0, y + ry), STONE_HI, STONE_SH))
         p.shade_edge(m, 1.6, 2.0, STONE_SH, 0.9)
-        p.shade_edge(m, -1.0, -1.2, rgb("efe2cc"), 0.7)
+        p.shade_edge(m, -1.0, -1.2, STONE_GLINT, 0.7)
         p.ink(m, STONE_INK, 0.9)
     rng = np.random.default_rng(seed)
     for _ in range(int(rng.integers(3, 7))):  # pebbles and specks inside the tile, never crossing an edge
@@ -149,7 +190,7 @@ def grass(p: Paint, left: bool, right: bool, seed: int) -> None:
             band = np.maximum(band, p.ellipse(T - 4, 12, 5, 8))
     p.fill(band, p.linear((0, 2), (0, 22), GRASS_HI, GRASS_SH))
     p.shade_edge(band, 0, 3.0, GRASS_DK, 0.9)
-    p.shade_edge(band, 0, -1.6, rgb("f2ffc0"), 0.8)
+    p.shade_edge(band, 0, -1.6, GRASS_GLEAM, 0.8)
     rng = np.random.default_rng(seed + 9)
     for _ in range(5):  # blades and flecks
         gx = float(rng.uniform(6, 58))
@@ -210,10 +251,10 @@ def build() -> Paint:
     return atlas
 
 
-def write_art_tileset(path: Path) -> None:
+def write_art_tileset(path: Path, texture: str) -> None:
     tiles = [(x, 0) for x in (2, 4, 5, 6)] + [(m % 8, 1 + m // 8) for m in range(16)] + [(v, 3) for v in range(4)]
     lines = ['[gd_resource type="TileSet" format=3]', "",
-             '[ext_resource type="Texture2D" path="res://assets/tiles/rope_shoals_tiles.png" id="1_tiles"]', "",
+             f'[ext_resource type="Texture2D" path="res://assets/tiles/{texture}" id="1_tiles"]', "",
              '[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_art"]', 'texture = ExtResource("1_tiles")',
              f"texture_region_size = Vector2i({T}, {T})"]
     lines += [f"{x}:{y}/0 = 0" for x, y in tiles]
@@ -222,9 +263,12 @@ def write_art_tileset(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    out = ROOT / "assets" / "tiles" / "rope_shoals_tiles.png"
-    img = build().img
+    import sys
     from PIL import Image
-    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(out, optimize=True)
-    write_art_tileset(out.with_name("rope_shoals_art_tileset.tres"))
-    print("wrote", out.relative_to(ROOT), "and rope_shoals_art_tileset.tres")
+    for theme in sys.argv[1:] or list(THEMES):
+        apply_theme(theme)
+        out = ROOT / "assets" / "tiles" / f"{theme}_tiles.png"
+        img = build().img
+        Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(out, optimize=True)
+        write_art_tileset(out.with_name(f"{theme}_art_tileset.tres"), out.name)
+        print("wrote", out.relative_to(ROOT), f"and {theme}_art_tileset.tres")

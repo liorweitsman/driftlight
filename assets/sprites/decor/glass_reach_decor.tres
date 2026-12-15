@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DecorSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/decor_set.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/crystal_big.png" id="2_crystal_big"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/crystal_drip_long.png" id="3_crystal_drip_long"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/crystal_drip_short.png" id="4_crystal_drip_short"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/crystal_small.png" id="5_crystal_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_bush_big.png" id="6_glass_bush_big"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_bush_small.png" id="7_glass_bush_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_fern.png" id="8_glass_fern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_tuft.png" id="9_glass_tuft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_vine.png" id="10_glass_vine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/prism_post.png" id="11_prism_post"]
+
+[resource]
+script = ExtResource("1_script")
+ground = Array[Texture2D]([ExtResource("7_glass_bush_small"), ExtResource("6_glass_bush_big"), ExtResource("5_crystal_small"), ExtResource("9_glass_tuft"), ExtResource("9_glass_tuft"), ExtResource("8_glass_fern"), ExtResource("5_crystal_small"), ExtResource("2_crystal_big"), ExtResource("7_glass_bush_small"), ExtResource("11_prism_post")])
+hanging = Array[Texture2D]([ExtResource("4_crystal_drip_short"), ExtResource("10_glass_vine"), ExtResource("3_crystal_drip_long"), ExtResource("10_glass_vine")])

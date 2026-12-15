@@ -48,6 +48,10 @@ class FieldMap:
     enemies: list = field(default_factory=list)    # (kind, x_px, y_px, direction)
     exits: list = field(default_factory=list)      # (exit_id, x_px, y_px, target, target_exit, arrival_dx)
     portals: list = field(default_factory=list)    # (exit_id, x_px, y_px, target, target_exit, label)
+    ferries: list = field(default_factory=list)    # (exit_id, x_px, y_px, target, target_exit, label, fare, arrival_dx)
+    buildings: list = field(default_factory=list)  # (texture name, x_px, y_px of its centre)
+    npcs: list = field(default_factory=list)       # (name, sprite id, x_px, y_px, role, lines, goods)
+    music: str | None = None                       # this map's own music (default: the region's)
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -94,15 +98,16 @@ class FieldMap:
         """A floating block of earth (solid): reach its top with a rope."""
         self.fill(x0, row, x1, row + thick)
 
-    def surface_row(self, x_tile: int, from_row: int = 0) -> int:
-        """The first row at or below from_row that you can stand on in this column."""
+    def surface_row(self, x_tile: int, from_row: int = 0, solid_only: bool = False) -> int:
+        """The first row at or below from_row that you can stand on in this column (with solid_only,
+        the first solid earth: planks are skipped)."""
         for r in range(max(0, from_row), self.height):
-            if self.grid[r][x_tile] in "#=":
+            if self.grid[r][x_tile] in ("#" if solid_only else "#="):
                 return r
         return self.height
 
-    def surface_y(self, x_px: float, from_row: int = 0) -> float:
-        return self.surface_row(int(x_px // T), from_row) * T
+    def surface_y(self, x_px: float, from_row: int = 0, solid_only: bool = False) -> float:
+        return self.surface_row(int(x_px // T), from_row, solid_only) * T
 
     # ---------------------------------------------------------------- things
     def rope(self, x_tile: int, top_row: int, bottom_row: int | None = None) -> None:
@@ -133,6 +138,26 @@ class FieldMap:
         x = x_tile * T + T // 2
         self.portals.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label))
 
+    def ferry(self, exit_id: str, x_tile: int, target: str, target_exit: str, label: str, fare: int,
+              arrival_dx: int = -56, from_row: int = 0) -> None:
+        """The sky ferry, moored on the surface under x_tile: Up sails to target_exit in target."""
+        x = x_tile * T + T // 2
+        self.ferries.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label, fare, arrival_dx))
+
+    def building(self, texture: str, x_px: int, from_row: int = 0) -> None:
+        """A building or street prop from assets/sprites/town/<texture>.png, standing on the solid
+        ground under x_px, never on a plank (drawn at 4x, shown at 0.25)."""
+        from PIL import Image
+        h = Image.open(ROOT / "assets" / "sprites" / "town" / f"{texture}.png").height * 0.25
+        self.buildings.append((texture, x_px, self.surface_y(x_px, from_row, True) - h / 2 + 1))
+
+    def npc(self, name: str, sprite: str, x_px: int, role: str, lines: list, goods: tuple = (), from_row: int = 0,
+            on_planks: bool = False) -> None:
+        """A townsperson (role TALK, SHOP or TRAINER) standing on the ground under x_px (or on a plank
+        there, with on_planks: e.g. a ferry captain on a pier)."""
+        y = self.surface_y(x_px, from_row, not on_planks)
+        self.npcs.append((name, sprite, x_px, y, role, lines, list(goods)))
+
     def player_start(self, x_tile: int, from_row: int = 0) -> None:
         x = x_tile * T + T // 2
         self.start = (x, self.surface_y(x, from_row) - 10)
@@ -157,7 +182,7 @@ class FieldMap:
         ext = [
             ("Script", "res://scripts/levels/room.gd", "room"),
             ("Script", "res://scripts/levels/room_exit.gd", "exit"),
-            ("AudioStream", self.region.music, "music"),
+            ("AudioStream", self.music or self.region.music, "music"),
             ("TileSet", self.region.tiles, "tiles"),
             ("TileSet", self.region.art_tiles, "art"),
             ("Resource", self.region.decor, "decor"),
@@ -165,6 +190,13 @@ class FieldMap:
             ("PackedScene", "res://scenes/levels/props/rope.tscn", "rope"),
             ("PackedScene", "res://scenes/levels/props/portal.tscn", "portal"),
         ] + [("PackedScene", ENEMY_SCENES[k], f"enemy_{k}") for k in kinds]
+        if self.ferries:
+            ext.append(("PackedScene", "res://scenes/levels/props/ferry.tscn", "ferry"))
+        if self.npcs:
+            ext.append(("PackedScene", "res://scenes/towns/npc.tscn", "npc"))
+        ext += [("SpriteFrames", f"res://assets/sprites/npc_{s}/npc_{s}_frames.tres", f"npc_{s}")
+                for s in sorted({n[1] for n in self.npcs})]
+        ext += [("Texture2D", f"res://assets/sprites/town/{b}.png", f"tex_{b}") for b in sorted({b[0] for b in self.buildings})]
         out = ["[gd_scene format=3]", ""]
         out += [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for t, p, i in ext]
         out += ["", '[sub_resource type="RectangleShape2D" id="exit_shape"]', "size = Vector2(16, 48)", ""]
@@ -172,8 +204,13 @@ class FieldMap:
         out += [f'[node name="{name}" type="Node2D"]', 'script = ExtResource("room")', 'art_tile_set = ExtResource("art")',
                 'decor = ExtResource("decor")', f'room_title = "{self.title}"', f'area_name = "{self.region.area_name}"',
                 'music = ExtResource("music")', "",
-                '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', "",
-                '[node name="Tiles" type="TileMapLayer" parent="."]', f'tile_map_data = PackedByteArray("{self.tile_data()}")',
+                '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', ""]
+        if self.buildings:
+            out += ['[node name="Buildings" type="Node2D" parent="."]', "z_index = -1", ""]
+            for k, (tex, x, y) in enumerate(self.buildings):
+                out += [f'[node name="{tex.title().replace("_", "")}{k}" type="Sprite2D" parent="Buildings"]',
+                        f"position = Vector2({x}, {y})", "scale = Vector2(0.25, 0.25)", f'texture = ExtResource("tex_{tex}")', ""]
+        out += ['[node name="Tiles" type="TileMapLayer" parent="."]', f'tile_map_data = PackedByteArray("{self.tile_data()}")',
                 'tile_set = ExtResource("tiles")', "",
                 '[node name="Ropes" type="Node2D" parent="."]', ""]
         for k, (x, top, length) in enumerate(self.ropes):
@@ -191,6 +228,19 @@ class FieldMap:
             out += [f'[node name="Portal_{exit_id}" parent="Exits" instance=ExtResource("portal")]', f"position = Vector2({x}, {y})",
                     f'exit_id = &"{exit_id}"', f'target_room = "{target}"', f'target_exit = &"{target_exit}"',
                     f'destination_name = "{label}"', ""]
+        for exit_id, x, y, target, target_exit, label, fare, dx in self.ferries:
+            out += [f'[node name="Ferry_{exit_id}" parent="Exits" instance=ExtResource("ferry")]', f"position = Vector2({x}, {y})",
+                    f'exit_id = &"{exit_id}"', f'target_room = "{target}"', f'target_exit = &"{target_exit}"',
+                    f'destination_name = "{label}"', f"arrival_offset = Vector2({dx}, -12)", f"fare = {fare}", ""]
+        if self.npcs:
+            out += ['[node name="Npcs" type="Node2D" parent="."]', ""]
+            for name, sprite, x, y, role, lines, goods in self.npcs:
+                role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2}[role]
+                said = ", ".join('"%s"' % line.replace('"', '\\"') for line in lines)
+                items = ", ".join(f'&"{g}"' for g in goods)
+                out += [f'[node name="{name}" parent="Npcs" instance=ExtResource("npc")]', f"position = Vector2({x}, {y})",
+                        f'display_name = "{name}"', f"role = {role_index}", f'frames = ExtResource("npc_{sprite}")',
+                        f"lines = Array[String]([{said}])", f"shop_items = Array[StringName]([{items}])", ""]
         out += ['[node name="Enemies" type="Node2D" parent="."]', "z_index = 2", ""]
         for k, (kind, x, y, direction) in enumerate(self.enemies):
             out += [f'[node name="{kind.title()}{k}" parent="Enemies" instance=ExtResource("enemy_{kind}")]',

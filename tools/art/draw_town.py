@@ -8,9 +8,12 @@ that links maps. Sprites are drawn at 4x and shown at 0.25, standing on their bo
   lamp                        a street lamp with a warm lantern
   sign                        a wooden signpost
   portal                      6 frames of a swirling ring of wind and light
+  ferry                       the sky ferry: a kite-winged wooden boat that sails between continents
+  glass_cottage, glass_hall,  Prism Hollow (the Glass Reach): the same buildings in lilac stone and
+  glass_shop, crystal_lamp    slate wood under crystal roofs, with cool glowing windows
 
 Writes assets/sprites/town/<name>.png and assets/sprites/portal/portal.png + .json.
-Run:  python3 tools/art/draw_town.py
+Run:  python3 tools/art/draw_town.py [names...]
 """
 from __future__ import annotations
 
@@ -28,7 +31,27 @@ TIMBER, TIMBER_SH, TIMBER_HI = rgb("8a5a3a"), rgb("5a3622"), rgb("b98058")
 STONE, STONE_SH, STONE_HI = rgb("b8aa98"), rgb("857766"), rgb("ddd2c2")
 GLASS_LIT, GLASS_EDGE = rgb("ffd98a"), rgb("e09a3a")
 ROOFS = {"teal": (rgb("3f9aa0"), rgb("23646e"), rgb("7fd0cc")), "rust": (rgb("c8603a"), rgb("8a3a22"), rgb("f0946a")),
-         "plum": (rgb("7a4ab0"), rgb("4a2a74"), rgb("b08ae0"))}
+         "plum": (rgb("7a4ab0"), rgb("4a2a74"), rgb("b08ae0")),
+         "crystal": (rgb("8ad0e8"), rgb("4a7ab0"), rgb("e4fbff")), "lilac": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff"))}
+WINDLIGHT = {"PLASTER": PLASTER, "PLASTER_SH": PLASTER_SH, "PLASTER_HI": PLASTER_HI, "TIMBER": TIMBER,
+             "TIMBER_SH": TIMBER_SH, "TIMBER_HI": TIMBER_HI, "STONE": STONE, "STONE_SH": STONE_SH, "STONE_HI": STONE_HI,
+             "GLASS_LIT": GLASS_LIT, "GLASS_EDGE": GLASS_EDGE}
+PRISM = {"PLASTER": rgb("ece4f8"), "PLASTER_SH": rgb("bfb2dc"), "PLASTER_HI": rgb("ffffff"),
+         "TIMBER": rgb("5a5288"), "TIMBER_SH": rgb("3a3460"), "TIMBER_HI": rgb("8a82b8"),
+         "STONE": rgb("a8b4cc"), "STONE_SH": rgb("74809e"), "STONE_HI": rgb("d8e2f0"),
+         "GLASS_LIT": rgb("bff4ff"), "GLASS_EDGE": rgb("5ab8e0")}
+
+
+def themed(colours: dict, fn):
+    """Runs fn with the building colours swapped for `colours` (then puts them back)."""
+    def run():
+        saved = {k: globals()[k] for k in colours}
+        globals().update(colours)
+        try:
+            return fn()
+        finally:
+            globals().update(saved)
+    return run
 
 
 def window(p: Paint, cx: float, cy: float, r: float) -> None:
@@ -109,7 +132,7 @@ def cottage(roof_name: str) -> Paint:
     return p
 
 
-def hall() -> Paint:
+def hall(roof_name: str = "plum") -> Paint:
     p = Paint(440, 440)
     base = p.poly(rounded_rect(40, 380, 400, 436, (6, 6, 0, 0)))
     part(p, base, STONE, STONE_SH, STONE_HI, sd=(0, 3))
@@ -118,7 +141,7 @@ def hall() -> Paint:
     for x in (56, 140, 300, 384):
         col = p.tapered([(x, 170), (x, 382)], 14, 14)
         part(p, col, STONE, STONE_SH, STONE_HI, ink=1.0, sd=(2.5, 0))
-    roof(p, 56, 384, 176, 40, ROOFS["plum"])
+    roof(p, 56, 384, 176, 40, ROOFS[roof_name])
     crest = p.poly([(220, 82), (252, 118), (220, 162), (188, 118)])
     p.glow(crest, rgb("ffe08a", 0.7), 6)
     part(p, crest, rgb("ffb238"), rgb("d97a1c"), rgb("ffe08a"), sd=(2, 2))
@@ -210,6 +233,69 @@ def sign() -> Paint:
     return p
 
 
+def crystal_lamp() -> Paint:
+    """A street lamp of pale stone with a floating prism instead of a lantern."""
+    p = Paint(80, 240)
+    pole = p.tapered([(40, 236), (40, 70)], 9, 6)
+    part(p, pole, rgb("d8d0ec"), rgb("8a80aa"), rgb("ffffff"), sd=(1.5, 0))
+    foot = p.poly(rounded_rect(24, 220, 56, 238, (5, 5, 0, 0)))
+    part(p, foot, rgb("a8a0c8"), rgb("6a6090"), ink=1.0, sd=(0, 1.5))
+    cup = p.poly(smooth_closed([(26, 70), (54, 70), (46, 82), (34, 82)], 4, 0.4))
+    part(p, cup, rgb("a8a0c8"), rgb("6a6090"), ink=1.0)
+    gem = p.poly([(40, 12), (56, 38), (40, 66), (24, 38)])
+    p.glow(gem, rgb("9ff0ff", 0.85), 14)
+    p.fill(gem, p.linear((24, 12), (56, 66), rgb("ffffff"), rgb("6ac8f0")))
+    p.fill(p.poly([(40, 12), (56, 38), (40, 38)]), rgb("ffffff", 0.55))
+    p.fill(p.poly([(24, 38), (40, 66), (40, 38)]), rgb("4a8ad0", 0.45))
+    p.ink(gem, rgb("1f2240"), 1.4)
+    p.outline(OUTLINE, 2.0)
+    return p
+
+
+def ferry() -> Paint:
+    """The sky ferry, 480x352 (shown 120x88): a round-bellied wooden boat with kite wings and a
+    striped sail, moored by a rope. Its keel rests on the bottom edge."""
+    p = Paint(480, 352)
+    wood, wood_sh, wood_hi = rgb("b87843"), rgb("7f4e2c"), rgb("e0a66a")
+    # kite wings behind the hull
+    for side in (-1, 1):
+        cx = 240 + side * 150
+        wing = p.poly(smooth_closed([(240 + side * 60, 250), (cx, 170), (cx + side * 80, 200), (cx + side * 60, 250),
+                                     (240 + side * 90, 280)], 8, 0.5))
+        part(p, wing, rgb("f4ead8"), rgb("c8b89a"), rgb("ffffff"), sd=(side * 2, 3))
+        for k in range(1, 4):  # ribs
+            x = 240 + side * (60 + k * 40)
+            p.fill(p.tapered([(240 + side * 60, 260), (x, 185 + k * 8)], 3, 1.5) * wing, wood_sh, 0.8)
+    # mast and sail
+    mast = p.tapered([(232, 286), (232, 26)], 10, 7)
+    part(p, mast, wood, wood_sh, wood_hi, sd=(2, 0))
+    sail = p.poly(smooth_closed([(240, 40), (360, 70), (372, 150), (350, 220), (240, 226)], 8, 0.5))
+    part(p, sail, rgb("fbf3e1"), rgb("d8c9a8"), rgb("ffffff"), sd=(3, 3))
+    for k in range(3):  # stripes
+        y0 = 70 + k * 56
+        stripe = p.poly([(236, y0), (380, y0 + 10), (380, y0 + 30), (236, y0 + 22)]) * sail
+        p.fill(stripe, rgb("2f8f95"))
+    flag = p.poly(smooth_closed([(234, 24), (290, 34), (234, 46)], 6, 0.6))
+    part(p, flag, rgb("ffb238"), rgb("d97a1c"), ink=1.0)
+    # hull
+    hull = p.poly(smooth_closed([(40, 236), (440, 236), (418, 300), (330, 344), (150, 344), (62, 300)], 12, 0.6))
+    part(p, hull, wood, wood_sh, wood_hi, sd=(0, 6))
+    for y in (262, 290, 318):
+        p.fill(p.tapered(bezier((40, y - 22), (140, y + 6), (340, y + 6), (440, y - 22), 30), 2.4, 2.4) * hull, wood_sh)
+    rail = p.tapered(bezier((34, 234), (150, 246), (330, 246), (446, 234), 30), 9, 9)
+    part(p, rail, rgb("2f8f95"), rgb("1f5f6b"), rgb("5cc4bd"), ink=1.0, sd=(0, 2))
+    for x in (120, 200, 280, 360):  # portholes
+        port = p.ellipse(x, 284, 12, 12)
+        part(p, port, rgb("e0c070"), rgb("9a7a3a"), ink=1.0, sd=(1, 1))
+        glass = p.ellipse(x, 284, 7, 7)
+        p.fill(glass, p.radial(x - 2, 282, 10, rgb("fff3c0"), rgb("e09a3a")))
+    lamp = p.ellipse(446, 214, 10, 12)
+    p.glow(lamp, rgb("ffd98a", 0.8), 10)
+    p.fill(lamp, p.radial(446, 212, 12, rgb("fff6d8"), rgb("ffb24a")))
+    p.outline(OUTLINE, 2.6)
+    return p
+
+
 def portal(frame: int, frames: int = 6) -> Paint:
     """A ring of swirling wind and light, 128x192 (shown 32x48)."""
     p = Paint(128, 192)
@@ -237,11 +323,22 @@ def portal(frame: int, frames: int = 6) -> Paint:
     return p
 
 
+PIECES = {
+    "cottage_teal": lambda: cottage("teal"), "cottage_rust": lambda: cottage("rust"), "hall": hall, "shop": shop,
+    "lamp": lamp, "sign": sign, "ferry": ferry, "crystal_lamp": crystal_lamp,
+    "glass_cottage": themed(PRISM, lambda: cottage("crystal")), "glass_cottage_lilac": themed(PRISM, lambda: cottage("lilac")),
+    "glass_hall": themed(PRISM, lambda: hall("crystal")), "glass_shop": themed(PRISM, shop),
+}
+
 if __name__ == "__main__":
+    import sys
     out = SPRITES / "town"
     out.mkdir(parents=True, exist_ok=True)
-    for name, make in (("cottage_teal", lambda: cottage("teal")), ("cottage_rust", lambda: cottage("rust")),
-                       ("hall", hall), ("shop", shop), ("lamp", lamp), ("sign", sign)):
+    wanted = sys.argv[1:]
+    for name, make in PIECES.items():
+        if wanted and name not in wanted:
+            continue
         make().result().save(out / f"{name}.png", optimize=True)
         print("wrote", name)
-    write_sheet("portal", [portal(k).result() for k in range(6)], 6, {"swirl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}})
+    if not wanted or "portal" in wanted:
+        write_sheet("portal", [portal(k).result() for k in range(6)], 6, {"swirl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}})

@@ -187,6 +187,37 @@ def glass_wood() -> None:
     sc.render("glass_wood", 1.2, extra=s.wind_bed(sc.seconds, 2000, 6000, (2, 5)) * 0.4)
 
 
+# --- Prism Hollow: "Lamplight in Glass" — A lydian, 78 bpm, 3/4. A calm glassy waltz for the town. --
+
+def prism_hollow() -> None:
+    sc = Score(78, 3, 32)
+    prog = ["A", "B", "C#m", "B", "A", "F#m", "D", "E", "A", "B", "G#m", "C#m", "F#m", "B", "E", "E"]
+    voicings = {"A": [57, 61, 64, 68], "B": [59, 63, 66, 69], "C#m": [56, 61, 64, 68], "F#m": [57, 61, 66, 69],
+                "D": [57, 62, 66, 69], "E": [56, 59, 64, 68], "G#m": [56, 59, 63, 68]}
+    roots = {"A": 45, "B": 47, "C#m": 49, "F#m": 42, "D": 38, "E": 40, "G#m": 44}
+    full = prog + prog
+    sc.chords(full, voicings, gain=0.5, wet=0.6)
+    for bar, name in enumerate(full):
+        v = voicings[name]
+        sc.mix.add(s.bass(roots[name], 2.6 * sc.beat), sc.t(bar, 0), gain=0.6, wet=0.2)
+        for k, note in enumerate((v[1], v[2], v[3], v[2] + 12, v[3], v[2])):  # a rippling harp in eighths
+            sc.mix.add(s.pluck(note, 0.6, tone=1.1), sc.t(bar, k * 0.5), pan=-0.4 + 0.16 * k, gain=0.26, wet=0.45)
+    melody = [
+        (0, 0, 2, 76), (0, 2, 1, 75), (1, 0, 1, 73), (1, 1, 2, 75), (2, 0, 3, 76),
+        (3, 0, 1, 78), (3, 1, 1, 80), (3, 2, 1, 78), (4, 0, 3, 73),
+        (5, 0, 1, 73), (5, 1, 1, 76), (5, 2, 1, 81), (6, 0, 2, 78), (6, 2, 1, 74), (7, 0, 3, 76),
+        (8, 0, 2, 80), (8, 2, 1, 81), (9, 0, 1, 83), (9, 1, 2, 78), (10, 0, 3, 75),
+        (11, 0, 1, 73), (11, 1, 1, 75), (11, 2, 1, 76), (12, 0, 2, 78), (12, 2, 1, 76),
+        (13, 0, 2, 75), (13, 2, 1, 71), (14, 0, 3, 76), (15, 2, 1, 71),
+    ]
+    sc.melody(melody, lambda n, d: s.bell(n, d * 1.3, ratio=3.5, index=0.9), pan=-0.1, gain=0.55, wet=0.55)
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.1), pan=0.1, gain=0.6, wet=0.5,
+              transpose=-12, bar_offset=16)
+    for bar in range(16, 32, 2):
+        sc.mix.add(s.bell(voicings[full[bar]][3] + 24, 2.0, ratio=2.0, index=0.5), sc.t(bar, 2), pan=0.5, gain=0.22, wet=0.6)
+    sc.render("prism_hollow", 1.3, extra=s.wind_bed(sc.seconds, 2000, 6000, (2, 5)) * 0.25)
+
+
 # --- Under the Clouds: "Lantern Below" — C phrygian, 68 bpm. Dark caves, dripping water. --
 
 def under_clouds() -> None:
@@ -262,6 +293,7 @@ TRACKS = {
     "windlight": windlight,
     "windlight_meadows": windlight_meadows,
     "glass_wood": glass_wood,
+    "prism_hollow": prism_hollow,
     "under_clouds": under_clouds,
     "silent_tower": silent_tower,
     "boss_anchor_warden": boss_anchor_warden,

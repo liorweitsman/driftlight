@@ -3,7 +3,10 @@ grass tufts, ferns, flower clumps, mossy rocks, a kite post, and vines that hang
 Drawn at 4x world size (shown at 0.25). Ground pieces stand on the bottom edge of their image;
 vines hang from the top edge.
 
-Writes assets/sprites/decor/<name>.png.  Run:  python3 tools/art/draw_decor.py
+Glass Reach scenery (names starting glass_) uses the same shapes with blue-green glass leaves, plus
+crystal clusters, a prism lantern post and hanging crystal drips.
+
+Writes assets/sprites/decor/<name>.png.  Run:  python3 tools/art/draw_decor.py [names...]
 """
 from __future__ import annotations
 
@@ -16,6 +19,84 @@ from paint import SPRITES, Paint, bezier, rgb, smooth_closed
 OUTLINE = rgb("1f2a26")
 LEAF_HI, LEAF, LEAF_SH, LEAF_DK = rgb("c8f07a"), rgb("6fc35a"), rgb("3a8a4a"), rgb("245c3a")
 BLOOMS = (rgb("ff8fb0"), rgb("fff0a0"), rgb("9fd8ff"), rgb("ffffff"))
+GREEN = {"OUTLINE": OUTLINE, "LEAF_HI": LEAF_HI, "LEAF": LEAF, "LEAF_SH": LEAF_SH, "LEAF_DK": LEAF_DK, "BLOOMS": BLOOMS}
+GLASS = {"OUTLINE": rgb("1c1a34"), "LEAF_HI": rgb("d8fff6"), "LEAF": rgb("7ad8d0"), "LEAF_SH": rgb("3c8ea8"),
+         "LEAF_DK": rgb("2a5a80"), "BLOOMS": (rgb("f0d8ff"), rgb("ffffff"), rgb("bff4ff"), rgb("ffd8f0"))}
+CRYSTAL_HI, CRYSTAL, CRYSTAL_SH = rgb("f4feff"), rgb("a8e4f4"), rgb("5c8ec8")
+
+
+def themed(colours: dict, fn):
+    """Runs fn with the module's leaf colours swapped for `colours` (then puts them back)."""
+    def run():
+        saved = {k: globals()[k] for k in colours}
+        globals().update(colours)
+        try:
+            return fn()
+        finally:
+            globals().update(saved)
+    return run
+
+
+def crystal(p: Paint, x: float, base: float, w: float, h: float, lean: float, tint: tuple = CRYSTAL) -> np.ndarray:
+    """One six-sided crystal growing up from (x, base), lit from the upper left."""
+    tip = (x + lean, base - h)
+    pts = [(x - w, base), (x - w * 0.9 + lean * 0.7, base - h * 0.72), tip, (x + w * 0.9 + lean * 0.7, base - h * 0.72), (x + w, base)]
+    m = p.poly(pts)
+    p.glow(m, tint[:3] + (0.45,), 5)
+    p.fill(m, p.linear((x - w, base - h), (x + w, base), CRYSTAL_HI, tint))
+    face = p.poly([(x - w * 0.15, base), (x - w * 0.1 + lean * 0.7, base - h * 0.72), tip, (x + w * 0.9 + lean * 0.7, base - h * 0.72), (x + w, base)])
+    p.fill(face * m, CRYSTAL_SH, 0.55)
+    p.fill(p.tapered([(x - w * 0.5, base - h * 0.15), (x - w * 0.45 + lean * 0.6, base - h * 0.7)], 2.2, 1.0), rgb("ffffff"), 0.8)
+    return m
+
+
+def crystal_cluster(w: int, h: int, seed: int) -> Paint:
+    p = Paint(w, h)
+    rng = np.random.default_rng(seed)
+    n = 3 if w < 80 else 5
+    order = sorted(range(n), key=lambda k: -abs(k - (n - 1) / 2))  # tallest in the middle, drawn last
+    for k in order:
+        x = w * (0.2 + 0.6 * k / max(1, n - 1)) + float(rng.uniform(-3, 3))
+        tall = (h - 6) * (1.0 - 0.45 * abs(k - (n - 1) / 2) / max(1, (n - 1) / 2)) * float(rng.uniform(0.85, 1.0))
+        tint = (CRYSTAL, rgb("c8b8f4"), rgb("a8f0dc"))[int(rng.integers(0, 3))]
+        crystal(p, x, h - 2, w * 0.09 + 3, tall, (x - w / 2) * 0.25, tint)
+    p.fill(p.ellipse(w / 2, h - 3, w * 0.42, 4), rgb("6e6290"))
+    p.outline(GLASS["OUTLINE"], 1.3)
+    return p
+
+
+def prism_post(seed: int) -> Paint:
+    """A slim post of pale stone holding a glowing prism lantern."""
+    p = Paint(64, 136)
+    post = p.poly([(28, 136), (36, 136), (35, 34), (29, 34)])
+    p.fill(post, p.linear((28, 0), (36, 0), rgb("d8d0ec"), rgb("8a80aa")))
+    p.fill(p.poly([(22, 136), (42, 136), (38, 126), (26, 126)]), rgb("8a80aa"))
+    gem = p.poly([(32, 4), (44, 20), (32, 40), (20, 20)])
+    p.glow(gem, rgb("bff4ff", 0.8), 12)
+    p.fill(gem, p.linear((20, 4), (44, 40), rgb("ffffff"), rgb("8ad8f0")))
+    p.fill(p.poly([(32, 4), (44, 20), (32, 20)]), rgb("ffffff", 0.6))
+    p.fill(p.poly([(20, 20), (32, 40), (32, 20)]), rgb("6aa8d8", 0.6))
+    p.outline(GLASS["OUTLINE"], 1.3)
+    return p
+
+
+def crystal_drip(length: int, seed: int) -> Paint:
+    """A chain of small crystals hanging under a ledge, the lowest glowing."""
+    p = Paint(40, length)
+    rng = np.random.default_rng(seed)
+    pts = bezier((20, 0), (23, length * 0.3), (17, length * 0.65), (20 + float(rng.uniform(-3, 3)), length - 10), 20)
+    p.fill(p.tapered(pts, 2.4, 1.2), rgb("3c5a8a"))
+    for i in range(3, 20, 4):
+        x, y = pts[i]
+        s = 3 + i * 0.12
+        gem = p.poly([(x, y - s), (x + s * 0.8, y), (x, y + s * 1.8), (x - s * 0.8, y)])
+        p.fill(gem, p.linear((x - s, y - s), (x + s, y + s), CRYSTAL_HI, CRYSTAL_SH))
+    x, y = pts[-1]
+    gem = p.poly([(x, y - 4), (x + 5, y + 2), (x, y + 10), (x - 5, y + 2)])
+    p.glow(gem, rgb("bff4ff", 0.9), 5)
+    p.fill(gem, rgb("f4ffff"))
+    p.outline(GLASS["OUTLINE"], 1.1)
+    return p
 
 
 def leaf_clump(p: Paint, cx: float, cy: float, rx: float, ry: float, seed: int) -> np.ndarray:
@@ -149,11 +230,24 @@ PIECES = {
     "kite_post": lambda: kite_post(7),
     "vine_short": lambda: vine(80, 8),
     "vine_long": lambda: vine(140, 9),
+    "glass_bush_small": themed(GLASS, lambda: bush(88, 56, 11, 2)),
+    "glass_bush_big": themed(GLASS, lambda: bush(128, 76, 12, 3)),
+    "glass_tuft": themed(GLASS, lambda: tuft(56, 34, 14)),
+    "glass_fern": themed(GLASS, lambda: fern(16)),
+    "glass_vine": themed(GLASS, lambda: vine(110, 19)),
+    "crystal_small": lambda: crystal_cluster(64, 56, 21),
+    "crystal_big": lambda: crystal_cluster(112, 104, 22),
+    "prism_post": lambda: prism_post(23),
+    "crystal_drip_short": lambda: crystal_drip(72, 24),
+    "crystal_drip_long": lambda: crystal_drip(120, 25),
 }
 
 if __name__ == "__main__":
     out = SPRITES / "decor"
     out.mkdir(parents=True, exist_ok=True)
+    import sys
     for name, fn in PIECES.items():
+        if sys.argv[1:] and name not in sys.argv[1:]:
+            continue
         fn().result().save(out / f"{name}.png", optimize=True)
     print("decor:", ", ".join(PIECES))

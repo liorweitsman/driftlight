@@ -13,6 +13,7 @@ TOWN = "res://scenes/levels/windward_isles/windlight.tscn"
 M1, M2, M3, M4, HOLLOW = (DIR + n + ".tscn" for n in
                           ("meadow_01_meadow_path", "meadow_02_kite_hill", "meadow_03_windmill_rise",
                            "meadow_04_ferry_landing", "meadow_05_breezy_hollow"))
+PRISM_HOLLOW = "res://scenes/levels/glass_reach/prism_hollow.tscn"
 REGION = Region(area_name="Windlight Meadows", music="res://assets/audio/music/windlight_meadows.ogg",
                 backdrop="res://scenes/levels/backdrops/windlight_meadows_backdrop.tscn")
 
@@ -93,8 +94,14 @@ def ferry_landing() -> FieldMap:
     m.ground([(0, 18), (40, 17), (56, 18)])
     m.plank(14, 24, 14)
     m.plank(30, 38, 13)
-    m.plank(60, 70, 15)  # the old ferry dock
+    m.plank(58, 70, 15)  # the old ferry dock
     m.exit_left("west", M3, "east")
+    m.ferry("ferry", 66, PRISM_HOLLOW, "ferry", "Glass Reach", 30)
+    m.npc("Bram", "bram", 952, "TALK", [
+        "All aboard for the Glass Reach! Thirty embers and she'll carry you over the cloud sea.",
+        "Over there the trees are made of glass and the moss glows at night. Mind the shards.",
+        "Folk in Prism Hollow trade in crystal. Bring embers, and bring potions.",
+    ], on_planks=True)
     for x in (10, 22, 46):
         m.enemy("hush", x)
     for x, row in ((18, 10), (34, 9), (52, 12)):

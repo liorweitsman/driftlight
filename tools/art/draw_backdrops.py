@@ -2,9 +2,10 @@
 
 Rope Shoals: a dusk sky above an endless sea of clouds, with drifting islands at three depths.
 Windlight Meadows: a bright late-morning sky over rolling green hills, windmills and kites.
+Glass Reach: a violet-teal evening sky with aurora ribbons over crystal spires and glass trees.
 Layers are painted at 2x the 480x270 view (960x540) and shown at scale 0.5 in Godot.
 Writes assets/backdrops/<area>/<layer>.png.
-Run:  python3 tools/art/draw_backdrops.py [area] [layer ...]   (area: rope_shoals or windlight_meadows)
+Run:  python3 tools/art/draw_backdrops.py [area] [layer ...]   (area: rope_shoals, windlight_meadows, glass_reach)
 """
 from __future__ import annotations
 
@@ -348,7 +349,134 @@ def windlight_meadows() -> dict:
     }
 
 
-AREAS = {"rope_shoals": rope_shoals, "windlight_meadows": windlight_meadows}
+# ---------------------------------------------------------------- Glass Reach
+
+def glass_sky() -> Image.Image:
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, p.linear((0, 0), (0, H * 0.75), rgb("141a40"), rgb("3a4a8a")))
+    p.fill(full, p.linear((0, H * 0.45), (0, H * 0.9), rgb("6ad8c8", 0.0), rgb("8ae0d8", 0.55)))
+    for k, (y0, amp, col) in enumerate(((120, 30, rgb("6affd0")), (170, 24, rgb("a88aff")), (95, 18, rgb("8ad8ff")))):
+        xs = np.linspace(-40, W + 40, 40)
+        pts = [(x, y0 + amp * math.sin(x / 140 + k * 1.7) + 10 * math.sin(x / 47 + k)) for x in xs]
+        ribbon = p.tapered(pts, 26, 26)
+        p.fill(p.blur_mask(ribbon, 16), col[:3] + (0.35,))
+        p.fill(p.blur_mask(p.tapered(pts, 5, 5), 4), col[:3] + (0.35,))
+    rng = np.random.default_rng(17)
+    for _ in range(140):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(0, 300))
+        a = float(np.clip(1 - y / 300, 0, 1)) * float(rng.uniform(0.3, 1.0))
+        r = float(rng.choice([0.7, 0.9, 1.3]))
+        p.fill(p.ellipse(x, y, r, r), rgb("eafcff", a))
+    moon = p.ellipse(760, 90, 22, 22)
+    p.glow(moon, rgb("e4fbff"), 16, 0.8)
+    p.fill(moon, rgb("f4feff"))
+    p.fill(p.ellipse(768, 84, 19, 19) * moon, rgb("c8e8f4"), 0.6)
+    return to_image(p)
+
+
+def spire(p: Paint, x: float, ground: float, h: float, w: float, body: tuple, shade: tuple, hi: tuple) -> None:
+    pts = [(x - w, ground), (x - w * 0.8, ground - h * 0.75), (x, ground - h), (x + w * 0.8, ground - h * 0.75), (x + w, ground)]
+    m = p.poly(pts)
+    p.fill(m, p.linear((x - w, 0), (x + w, 0), hi, shade))
+    p.fill(p.poly([(x, ground), (x, ground - h), (x + w * 0.8, ground - h * 0.75), (x + w, ground)]) * m, shade, 0.6)
+    p.fill(p.tapered([(x - w * 0.4, ground - h * 0.2), (x - w * 0.3, ground - h * 0.8)], 2, 0.8), rgb("ffffff", 0.6))
+    del body
+
+
+def glass_far_spires() -> Image.Image:
+    p = Paint(W * 2, H, SS)
+    ridge = hills(p, 360, 22, (2, 3, 5), 71, rgb("4a5a9a"), rgb("2e3a6a"), rgb("8ad8f0"))
+    rng = np.random.default_rng(72)
+    for _ in range(16):
+        x = float(rng.uniform(0, W * 2))
+        g = float(ridge[int(x * SS) % p.W]) + 6
+        h = float(rng.uniform(50, 150))
+        for off in (-W * 2, 0, W * 2):
+            spire(p, x + off, g, h, h * 0.12, rgb("6a8ac8"), rgb("3a4a8a"), rgb("a8d8f8"))
+    return to_image(p, 1.4)
+
+
+def glass_tree(p: Paint, x: float, ground: float, height: float, seed: int) -> None:
+    """A tree of glass: a pale trunk and a crown of faceted, glowing leaf-crystals."""
+    trunk = p.tapered(bezier((x, ground + 6), (x - 4, ground - height * 0.4), (x + 6, ground - height * 0.7),
+                             (x, ground - height), 16), height * 0.07, height * 0.03)
+    p.fill(trunk, p.linear((x - 8, 0), (x + 8, 0), rgb("d8d0ec"), rgb("6a6090")))
+    rng = np.random.default_rng(seed)
+    for k in range(9):
+        cx = x + float(rng.uniform(-0.4, 0.4)) * height * 0.6
+        cy = ground - height + float(rng.uniform(-0.2, 0.25)) * height
+        r = height * float(rng.uniform(0.1, 0.17))
+        gem = p.poly([(cx, cy - r * 1.4), (cx + r, cy), (cx, cy + r * 1.1), (cx - r, cy)])
+        p.glow(gem, rgb("8af0e0", 0.3), 4)
+        p.fill(gem, p.linear((cx - r, cy - r), (cx + r, cy + r), rgb("d8fff6"), rgb("4aa8c0")))
+        p.fill(p.poly([(cx, cy - r * 1.4), (cx + r, cy), (cx, cy)]), rgb("ffffff", 0.35))
+
+
+def glass_mid() -> Image.Image:
+    p = Paint(W * 2, H + 180, SS)
+    ridge = hills(p, 410, 26, (2, 3, 4), 81, rgb("5a4a8a"), rgb("2a2448"), rgb("8ae0d8"))
+    rng = np.random.default_rng(82)
+    for x in range(60, W * 2, 150):
+        x2 = x + float(rng.uniform(-30, 30))
+        g = float(ridge[int(x2 * SS) % p.W]) + 4
+        glass_tree(p, x2, g, float(rng.uniform(70, 110)), int(x))
+    for x in (420, 1300):  # two tall lit spires with windows: towers of the glass folk
+        g = float(ridge[int(x * SS)]) + 4
+        spire(p, x, g, 190, 26, rgb("8ab0e0"), rgb("3a4a8a"), rgb("d8f4ff"))
+        for k in range(4):
+            win = p.ellipse(x - 4, g - 40 - k * 32, 3, 5)
+            p.glow(win, rgb("bff4ff", 0.8), 5)
+            p.fill(win, rgb("f4ffff"))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("3a4a8a"), 0.3)
+    return to_image(p, 0.5)
+
+
+def glass_foliage() -> Image.Image:
+    p = Paint(W, H + 180, SS)
+    rng = np.random.default_rng(91)
+    ground = 456.0
+    for x in (90, 360, 650, 880):
+        for off in (-W, 0, W):
+            glass_tree(p, x + off, ground, float(rng.uniform(110, 150)), int(x) + 1)
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    below = (yy > ground - 4).astype(np.float32) * np.ones((1, p.W), np.float32)
+    p.fill(below, p.linear((0, ground), (0, H + 180), rgb("3a5a8a"), rgb("1a2040")))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("4a5a9a"), 0.45)
+    return to_image(p, 0.4)
+
+
+def glass_motes() -> Image.Image:
+    """Floating specks of light that drift in front of the far layers."""
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(93)
+    for _ in range(40):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.2, H * 0.9))
+        m = p.ellipse(x, y, 1.6, 1.6)
+        p.glow(m, rgb("bff4ff", 0.7), 4)
+        p.fill(m, rgb("ffffff", 0.9))
+    fog = np.zeros((p.H, p.W), np.float32)
+    for _ in range(10):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.72, H * 0.9))
+        for off in (-W, 0, W):
+            fog = np.maximum(fog, p.ellipse(x + off, y, float(rng.uniform(90, 190)), float(rng.uniform(8, 16))))
+    p.fill(p.blur_mask(fog, 10), rgb("8ae0d8", 0.22))
+    return to_image(p)
+
+
+def glass_reach() -> dict:
+    return {
+        "sky": glass_sky,
+        "far_islands": glass_far_spires,
+        "far_clouds": lambda: cloud_band(380, 38, 25, rgb("b8c8f0"), rgb("6a78b8"), rgb("3a4280", 0.7)),
+        "mid_islands": glass_mid,
+        "near_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+        "foliage": glass_foliage,
+        "fog": glass_motes,
+    }
+
+
+AREAS = {"rope_shoals": rope_shoals, "windlight_meadows": windlight_meadows, "glass_reach": glass_reach}
 
 
 if __name__ == "__main__":

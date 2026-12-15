@@ -1,5 +1,5 @@
 extends GutTest
-## Climbing ropes and the flying Gustling's patrol.
+## Climbing ropes, the flying Gustling's patrol, and the sky ferry.
 
 const MARGIN: float = 6.0
 
@@ -35,3 +35,20 @@ func test_gustling_is_a_floater_with_loot() -> void:
 	add_child_autofree(gustling)
 	assert_true(gustling is Floater)
 	assert_not_null((gustling as Floater).loot)
+
+
+func test_the_ferry_prompt_names_the_fare() -> void:
+	assert_eq(Ferry.sail_text("Glass Reach", 30), "Sail to Glass Reach (30 embers)")
+	assert_eq(Ferry.sail_text("Glass Reach", 0), "Sail to Glass Reach")
+
+
+func test_the_ferries_cost_embers_both_ways() -> void:
+	for path: String in ["res://scenes/levels/windlight_meadows/meadow_04_ferry_landing.tscn",
+			"res://scenes/levels/glass_reach/prism_hollow.tscn"]:
+		var room: Node = (load(path) as PackedScene).instantiate()
+		add_child_autofree(room)
+		var ferries: Array[Node] = room.find_children("*", "Area2D", true, false).filter(
+			func(n: Node) -> bool: return n is Ferry)
+		assert_eq(ferries.size(), 1, "%s has a ferry" % path.get_file())
+		if ferries.size() == 1:
+			assert_gt((ferries[0] as Ferry).fare, 0)

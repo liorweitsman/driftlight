@@ -147,6 +147,18 @@ down and ignores walls, so a rope can pass through the ledge it hangs from; reac
 puts you standing on the ledge, and Down at the top of a rope climbs back down. Getting hurt
 knocks you off. Values (climb speed, jump-off speed) are exports on the Player.
 
+## Continents are joined by a paid sky ferry (2026-12-15)
+The game's world is islands in a sea of clouds, so the way to a new continent is a ferry: stand by
+the boat and press Up, like a portal, but the trip costs embers (30 now). That gives embers a use
+beyond potions and makes reaching a new continent feel like a journey. The ferry is a `Ferry`
+(a `Portal` with a fare), so the doorway tests and the world map treat the route like any other.
+
+## Each area has a theme for its art scripts (2026-12-15)
+Tiles, scenery and buildings for a new area are the same drawing code in the area's own colours
+(`THEMES` in `draw_tiles.py`, `themed(...)` in `draw_decor.py` and `draw_town.py`), plus a few
+pieces of its own (the Glass Reach's crystals). Areas look different with little new code, and
+fixes to the shapes improve every area at once.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

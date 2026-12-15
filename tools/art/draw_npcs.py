@@ -5,6 +5,9 @@ flips them to face the player.
   mira    the shopkeeper: headscarf, rolled sleeves, apron with a pocket of vials
   corran  the class trainer: an old windkeeper, bald with a long white beard, cloak and staff
   tali    the guide: a young kite-runner with twin braids, a cap and a satchel
+  bram    the ferry captain at Ferry Landing: an old sailor with a grey beard and a sea-blue coat
+  vessa   Prism Hollow's glass-seller: a violet headscarf and a crystal-blue apron
+  oren    Prism Hollow's guide: a young lamplighter with braids and a lilac cap
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
 Run:  python3 tools/art/draw_npcs.py [names...]
@@ -49,6 +52,34 @@ NPCS = {
         "top": (rgb("f4cf62"), rgb("b98a2c"), rgb("fff0b0")),
         "lower": (rgb("39406e"), rgb("252a4c"), rgb("5a628e")),
         "cap": (rgb("5cc48a"), rgb("1f7a4a"), rgb("a8f0c0")),
+        "style": "braids",
+    },
+    "bram": {
+        "skin": (rgb("e0a880"), rgb("b87a58"), rgb("f4c8a4")),
+        "hair": (rgb("c8ccd4"), rgb("8a909c"), rgb("eef0f4")),
+        "iris": (rgb("2a4a6a"), rgb("6aa8d8")),
+        "top": (rgb("f0e8d8"), rgb("c4b8a0"), rgb("ffffff")),
+        "lower": (rgb("4a3a2a"), rgb("2e2418"), rgb("6a5440")),
+        "cloak": (rgb("2f6a95"), rgb("1f4468"), rgb("5c9ccd")),
+        "style": "elder",
+    },
+    "vessa": {
+        "skin": (rgb("f8dcc4"), rgb("e0ac8c"), rgb("fff2e4")),
+        "hair": (rgb("2a2440"), rgb("16122a"), rgb("4e4670")),
+        "iris": (rgb("5a3a8a"), rgb("c09aff")),
+        "top": (rgb("ece4f8"), rgb("bfb2dc"), rgb("ffffff")),
+        "lower": (rgb("4a5a9a"), rgb("2e3a6a"), rgb("7a8ac8")),
+        "apron": (rgb("bff0ff"), rgb("7ab8d8")),
+        "scarf": (rgb("8a5ac8"), rgb("5a3a90"), rgb("c09af0")),
+        "style": "scarf",
+    },
+    "oren": {
+        "skin": (rgb("c8946c"), rgb("9a6a48"), rgb("e4b48c")),
+        "hair": (rgb("e8e0f8"), rgb("b0a4d0"), rgb("ffffff")),
+        "iris": (rgb("2a6a6a"), rgb("6ae0d0")),
+        "top": (rgb("6ad8c8"), rgb("3a9aa8"), rgb("c8fff0")),
+        "lower": (rgb("3a3460"), rgb("221e40"), rgb("5a5288")),
+        "cap": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff")),
         "style": "braids",
     },
 }
