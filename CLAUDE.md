@@ -64,6 +64,9 @@ addons/gut GUT 9.7.1 (do not edit)
   scenes (`scenes/towns/npc.tscn`: talk, shop or trainer); `Portal`s are doorways you enter with Up.
 - Field maps from the Meadows on are generated: describe them in `tools/levels/build_<area>.py` with
   `tools/levels/roomgen.py` (ground, planks, ledges, `Rope`s, enemies, doorways) and re-run it.
+  Each map has its own look: `m.look` (sky, landmark and colours: `tools/art/draw_map_looks.py`),
+  `m.weather` (particles: `tools/art/draw_weather.py`, the `Weather` scene) and `m.tint` (light colour).
+  The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`.
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
   (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,

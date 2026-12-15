@@ -1,0 +1,464 @@
+"""Gives every field map its own look on top of its region's backdrop: its own sky (time of day,
+weather, sun or moon, stars, aurora), a landmark layer (kites, rope bridges, a storm, lanterns...)
+and a colour grade for the region's shared layers, so no two maps feel the same.
+
+    python3 tools/art/draw_map_looks.py [look ...]
+        -> assets/backdrops/looks/<look>/sky.png and landmark.png
+        -> scenes/levels/backdrops/looks/<look>.tscn  (the region's backdrop scene, re-coloured)
+
+A map picks its look in tools/levels/build_<area>.py (`m.look = "shoals_dawn"`), together with
+its weather (tools/art/draw_weather.py) and light tint. Layers are 2x the 480x270 view, like the
+region backdrops (tools/art/draw_backdrops.py).
+"""
+from __future__ import annotations
+
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from draw_backdrops import H, SS, W, cloud_band, hills, island, spire, to_image, windmill, wrap_x
+from paint import Paint, bezier, rgb
+
+
+def godot_color(hex_value: str) -> str:
+    """'fff4ec' or 'ffffffb0' -> 'Color(1, 0.957, 0.925, 1)' (how .tscn and .tres files write colours)."""
+    h = hex_value.lstrip("#")
+    parts = [int(h[i:i + 2], 16) / 255 for i in range(0, len(h), 2)] + ([1.0] if len(h) == 6 else [])
+    return "Color(%s)" % ", ".join(f"{v:.4g}" for v in parts)
+
+ROOT = Path(__file__).resolve().parents[2]
+EMPTY = (0, 0, 0, 0)
+
+
+# ---------------------------------------------------------------- skies
+
+def sky(stops: list, glow: tuple | None = None, body: dict | None = None, stars: int = 0, star_depth: float = 0.45,
+        aurora: list | None = None, wisps: tuple | None = None, seed: int = 1) -> Image.Image:
+    """A sky from colour stops (fraction of the height, colour) top to bottom, with an optional
+    glow (x, y, radius, colour), sun or moon, stars, aurora ribbons and thin clouds (count, colour)."""
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, stops[0][1])
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        p.fill(full * (np.arange(p.H)[:, None] >= t0 * p.H), p.linear((0, t0 * H), (0, t1 * H), c0, c1))
+    rng = np.random.default_rng(seed)
+    for _ in range(stars):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(0, H * star_depth))
+        a = float(np.clip(1 - y / (H * star_depth), 0, 1)) * float(rng.uniform(0.35, 1.0))
+        r = float(rng.choice([0.7, 0.9, 1.3, 1.6]))
+        p.fill(p.ellipse(x, y, r, r), rgb("f4f2ff", a))
+    if aurora:
+        for k, col in enumerate(aurora):
+            y0, amp = 90 + k * 38, 26 - k * 4
+            xs = np.linspace(-40, W + 40, 40)
+            pts = [(x, y0 + amp * math.sin(x / 140 + k * 1.7) + 10 * math.sin(x / 47 + k)) for x in xs]
+            p.fill(p.blur_mask(p.tapered(pts, 30, 30), 18), col[:3] + (0.4,))
+            p.fill(p.blur_mask(p.tapered(pts, 6, 6), 4), col[:3] + (0.45,))
+    if glow:
+        gx, gy, gr, gc = glow
+        p.fill(full, p.radial(gx, gy, gr, gc, gc[:3] + (0.0,), 0.8))
+    if body:
+        bx, by, br = body["x"], body["y"], body["r"]
+        disc = p.ellipse(bx, by, br, br)
+        p.glow(disc, body["halo"], br * 0.6, 0.9)
+        p.fill(disc, body["color"])
+        if body.get("kind") == "moon":
+            p.fill(p.ellipse(bx + br * 0.35, by - br * 0.25, br * 0.85, br * 0.85) * disc, body["halo"], 0.45)
+    if wisps:
+        count, col = wisps
+        for _ in range(count):
+            x, y = float(rng.uniform(0, W)), float(rng.uniform(30, H * 0.5))
+            ln = float(rng.uniform(90, 200))
+            for off in (-W, 0, W):
+                streak = p.tapered([(x + off, y), (x + off + ln * 0.5, y - 4), (x + off + ln, y)], 5, 1)
+                p.fill(p.blur_mask(streak, 3), col)
+    return to_image(p)
+
+
+# ---------------------------------------------------------------- landmarks (1920x540: 960 world px)
+
+def blank(w: int = W * 2) -> Paint:
+    return Paint(w, H, SS)
+
+
+def lighthouse_isle() -> Image.Image:
+    """A far island with a little lighthouse whose beam sweeps the dawn sky."""
+    p = blank()
+    island(p, 1260, 300, 90, 110, rgb("b89aa8"), rgb("8a7090"), rgb("ffe0c0"), rgb("c8b0b8"), 91)
+    x, g = 1280, 294
+    p.fill(p.poly([(x - 9, g), (x + 9, g), (x + 6, g - 58), (x - 6, g - 58)]), rgb("f4ece4"))
+    for y in (g - 16, g - 36):
+        p.fill(p.poly([(x - 8.4, y), (x + 8.4, y), (x + 8, y - 8), (x - 8, y - 8)]), rgb("d86a5a"))
+    p.fill(p.poly([(x - 9, g - 58), (x + 9, g - 58), (x, g - 72)]), rgb("6a4a5a"))
+    lamp = p.ellipse(x, g - 62, 4, 4)
+    p.glow(lamp, rgb("fff0b0"), 16, 1.0)
+    beam = p.poly([(x, g - 62), (x - 420, g - 170), (x - 400, g - 120)])
+    p.fill(p.blur_mask(beam, 8), rgb("fff4d0", 0.3))
+    beam2 = p.poly([(x, g - 62), (x + 360, g - 130), (x + 350, g - 96)])
+    p.fill(p.blur_mask(beam2, 8), rgb("fff4d0", 0.18))
+    return to_image(p, 0.8)
+
+
+def rope_bridges(rope: tuple, plank: tuple, pillar: tuple, pillar_sh: tuple) -> Image.Image:
+    """Tall rock pillars far away, joined by long sagging rope bridges, a few of them frayed."""
+    p = blank()
+    xs = [120, 560, 980, 1420, 1800]
+    tops = [210, 170, 230, 160, 200]
+    for x, top in zip(xs, tops):
+        def col(off: float, x=x, top=top) -> None:
+            m = p.poly([(x + off - 30, H), (x + off - 22, top + 8), (x + off - 10, top), (x + off + 14, top + 4),
+                        (x + off + 26, top + 14), (x + off + 32, H)])
+            p.fill(m, p.linear((x + off - 30, 0), (x + off + 32, 0), pillar, pillar_sh))
+            p.fill(p.ellipse(x + off, top + 4, 26, 7), rgb("a8c890", 0.8))
+        wrap_x(p, col)
+    for k in range(len(xs)):
+        x0, y0 = xs[k] + 20, tops[k] + 6
+        x1, y1 = (xs[(k + 1) % len(xs)] + (W * 2 if k + 1 == len(xs) else 0)) - 20, tops[(k + 1) % len(xs)] + 6
+        frayed = k == 2
+        sag = 40 + 10 * k
+        pts = bezier((x0, y0), (x0 + (x1 - x0) * 0.3, y0 + sag), (x0 + (x1 - x0) * 0.7, y1 + sag), (x1, y1), 40)
+        if frayed:  # snapped in the middle, the two halves hanging down
+            half = len(pts) // 2
+            left = pts[: half - 3] + [(pts[half - 3][0] + 4, pts[half - 3][1] + 60)]
+            right = [(pts[half + 3][0] - 4, pts[half + 3][1] + 70)] + pts[half + 3:]
+            segs = [left, right]
+        else:
+            segs = [pts]
+        for seg in segs:
+            for dy in (0, -10):
+                p.fill(p.line_mask([(x, y + dy) for x, y in seg], 1.1), rope)
+            for i in range(0, len(seg) - 1, 2):
+                (ax, ay), (bx, by) = seg[i], seg[i + 1]
+                p.fill(p.line_mask([(ax, ay), (bx, by)], 2.6), plank)
+    return to_image(p, 0.9)
+
+
+def hanging_ladders() -> Image.Image:
+    """Rope ladders dropping from somewhere far above, swaying, with little kite-flags."""
+    p = blank()
+    rng = np.random.default_rng(33)
+    for x in (140, 420, 760, 1080, 1340, 1700):
+        bottom = float(rng.uniform(250, 380))
+        lean = float(rng.uniform(-24, 24))
+        for side in (-8, 8):
+            pts = bezier((x + side, -10), (x + side + lean * 0.3, bottom * 0.4), (x + side + lean * 0.8, bottom * 0.7),
+                         (x + side + lean, bottom), 30)
+            p.fill(p.line_mask(pts, 1.4), rgb("8a6a5a", 0.85))
+        for k in range(int(bottom / 18)):
+            t = k * 18 / bottom
+            cx = x + lean * t ** 1.4
+            p.fill(p.line_mask([(cx - 8, k * 18), (cx + 8, k * 18)], 2.0), rgb("b08a6a", 0.85))
+        fx = x + lean
+        p.fill(p.poly([(fx, bottom), (fx + 18, bottom + 6), (fx, bottom + 12)]),
+               (rgb("e86b6b"), rgb("4fd1c0"), rgb("f0c24a"))[int(x) % 3])
+    return to_image(p, 0.7)
+
+
+def kites(colors: list, count: int, seed: int, low: float = 120, high: float = 330, glow: bool = False) -> Image.Image:
+    """Dozens of kites on long strings, their tails streaming in the wind."""
+    p = blank()
+    rng = np.random.default_rng(seed)
+    for k in range(count):
+        kx, ky = float(rng.uniform(0, W * 2)), float(rng.uniform(low, high))
+        s = float(rng.uniform(0.6, 1.3))
+        col = colors[k % len(colors)]
+
+        def one(off: float, kx=kx, ky=ky, s=s, col=col) -> None:
+            x = kx + off
+            line = bezier((x, ky + 14 * s), (x - 20, ky + 120), (x - 60, ky + 240), (x - 90, H + 10), 30)
+            p.fill(p.line_mask(line, 0.6), rgb("3a3a5a", 0.5))
+            kite = p.poly([(x, ky - 16 * s), (x + 11 * s, ky), (x, ky + 14 * s), (x - 11 * s, ky)])
+            if glow:
+                p.glow(kite, col, 8, 0.6)
+            p.fill(kite, col)
+            p.fill(p.poly([(x, ky - 16 * s), (x + 11 * s, ky), (x, ky)]), rgb("ffffff", 0.35))
+            tail = bezier((x, ky + 14 * s), (x + 10, ky + 30 * s), (x - 6, ky + 46 * s), (x + 12, ky + 62 * s), 12)
+            p.fill(p.line_mask(tail, 0.8), col[:3] + (0.8,))
+            for t in range(3):
+                bx, by = tail[3 + t * 3]
+                p.fill(p.poly([(bx - 3, by - 2), (bx + 3, by + 2), (bx - 3, by + 2), (bx + 3, by - 2)]), rgb("fff2cc"))
+        wrap_x(p, one)
+    return to_image(p, 0.5)
+
+
+def storm() -> Image.Image:
+    """Dark heavy clouds hanging low, with forked lightning lighting them from inside."""
+    p = blank()
+    rng = np.random.default_rng(61)
+    for x0 in (300, 1250):
+        y, x = 60.0, float(x0)
+        pts = [(x, y)]
+        while y < 330:
+            y += float(rng.uniform(18, 34))
+            x += float(rng.uniform(-26, 26))
+            pts.append((x, y))
+        bolt = p.line_mask(pts, 2.4)
+        p.fill(p.blur_mask(p.ellipse(x0, 80, 170, 90), 30), rgb("b8a8ff", 0.45))
+        p.glow(bolt, rgb("d8d0ff"), 10, 0.9)
+        p.fill(bolt, rgb("ffffff"))
+        fx, fy = pts[len(pts) // 2]
+        p.fill(p.line_mask([(fx, fy), (fx + 40, fy + 50), (fx + 30, fy + 90)], 1.4), rgb("f4f0ff"))
+    # cloud_band fills everything below `base`; flipped, it fills the top H - base pixels.
+    clouds = cloud_band(H - 110, 60, 63, rgb("6a6a98"), rgb("40406a"), rgb("23234a"), w=W * 2).transpose(Image.FLIP_TOP_BOTTOM)
+    return Image.alpha_composite(clouds, to_image(p, 0.6))
+
+
+def anchor_chain() -> Image.Image:
+    """A colossal chain hanging out of the night sky, ending in an old anchor half-sunk in the clouds."""
+    p = blank()
+    x = 1180
+    for k in range(18):
+        y = -20 + k * 22
+        link = p.ellipse(x + math.sin(k * 0.3) * 6, y, 9 if k % 2 else 4, 13)
+        p.fill(link, rgb("2a3050"))
+        p.fill(p.ellipse(x + math.sin(k * 0.3) * 6, y, 5 if k % 2 else 1.5, 8) * link, rgb("10142a"))
+        p.shade_edge(link, -2, -1, rgb("6a7aa8"), 0.6)
+    ay = 410
+    shank = p.poly([(x - 7, 380), (x + 7, 380), (x + 6, ay + 60), (x - 6, ay + 60)])
+    arms = p.tapered(bezier((x - 80, ay + 10), (x - 60, ay + 70), (x + 60, ay + 70), (x + 80, ay + 10), 30), 11, 11)
+    stock = p.poly([(x - 50, 392), (x + 50, 392), (x + 50, 400), (x - 50, 400)])
+    anchor = np.maximum(np.maximum(shank, arms), stock)
+    p.fill(anchor, rgb("2a3050"))
+    p.shade_edge(anchor, -2, -2, rgb("6a7aa8"), 0.6)
+    p.fill(p.blur_mask(p.ellipse(x, ay + 60, 160, 26), 10), rgb("b8c0e8", 0.25))
+    return to_image(p, 1.0)
+
+
+def big_windmills() -> Image.Image:
+    p = blank()
+    ridge = hills(p, 420, 20, (2, 3, 5), 77, rgb("c8905a", 0.0), rgb("c8905a", 0.0), rgb("ffffff", 0.0))
+    del ridge
+    for x, h, turn in ((260, 190, 0.4), (980, 230, 1.1), (1620, 170, 0.2)):
+        windmill(p, x, 470, h, rgb("6a4a4a"), rgb("4a3040"), rgb("8a6a6a"), turn)
+    return to_image(p, 1.0)
+
+
+def sky_ships() -> Image.Image:
+    """Little sailing ferries crossing the sunset cloud sea, and a long pier reaching out to them."""
+    p = blank()
+    for x, y, s, sail in ((420, 250, 1.0, rgb("fff0dc")), (1150, 200, 0.7, rgb("ffd8b8")), (1620, 280, 1.2, rgb("fff4e8"))):
+        hull = p.poly([(x - 46 * s, y), (x + 50 * s, y), (x + 36 * s, y + 16 * s), (x - 34 * s, y + 16 * s)])
+        p.fill(hull, rgb("6a3a3a"))
+        p.fill(p.line_mask([(x, y), (x, y - 64 * s)], 2 * s), rgb("4a2a2a"))
+        p.fill(p.poly([(x + 2, y - 62 * s), (x + 40 * s, y - 14 * s), (x + 2, y - 10 * s)]), sail)
+        p.fill(p.poly([(x - 2, y - 52 * s), (x - 30 * s, y - 14 * s), (x - 2, y - 12 * s)]), sail[:3] + (0.85,))
+        p.fill(p.poly([(x, y - 64 * s), (x + 16 * s, y - 60 * s), (x, y - 56 * s)]), rgb("e86b6b"))
+        p.fill(p.blur_mask(p.ellipse(x, y + 18 * s, 60 * s, 6 * s), 4), rgb("fff0e0", 0.35))
+    return to_image(p, 0.7)
+
+
+def cave() -> Image.Image:
+    """Replaces the sky: a cavern of violet rock with glowing crystal veins and hanging stalactites."""
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, p.linear((0, 0), (0, H), rgb("1a1430"), rgb("2e2650")))
+    rng = np.random.default_rng(47)
+    for _ in range(14):  # crystal veins
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(40, H - 60))
+        pts = [(x, y)]
+        for _ in range(5):
+            x += float(rng.uniform(10, 40))
+            y += float(rng.uniform(-20, 20))
+            pts.append((x, y))
+        for off in (-W, 0, W):
+            vein = p.line_mask([(a + off, b) for a, b in pts], 1.6)
+            p.glow(vein, rgb("8ad8f0"), 6, 0.5)
+            p.fill(vein, rgb("bff4ff", 0.7))
+    for x in range(0, W, 46):  # stalactites
+        h = float(rng.uniform(30, 120))
+        x2 = x + float(rng.uniform(-10, 10))
+        p.fill(p.poly([(x2 - 18, -2), (x2 + 18, -2), (x2 + 2, h), (x2 - 2, h)]), rgb("120e24"))
+        p.fill(p.poly([(x2 - 4, h * 0.6), (x2 + 4, h * 0.6), (x2, h + 4)]), rgb("8ad8f0", 0.7))
+    for _ in range(26):  # glowing crystal clusters on the far walls
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(120, H - 40))
+        c = p.poly([(x - 6, y), (x, y - float(rng.uniform(14, 30))), (x + 6, y)])
+        p.glow(c, rgb("a88ad8"), 8, 0.6)
+        p.fill(c, rgb("d8c8ff", 0.8))
+    p.fill(full, p.linear((0, H * 0.6), (0, H), rgb("2e2650", 0.0), rgb("4a3a7a", 0.8)))
+    return to_image(p)
+
+
+def frozen_spires() -> Image.Image:
+    p = blank()
+    rng = np.random.default_rng(83)
+    for _ in range(10):
+        x = float(rng.uniform(0, W * 2))
+        h = float(rng.uniform(180, 320))
+        for off in (-W * 2, 0, W * 2):
+            spire(p, x + off, H + 10, h, h * 0.1, rgb("d8f0ff"), rgb("7ab0d8"), rgb("f4fcff"))
+    return to_image(p, 1.6)
+
+
+def lanterns() -> Image.Image:
+    """Strings of warm paper lanterns swaying between the glass trees of the grove."""
+    p = blank()
+    rng = np.random.default_rng(29)
+    for k in range(7):
+        x0 = k * 280 + float(rng.uniform(-30, 30))
+        x1 = x0 + 260
+        y0, y1 = float(rng.uniform(90, 200)), float(rng.uniform(90, 200))
+        sag = float(rng.uniform(30, 70))
+        pts = bezier((x0, y0), (x0 + 80, y0 + sag), (x1 - 80, y1 + sag), (x1, y1), 30)
+
+        def string(off: float, pts=pts) -> None:
+            p.fill(p.line_mask([(a + off, b) for a, b in pts], 0.8), rgb("3a2a4a", 0.7))
+            for i in range(3, len(pts) - 2, 5):
+                lx, ly = pts[i][0] + off, pts[i][1] + 10
+                lamp = p.ellipse(lx, ly, 6, 8)
+                p.glow(lamp, rgb("ffb860"), 14, 0.7)
+                p.fill(lamp, rgb("ffd890"))
+                p.fill(p.line_mask([(lx - 6, ly), (lx + 6, ly)], 0.8), rgb("c86a3a", 0.8))
+        wrap_x(p, string)
+    return to_image(p, 0.6)
+
+
+def moths() -> Image.Image:
+    """Huge pale moths drifting across the big pink moon."""
+    p = blank()
+    rng = np.random.default_rng(37)
+    for _ in range(9):
+        x, y, s = float(rng.uniform(0, W * 2)), float(rng.uniform(60, 300)), float(rng.uniform(0.6, 1.4))
+        tilt = float(rng.uniform(-0.4, 0.4))
+
+        def moth(off: float, x=x, y=y, s=s, tilt=tilt) -> None:
+            cx = x + off
+            for side in (-1, 1):
+                up = p.ellipse(cx + side * 16 * s, y - 6 * s, 16 * s, 11 * s, math.degrees(tilt) + side * 25)
+                lo = p.ellipse(cx + side * 12 * s, y + 8 * s, 10 * s, 8 * s, math.degrees(tilt) - side * 25)
+                wing = np.maximum(up, lo)
+                p.glow(wing, rgb("ffd0f0"), 6, 0.4)
+                p.fill(wing, rgb("f8e0f8", 0.85))
+                p.fill(p.ellipse(cx + side * 16 * s, y - 6 * s, 4 * s, 4 * s), rgb("a88ad8", 0.8))
+            p.fill(p.ellipse(cx, y, 3 * s, 10 * s), rgb("6a4a7a"))
+        wrap_x(p, moth)
+    return to_image(p, 0.6)
+
+
+def crystal_heart() -> Image.Image:
+    """The Aurora Heart: a giant crystal far away, pulling the aurora down into itself."""
+    p = blank()
+    x, y = 980, 300
+    for k in range(5):
+        a = -math.pi / 2 + (k - 2) * 0.3
+        tip = (x + math.cos(a) * 160, y + math.sin(a) * 200)
+        shard = p.poly([(x - 30, y + 40), tip, (x + 30, y + 40)])
+        p.fill(shard, p.linear((x - 30, 0), (x + 30, 0), rgb("a8fff0"), rgb("4a8ab8")))
+    core = p.ellipse(x, y - 20, 40, 50)
+    p.glow(core, rgb("8ff0c8"), 60, 0.9)
+    p.fill(core, rgb("e8fff4"))
+    for k in range(3):
+        stream = bezier((x - 400 + k * 300, -10), (x - 200 + k * 160, 80), (x - 40 + k * 40, 160), (x, y - 40), 30)
+        p.fill(p.blur_mask(p.tapered(stream, 20, 4), 10), rgb("6affd0", 0.35))
+    return to_image(p, 0.8)
+
+
+# ---------------------------------------------------------------- looks
+
+def c(hex_value: str, a: float = 1.0) -> tuple:
+    return rgb(hex_value, a)
+
+
+# look name -> region backdrop scene, its sky painter, an optional landmark (painter, depth) and a
+# colour for each shared layer ("*" for the rest; "hide" hides that layer).
+# Depth "far" sits behind the region's mid layer, "near" just behind its foliage.
+LOOKS = {
+    # ---- Rope Shoals: the starting islands, each map a different hour and weather
+    "shoals_dawn": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("3a4a8a")), (0.35, c("b88ab8")), (0.7, c("ffc8a8")), (1, c("ffe8c8"))],
+                        glow=(240, 360, 520, c("fff0c8", 0.8)), stars=30, star_depth=0.25,
+                        body=dict(x=240, y=360, r=34, color=c("fffbea"), halo=c("ffe8b0")), wisps=(10, c("fff0e8", 0.5))),
+        landmark=(lighthouse_isle, "far"), grade={"*": "fff4ec", "fog": "fff0e0"}),
+    "shoals_noon": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("3a7ad8")), (0.6, c("8ac4f0")), (1, c("dff2ff"))], glow=(700, 90, 400, c("ffffff", 0.6)),
+                        body=dict(x=700, y=90, r=30, color=c("fffef4"), halo=c("fffbe0")), wisps=(14, c("ffffff", 0.6)),
+                        seed=5),
+        landmark=(lambda: rope_bridges(c("6a5040"), c("a8805a"), c("9ab0c8"), c("6a809e")), "far"),
+        grade={"*": "dfeaff", "far_islands": "c8daf4", "far_clouds": "ffffff", "near_clouds": "ffffff", "fog": "e8f4ff"}),
+    "shoals_gold": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("5a7ab8")), (0.45, c("f0c890")), (1, c("ffd890"))], glow=(820, 300, 480, c("ffe0a0", 0.8)),
+                        body=dict(x=820, y=300, r=36, color=c("fff4d0"), halo=c("ffd890")), wisps=(8, c("fff0c8", 0.5)),
+                        seed=9),
+        landmark=(hanging_ladders, "near"), grade={"*": "ffecc8", "fog": "ffe0b0"}),
+    "shoals_gale": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("3a4a5a")), (0.5, c("6a8090")), (1, c("a8b8c0"))], wisps=(30, c("e8f0f4", 0.35)), seed=13),
+        landmark=(lambda: cloud_band(H - 140, 50, 17, c("8a9aa8"), c("5a6a7a"), c("3a4a5a"), w=W * 2)
+                  .transpose(Image.FLIP_TOP_BOTTOM), "far"),
+        grade={"*": "b8c4cc", "fog": "d0dce0"}),
+    "shoals_twilight": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("1a1a4a")), (0.4, c("5a3a8a")), (0.75, c("d8709a")), (1, c("ffb0a0"))],
+                        glow=(480, 420, 520, c("ff9a8a", 0.7)), stars=90, seed=21),
+        landmark=(lambda: kites([c("f0952f"), c("e86b6b"), c("4fd1c0"), c("f0d04a"), c("a88aff")], 22, 4, glow=True),
+                  "near"),
+        grade={"*": "e8c8e0"}),
+    "shoals_storm": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("141432")), (0.5, c("2a2a50")), (1, c("4a4a70"))], seed=25),
+        landmark=(storm, "far"), grade={"*": "8a8aaa", "fog": "9a9ac0", "near_clouds": "7a7aa0"}),
+    "shoals_night": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("080c24")), (0.6, c("1a2450")), (1, c("3a4a7a"))], stars=200, star_depth=0.7,
+                        body=dict(kind="moon", x=320, y=110, r=40, color=c("f4f8ff"), halo=c("b8c8f0")), seed=29),
+        landmark=(anchor_chain, "far"), grade={"*": "7a88c0", "fog": "a8b8e8", "near_clouds": "8a98d0"}),
+}
+
+BACKDROPS = "res://scenes/levels/backdrops/"
+LAYER_NODES = {"sky": "Sky", "far_islands": "FarIslands", "far_clouds": "FarClouds", "mid_islands": "MidIslands",
+               "near_clouds": "NearClouds", "foliage": "Foliage", "fog": "Fog"}
+LANDMARK_SCROLL = {"far": "Vector2(0.22, 0.09)", "near": "Vector2(0.5, 0.2)"}
+
+
+def scene(name: str, look: dict) -> str:
+    """The region's backdrop scene with this look's sky, landmark and layer colours."""
+    text = (ROOT / "scenes/levels/backdrops" / f"{look['base']}_backdrop.tscn").read_text()
+    text = text.replace(f"res://assets/backdrops/{look['base']}/sky.png", f"res://assets/backdrops/looks/{name}/sky.png")
+    grade = look.get("grade", {})
+    for layer, node in LAYER_NODES.items():
+        if layer == "sky":
+            continue
+        colour = grade.get(layer, grade.get("*"))
+        if colour is None:
+            continue
+        header = f'[node name="{node}" type="Parallax2D" parent="."]\n'
+        extra = "visible = false\n" if colour == "hide" else f'modulate = {godot_color(colour)}\n'
+        text = text.replace(header, header + extra)
+    text = re.sub(r'\[node name="(\w+)" type="Node2D"\]', f'[node name="{name.title().replace("_", "")}Backdrop" type="Node2D"]',
+                  text, count=1)
+    if look.get("landmark"):
+        _, depth = look["landmark"]
+        before = "MidIslands" if depth == "far" else "Foliage"
+        z = re.search(rf'\[node name="{before}" type="Parallax2D" parent="\."\]\n(?:(?!z_index).*\n)*?z_index = (-?\d+)', text).group(1)
+        node = "\n".join([
+            '[node name="Landmark" type="Parallax2D" parent="."]', f"z_index = {z}",
+            f"scroll_scale = {LANDMARK_SCROLL[depth]}", "repeat_size = Vector2(960, 0)", "repeat_times = 3", "",
+            '[node name="Sprite2D" type="Sprite2D" parent="Landmark"]', "scale = Vector2(0.5, 0.5)",
+            'texture = ExtResource("landmark")', "centered = false", "", ""])
+        text = text.replace(f'[node name="{before}" type="Parallax2D" parent="."]', node + f'[node name="{before}" type="Parallax2D" parent="."]')
+        first_node = text.index("\n[node ")
+        text = (text[:first_node] + f'\n[ext_resource type="Texture2D" path="res://assets/backdrops/looks/{name}/landmark.png" id="landmark"]'
+                + text[first_node:])
+    return text
+
+
+if __name__ == "__main__":
+    import sys
+    wanted = set(sys.argv[1:])
+    for name, look in LOOKS.items():
+        if wanted and name not in wanted:
+            continue
+        out = ROOT / "assets/backdrops/looks" / name
+        out.mkdir(parents=True, exist_ok=True)
+        look["sky"]().save(out / "sky.png", optimize=True)
+        if look.get("landmark"):
+            look["landmark"][0]().save(out / "landmark.png", optimize=True)
+        target = ROOT / "scenes/levels/backdrops/looks" / f"{name}.tscn"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(scene(name, look))
+        print("wrote look", name)

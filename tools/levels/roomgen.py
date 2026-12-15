@@ -15,6 +15,13 @@ import struct
 from dataclasses import dataclass, field
 from pathlib import Path
 
+
+def godot_color(hex_value: str) -> str:
+    """'fff4ec' or 'ffffffb0' -> 'Color(1, 0.957, 0.925, 1)' (how .tscn and .tres files write colours)."""
+    h = hex_value.lstrip("#")
+    parts = [int(h[i:i + 2], 16) / 255 for i in range(0, len(h), 2)] + ([1.0] if len(h) == 6 else [])
+    return "Color(%s)" % ", ".join(f"{v:.4g}" for v in parts)
+
 ROOT = Path(__file__).resolve().parents[2]
 T = 16
 ENEMY_SCENES = {
@@ -58,6 +65,9 @@ class FieldMap:
     music: str | None = None                       # this map's own music (default: the region's)
     bosses: list = field(default_factory=list)     # (kind, x_px, y_px of its feet)
     lighthouses: list = field(default_factory=list)  # (x_px, y_px of the ground)
+    look: str | None = None        # this map's own backdrop (tools/art/draw_map_looks.py), e.g. "shoals_dawn"
+    weather: str | None = None     # falling or floating particles (tools/art/draw_weather.py), e.g. "petals"
+    tint: str | None = None        # light colour over the whole map (hex), e.g. "a8b8e8" for moonlight
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -202,11 +212,15 @@ class FieldMap:
             ("TileSet", self.region.tiles, "tiles"),
             ("TileSet", self.region.art_tiles, "art"),
             ("Resource", self.region.decor, "decor"),
-            ("PackedScene", self.region.backdrop, "backdrop"),
+            ("PackedScene", f"res://scenes/levels/backdrops/looks/{self.look}.tscn" if self.look else self.region.backdrop,
+             "backdrop"),
             ("PackedScene", "res://scenes/levels/props/rope.tscn", "rope"),
             ("PackedScene", "res://scenes/levels/props/portal.tscn", "portal"),
         ] + [("PackedScene", ENEMY_SCENES[k], f"enemy_{k}") for k in kinds]
         ext += [("PackedScene", BOSS_SCENES[k], f"boss_{k}") for k in sorted({b[0] for b in self.bosses})]
+        if self.weather:
+            ext += [("PackedScene", "res://scenes/levels/props/weather.tscn", "weather"),
+                    ("Resource", f"res://data/weather/{self.weather}.tres", "weather_style")]
         if self.lighthouses:
             ext.append(("PackedScene", "res://scenes/levels/props/lighthouse.tscn", "lighthouse"))
         if self.ferries:
@@ -224,6 +238,10 @@ class FieldMap:
                 'decor = ExtResource("decor")', f'room_title = "{self.title}"', f'area_name = "{self.region.area_name}"',
                 'music = ExtResource("music")', "",
                 '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', ""]
+        if self.weather:
+            out += ['[node name="Weather" parent="." instance=ExtResource("weather")]', 'style = ExtResource("weather_style")', ""]
+        if self.tint:
+            out += ['[node name="Light" type="CanvasModulate" parent="."]', f'color = {godot_color(self.tint)}', ""]
         if self.buildings:
             out += ['[node name="Buildings" type="Node2D" parent="."]', "z_index = -1", ""]
             for k, (tex, x, y) in enumerate(self.buildings):

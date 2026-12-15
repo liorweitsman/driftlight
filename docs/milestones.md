@@ -133,3 +133,8 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
       top, its own music, a lighthouse checkpoint before the fight. Always drops the Warden Core, and
       may drop the Wardenglass Crown or a class weapon (Warden Edge, Aurora Quill, Heartglass Bow).
       Its first defeat is saved; it fights again each time you re-enter the arena.
+- [ ] A distinct look for every map: its own sky and hour, a landmark, weather particles and light
+  - [x] Rope Shoals: dawn and a lighthouse (feathers), noon and rope bridges (leaves), golden hour and
+        hanging ladders (seed fluff), a grey gale, twilight full of kites (petals), a thunderstorm
+        (rain, lightning) and moonlit night with a giant anchor chain (fireflies)
+  - [ ] Windlight Meadows, Glass Reach, towns; music per map
