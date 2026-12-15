@@ -19,5 +19,6 @@ upgrade_slots = 6
 defense = 10
 speed = 13
 finesse = 5
+jump = 6
 price = 780
 buy_price = 3900

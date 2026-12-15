@@ -88,9 +88,10 @@ func _refresh() -> void:
 	var hp_text: String = str(GameState.max_hp())
 	if player is Player:
 		hp_text = "%d / %d" % [(player as Player).health.current, GameState.max_hp()]
-	_summary.text = "Level %d  %s\nHP   %s\nMP   %d / %d\nDamage   %d - %d\nCritical   %d%%   Defense   %d%%" % [
+	_summary.text = "Level %d  %s\nHP   %s\nMP   %d / %d\nDamage   %d - %d\nCritical   %d%%   Defense   %d%%\nSpeed   %d%%   Jump   %d%%" % [
 		GameState.level, Jobs.name_of(GameState.job), hp_text, GameState.mana, GameState.max_mana(), spread.x, spread.y,
-		int(round(GameState.crit_chance() * 100.0)), int(round(GameState.defense() * 100.0))]
+		int(round(GameState.crit_chance() * 100.0)), int(round(GameState.defense() * 100.0)),
+		int(round(GameState.speed_multiplier() * 100.0)), int(round(GameState.jump_multiplier() * 100.0))]
 	for stat_name: StringName in GameState.STAT_NAMES:
 		var from_gear: int = GameState.gear_total(stat_name)
 		_values[stat_name].text = str(GameState.stat(stat_name)) + (" (+%d)" % from_gear if from_gear != 0 else "")

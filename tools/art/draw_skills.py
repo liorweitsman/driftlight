@@ -181,6 +181,22 @@ def tailwind() -> Paint:
     return p
 
 
+def ink_step() -> Paint:
+    """A splash of ink left behind and a faint footprint ahead: a blink forward."""
+    p = tile("ink")
+    for x, r, a in ((18, 5, 0.35), (28, 7, 0.55), (40, 9, 0.75)):
+        m = p.ellipse(x, 56, r, r)
+        p.glow(m, rgb("e0d4ff", 0.6), 3)
+        p.fill(m, rgb("c8b8ff", a))
+    for y in (40, 56, 72):
+        streak = p.tapered(bezier((26, y), (42, y - 2), (54, y + 2), (64, y), 10), 1.0, 3.5)
+        p.glow(streak, rgb("ffffff", 0.5), 2)
+        p.fill(streak, rgb("f0ecff", 0.95))
+    ink_drop(p, 68, 54, 18, 20)
+    p.outline(OUTLINE, 1.8)
+    return p
+
+
 def kite_glide() -> Paint:
     """A kite-cloak wing drifting down on a curl of wind."""
     p = tile("wind")
@@ -222,7 +238,7 @@ ICONS = {
     "gale_cleave": gale_cleave, "rushing_edge": rushing_edge, "iron_resolve": iron_resolve,
     "ink_bolt": ink_bolt, "brush_storm": brush_storm, "deep_well": deep_well,
     "kite_arrow": kite_arrow, "twin_loose": twin_loose, "tailwind": tailwind,
-    "kite_glide": kite_glide,
+    "kite_glide": kite_glide, "ink_step": ink_step,
     "ink_bolt_shot": ink_bolt_shot, "kite_arrow_shot": kite_arrow_shot,
 }
 

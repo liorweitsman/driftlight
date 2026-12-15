@@ -11,8 +11,6 @@ extends CanvasLayer
 @export var room_title_time: float = 2.2
 ## Seconds a gauge takes to slide to a new value.
 @export var gauge_slide_time: float = 0.25
-## Brightness of a quick slot whose ability isn't learned yet (0 to 1).
-@export var locked_slot_brightness: float = 0.3
 ## Seconds a line of the pickup log stays before fading.
 @export var pickup_log_time: float = 3.0
 ## Most lines the pickup log shows at once.
@@ -492,8 +490,9 @@ func _on_xp_changed(level: int, xp: int, needed: int) -> void:
 
 
 func _refresh_slots() -> void:
-	var b: float = 1.0 if GameState.bonus(&"glide") > 0.0 else locked_slot_brightness  # Kite Glide learned
-	_glide_icon.modulate = Color(b, b, b, 1.0)
+	# The glide slot only shows once the Wind class's Kite Glide is learned.
+	($Root/Slot2 as Control).visible = GameState.bonus(&"glide") > 0.0
+	_glide_icon.modulate = Color.WHITE
 
 
 func _on_embers_changed(amount: int) -> void:

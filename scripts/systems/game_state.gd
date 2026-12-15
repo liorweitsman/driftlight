@@ -30,6 +30,10 @@ signal quests_changed
 signal quest_progressed(quest: QuestData, text: String)
 
 ## The four stats, in the order the stats window shows them.
+## The most that buffs and gear together can raise movement speed (1.4 = 140%) and jump power (1.23 =
+## 123%), so the base run and jump stay the heart of moving around.
+const MAX_SPEED: float = 1.4
+const MAX_JUMP: float = 1.23
 const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
 
 ## Number of quick slots on the HUD (keys 1-6 by default).
@@ -467,9 +471,14 @@ func defense() -> float:
 	return clampf(bonus(&"defense") + gear_total(&"defense"), 0.0, max_defense_percent) / 100.0
 
 
-## Movement speed multiplier from buffs (1 = normal).
+## Movement speed multiplier from buffs and gear (1 = normal), never above MAX_SPEED.
 func speed_multiplier() -> float:
-	return 1.0 + (bonus(&"speed") + gear_total(&"speed")) / 100.0
+	return minf(1.0 + (bonus(&"speed") + gear_total(&"speed")) / 100.0, MAX_SPEED)
+
+
+## Jump power multiplier from buffs and gear (1 = normal), never above MAX_JUMP.
+func jump_multiplier() -> float:
+	return minf(1.0 + (bonus(&"jump") + gear_total(&"jump")) / 100.0, MAX_JUMP)
 
 
 ## Total bonus (percent) to `stat` from learned passives and running buffs.

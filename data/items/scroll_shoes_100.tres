@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"scroll_shoes_100"
-display_name = "Shoes Scroll: Speed 100%"
-description = "Upgrades the shoes you're wearing: Speed +1. Never fails. Uses one upgrade slot either way. Double-click, or drag it onto your gear."
+display_name = "Shoes Scroll: Stride 100%"
+description = "Upgrades the shoes you're wearing: Speed +1, Jump +1. Never fails. Uses one upgrade slot either way. Double-click, or drag it onto your gear."
 kind = 1
 icon = ExtResource("2_icon")
 max_stack = 50
@@ -15,5 +15,6 @@ rarity = 0
 scroll_for = 5
 scroll_chance = 100
 speed = 1
+jump = 1
 price = 8
 buy_price = 90

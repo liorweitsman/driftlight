@@ -10,6 +10,7 @@ enum Kind {
 	DASH,        ## rushes forward, hitting everything on the way
 	BUFF,        ## a timed bonus to yourself
 	PASSIVE,     ## always on once learned
+	BLINK,       ## steps instantly a short way forward, through enemies (not walls)
 }
 
 const FOLDER: String = "res://data/skills/"
@@ -62,8 +63,13 @@ static var _cache: Dictionary[StringName, SkillData] = {}
 @export var dash_speed: float = 420.0
 ## Seconds the rush lasts.
 @export var dash_time: float = 0.18
+@export_group("Blink")
+## How far the step goes at rank 1 (px); it stops short of walls.
+@export var blink_distance: float = 0.0
+## Extra distance per rank above 1 (px).
+@export var blink_per_rank: float = 0.0
 @export_group("Bonus")
-## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed" or &"max_mp" (percents), or &"glide" (Kite Glide strength, 100 = full).
+## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed", &"jump" or &"max_mp" (percents), or &"glide" (Kite Glide strength, 100 = full).
 @export var bonus_stat: StringName
 ## Bonus at rank 1 (percent).
 @export var bonus_base: float = 0.0
@@ -73,6 +79,10 @@ static var _cache: Dictionary[StringName, SkillData] = {}
 @export var bonus_stat_2: StringName
 @export var bonus_2_base: float = 0.0
 @export var bonus_2_per_rank: float = 0.0
+## A third bonus (optional), e.g. a buff that raises speed, jump and critical hits.
+@export var bonus_stat_3: StringName
+@export var bonus_3_base: float = 0.0
+@export var bonus_3_per_rank: float = 0.0
 ## Seconds a buff lasts.
 @export var buff_duration: float = 60.0
 @export_group("Look")
@@ -116,7 +126,14 @@ func bonus_at(stat: StringName, rank: int) -> float:
 		total += bonus_base + bonus_per_rank * (rank - 1)
 	if bonus_stat_2 == stat:
 		total += bonus_2_base + bonus_2_per_rank * (rank - 1)
+	if bonus_stat_3 == stat:
+		total += bonus_3_base + bonus_3_per_rank * (rank - 1)
 	return total
+
+
+## How far a blink steps at `rank` (px).
+func blink_at(rank: int) -> float:
+	return blink_distance + blink_per_rank * maxi(0, rank - 1)
 
 
 ## One or two lines with this rank's numbers, for the skills window.
@@ -128,11 +145,13 @@ func describe(rank: int) -> String:
 			var hits: String = " x%d" % (hit_count * projectile_count) if hit_count * projectile_count > 1 else ""
 			parts.append("Damage %d%%%s" % [damage_at(shown), hits])
 		Kind.BUFF, Kind.PASSIVE:
-			for stat: StringName in [bonus_stat, bonus_stat_2]:
+			for stat: StringName in [bonus_stat, bonus_stat_2, bonus_stat_3]:
 				if stat != &"":
 					parts.append("%s +%d%%" % [stat_label(stat), int(round(bonus_at(stat, shown)))])
 			if kind == Kind.BUFF:
 				parts.append("%ds" % int(buff_duration))
+		Kind.BLINK:
+			parts.append("Distance %d" % int(round(blink_at(shown))))
 	if is_active():
 		parts.append("MP %d" % mp_at(shown))
 	return "  ".join(parts)
@@ -140,4 +159,4 @@ func describe(rank: int) -> String:
 
 static func stat_label(stat: StringName) -> String:
 	return {&"damage": "Damage", &"defense": "Defense", &"crit": "Critical", &"speed": "Speed",
-		&"max_mp": "Max MP", &"glide": "Glide"}.get(stat, String(stat))
+		&"max_mp": "Max MP", &"glide": "Glide", &"jump": "Jump"}.get(stat, String(stat))

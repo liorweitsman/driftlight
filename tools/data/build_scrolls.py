@@ -19,12 +19,13 @@ SCROLLS = [
     (HAT, "Defense", {100: {"defense": 1}, 60: {"defense": 2, "focus": 1}, 10: {"defense": 3, "focus": 3}}),
     (COAT, "Vitality", {100: {"vitality": 1}, 60: {"vitality": 2, "max_hp": 10}, 10: {"vitality": 3, "defense": 2, "max_hp": 25}}),
     (GLOVES, "Attack", {100: {"attack": 1}, 60: {"attack": 2}, 10: {"attack": 3, "finesse": 1}}),
-    (SHOES, "Speed", {100: {"speed": 1}, 60: {"speed": 2, "finesse": 1}, 10: {"speed": 4, "finesse": 2}}),
+    (SHOES, "Stride", {100: {"speed": 1, "jump": 1}, 60: {"speed": 2, "jump": 1, "finesse": 1},
+                       10: {"speed": 4, "jump": 2, "finesse": 2}}),
 ]
 # chance: (rarity, sell price, shop price (0 = only found), stack)
 TIERS = {100: (0, 8, 90, 50), 60: (1, 20, 220, 50), 10: (3, 60, 0, 50)}
 LABELS = {"attack": "Attack", "defense": "Defense", "might": "Might", "finesse": "Finesse", "focus": "Focus",
-          "vitality": "Vitality", "max_hp": "Max HP", "max_mp": "Max MP", "speed": "Speed"}
+          "vitality": "Vitality", "max_hp": "Max HP", "max_mp": "Max MP", "speed": "Speed", "jump": "Jump"}
 
 
 def scroll_id(slot: int, chance: int) -> str:

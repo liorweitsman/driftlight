@@ -190,3 +190,10 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         drifts 25% faster. Ledges too high to jump get ropes automatically (`roomgen.JUMP_ROWS`),
         the hand-made Rope Shoals rooms got plank steps and ropes, and a test walks every map to
         check each doorway can be reached on foot
+  - [x] Movement stats, in the spirit of classic 2D MMOs (2026-12-15, Lior: "take a lot of inspiration"):
+        a Jump stat beside Speed, both shown in the Character window (100% = base) and capped at
+        140% speed and 123% jump. Shoes carry both (jump about half their speed), the shoe scrolls
+        are now "Stride" scrolls (speed and jump), and Tailwind lifts speed, jump and critical hits
+        for 120 s. Each class has a way to move: Blade's Rushing Edge, Ink's new Ink Step (an
+        instant step forward through enemies, stopping at walls, even in mid-air) and Wind's Kite
+        Glide. The HUD's glide slot only shows once Kite Glide is learned

@@ -21,7 +21,7 @@ const SLOT_NAMES: Array[String] = ["", "Weapon", "Hat", "Coat", "Gloves", "Shoes
 const BONUS_FIELDS: Array[Array] = [
 	[&"attack", "Attack"], [&"defense", "Defense"], [&"might", "Might"], [&"finesse", "Finesse"],
 	[&"focus", "Focus"], [&"vitality", "Vitality"], [&"max_hp", "Max HP"], [&"max_mp", "Max MP"],
-	[&"speed", "Speed %"],
+	[&"speed", "Speed %"], [&"jump", "Jump %"],
 ]
 
 const FOLDER: String = "res://data/items/"
@@ -62,6 +62,8 @@ static var _cache: Dictionary[StringName, ItemData] = {}
 @export var max_mp: int = 0
 ## Extra movement speed while worn (percent).
 @export var speed: int = 0
+## Extra jump power while worn (percent).
+@export var jump: int = 0
 ## How many upgrade scrolls this piece can take (each try uses one, whether it works or not).
 @export var upgrade_slots: int = 5
 @export_group("Upgrade scroll")

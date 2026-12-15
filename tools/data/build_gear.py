@@ -244,6 +244,9 @@ def tres(item_id: str, name: str, slot: int, rarity: int, level: int, jobs: list
         "jobs = Array[StringName]([%s])" % ", ".join(f'&"{j}"' for j in jobs),
         f"upgrade_slots = {UPGRADE_SLOTS[slot] + RARITY_EXTRA_SLOTS[rarity]}",
     ]
+    if slot == SHOES and "speed" in bonuses and "jump" not in bonuses:
+        # Shoes carry both movement stats: jump at about half their speed (both are percents).
+        bonuses = {**bonuses, "jump": max(1, bonuses["speed"] // 2)}
     lines += [f"{key} = {value}" for key, value in bonuses.items()]
     lines.append(f"price = {price}")
     # Only common and uncommon gear is stocked in shops, but every piece gets a fair asking price.

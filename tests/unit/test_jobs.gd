@@ -97,6 +97,44 @@ func test_tailwind_speed() -> void:
 	state.add_skill_point(&"tailwind")
 	state.apply_buff(&"tailwind")
 	assert_gt(state.speed_multiplier(), 1.0)
+	assert_gt(state.jump_multiplier(), 1.0, "Tailwind lifts your jump too")
+
+
+func test_speed_and_jump_are_capped() -> void:
+	assert_eq(state.speed_multiplier(), 1.0, "base speed with no buffs or gear")
+	assert_eq(state.jump_multiplier(), 1.0, "base jump with no buffs or gear")
+	_reach_level(Jobs.ADVANCE_LEVEL)
+	state.choose_job(&"wind")
+	state.skill_ranks[&"tailwind"] = 100  # far past max rank, to push past the caps
+	state.apply_buff(&"tailwind")
+	assert_eq(state.speed_multiplier(), state.MAX_SPEED)
+	assert_eq(state.jump_multiplier(), state.MAX_JUMP)
+
+
+func test_every_class_has_a_way_to_move() -> void:
+	var moves: Dictionary = {&"blade": SkillData.Kind.DASH, &"ink": SkillData.Kind.BLINK}
+	for job: StringName in moves:
+		var found: bool = false
+		for skill_id: StringName in Jobs.skills_of(job):
+			found = found or SkillData.find(skill_id).kind == moves[job]
+		assert_true(found, "%s has a movement skill" % job)
+	assert_true(Jobs.skills_of(&"wind").has(&"kite_glide"))
+
+
+func test_blink_stops_short_of_walls() -> void:
+	var step: SkillData = SkillData.find(&"ink_step")
+	assert_gt(step.blink_at(10), step.blink_at(1), "Ink Step reaches farther with rank")
+	var open_floor: Callable = func(_d: float) -> bool: return false
+	var wall_at_30: Callable = func(d: float) -> bool: return d > 30.0
+	assert_eq(SkillCaster.blink_reach(64.0, 4.0, open_floor), 64.0)
+	assert_eq(SkillCaster.blink_reach(64.0, 4.0, wall_at_30), 28.0)
+
+
+func test_shoes_give_speed_and_jump() -> void:
+	for id: StringName in [&"kelp_boots", &"windstep_boots", &"glidewind_skates"]:
+		var shoes: ItemData = ItemData.find(id)
+		assert_gt(shoes.speed, 0)
+		assert_gt(shoes.jump, 0, "%s gives jump" % id)
 
 
 func test_class_and_skills_survive_save() -> void:

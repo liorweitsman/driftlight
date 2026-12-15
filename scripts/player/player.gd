@@ -186,7 +186,7 @@ func _update_jump(delta: float) -> void:
 		_jump_buffer_left = tick_timer(_jump_buffer_left, delta)
 
 	if should_jump(_jump_buffer_left, _coyote_left):
-		velocity.y = -jump_speed
+		velocity.y = -jump_speed * GameState.jump_multiplier()
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
 		Audio.play_sfx(&"jump", -7.0)

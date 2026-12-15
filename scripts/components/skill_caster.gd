@@ -1,11 +1,14 @@
 class_name SkillCaster
 extends Node2D
 ## Uses class skills for the player: checks rank, mana and cooldown, spends MP, then makes the
-## skill happen (a strike area, projectiles, a rush or a buff) with its glowing effect.
+## skill happen (a strike area, projectiles, a rush, a blink step or a buff) with its glowing effect.
 ## Add it as a child of the Player.
 
 ## Emitted when a skill is used (the HUD uses it for cooldowns).
 signal skill_used(skill: SkillData)
+
+## Physics layer 1, the world: the only thing a blink is stopped by.
+const WORLD_LAYER_MASK: int = 1
 
 ## Why a skill can't be used right now.
 enum Block { NONE, NOT_LEARNED, NO_MANA, COOLDOWN, BUSY }
@@ -32,6 +35,8 @@ enum Block { NONE, NOT_LEARNED, NO_MANA, COOLDOWN, BUSY }
 @export var hit_height: float = -3.0
 ## Vertical gap (px) between projectiles shot together.
 @export var shot_spread: float = 7.0
+## Steps (px) a blink backs off by when the full distance would end inside a wall.
+@export var blink_probe_step: float = 4.0
 ## Seconds between "Not enough MP" messages.
 @export var message_repeat_time: float = 1.0
 
@@ -105,6 +110,8 @@ func cast(skill_id: StringName) -> bool:
 			_shoot(player, skill, rank)
 		SkillData.Kind.DASH:
 			_rush(player, skill, rank)
+		SkillData.Kind.BLINK:
+			_blink(player, skill, rank)
 		SkillData.Kind.BUFF:
 			GameState.apply_buff(skill_id)
 			SkillEffect.spawn(player, Vector2(0, 4), SkillEffect.Style.AURA, skill.effect_color,
@@ -190,3 +197,28 @@ func _rush(player: Player, skill: SkillData, rank: int) -> void:
 	await get_tree().create_timer(skill.dash_time, false, true).timeout
 	if is_instance_valid(hitbox):
 		hitbox.queue_free()
+
+
+## How far a blink can really go: the full `distance` if it's clear, else the furthest clear spot
+## found by backing off `step` at a time. `blocked` says whether a move of that length hits a wall.
+static func blink_reach(distance: float, step: float, blocked: Callable) -> float:
+	var reach: float = distance
+	while reach > 0.0 and blocked.call(reach):
+		reach -= step
+	return maxf(reach, 0.0)
+
+
+func _blink(player: Player, skill: SkillData, rank: int) -> void:
+	var start: Vector2 = player.global_position
+	var mask: int = player.collision_mask
+	player.collision_mask = WORLD_LAYER_MASK  # step through enemies, stop at walls
+	var reach: float = blink_reach(skill.blink_at(rank), blink_probe_step, func(d: float) -> bool:
+		return player.test_move(player.global_transform, Vector2(player.facing * d, 0.0)))
+	player.collision_mask = mask
+	SkillEffect.spawn(player.get_parent(), start, SkillEffect.Style.AURA, skill.effect_color,
+		Vector2(26, 30), player.facing, effect_time)
+	player.global_position = start + Vector2(player.facing * reach, 0.0)
+	player.velocity.y = minf(player.velocity.y, 0.0)
+	SkillEffect.spawn(player, Vector2(0, hit_height), SkillEffect.Style.AURA, skill.effect_color,
+		Vector2(26, 30), player.facing, effect_time)
+

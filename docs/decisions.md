@@ -302,3 +302,18 @@ speed should rise only for a while through a skill, or through gear.
   It found the Kite Hill portal was already unreachable before this change. The hand-made Rope
   Shoals rooms got plank steps, the Rope Ladder got its ropes, and the Severed Span (glide-only
   before) got floating planks, because a class skill must never be needed to get through the world.
+
+## Speed and jump as capped stats; a movement skill per class (2026-12-15)
+Lior asked to take a lot of inspiration from classic 2D MMOs for movement. What we took is the
+system, not any names or numbers tables: movement is two percent stats on top of a fixed base.
+- `GameState.jump_multiplier()` joins `speed_multiplier()`: 1 + (buffs + gear) / 100, capped at
+  `MAX_SPEED` 1.4 and `MAX_JUMP` 1.23, so gear and buffs help but the base movement stays what the
+  maps are built for. Jump power multiplies the jump's launch speed.
+- Shoes give jump at half their speed (`build_gear.py` adds it), shoe scrolls give both, Tailwind
+  gives speed 10% (+2/rank), jump 5% (+1/rank) and crit. Skills can now raise a third stat
+  (`bonus_stat_3`).
+- Each class gets one way to move: Blade the rush it had, Wind the glide, Ink a new BLINK kind
+  (`ink_step`: 64 px +4/rank, cheap and quick). A blink tests only against the world layer, so it
+  goes through enemies but never into walls (`SkillCaster.blink_reach`, tested with plain values).
+- The reachability test still uses the plain base movement, so none of this is ever needed to get
+  through the world.
