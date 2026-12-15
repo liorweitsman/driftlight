@@ -20,10 +20,12 @@ T = 16
 ENEMY_SCENES = {
     "hush": "res://scenes/enemies/hush.tscn",
     "gustling": "res://scenes/enemies/gustling.tscn",
+    "shardling": "res://scenes/enemies/shardling.tscn",
+    "prism_moth": "res://scenes/enemies/prism_moth.tscn",
 }
 # Height above the ground where each kind of enemy is placed (px).
-ENEMY_LIFT = {"hush": 6, "gustling": 40}
-FLOATERS = {"gustling"}
+ENEMY_LIFT = {"hush": 6, "gustling": 40, "shardling": 6, "prism_moth": 40}
+FLOATERS = {"gustling", "prism_moth"}
 
 
 @dataclass

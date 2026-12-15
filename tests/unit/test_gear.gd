@@ -113,7 +113,8 @@ func test_worn_gear_is_saved() -> void:
 
 
 func test_rarer_gear_drops_less_often() -> void:
-	for path: String in ["res://data/loot/hush_loot.tres", "res://data/loot/gustling_loot.tres"]:
+	for path: String in ["res://data/loot/hush_loot.tres", "res://data/loot/gustling_loot.tres",
+			"res://data/loot/shardling_loot.tres", "res://data/loot/prism_moth_loot.tres"]:
 		_check_rarity_order(load(path) as LootTable)
 
 

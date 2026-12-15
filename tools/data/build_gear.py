@@ -40,6 +40,25 @@ GEAR = [
      "Springy soles made of dried sky-kelp."),
     ("windstep_boots", "Windstep Boots", SHOES, LEGENDARY, 5, [], {"defense": 2, "speed": 8, "finesse": 3}, 300,
      "Little wings at the heels. They say the wind itself walked in these once."),
+    # Glass Reach (levels 12-20)
+    ("prism_edge", "Prism Edge", WEAPON, UNCOMMON, 12, SWORDS, {"attack": 34, "might": 2}, 70,
+     "A blade of clear crystal. Light bends around its edge, and so do Shardlings."),
+    ("aurora_blade", "Aurora Blade", WEAPON, EPIC, 18, ["blade"], {"attack": 48, "might": 4, "finesse": 2}, 320,
+     "Grown in the deep Glass Wood under the northern lights. Its edge shimmers green and violet."),
+    ("shardglass_brush", "Shardglass Brush", WEAPON, UNCOMMON, 14, ["ink"], {"attack": 38, "focus": 3}, 80,
+     "Its bristles are threads of spun glass. The ink it leaves glows for hours."),
+    ("lumen_bow", "Lumen Bow", WEAPON, UNCOMMON, 14, ["wind"], {"attack": 38, "finesse": 3}, 80,
+     "Pale stone limbs strung with a thread of light. Arrows leave a faint trail."),
+    ("glasswing_hood", "Glasswing Hood", HAT, UNCOMMON, 12, [], {"defense": 3, "max_mp": 10}, 40,
+     "Woven from moth silk and lined with glass beads. Surprisingly warm."),
+    ("halo_circlet", "Halo Circlet", HAT, LEGENDARY, 16, [], {"defense": 4, "focus": 4, "max_mp": 30, "speed": 4}, 600,
+     "A ring of golden light that sits just above your head. No one in Prism Hollow knows who made it."),
+    ("prism_mail", "Prism Mail", COAT, RARE, 14, [], {"defense": 8, "vitality": 3, "max_hp": 20}, 150,
+     "Overlapping scales of violet glass. It rings softly when you walk."),
+    ("crystal_gauntlets", "Crystal Gauntlets", GLOVES, RARE, 15, [], {"attack": 3, "might": 2}, 130,
+     "Heavy, cold and clear. Your punches leave little rainbows."),
+    ("glassstep_boots", "Glassstep Boots", SHOES, UNCOMMON, 12, [], {"defense": 2, "speed": 4}, 40,
+     "Light lilac boots with crystal heels. They click on the glass paths of the Wood."),
 ]
 
 

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/loot_table.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_ids = Array[StringName]([&"glass_shard", &"prism_dust", &"glow_tonic", &"crystal_dew", &"glassstep_boots", &"prism_edge", &"shardglass_brush", &"lumen_bow", &"crystal_gauntlets", &"prism_mail", &"aurora_blade", &"halo_circlet"])
+chances = Array[float]([0.6, 0.15, 0.1, 0.06, 0.015, 0.012, 0.012, 0.012, 0.006, 0.006, 0.002, 0.0005])
+max_counts = Array[int]([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])

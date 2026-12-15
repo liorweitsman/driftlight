@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/shardglass_brush.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shardglass_brush"
+display_name = "Shardglass Brush"
+description = "Its bristles are threads of spun glass. The ink it leaves glows for hours."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 1
+required_level = 14
+jobs = Array[StringName]([&"ink"])
+attack = 38
+focus = 3
+price = 80

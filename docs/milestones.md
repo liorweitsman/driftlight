@@ -87,7 +87,12 @@ continents, the second continent (the Glass Reach) with its own town and fields.
 - [x] The sky ferry: Captain Bram's boat at Ferry Landing sails to the Glass Reach for 30 embers
 - [x] Prism Hollow, the Glass Reach town: its own crystal ground tiles, glass scenery, an evening
       backdrop with aurora, a town waltz, and three new townspeople (Bram, Oren, Vessa's shop)
-- [ ] The Glass Wood fields east of Prism Hollow, new enemies and stronger gear
+- [x] The Glass Wood: six field maps east of Prism Hollow (levels 10-20): Glimmer Path, Shard Hollow,
+      Lantern Grove, Crystal Stair, Moth Glade, Aurora Deep
+- [x] Two new creatures: the Shardling (crystal beetle, crawls) and the Prism Moth (flies), tougher
+      and worth more than the Windward Isles' creatures
+- [x] Glass Reach loot: Glass Shard and Prism Dust (Etc), Glow Tonic and Crystal Dew (sold by Vessa
+      too), and 9 pieces of level 12-18 gear from Uncommon up to the Legendary Halo Circlet
 - [ ] Quest board
 
 ## Milestone 5: gear, loot and quests
@@ -95,7 +100,7 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       drag to wear; level and class requirements; attack, defense, stat, HP/MP and speed bonuses
 - [x] Rarity (Common, Uncommon, Rare, Epic, Legendary): coloured names and frames, glowing drops,
       a pillar of light and a chime for rare finds; rarer gear drops far less often
-- [x] Gear data from one table (`tools/data/build_gear.py`), 12 pieces for the Windward Isles
+- [x] Gear data from one table (`tools/data/build_gear.py`): 12 pieces for the Windward Isles, 9 for the Glass Reach
 - [ ] Random bonus rolls on gear, more gear per region
 - [ ] Quests (slay, gather, deliver) and story quests
 

@@ -104,6 +104,40 @@ def wisp_bead() -> Paint:
     return p
 
 
+def glass_shard() -> Paint:
+    """A broken shard of glowing crystal, sharp edges catching the light."""
+    p = Paint(S, S)
+    pts = [(30, 82), (22, 46), (44, 12), (62, 20), (74, 56), (58, 86)]
+    shard = p.poly(pts)
+    p.glow(shard, rgb("9ff0ff", 0.5), 6)
+    p.fill(shard, p.linear((22, 12), (74, 86), rgb("f4feff"), rgb("6ab8e0")))
+    p.fill(p.poly([(44, 12), (62, 20), (74, 56), (50, 50)]), rgb("5a8ac8"), 0.5)
+    p.fill(p.poly([(22, 46), (44, 12), (50, 50), (30, 82)]), rgb("ffffff"), 0.35)
+    _shine(p, shard, (34, 60), (42, 26), 2.6)
+    p.ink(shard, INK, 1.6)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def dust_heap() -> Paint:
+    """A small heap of rainbow-sparkling prism dust on a folded paper."""
+    p = Paint(S, S)
+    paper = p.poly(smooth_closed([(10, 74), (48, 62), (88, 72), (52, 88)], 5, 0.3))
+    part(p, paper, rgb("f4eedc"), rgb("c8bc9a"), ink=1.2, sd=(0, 2))
+    heap = p.poly(smooth_closed([(20, 74), (34, 52), (50, 40), (64, 50), (78, 72), (50, 80)], 8, 0.7))
+    part(p, heap, rgb("e8dcff"), rgb("a898d8"), rgb("ffffff"), ink=1.2, sd=(2, 2))
+    cols = (rgb("ffb8d8"), rgb("ffe8a8"), rgb("b8ffd8"), rgb("a8e0ff"), rgb("d0b8ff"))
+    for k in range(14):
+        x, y = 28 + (k * 37) % 46, 50 + (k * 23) % 26
+        p.fill(p.ellipse(x, y, 2.4, 2.4) * heap, cols[k % 5])
+    for x, y in ((30, 30), (62, 22), (74, 40)):  # twinkles
+        star = p.poly([(x, y - 7), (x + 2, y - 2), (x + 7, y), (x + 2, y + 2), (x, y + 7), (x - 2, y + 2), (x - 7, y), (x - 2, y - 2)])
+        p.glow(star, rgb("ffffff", 0.8), 3)
+        p.fill(star, rgb("ffffff"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 # ---------------------------------------------------------------- gear
 STEEL, STEEL_SH, STEEL_HI = rgb("cfd8e6"), rgb("7f8ca6"), rgb("ffffff")
 
@@ -285,6 +319,17 @@ GEAR = {
     "rope_gloves": lambda: gloves(rgb("c49a68"), rgb("86643e"), rgb("e9dcb8")),
     "kelp_boots": lambda: boots(rgb("4f8a5a"), rgb("2f5a3a"), rgb("6a5038")),
     "windstep_boots": lambda: boots(rgb("f0e6c8"), rgb("b4a47a"), rgb("e8a43a"), wing=rgb("ffffff")),
+    # Glass Reach
+    "prism_edge": lambda: sword(rgb("e8fbff"), rgb("6ab8e0"), rgb("a88ad8"), rgb("3a3460"), width=11),
+    "aurora_blade": lambda: sword(rgb("d8fff4"), rgb("6ad8c8"), rgb("ffd04a"), rgb("5a3a8a"), length=66, width=13,
+                                  glow=rgb("8af0e0", 0.8), curve=4),
+    "shardglass_brush": lambda: brush(rgb("8a80aa"), rgb("6ad8c8"), rgb("bff4ff", 0.9)),
+    "lumen_bow": lambda: bow(rgb("d8d0ec"), rgb("8a80aa"), rgb("bff4ff"), rgb("8a5ac8")),
+    "glasswing_hood": lambda: cap(rgb("a8e4f4"), rgb("5a8ac8"), rgb("a88ad8")),
+    "halo_circlet": lambda: cap(rgb("f4f0ff"), rgb("bfb2dc"), rgb("ffd04a"), feather=rgb("bff4ff")),
+    "prism_mail": lambda: coat(rgb("8a7cc0"), rgb("4e4488"), rgb("a8e4f4"), buttons=rgb("bff4ff")),
+    "crystal_gauntlets": lambda: gloves(rgb("9fe0f0"), rgb("5aa8c8"), rgb("a88ad8")),
+    "glassstep_boots": lambda: boots(rgb("a88ad8"), rgb("6a4ea0"), rgb("d8d0ec")),
 }
 
 
@@ -294,6 +339,10 @@ ITEMS = {
     "frayed_thread": thread_spool,
     "hush_dust": dust_pouch,
     "gust_wisp": wisp_bead,
+    "glow_tonic": lambda: flask(rgb("3ad8b8"), rgb("1f8a7a"), rgb("bffff0"), rgb("a88ad8")),
+    "crystal_dew": lambda: flask(rgb("8a5ae2"), rgb("4a2a9a"), rgb("d8c0ff"), rgb("6ad8c8")),
+    "glass_shard": glass_shard,
+    "prism_dust": dust_heap,
     **GEAR,
 }
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/halo_circlet.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"halo_circlet"
+display_name = "Halo Circlet"
+description = "A ring of golden light that sits just above your head. No one in Prism Hollow knows who made it."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 4
+slot = 2
+required_level = 16
+jobs = Array[StringName]([])
+defense = 4
+focus = 4
+max_mp = 30
+speed = 4
+price = 600

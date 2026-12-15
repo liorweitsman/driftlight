@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/prism_edge.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"prism_edge"
+display_name = "Prism Edge"
+description = "A blade of clear crystal. Light bends around its edge, and so do Shardlings."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 1
+required_level = 12
+jobs = Array[StringName]([&"wanderer", &"blade"])
+attack = 34
+might = 2
+price = 70

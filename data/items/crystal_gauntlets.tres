@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/crystal_gauntlets.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crystal_gauntlets"
+display_name = "Crystal Gauntlets"
+description = "Heavy, cold and clear. Your punches leave little rainbows."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 4
+required_level = 15
+jobs = Array[StringName]([])
+attack = 3
+might = 2
+price = 130

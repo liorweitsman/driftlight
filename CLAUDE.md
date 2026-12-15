@@ -65,7 +65,9 @@ addons/gut GUT 9.7.1 (do not edit)
 - Field maps from the Meadows on are generated: describe them in `tools/levels/build_<area>.py` with
   `tools/levels/roomgen.py` (ground, planks, ledges, `Rope`s, enemies, doorways) and re-run it.
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
-- Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, `Floater` flies.
+- Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
+  (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,
+  numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.
