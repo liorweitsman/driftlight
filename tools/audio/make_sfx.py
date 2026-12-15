@@ -28,13 +28,21 @@ def sweep(t: np.ndarray, f0: float, f1: float, curve: float = 1.0) -> np.ndarray
 
 
 def jump() -> np.ndarray:
-    t = s.time_axis(0.18)
-    return noise(len(t), 600, 3000) * env(t, 0.01, 18) * 0.5 + sweep(t, 260, 520) * env(t, 0.005, 25) * 0.25
+    """A soft push-off: a short, warm puff of air with a muffled footstep. No pitched tone,
+    so it never sounds like a cartoon 'boing' however often you jump."""
+    t = s.time_axis(0.22)
+    puff = noise(len(t), 180, 1400) * env(t, 0.018, 16)
+    breath = noise(len(t), 1400, 3200) * env(t, 0.03, 26) * 0.18
+    step = noise(len(t), 60, 260) * env(t, 0.002, 45) * 0.5
+    return puff * 0.55 + breath + step
 
 
 def land() -> np.ndarray:
-    t = s.time_axis(0.12)
-    return noise(len(t), 80, 600) * env(t, 0.002, 40) * 0.6
+    """A soft footfall on grass: a low muffled thud and a little rustle."""
+    t = s.time_axis(0.16)
+    thud = noise(len(t), 50, 300) * env(t, 0.003, 32)
+    rustle = noise(len(t), 900, 3500) * env(t, 0.006, 38) * 0.22
+    return thud * 0.6 + rustle
 
 
 def strike() -> np.ndarray:
@@ -90,6 +98,40 @@ def ability() -> np.ndarray:
         start = int(i * 0.11 * s.SR)
         out[start:] += tone[: len(out) - start]
     return out * 1.2
+
+
+def portal() -> np.ndarray:
+    """Stepping through a portal: a slow airy swell that rises and falls like a breath, under a
+    warm, hazy chord (D major 9, soft pads) and a faint high shimmer, washed in reverb."""
+    seconds = 2.2
+    t = s.time_axis(seconds)
+    n = len(t)
+    swell = np.sin(np.pi * np.clip(t / 1.1, 0, 1)) ** 2  # rises then fades over ~1.1 s
+    air = noise(n, 300, 2400) * swell * 0.35
+    air += noise(n, 2400, 6000) * swell * np.exp(-t * 2.0) * 0.08
+    chord = np.zeros(n)
+    for i, note in enumerate((50, 57, 62, 64, 66)):  # D3 A3 D4 E4 F#4
+        tone = s.pad(note, 1.4, bright=2.5)
+        start = int(i * 0.05 * s.SR)
+        chord[start:] += tone[: n - start]
+    chord *= 0.35
+    shimmer = np.sin(2 * np.pi * s.midi_to_hz(81) * t) * np.sin(2 * np.pi * 5.0 * t) ** 2
+    shimmer *= env(t, 0.4, 2.6) * 0.04
+    dry = air + chord + shimmer
+    return s.reverb(dry, size=1.1, damp=4000)
+
+
+def level_up() -> np.ndarray:
+    """Levelling up: a gentle rising pad chord with one soft bell on top; warm, not fanfare."""
+    out = np.zeros(int(2.6 * s.SR))
+    for i, note in enumerate((55, 62, 66, 69, 74)):  # G3 D4 F#4 A4 D5
+        tone = s.pad(note, 1.6, bright=3.0)
+        start = int(i * 0.09 * s.SR)
+        out[start:] += tone[: len(out) - start]
+    bell = s.bell(81, 1.4, ratio=2.0, index=0.6)
+    off = int(0.45 * s.SR)
+    out[off:off + len(bell)] += bell[: len(out) - off] * 0.35
+    return s.reverb(out * 0.8, size=1.0, damp=4500)
 
 
 def death() -> np.ndarray:
@@ -177,6 +219,7 @@ SOUNDS = {
     "cleave": cleave, "dash": dash, "bolt": bolt, "arrow": arrow,
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
+    "portal": portal, "level_up": level_up,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
 }
 

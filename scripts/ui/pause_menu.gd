@@ -4,12 +4,18 @@ extends CanvasLayer
 
 
 func _ready() -> void:
+	add_to_group("pause_menu")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		# Esc first closes any open window; only with none open does it pause.
+		var hud: Hud = get_tree().get_first_node_in_group("hud") as Hud
+		if not get_tree().paused and hud != null and hud.close_open_windows():
+			get_viewport().set_input_as_handled()
+			return
 		toggle()
 		get_viewport().set_input_as_handled()
 

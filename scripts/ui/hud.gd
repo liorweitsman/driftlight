@@ -17,6 +17,21 @@ extends CanvasLayer
 @export var pickup_log_time: float = 3.0
 ## Most lines the pickup log shows at once.
 @export var pickup_log_lines: int = 5
+@export_group("Menu bar")
+## Top-right corner of the menu buttons (HUD layout pixels, 1920x1080).
+@export var menu_bar_right_top: Vector2 = Vector2(1900, 20)
+## Size of each menu button (HUD layout pixels).
+@export var menu_button_size: Vector2 = Vector2(196, 64)
+## Gap between menu buttons (HUD layout pixels).
+@export var menu_button_gap: float = 8.0
+@export_group("")
+
+## The menu buttons: window to open (or &"pause"), label, action whose key is shown.
+const MENU_BUTTONS: Array[Array] = [
+	[&"inventory", "Items", &"inventory"], [&"stats", "Stats", &"stats_window"],
+	[&"skills", "Skills", &"skills_window"], [&"keys", "Keys", &"keys_window"],
+	[&"pause", "Menu", &"pause"],
+]
 
 const INVENTORY_SCENE: PackedScene = preload("res://scenes/ui/inventory_window.tscn")
 const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
@@ -106,6 +121,7 @@ func _ready() -> void:
 	GameState.leveled_up.connect(func(level: int) -> void:
 		if level == Jobs.ADVANCE_LEVEL and GameState.job == Jobs.WANDERER:
 			show_message.call_deferred("You can choose a class now! Visit Corran in Windlight.", 4.0))
+	_build_menu_bar()
 	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
@@ -130,6 +146,63 @@ func _refresh_key_labels() -> void:
 	($Root/Slot1/Key as Label).text = key_name(&"attack")
 	($Root/Slot2/Key as Label).text = key_name(&"jump")
 	_refresh_quick_slots()
+	_refresh_menu_bar()
+
+
+var _menu_bar: HBoxContainer
+
+
+## A row of buttons in the top-right corner that open the windows, each showing its key, so
+## the windows are easy to find with the mouse too.
+func _build_menu_bar() -> void:
+	_menu_bar = HBoxContainer.new()
+	_menu_bar.name = "MenuBar"
+	_menu_bar.add_theme_constant_override("separation", int(menu_button_gap))
+	var count: int = MENU_BUTTONS.size()
+	var width: float = count * menu_button_size.x + (count - 1) * menu_button_gap
+	_menu_bar.position = Vector2(menu_bar_right_top.x - width, menu_bar_right_top.y)
+	_menu_bar.size = Vector2(width, menu_button_size.y)
+	$Root.add_child(_menu_bar)
+	for entry: Array in MENU_BUTTONS:
+		var button: Button = GameWindow.make_button("", 24)
+		button.name = String(entry[0]).capitalize()
+		button.custom_minimum_size = menu_button_size
+		button.focus_mode = Control.FOCUS_NONE  # so Space/Enter keep controlling the game
+		button.set_meta(&"label", entry[1])
+		button.set_meta(&"action", entry[2])
+		var target: StringName = entry[0]
+		button.pressed.connect(func() -> void: open_from_menu(target))
+		_menu_bar.add_child(button)
+	_refresh_menu_bar()
+
+
+func _refresh_menu_bar() -> void:
+	if _menu_bar == null:
+		return
+	for button: Button in _menu_bar.get_children():
+		var key: String = key_name(button.get_meta(&"action"))
+		button.text = "%s  [%s]" % [button.get_meta(&"label"), "Esc" if key == "Escape" else key]
+
+
+## Opens (or closes) a window from the menu bar: inventory, stats, skills, keys or pause.
+func open_from_menu(target: StringName) -> void:
+	match target:
+		&"inventory": inventory_window.toggle()
+		&"stats": stats_window.toggle()
+		&"skills": skills_window.toggle()
+		&"keys": keys_window.toggle()
+		&"pause": get_tree().call_group("pause_menu", "toggle")
+
+
+## Closes every open window. Returns true if one was open (so Esc closes windows before pausing).
+func close_open_windows() -> bool:
+	var any: bool = false
+	for window: GameWindow in [inventory_window, stats_window, keys_window, skills_window,
+			class_window, dialogue_window, shop_window]:
+		if window.visible:
+			window.close()
+			any = true
+	return any
 
 
 func _build_quick_slots() -> void:

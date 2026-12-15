@@ -111,7 +111,7 @@ position = Vector2(168, 224)
 display_name = "Tali"
 role = 0
 frames = ExtResource("npc_tali")
-lines = PackedStringArray("Welcome to Windlight! The portal by the cliff goes back to the Rope Shoals.", "Train in the fields to grow stronger. Mira sells potions, and old Corran up the hill teaches the classes.", "Press M later to see the world map. There's a whole sky out there!")
+lines = Array[String](["Welcome to Windlight! The portal by the cliff goes back to the Rope Shoals.", "Train in the fields to grow stronger. Mira sells potions, and old Corran up the hill teaches the classes.", "Press M later to see the world map. There's a whole sky out there!"])
 shop_items = Array[StringName]([])
 
 [node name="Mira" parent="Npcs" instance=ExtResource("npc")]
@@ -119,7 +119,7 @@ position = Vector2(404, 224)
 display_name = "Mira"
 role = 1
 frames = ExtResource("npc_mira")
-lines = PackedStringArray("Fresh tonics, brewed this morning! Need anything for the road?", "Kelp Tonic mends wounds; Skyberry Juice clears the mind. Stock up before you head out.", "Bring me anything the Hush drop. I'll pay good embers for it.")
+lines = Array[String](["Fresh tonics, brewed this morning! Need anything for the road?", "Kelp Tonic mends wounds; Skyberry Juice clears the mind. Stock up before you head out.", "Bring me anything the Hush drop. I'll pay good embers for it."])
 shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice"])
 
 [node name="Corran" parent="Npcs" instance=ExtResource("npc")]
@@ -127,7 +127,7 @@ position = Vector2(1230, 176)
 display_name = "Corran"
 role = 2
 frames = ExtResource("npc_corran")
-lines = PackedStringArray("The wind teaches three ways: the Blade, the Ink and the Wind. Each asks something different of you.", "Patience. Strength comes from many small steps, like a kite climbing.")
+lines = Array[String](["The wind teaches three ways: the Blade, the Ink and the Wind. Each asks something different of you.", "Patience. Strength comes from many small steps, like a kite climbing."])
 shop_items = Array[StringName]([])
 
 [node name="Enemies" type="Node2D" parent="."]

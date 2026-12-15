@@ -26,5 +26,5 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if _player_inside != null and not _player_inside.is_dead() and Input.is_action_just_pressed("move_up"):
-		Audio.play_sfx(&"ability", -10.0)
+		Audio.play_sfx(&"portal", -6.0)
 		player_entered.emit(self)

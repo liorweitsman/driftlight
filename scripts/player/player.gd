@@ -161,7 +161,7 @@ func _update_jump(delta: float) -> void:
 		velocity.y = -jump_speed
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
-		Audio.play_sfx(&"jump", -4.0)
+		Audio.play_sfx(&"jump", -7.0)
 	elif Input.is_action_just_released("jump"):
 		velocity.y = cut_jump(velocity.y)
 

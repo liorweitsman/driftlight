@@ -10,9 +10,15 @@ enum Role { TALK, SHOP, TRAINER }
 @export var role: Role = Role.TALK
 @export var frames: SpriteFrames
 ## Things they say; each talk shows the next one.
-@export_multiline var lines: PackedStringArray = []
+@export var lines: Array[String] = []
 ## Items on sale (shopkeepers only).
 @export var shop_items: Array[StringName] = []
+@export_group("Click to talk")
+## Size of the clickable area around them (world units), centred above their feet.
+@export var click_size: Vector2 = Vector2(28, 44)
+## How far away you can be and still click to talk (world units).
+@export var click_range: float = 140.0
+@export_group("")
 
 var _player_inside: Player = null
 var _next_line: int = 0
@@ -46,6 +52,23 @@ func _physics_process(_delta: float) -> void:
 	_sprite.flip_h = _player_inside.global_position.x < global_position.x
 	if Input.is_action_just_pressed("interact") and not _player_inside.is_dead():
 		get_tree().call_group("hud", "open_dialogue", self)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var rect := Rect2(global_position - Vector2(click_size.x / 2.0, click_size.y), click_size)
+	if not rect.has_point(get_global_mouse_position()):
+		return
+	get_viewport().set_input_as_handled()
+	var player: Player = get_tree().get_first_node_in_group("player") as Player
+	if player == null or player.is_dead():
+		return
+	if player.global_position.distance_to(global_position) > click_range:
+		get_tree().call_group("hud", "show_message", "Walk closer to talk to %s." % display_name, 1.5)
+		return
+	get_tree().call_group("hud", "open_dialogue", self)
 
 
 ## The next thing they say (they cycle through their lines).

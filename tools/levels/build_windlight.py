@@ -129,7 +129,7 @@ def main() -> None:
         items = ", ".join(f'&"{g}"' for g in goods)
         out += [f'[node name="{name}" parent="Npcs" instance=ExtResource("npc")]', f"position = Vector2({x}, {ground_y(x, rows)})",
                 f'display_name = "{name}"', f"role = {role_index}", f'frames = ExtResource("npc_{nid}")',
-                f"lines = PackedStringArray({packed})", f"shop_items = Array[StringName]([{items}])", ""]
+                f"lines = Array[String]([{packed}])", f"shop_items = Array[StringName]([{items}])", ""]
     out += ['[node name="Enemies" type="Node2D" parent="."]', "",
             '[node name="PlayerStart" type="Marker2D" parent="."]',
             f"position = Vector2({PLAYER_START_X}, {ground_y(PLAYER_START_X, rows) - 10})", ""]

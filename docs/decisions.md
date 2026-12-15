@@ -107,6 +107,23 @@ Format: date · decision · why.
 - **2026-12-15 · Three skills per class for now.** Three skills (an attack, a group attack or rush,
   and a buff or passive) make each class feel different; a fourth comes with the trainer NPC.
 
+## Sound effects stay soft and unpitched for frequent actions (2026-12-15)
+Lior said the jump and portal sounds sounded like a cartoon platformer and should be calmer and
+higher quality. Frequent sounds (jump, landing) are now short puffs of filtered air with no rising
+pitch, since a pitched "boing" gets tiring fast. Portals and level-ups use warm pad chords in reverb
+instead of bright bell arpeggios. New sounds should follow the same calm, airy style.
+
+## Scenes use Array[String], not PackedStringArray (2026-12-15)
+Godot's web export (which turns text scenes into binary ones) dropped PackedStringArray values set
+on instanced scenes, so townspeople said "..." in the browser while the desktop run was fine.
+Scene properties use `Array[String]`; `tests/unit/test_towns.gd` fails if a scene uses
+PackedStringArray again.
+
+## The windows have HUD buttons as well as keys (2026-12-15)
+Lior couldn't find the inventory or key bindings from the keys alone. A menu bar in the top-right
+corner (Items, Stats, Skills, Keys, Menu) opens each window and shows its key. Esc closes open
+windows before it pauses. Townspeople can also be clicked to talk.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

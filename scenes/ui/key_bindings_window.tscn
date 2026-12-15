@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/key_bindings_window.gd" id="1_script"]
 
 [node name="KeyBindingsWindow" type="NinePatchRect"]
-offset_left = 540.0
+offset_left = 345.0
 offset_top = 170.0
-offset_right = 1380.0
+offset_right = 1575.0
 offset_bottom = 900.0
 script = ExtResource("1_script")
