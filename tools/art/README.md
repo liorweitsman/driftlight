@@ -13,7 +13,8 @@ images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
     python3 tools/art/draw_ui.py           # HUD and windows: status bar, gauges, badge, slots, icons, frames, tabs
     python3 tools/art/draw_items.py        # item icons (potions, materials, gear) -> assets/items/ (names: only those)
     python3 tools/art/draw_skills.py       # skill icons and projectiles -> assets/skills/
-    python3 tools/art/draw_backdrops.py    # Rope Shoals parallax layers (takes about a minute)
+    python3 tools/art/draw_backdrops.py [rope_shoals|windlight_meadows]   # parallax layers (a few minutes)
+    python3 tools/art/draw_props.py rope    # the climbable rope strip and its knot
     godot --headless --path . --import && python3 tools/art/enable_mipmaps.py && godot --headless --path . --import
 
 - `paint.py`: shapes become masks that are filled with colours or gradients; everything is drawn

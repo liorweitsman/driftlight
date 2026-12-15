@@ -1,8 +1,10 @@
 """Paints the parallax backdrop layers for each area in the smooth 2D style (horizontally tileable).
 
 Rope Shoals: a dusk sky above an endless sea of clouds, with drifting islands at three depths.
+Windlight Meadows: a bright late-morning sky over rolling green hills, windmills and kites.
 Layers are painted at 2x the 480x270 view (960x540) and shown at scale 0.5 in Godot.
-Writes assets/backdrops/rope_shoals/<layer>.png.  Run:  python3 tools/art/draw_backdrops.py
+Writes assets/backdrops/<area>/<layer>.png.
+Run:  python3 tools/art/draw_backdrops.py [area] [layer ...]   (area: rope_shoals or windlight_meadows)
 """
 from __future__ import annotations
 
@@ -209,14 +211,157 @@ def rope_shoals() -> dict:
     }
 
 
+# ---------------------------------------------------------------- Windlight Meadows
+
+def meadow_sky() -> Image.Image:
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, p.linear((0, 0), (0, H * 0.7), rgb("4f8fd6"), rgb("a8d4f0")))
+    p.fill(full, p.linear((0, H * 0.45), (0, H * 0.85), rgb("fff2cc", 0.0), rgb("fff2cc", 0.8)))
+    p.fill(full, p.radial(250, 110, 420, rgb("fff6d8", 0.7), rgb("fff6d8", 0.0), 0.9))
+    sun = p.ellipse(250, 110, 30, 30)
+    p.glow(sun, rgb("fffbe8"), 18, 0.9)
+    p.fill(sun, rgb("fffdf4"))
+    rng = np.random.default_rng(21)
+    for _ in range(9):  # thin high clouds
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(40, 220))
+        for off in (-W, 0, W):
+            wisp = p.tapered([(x + off, y), (x + off + 70, y - 4), (x + off + 160, y)], 5, 1)
+            p.fill(p.blur_mask(wisp, 3), rgb("ffffff", 0.55))
+    return to_image(p)
+
+
+def hills(p: Paint, base: float, amp: float, waves: tuple, seed: int, top: tuple, bottom: tuple,
+          rim: tuple) -> np.ndarray:
+    """A tileable band of rolling hills: everything below a sum of sine waves around `base`."""
+    xs = np.arange(p.W, dtype=np.float32) / SS
+    ridge = np.full_like(xs, base)
+    rng = np.random.default_rng(seed)
+    for n in waves:  # whole waves across the width keep the band tileable
+        ridge -= amp * float(rng.uniform(0.4, 1.0)) * np.sin(2 * math.pi * n * xs / (p.W / SS) + float(rng.uniform(0, 6.3)))
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    body = np.clip(yy - ridge[None, :] + 0.5, 0.0, 1.0)
+    p.fill(body, p.linear((0, base - amp * 2), (0, H + 180), top, bottom))
+    p.shade_edge(body, 0, -3, rim, 0.8, soft=2)
+    return ridge
+
+
+def windmill(p: Paint, x: float, ground: float, height: float, body: tuple, shade: tuple, sail: tuple,
+             turn: float) -> None:
+    hw = height * 0.16
+    tower = p.poly([(x - hw, ground), (x + hw, ground), (x + hw * 0.6, ground - height), (x - hw * 0.6, ground - height)])
+    p.fill(tower, p.linear((x - hw, 0), (x + hw, 0), body, shade))
+    p.fill(p.poly([(x - hw * 0.8, ground - height), (x + hw * 0.8, ground - height), (x, ground - height - hw * 1.1)]),
+           shade)
+    hub = (x, ground - height + hw * 0.2)
+    for k in range(4):
+        a = turn + k * math.pi / 2
+        tip = (hub[0] + math.cos(a) * height * 0.62, hub[1] + math.sin(a) * height * 0.62)
+        side = (math.cos(a + math.pi / 2) * height * 0.07, math.sin(a + math.pi / 2) * height * 0.07)
+        mid = (hub[0] + math.cos(a) * height * 0.18, hub[1] + math.sin(a) * height * 0.18)
+        p.fill(p.poly([mid, tip, (tip[0] + side[0], tip[1] + side[1]), (mid[0] + side[0], mid[1] + side[1])]), sail)
+        p.fill(p.line_mask([hub, tip], 0.9), shade)
+    p.fill(p.ellipse(hub[0], hub[1], 2.2, 2.2), shade)
+
+
+def meadow_far_hills() -> Image.Image:
+    p = Paint(W * 2, H, SS)
+    ridge = hills(p, 330, 26, (2, 3, 5), 41, rgb("9cc8b8"), rgb("7fae9e"), rgb("e8f6e0"))
+    for x, h, turn in ((300, 40, 0.3), (1130, 34, 1.0), (1560, 44, 0.7)):
+        windmill(p, x, float(ridge[int(x * SS)]) + 4, h, rgb("d8e6e4"), rgb("94b4b0"), rgb("eef6f2"), turn)
+    return to_image(p, 1.2)
+
+
+def meadow_mid_hills() -> Image.Image:
+    p = Paint(W * 2, H + 180, SS)
+    ridge = hills(p, 400, 30, (2, 3, 4), 57, rgb("7cc46c"), rgb("3f8a52"), rgb("eaffc8"))
+    rng = np.random.default_rng(58)
+    for x in range(40, W * 2, 90):  # rows of crops striping the slopes
+        g = float(ridge[int(x * SS)])
+        stripe = p.tapered([(x - 30, g + 30), (x, g + 18), (x + 30, g + 30)], 2.2, 2.2)
+        p.fill(p.blur_mask(stripe, 1), rgb("a6d46a", 0.6))
+    for x, h, turn in ((520, 86, 0.2), (1460, 70, 0.9)):
+        g = float(ridge[int(x * SS)]) + 6
+        windmill(p, x, g, h, rgb("f4ead8"), rgb("b89a7e"), rgb("fff8ee"), turn)
+    for k, (kx, ky, anchor) in enumerate(((820, 170, 760), (1050, 140, 1100), (1760, 190, 1700))):
+        line = bezier((anchor, float(ridge[int(anchor * SS)])), (anchor + 20, 300), (kx - 30, ky + 60), (kx, ky + 14), 30)
+        p.fill(p.line_mask(line, 0.8), rgb("4a5a6a", 0.7))
+        kite = p.poly([(kx, ky - 16), (kx + 11, ky), (kx, ky + 14), (kx - 11, ky)])
+        p.fill(kite, (rgb("f0952f"), rgb("e86b6b"), rgb("4fd1c0"))[k])
+        p.fill(p.poly([(kx, ky - 16), (kx + 11, ky), (kx, ky)]), rgb("ffffff", 0.35))
+        for t in range(3):  # bows on the tail
+            bx, by = kx + 4 * math.sin(t * 1.5), ky + 22 + t * 9
+            p.fill(p.poly([(bx - 4, by - 2), (bx + 4, by + 2), (bx - 4, by + 2), (bx + 4, by - 2)]), rgb("fff2cc"))
+        p.fill(p.line_mask([(kx, ky + 14), (kx + 4, ky + 40)], 0.6), rgb("4a5a6a", 0.6))
+    for _ in range(18):  # small round trees dotted along the hills
+        x = float(rng.uniform(0, W * 2))
+        g = float(ridge[int(x * SS) % p.W])
+        r = float(rng.uniform(8, 14))
+        leaf_clump(p, x, g - r * 0.6, r, r * 0.8, int(x))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("bfe0f0"), 0.25)
+    return to_image(p, 0.5)
+
+
+def meadow_foliage() -> Image.Image:
+    """Nearer trees and hedges in full sunlight: only a light blue haze."""
+    p = Paint(W, H + 180, SS)
+    rng = np.random.default_rng(88)
+    ground = 456.0
+    for x, hgt, lean in ((110, 120, 12), (420, 96, -10), (700, 136, 16)):
+        for off in (-W, 0, W):
+            tree(p, x + off, ground, hgt, lean, int(x) + 5)
+    x = -40.0
+    while x < W + 40:
+        r = float(rng.uniform(20, 36))
+        for off in (-W, 0, W):
+            leaf_clump(p, x + off, ground - r * 0.25, r * 1.2, r * 0.75, abs(int(x)) + 11)
+        x += r * float(rng.uniform(1.2, 1.8))
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    below = (yy > ground - 4).astype(np.float32) * np.ones((1, p.W), np.float32)
+    p.fill(below, p.linear((0, ground), (0, H + 180), rgb("4f9a4e"), rgb("2c5e3a")))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("a8d0e8"), 0.35)
+    return to_image(p, 0.4)
+
+
+def meadow_haze() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(31)
+    m = np.zeros((p.H, p.W), np.float32)
+    for _ in range(12):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.7, H * 0.9))
+        for off in (-W, 0, W):
+            m = np.maximum(m, p.ellipse(x + off, y, float(rng.uniform(90, 190)), float(rng.uniform(8, 16))))
+    p.fill(p.blur_mask(m, 10), rgb("fffbe8", 0.3))
+    return to_image(p)
+
+
+def windlight_meadows() -> dict:
+    """Layer name -> function; the layer names match the backdrop scene's parallax layers."""
+    return {
+        "sky": meadow_sky,
+        "far_islands": meadow_far_hills,
+        "far_clouds": lambda: cloud_band(372, 40, 15, rgb("ffffff"), rgb("d6e8f4"), rgb("9fc0d8", 0.6)),
+        "mid_islands": meadow_mid_hills,
+        "near_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+        "foliage": meadow_foliage,
+        "fog": meadow_haze,
+    }
+
+
+AREAS = {"rope_shoals": rope_shoals, "windlight_meadows": windlight_meadows}
+
+
 if __name__ == "__main__":
-    out_dir = ROOT / "assets" / "backdrops" / "rope_shoals"
-    out_dir.mkdir(parents=True, exist_ok=True)
     import sys
-    wanted = set(sys.argv[1:])  # e.g. "foliage fog" to redraw only those layers
-    for name, paint_layer in rope_shoals().items():
-        if wanted and name not in wanted:
-            continue
-        img = paint_layer()
-        img.save(out_dir / f"{name}.png", optimize=True)
-        print("wrote", (out_dir / f"{name}.png").relative_to(ROOT), img.size)
+    args = sys.argv[1:]
+    areas = [a for a in args if a in AREAS] or list(AREAS)
+    wanted = {a for a in args if a not in AREAS}  # e.g. "foliage fog" to redraw only those layers
+    for area in areas:
+        out_dir = ROOT / "assets" / "backdrops" / area
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, paint_layer in AREAS[area]().items():
+            if wanted and name not in wanted:
+                continue
+            img = paint_layer()
+            img.save(out_dir / f"{name}.png", optimize=True)
+            print("wrote", (out_dir / f"{name}.png").relative_to(ROOT), img.size)

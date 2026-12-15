@@ -13,7 +13,8 @@ TOWN = "res://scenes/levels/windward_isles/windlight.tscn"
 M1, M2, M3, M4, HOLLOW = (DIR + n + ".tscn" for n in
                           ("meadow_01_meadow_path", "meadow_02_kite_hill", "meadow_03_windmill_rise",
                            "meadow_04_ferry_landing", "meadow_05_breezy_hollow"))
-REGION = Region(area_name="Windlight Meadows", music="res://assets/audio/music/windlight_meadows.ogg")
+REGION = Region(area_name="Windlight Meadows", music="res://assets/audio/music/windlight_meadows.ogg",
+                backdrop="res://scenes/levels/backdrops/windlight_meadows_backdrop.tscn")
 
 
 def meadow_path() -> FieldMap:
