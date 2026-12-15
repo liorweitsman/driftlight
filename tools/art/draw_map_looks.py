@@ -925,7 +925,8 @@ LOOKS = {
 
 BACKDROPS = "res://scenes/levels/backdrops/"
 LAYER_NODES = {"sky": "Sky", "far_islands": "FarIslands", "far_clouds": "FarClouds", "mid_islands": "MidIslands",
-               "near_clouds": "NearClouds", "foliage": "Foliage", "fog": "Fog"}
+               "near_clouds": "NearClouds", "foliage": "Foliage", "fog": "Fog",
+               "foreground": "Foreground"}
 LANDMARK_SCROLL = {"far": "Vector2(0.22, 0.09)", "near": "Vector2(0.5, 0.2)"}
 
 

@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/fog.png" id="6_fog"]
 [ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/foliage.png" id="7_foliage"]
 
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/foreground.png" id="fg"]
 [node name="WindlightMeadowsBackdrop" type="Node2D"]
 
 [node name="Sky" type="Parallax2D" parent="."]
@@ -83,4 +84,15 @@ repeat_times = 3
 [node name="Sprite2D" type="Sprite2D" parent="Fog"]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("6_fog")
+centered = false
+
+[node name="Foreground" type="Parallax2D" parent="."]
+z_index = 40
+scroll_scale = Vector2(1.3, 0)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Foreground"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("fg")
 centered = false

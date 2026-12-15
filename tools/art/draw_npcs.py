@@ -32,7 +32,10 @@ import sys
 import numpy as np
 
 from draw_characters import INK, OUTLINE, along, part
+import draw_characters
 from paint import Paint, bezier, mix, rgb, smooth_closed, write_sheet
+
+draw_characters.RICH = True  # four-tone shading, like the creatures
 
 FW, FH = 128, 160
 SKIN, SKIN_SH, SKIN_HI, BLUSH = rgb("ffe3cc"), rgb("f2b896"), rgb("fff4ea"), rgb("ff8f7e", 0.5)

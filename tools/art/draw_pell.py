@@ -27,6 +27,8 @@ import draw_characters as dc
 from draw_characters import FH, FW, INK, OUTLINE, along, limb_points, part
 from paint import Paint, bezier, mix, rgb, rotate, smooth_closed, write_sheet
 
+dc.RICH = True  # four-tone shading, like the creatures
+
 # Neutral greys for the tinted regions; the shader divides by the base grey and multiplies by
 # the chosen colour, so the shading survives (keep in step with scripts/components/pell_look.gd).
 NEUTRAL = {
