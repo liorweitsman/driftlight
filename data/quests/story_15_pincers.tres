@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_15_pincers"
+title = "Claws on the Steps"
+giver = "Ama"
+kind = 1
+target = &"snapclaw_pincer"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 35
+requires = &"story_14_jelly"
+story = true
+offer_text = "The Snapclaws guard the old jungle steps now, the path the light takes inland. Bring me fifteen of their pincers so I can make a key for the stone faces."
+progress_text = "Fifteen Snapclaw Pincers, from the Snapclaws on the Jungle Steps and Stormbreak Cape."
+done_text = "Click, click... There. The faces will open their mouths for this. Inside, the old people kept maps of where the light goes."
+reward_xp = 1700
+reward_embers = 1000
+reward_items = Array[StringName]([&"coconut_milk", &"scroll_coat_60"])
+reward_counts = Array[int]([6, 1])

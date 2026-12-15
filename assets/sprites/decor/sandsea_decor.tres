@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DecorSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/decor_set.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/cactus.png" id="t_cactus"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/cactus_b.png" id="t_cactus_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/cactus_tall.png" id="t_cactus_tall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/date_palm.png" id="t_date_palm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/desert_rock.png" id="t_desert_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/desert_rock_big.png" id="t_desert_rock_big"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/dry_bush.png" id="t_dry_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/dry_tuft.png" id="t_dry_tuft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/dry_vine.png" id="t_dry_vine"]
+
+[resource]
+script = ExtResource("1_script")
+ground = Array[Texture2D]([ExtResource("t_dry_bush"), ExtResource("t_dry_tuft"), ExtResource("t_desert_rock"), ExtResource("t_cactus_b"), ExtResource("t_dry_tuft"), ExtResource("t_desert_rock_big"), ExtResource("t_cactus"), ExtResource("t_dry_bush")])
+hanging = Array[Texture2D]([ExtResource("t_dry_vine")])
+ground_chance = 0.45
+hanging_chance = 0.2
+trees = Array[Texture2D]([ExtResource("t_date_palm"), ExtResource("t_cactus_tall"), ExtResource("t_date_palm")])
+tree_chance = 0.3
+tree_spacing = 6

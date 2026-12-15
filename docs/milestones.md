@@ -159,3 +159,11 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         each with its own sky, weather and light. Forest tiles, trees and undergrowth, three creatures
         (Mossling, Thornback, Sporepuff), 15 pieces of gear, 2 tonics, 3 music tracks, the world map,
         5 new story quests (story 7-11) and 4 side quests
+  - [x] The Sunfall Isles (levels 30-40), a tropical continent reached by ferry from Mossbell:
+        Coralcove, a beach town (coral cottages, a hut on stilts, tiki torches, shop, mirror), and five
+        field maps (Palm Shore, Lagoon Falls, Sunken Reef, Jungle Steps, Stormbreak Cape) with a volcano,
+        a shipwreck, a waterfall, carved stone faces, coral arches and a storm. Palm trees and beach
+        plants, three creatures (Nutling, Snapclaw, Jellybloom), 15 pieces of gear, 2 drinks, 3 music
+        tracks (steel pan and marimba), story quests 12-16 and 4 side quests
+  - [x] Tiles, scenery, backdrops and weather for the desert (Sandsea) and snowy peaks (Frostpeak),
+        drawn ahead of their maps

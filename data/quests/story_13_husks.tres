@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_13_husks"
+title = "Nutling Mischief"
+giver = "Ama"
+kind = 1
+target = &"coconut_husk"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 31
+requires = &"story_12_tides"
+story = true
+offer_text = "The Nutlings used to be shy. Now they hop about at night, glowing faintly. Bring me fifteen of their husks, and I will boil them and read the light inside."
+progress_text = "Fifteen Coconut Husks, from the Nutlings on Palm Shore."
+done_text = "Look at the steam. Gold, not white. Somebody has been feeding them stolen light, little by little."
+reward_xp = 1300
+reward_embers = 800
+reward_items = Array[StringName]([&"mango_nectar"])
+reward_counts = Array[int]([6])

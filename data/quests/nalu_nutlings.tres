@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"nalu_nutlings"
+title = "Coconut Chaos"
+giver = "Nalu"
+kind = 0
+target = &"nutling"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 30
+requires = &""
+story = false
+offer_text = "The Nutlings keep stealing the surfboards! I've no idea what they want with them. Chase off fifteen?"
+progress_text = "Fifteen Nutlings, on Palm Shore east of town."
+done_text = "Boards are back and only a little bit bitten. Here, take my old sandals. They've seen every beach."
+reward_xp = 1000
+reward_embers = 600
+reward_items = Array[StringName]([&"sandstride_sandals"])
+reward_counts = Array[int]([1])

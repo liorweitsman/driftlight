@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/sunfall_diadem.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sunfall_diadem"
+display_name = "Sunfall Diadem"
+description = "A gold band set with a stone that holds the last light of every sunset it has seen."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 4
+slot = 2
+required_level = 38
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 11
+might = 4
+finesse = 4
+focus = 4
+vitality = 4
+max_hp = 70
+max_mp = 45
+price = 1300
+buy_price = 6500

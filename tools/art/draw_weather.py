@@ -68,6 +68,21 @@ def flake() -> Paint:
     return p
 
 
+def snowflake() -> Paint:
+    """A soft round snowflake."""
+    p = Paint(32, 32)
+    p.glow(p.ellipse(16, 16, 6, 6), rgb("ffffff"), 5, 0.7)
+    p.fill(p.ellipse(16, 16, 6, 6), rgb("ffffff"))
+    return p
+
+
+def sand_grain() -> Paint:
+    """A short streak of blowing sand."""
+    p = Paint(48, 12)
+    p.fill(p.tapered([(4, 6), (44, 6)], 0.6, 2.4), rgb("ffe8b8", 0.85))
+    return p
+
+
 def feather() -> Paint:
     p = Paint(48, 48)
     p.fill(p.line_mask([(10, 40), (38, 8)], 1.4), rgb("c8b8a0"))
@@ -124,6 +139,18 @@ STYLES = {
     "cave_dust": dict(art=lambda: mote(rgb("f0e8ff"), rgb("a88ad8"), 4), amount=30, lifetime=9.0,
                       direction=(0, 1), spread=50, speed=(3, 8), gravity=(0, 1), spin=(0, 0), sway=8,
                       scale=(0.1, 0.16), color="ffffffc0", front=False, pulse=True),
+    "snow": dict(art=snowflake, amount=60, lifetime=9.0, direction=(0.15, 1), spread=15, speed=(18, 34),
+                 gravity=(0, 3), spin=(0, 0), sway=16, scale=(0.12, 0.26), color="ffffff", front=True),
+    "blizzard": dict(art=snowflake, amount=140, lifetime=2.6, direction=(1, 0.35), spread=10, speed=(170, 240),
+                     gravity=(0, 10), spin=(0, 0), sway=30, scale=(0.1, 0.22), color="ffffffd0", front=True),
+    "sand": dict(art=sand_grain, amount=70, lifetime=2.2, direction=(1, 0.05), spread=6, speed=(160, 240),
+                 gravity=(0, 4), spin=(0, 0), sway=20, scale=(0.16, 0.3), color="ffffffc0", front=True, align=True),
+    "hibiscus": dict(art=lambda: petal(rgb("ff6a8a"), rgb("ffd0a0")), amount=18, lifetime=8.0,
+                     direction=(1, 0.3), spread=30, speed=(20, 42), gravity=(4, 10), spin=(-160, 160), sway=26,
+                     scale=(0.22, 0.32), color="ffffff", front=True),
+    "sea_spray": dict(art=lambda: mote(rgb("ffffff"), rgb("a8f0ff"), 4), amount=28, lifetime=5.0,
+                      direction=(0.4, -1), spread=40, speed=(8, 20), gravity=(0, -2), spin=(0, 0), sway=14,
+                      scale=(0.1, 0.18), color="ffffff", front=False, pulse=True),
 }
 
 

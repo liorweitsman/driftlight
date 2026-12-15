@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_14_jelly"
+title = "The Glowing Tide"
+giver = "Ama"
+kind = 0
+target = &"jellybloom"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 33
+requires = &"story_13_husks"
+story = true
+offer_text = "The Jellyblooms carry the light down to the Sunken Reef and leave it there, like bees with honey. Calm twenty of them before they swarm the lagoon."
+progress_text = "Twenty Jellyblooms, at Lagoon Falls and in the Sunken Reef (through the portal by the water)."
+done_text = "The lagoon is dark again, the way the night should be. But the reef... the reef is still shining."
+reward_xp = 1500
+reward_embers = 900
+reward_items = Array[StringName]([&"scroll_gloves_60"])
+reward_counts = Array[int]([1])

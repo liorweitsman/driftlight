@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/breezy_shirt.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"breezy_shirt"
+display_name = "Breezy Shirt"
+description = "A loose shirt printed with palm leaves. Practically armour, in the right mood."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 3
+required_level = 30
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 17
+max_hp = 40
+price = 130
+buy_price = 650

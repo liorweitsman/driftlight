@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_16_cape"
+title = "Storm at the World's Edge"
+giver = "Ama"
+kind = 0
+target = &"snapclaw"
+count = 25
+parcel = &""
+turn_in = ""
+min_level = 37
+requires = &"story_15_pincers"
+story = true
+offer_text = "The map in the stone shows the light flowing past Stormbreak Cape, over the edge of the isles, and on toward a desert of sand that floats on nothing. Clear the cape so we can watch where it goes."
+progress_text = "Twenty-five Snapclaws. Stormbreak Cape is east of the Jungle Steps."
+done_text = "I saw it from the cape, when the lightning flashed: a river of light, pouring toward the dunes far away. The thief is waiting at the end of it, child. We will find a way to follow."
+reward_xp = 1900
+reward_embers = 1200
+reward_items = Array[StringName]([&"sunfall_diadem"])
+reward_counts = Array[int]([1])

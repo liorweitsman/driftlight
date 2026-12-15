@@ -611,8 +611,331 @@ def deepwood() -> dict:
     }
 
 
+# ---------------------------------------------------------------- shared biome helpers
+
+def plain_sky(stops: list, sun: tuple | None = None, seed: int = 0, puffs: int = 0, puff: tuple = (1, 1, 1, 0.8)) -> Image.Image:
+    """A sky from colour stops [(fraction, colour)], an optional sun (x, y, r, colour, halo) and puffy clouds."""
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, stops[0][1])
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+        p.fill(full * (np.arange(p.H)[:, None] >= t0 * p.H), p.linear((0, t0 * H), (0, t1 * H), c0, c1))
+    if sun:
+        x, y, r, col, halo = sun
+        p.fill(full, p.radial(x, y, r * 9, halo, halo[:3] + (0.0,), 0.9))
+        disc = p.ellipse(x, y, r, r)
+        p.glow(disc, halo, r * 0.5, 0.9)
+        p.fill(disc, col)
+    rng = np.random.default_rng(seed)
+    for _ in range(puffs):
+        cx, cy, sz = float(rng.uniform(0, W)), float(rng.uniform(60, H * 0.5)), float(rng.uniform(26, 60))
+        body = sum(p.ellipse(cx + (k - 2) * sz * 0.45, cy - math.sin(k / 4 * math.pi) * sz * 0.35, sz * 0.5, sz * 0.38)
+                   for k in range(5)).clip(0, 1)
+        body = np.maximum(body, p.ellipse(cx, cy + sz * 0.1, sz * 1.2, sz * 0.22))
+        p.fill(body, p.linear((0, cy - sz * 0.6), (0, cy + sz * 0.3), puff, puff[:3] + (puff[3] * 0.55,)))
+    return to_image(p)
+
+
+def palm_silhouette(p: Paint, x: float, ground: float, h: float, col: tuple, lean: float, seed: int) -> None:
+    rng = np.random.default_rng(seed)
+    top = (x + lean, ground - h)
+    p.fill(p.tapered(bezier((x, ground), (x + lean * 0.1, ground - h * 0.4), (x + lean * 0.7, ground - h * 0.8), top, 28),
+                     h * 0.045, h * 0.03), col)
+    for ang in (-150, -110, -70, -30, 10, 50, 90, 130, 165):
+        a = math.radians(ang - 90 + float(rng.uniform(-8, 8)))
+        ln = h * float(rng.uniform(0.4, 0.5))
+        droop = ln * (0.6 if abs(ang) > 80 else 0.25)
+        tip = (top[0] + math.cos(a) * ln, top[1] + math.sin(a) * ln * 0.45 + droop)
+        mid = (top[0] + math.cos(a) * ln * 0.55, top[1] + math.sin(a) * ln * 0.5 - ln * 0.12)
+        p.fill(p.tapered(bezier(top, mid, tip, tip, 28), h * 0.06, 1.0), col)
+
+
+def pine_silhouette(p: Paint, x: float, ground: float, h: float, col: tuple, snow: tuple | None) -> None:
+    p.fill(p.tapered([(x, ground), (x, ground - h * 0.3)], h * 0.04, h * 0.03), col)
+    for k in range(4):
+        t = k / 3
+        yb = ground - h * 0.12 - t * h * 0.6
+        half = h * (0.26 - 0.17 * t)
+        tier = p.poly([(x - half, yb), (x, yb - h * 0.32), (x + half, yb)])
+        p.fill(tier, col)
+        if snow:
+            p.fill(p.poly([(x - half * 0.55, yb - h * 0.12), (x, yb - h * 0.32), (x + half * 0.45, yb - h * 0.14),
+                           (x, yb - h * 0.18)]) * tier, snow)
+
+
+def ground_band(p: Paint, ground: float, top: tuple, bottom: tuple) -> None:
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    below = (yy > ground - 4).astype(np.float32) * np.ones((1, p.W), np.float32)
+    p.fill(below, p.linear((0, ground), (0, p.h), top, bottom))
+
+
+# ---------------------------------------------------------------- Sunfall Isles (tropical)
+
+def sunfall_sky() -> Image.Image:
+    return plain_sky([(0, rgb("2a8ae0")), (0.55, rgb("7ad0f4")), (1, rgb("e0fbff"))],
+                     sun=(700, 110, 34, rgb("fffef0"), rgb("fff4c0", 0.7)), seed=501, puffs=7)
+
+
+def sunfall_far() -> Image.Image:
+    """The warm sea far below, flat to the horizon, with a smoking volcano and green islets."""
+    p = Paint(W * 2, H, SS)
+    horizon = 360.0
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    sea = (yy > horizon).astype(np.float32) * np.ones((1, p.W), np.float32)
+    p.fill(sea, p.linear((0, horizon), (0, H), rgb("5ae0e0"), rgb("1a8ab8")))
+    rng = np.random.default_rng(511)
+    for _ in range(90):  # sun glints on the water
+        x, y = float(rng.uniform(0, W * 2)), float(rng.uniform(horizon + 6, H))
+        p.fill(p.tapered([(x, y), (x + float(rng.uniform(10, 30)), y)], 1.2, 1.2), rgb("ffffff", 0.55))
+    for x0 in (300, 1260):  # the volcano
+        cone = p.poly(smooth_closed([(x0 - 200, horizon + 2), (x0 - 40, horizon - 150), (x0 + 40, horizon - 152),
+                                     (x0 + 220, horizon + 2)], 6, 0.5))
+        p.fill(cone, p.linear((0, horizon - 150), (0, horizon), rgb("7a9a8a"), rgb("4a7a70")))
+        p.fill(p.poly([(x0 - 40, horizon - 150), (x0 + 40, horizon - 152), (x0 + 70, horizon - 110), (x0 - 72, horizon - 108)]) * cone,
+               rgb("9aa8a0"))
+        for k in range(4):  # a lazy plume of smoke
+            p.fill(p.blur_mask(p.ellipse(x0 + k * 26, horizon - 175 - k * 30, 22 + k * 8, 14 + k * 5), 4), rgb("f4f4f0", 0.5 - k * 0.08))
+    for x0, w0 in ((700, 120), (920, 70), (1640, 150), (1840, 60)):  # low islets with palms
+        isl = p.ellipse(x0, horizon + 4, w0, 22)
+        p.fill(isl, rgb("4aa070"))
+        for k in range(int(w0 // 30)):
+            palm_silhouette(p, x0 - w0 * 0.5 + k * 30, horizon - 6, 34, rgb("3a8a60"), 6, int(x0) + k)
+    return to_image(p, 1.4)
+
+
+def sunfall_clouds() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(521)
+    for _ in range(5):
+        cx, cy, sz = float(rng.uniform(0, W)), float(rng.uniform(170, 300)), float(rng.uniform(40, 70))
+        for off in (-W, 0, W):
+            body = sum(p.ellipse(cx + off + (k - 2) * sz * 0.45, cy - math.sin(k / 4 * math.pi) * sz * 0.4, sz * 0.5, sz * 0.4)
+                       for k in range(5)).clip(0, 1)
+            p.fill(body, p.linear((0, cy - sz), (0, cy + sz * 0.3), rgb("ffffff", 0.85), rgb("d8f4ff", 0.5)))
+    return to_image(p, 0.8)
+
+
+def sunfall_mid() -> Image.Image:
+    """Nearer islands: white beaches, jungle hills and leaning palms."""
+    p = Paint(W * 2, H + 180, SS)
+    ridge = hills(p, 430, 26, (2, 3, 5), 531, rgb("3ab86a"), rgb("1a7a50"), rgb("a8f0a0"))
+    rng = np.random.default_rng(532)
+    for x in range(40, W * 2, 90):
+        x2 = x + float(rng.uniform(-25, 25))
+        g = float(ridge[int(x2 * SS) % p.W]) + 6
+        palm_silhouette(p, x2, g, float(rng.uniform(70, 120)), rgb("1f8a58"), float(rng.uniform(-30, 30)), int(x2))
+    beach = np.clip((np.arange(p.H, dtype=np.float32)[:, None] / SS - (ridge[None, :] + 20)) / 3, 0, 1) * \
+        np.clip(((ridge[None, :] + 40) - np.arange(p.H, dtype=np.float32)[:, None] / SS) / 3, 0, 1)
+    p.fill(beach, rgb("f8e0a8", 0.8))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("7ad8c0"), 0.25)
+    return to_image(p, 0.6)
+
+
+def sunfall_foliage() -> Image.Image:
+    """Big jungle leaves and palm fronds close to the camera along the bottom."""
+    p = Paint(W, H + 180, SS)
+    ground = 456.0
+    rng = np.random.default_rng(541)
+    for x in (120, 470, 820):
+        for off in (-W, 0, W):
+            palm_silhouette(p, x + off, ground + 10, 190, rgb("2a8a68"), float(rng.uniform(-40, 40)), int(x))
+    for x in range(0, W, 40):
+        for off in (-W, 0, W):
+            fx = x + off + float(rng.uniform(-10, 10))
+            for a in (-50, -20, 15, 45):
+                ln = float(rng.uniform(30, 50))
+                tip = (fx + math.sin(math.radians(a)) * ln, ground - math.cos(math.radians(a)) * ln * 0.8)
+                p.fill(p.tapered(bezier((fx, ground), (fx + (tip[0] - fx) * 0.3, ground - ln * 0.7), tip, tip, 10), 12, 1),
+                       rgb("1f8050"))
+    ground_band(p, ground, rgb("2a7a4a"), rgb("0e3a2a"))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("1a6a48"), 0.35)
+    return to_image(p, 0.4)
+
+
+def sunfall_haze() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(551)
+    haze = np.zeros((p.H, p.W), np.float32)
+    for _ in range(10):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.72, H * 0.92))
+        for off in (-W, 0, W):
+            haze = np.maximum(haze, p.ellipse(x + off, y, float(rng.uniform(120, 220)), float(rng.uniform(8, 14))))
+    p.fill(p.blur_mask(haze, 12), rgb("f0fffa", 0.25))
+    return to_image(p)
+
+
+def sunfall() -> dict:
+    return {"sky": sunfall_sky, "far_islands": sunfall_far, "far_clouds": sunfall_clouds, "mid_islands": sunfall_mid,
+            "near_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)), "foliage": sunfall_foliage, "fog": sunfall_haze}
+
+
+# ---------------------------------------------------------------- Sandsea (desert)
+
+def sandsea_sky() -> Image.Image:
+    return plain_sky([(0, rgb("3a7ad0")), (0.5, rgb("9ad0e8")), (0.85, rgb("f8e0b0")), (1, rgb("ffd8a0"))],
+                     sun=(240, 90, 30, rgb("fffff0"), rgb("fff0c0", 0.8)), seed=601)
+
+
+def mesa(p: Paint, x: float, ground: float, w: float, h: float, body: tuple, shade: tuple, band: tuple, seed: int) -> None:
+    rng = np.random.default_rng(seed)
+    top = ground - h
+    m = p.poly(smooth_closed([(x - w * 0.62, ground), (x - w * 0.5, top + h * 0.2), (x - w * 0.42, top), (x + w * 0.4, top + 2),
+                              (x + w * 0.48, top + h * 0.25), (x + w * 0.6, ground)], 4, 0.4))
+    p.fill(m, p.linear((x - w * 0.5, 0), (x + w * 0.5, 0), body, shade))
+    for k in range(3):
+        y = top + h * (0.25 + 0.22 * k) + float(rng.uniform(-3, 3))
+        p.fill(p.tapered([(x - w * 0.7, y), (x, y + 3), (x + w * 0.7, y - 2)], 3, 3) * m, band, 0.6)
+
+
+def sandsea_far() -> Image.Image:
+    """Mesas and buttes far across the dunes, pale with distance."""
+    p = Paint(W * 2, H, SS)
+    rng = np.random.default_rng(611)
+    for x0 in range(120, W * 2, 360):
+        x = x0 + float(rng.uniform(-60, 60))
+        for off in (-W * 2, 0, W * 2):
+            mesa(p, x + off, 400, float(rng.uniform(120, 260)), float(rng.uniform(70, 150)), rgb("e8b8a0"), rgb("b88a88"),
+                 rgb("c89a90"), int(x))
+    hills(p, 405, 8, (2, 3), 612, rgb("f0d0a8"), rgb("d8b088"), rgb("fff0d8"))
+    return to_image(p, 1.6)
+
+
+def sandsea_mid() -> Image.Image:
+    """Rolling dunes with wind ripples, a few cacti and the tip of a half-buried ruin."""
+    p = Paint(W * 2, H + 180, SS)
+    ridge = hills(p, 430, 34, (2, 3, 5), 621, rgb("f4c888"), rgb("c88a50"), rgb("fff0c8"))
+    rng = np.random.default_rng(622)
+    for _ in range(40):  # ripples
+        x, y = float(rng.uniform(0, W * 2)), float(rng.uniform(440, H + 160))
+        p.fill(p.tapered([(x, y), (x + 30, y - 3), (x + 60, y)], 1.5, 1.5), rgb("d8a060", 0.5))
+    for x in (380, 1340):  # a sunken obelisk
+        g = float(ridge[int(x * SS) % p.W]) + 10
+        ob = p.poly([(x - 18, g), (x + 18, g), (x + 12, g - 120), (x, g - 140), (x - 12, g - 120)])
+        p.fill(ob, p.linear((x - 18, 0), (x + 18, 0), rgb("f0d0a0"), rgb("a87a58")))
+    for x in range(100, W * 2, 220):
+        x2 = x + float(rng.uniform(-40, 40))
+        g = float(ridge[int(x2 * SS) % p.W]) + 4
+        hgt = float(rng.uniform(30, 60))
+        p.fill(p.tapered([(x2, g), (x2, g - hgt)], 6, 6), rgb("6a9a5a"))
+        p.fill(p.tapered([(x2, g - hgt * 0.5), (x2 + 12, g - hgt * 0.55), (x2 + 12, g - hgt * 0.8)], 4, 4), rgb("6a9a5a"))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("f0c090"), 0.2)
+    return to_image(p, 0.6)
+
+
+def sandsea_foliage() -> Image.Image:
+    p = Paint(W, H + 180, SS)
+    ground = 456.0
+    hills(p, ground - 20, 16, (1, 2, 3), 631, rgb("d89a5a"), rgb("8a5a34"), rgb("f8d098"))
+    rng = np.random.default_rng(632)
+    for x in range(0, W, 70):
+        for off in (-W, 0, W):
+            fx = x + off + float(rng.uniform(-15, 15))
+            for a in (-30, -10, 10, 30):
+                ln = float(rng.uniform(16, 30))
+                p.fill(p.tapered([(fx, ground - 10), (fx + math.sin(math.radians(a)) * ln, ground - 10 - math.cos(math.radians(a)) * ln)],
+                                 3, 0.6), rgb("a88a4a"))
+    ground_band(p, ground, rgb("b87a48"), rgb("4a2a1a"))
+    return to_image(p, 0.4)
+
+
+def sandsea_dust() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(641)
+    dust = np.zeros((p.H, p.W), np.float32)
+    for _ in range(12):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.65, H * 0.9))
+        for off in (-W, 0, W):
+            dust = np.maximum(dust, p.ellipse(x + off, y, float(rng.uniform(150, 260)), float(rng.uniform(10, 20))))
+    p.fill(p.blur_mask(dust, 14), rgb("ffe0b0", 0.32))
+    return to_image(p)
+
+
+def sandsea() -> dict:
+    return {"sky": sandsea_sky, "far_islands": sandsea_far, "far_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+            "mid_islands": sandsea_mid, "near_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+            "foliage": sandsea_foliage, "fog": sandsea_dust}
+
+
+# ---------------------------------------------------------------- Frostpeak (snowy mountains)
+
+def frostpeak_sky() -> Image.Image:
+    return plain_sky([(0, rgb("4a6ab8")), (0.55, rgb("a8c8ec")), (1, rgb("eef6ff"))],
+                     sun=(620, 120, 26, rgb("ffffff"), rgb("e8f4ff", 0.7)), seed=701, puffs=4, puff=rgb("ffffff", 0.7))
+
+
+def mountain(p: Paint, x: float, base: float, w: float, h: float, body: tuple, shade: tuple, snow: tuple, seed: int) -> None:
+    rng = np.random.default_rng(seed)
+    peak = (x + float(rng.uniform(-w * 0.1, w * 0.1)), base - h)
+    m = p.poly([(x - w / 2, base), peak, (x + w / 2, base)])
+    p.fill(m, body)
+    p.fill(p.poly([peak, (x + w / 2, base), (peak[0] + w * 0.05, base)]) * m, shade)  # shadow side
+    cap_y = base - h * 0.62
+    lx = peak[0] - (cap_y - peak[1]) * (peak[0] - (x - w / 2)) / h
+    rx = peak[0] + (cap_y - peak[1]) * ((x + w / 2) - peak[0]) / h
+    hem = [(rx - (rx - lx) * t, cap_y + (14 if i % 2 else 0)) for i, t in enumerate(np.linspace(0, 1, 9))]
+    cap = p.poly([peak] + hem)
+    p.fill(cap * m, snow)
+
+
+def frostpeak_far() -> Image.Image:
+    p = Paint(W * 2, H, SS)
+    rng = np.random.default_rng(711)
+    for x0 in range(0, W * 2, 260):
+        x = x0 + float(rng.uniform(-60, 60))
+        for off in (-W * 2, 0, W * 2):
+            mountain(p, x + off, 420, float(rng.uniform(280, 420)), float(rng.uniform(170, 280)), rgb("9ab0d0"), rgb("7a90b8"),
+                     rgb("f4f8ff"), int(x))
+    return to_image(p, 1.6)
+
+
+def frostpeak_mid() -> Image.Image:
+    p = Paint(W * 2, H + 180, SS)
+    ridge = hills(p, 430, 30, (2, 3, 5), 721, rgb("f4f8ff"), rgb("a8bcd8"), rgb("ffffff"))
+    rng = np.random.default_rng(722)
+    for x in range(20, W * 2, 46):
+        x2 = x + float(rng.uniform(-15, 15))
+        g = float(ridge[int(x2 * SS) % p.W]) + 8
+        pine_silhouette(p, x2, g, float(rng.uniform(60, 110)), rgb("3a6a70"), rgb("e8f2ff"))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("c8d8f0"), 0.3)
+    return to_image(p, 0.6)
+
+
+def frostpeak_foliage() -> Image.Image:
+    p = Paint(W, H + 180, SS)
+    ground = 456.0
+    rng = np.random.default_rng(731)
+    for x in range(30, W, 150):
+        for off in (-W, 0, W):
+            pine_silhouette(p, x + off + float(rng.uniform(-30, 30)), ground + 10, float(rng.uniform(220, 320)), rgb("1e3a44"),
+                            rgb("c8d8ec"))
+    hills(p, ground - 6, 10, (1, 2, 3), 732, rgb("e0ecfa"), rgb("6a82a8"), rgb("ffffff"))
+    ground_band(p, ground + 10, rgb("8aa0c0"), rgb("1a2234"))
+    return to_image(p, 0.4)
+
+
+def frostpeak_snow() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(741)
+    mist = np.zeros((p.H, p.W), np.float32)
+    for _ in range(10):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.7, H * 0.92))
+        for off in (-W, 0, W):
+            mist = np.maximum(mist, p.ellipse(x + off, y, float(rng.uniform(120, 220)), float(rng.uniform(10, 16))))
+    p.fill(p.blur_mask(mist, 12), rgb("ffffff", 0.35))
+    for _ in range(50):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(0, H))
+        p.fill(p.ellipse(x, y, 1.6, 1.6), rgb("ffffff", 0.7))
+    return to_image(p)
+
+
+def frostpeak() -> dict:
+    return {"sky": frostpeak_sky, "far_islands": frostpeak_far, "far_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+            "mid_islands": frostpeak_mid, "near_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+            "foliage": frostpeak_foliage, "fog": frostpeak_snow}
+
+
 AREAS = {"rope_shoals": rope_shoals, "windlight_meadows": windlight_meadows, "glass_reach": glass_reach,
-         "deepwood": deepwood}
+         "deepwood": deepwood, "sunfall": sunfall, "sandsea": sandsea, "frostpeak": frostpeak}
 
 
 if __name__ == "__main__":

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_12_tides"
+title = "Where the Light Drains"
+giver = "Rowan"
+kind = 2
+target = &""
+count = 1
+parcel = &"rowan_root"
+turn_in = "Ama"
+min_level = 30
+requires = &"story_11_elder"
+story = true
+offer_text = "The Elder Tree's roots run deeper than the island. They drink from the sea of clouds itself, and the stolen light flows downhill, south, to the Sunfall Isles. Take this root to Ama in Coralcove. Ama will know how to listen to it. Bram sails there from the east side of Mossbell."
+progress_text = "Take the root to Ama in Coralcove. Bram's ferry sails from the east side of Mossbell."
+done_text = "A living root, still humming... Yes. I hear it. The same song the sea sings at night, when it glows where it should be dark."
+reward_xp = 1100
+reward_embers = 700
+reward_items = Array[StringName]([&"coconut_milk"])
+reward_counts = Array[int]([6])

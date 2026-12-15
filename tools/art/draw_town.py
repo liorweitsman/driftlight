@@ -36,7 +36,9 @@ GLASS_LIT, GLASS_EDGE = rgb("ffd98a"), rgb("e09a3a")
 ROOFS = {"teal": (rgb("3f9aa0"), rgb("23646e"), rgb("7fd0cc")), "rust": (rgb("c8603a"), rgb("8a3a22"), rgb("f0946a")),
          "plum": (rgb("7a4ab0"), rgb("4a2a74"), rgb("b08ae0")),
          "crystal": (rgb("8ad0e8"), rgb("4a7ab0"), rgb("e4fbff")), "lilac": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff")),
-         "moss": (rgb("5aa840"), rgb("2f7a34"), rgb("b8e870")), "bark": (rgb("8a6040"), rgb("553820"), rgb("b88a60"))}
+         "moss": (rgb("5aa840"), rgb("2f7a34"), rgb("b8e870")), "bark": (rgb("8a6040"), rgb("553820"), rgb("b88a60")),
+         "thatch": (rgb("e8c060"), rgb("b08830"), rgb("fff0a0")), "coral": (rgb("f08a7a"), rgb("b0504a"), rgb("ffc0b0")),
+         "aqua": (rgb("4ac8c8"), rgb("1a8890"), rgb("a8f8f0"))}
 WINDLIGHT = {"PLASTER": PLASTER, "PLASTER_SH": PLASTER_SH, "PLASTER_HI": PLASTER_HI, "TIMBER": TIMBER,
              "TIMBER_SH": TIMBER_SH, "TIMBER_HI": TIMBER_HI, "STONE": STONE, "STONE_SH": STONE_SH, "STONE_HI": STONE_HI,
              "GLASS_LIT": GLASS_LIT, "GLASS_EDGE": GLASS_EDGE}
@@ -51,6 +53,12 @@ MOSS = {"HALL_WALL": (rgb("d8b888"), rgb("a8885c"), rgb("f0d8b0")), "AWNING": rg
         "TIMBER": rgb("5a4030"), "TIMBER_SH": rgb("3a2818"), "TIMBER_HI": rgb("8a6448"),
         "STONE": rgb("8a9878"), "STONE_SH": rgb("5c6a50"), "STONE_HI": rgb("b8c4a0"),
         "GLASS_LIT": rgb("ffe08a"), "GLASS_EDGE": rgb("e0a040")}
+
+CORAL = {"HALL_WALL": (rgb("fff4ec"), rgb("e8c8b8"), rgb("ffffff")), "AWNING": rgb("f06a6a"),
+         "PLASTER": rgb("fff0e4"), "PLASTER_SH": rgb("e8c8b4"), "PLASTER_HI": rgb("ffffff"),
+         "TIMBER": rgb("b89a78"), "TIMBER_SH": rgb("7a6248"), "TIMBER_HI": rgb("e0c8a8"),
+         "STONE": rgb("f0d8a8"), "STONE_SH": rgb("c0a070"), "STONE_HI": rgb("fff0d0"),
+         "GLASS_LIT": rgb("bff4ff"), "GLASS_EDGE": rgb("4ab8c8")}
 
 
 def themed(colours: dict, fn):
@@ -384,7 +392,67 @@ def branch_lamp() -> Paint:
     return p
 
 
+def stilt_hut() -> Paint:
+    """A bamboo hut on tall stilts with a shaggy thatched roof, a rope ladder and a little porch."""
+    p = Paint(380, 420)
+    bamboo, bamboo_sh, bamboo_hi = rgb("d8c080"), rgb("9a8040"), rgb("fff0b0")
+    for x in (70, 150, 230, 310):  # stilts
+        stilt = p.tapered([(x, 418), (x, 250)], 13, 12)
+        part(p, stilt, bamboo, bamboo_sh, bamboo_hi, ink=1.0, sd=(2, 0))
+        for y in (300, 360):
+            p.fill(p.tapered([(x - 7, y), (x + 7, y)], 2.4, 2.4), bamboo_sh)
+    deck = p.poly(rounded_rect(40, 246, 340, 262, (4, 4, 4, 4)))
+    part(p, deck, CORAL["TIMBER"], CORAL["TIMBER_SH"], CORAL["TIMBER_HI"], sd=(0, 2))
+    wall = p.poly([(70, 150), (310, 150), (310, 248), (70, 248)])
+    part(p, wall, bamboo, bamboo_sh, bamboo_hi, sd=(4, 0))
+    for x in range(78, 310, 16):  # bamboo poles of the wall
+        p.fill(p.tapered([(x, 152), (x, 246)], 1.6, 1.6) * wall, bamboo_sh, 0.6)
+    door(p, 160, 220, 176, 248)
+    win = p.poly(rounded_rect(240, 176, 290, 216, (4, 4, 4, 4)))
+    part(p, win, CORAL["TIMBER"], CORAL["TIMBER_SH"], ink=1.0)
+    p.fill(p.poly(rounded_rect(246, 182, 284, 210, (3, 3, 3, 3))), p.linear((0, 182), (0, 210), rgb("fff0b0"), rgb("e0a040")))
+    thatch = p.poly(smooth_closed([(20, 168), (90, 90), (190, 40), (290, 90), (360, 168), (300, 160), (190, 164), (80, 160)], 8, 0.6))
+    part(p, thatch, rgb("e8c060"), rgb("a87e30"), rgb("fff0a0"), sd=(0, 6), hd=(0, -3))
+    for k in range(26):  # straw strands hanging over the edge
+        x = 28 + k * 13
+        y0 = 156 + abs(x - 190) * -0.03
+        p.fill(p.tapered([(x, y0 - 30), (x + 2, y0 + 12 + (k % 3) * 4)], 2.2, 0.8), rgb("b08830"), 0.8)
+    for k in range(3):
+        y = 80 + k * 30
+        p.fill(p.tapered(bezier((190 - (y - 40) * 1.5, y + 40), (150, y + 8), (230, y + 8), (190 + (y - 40) * 1.5, y + 40), 16), 2, 2) * thatch,
+               rgb("a87e30"), 0.7)
+    for k in range(6):  # rope ladder
+        y = 268 + k * 24
+        p.fill(p.tapered([(120, y), (146, y)], 3, 3), rgb("8a6a40"))
+    for x in (120, 146):
+        p.fill(p.tapered([(x, 262), (x, 410)], 2.4, 2.4), rgb("c8a878"))
+    pennant(p, 190, 46, rgb("ff6a8a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def tiki_lamp() -> Paint:
+    """A tall bamboo torch with a flickering flame and a garland of flowers."""
+    p = Paint(100, 260)
+    pole = p.poly([(44, 258), (56, 258), (55, 70), (45, 70)])
+    part(p, pole, rgb("e8c880"), rgb("a07a40"), rgb("fff0c0"), sd=(2, 0))
+    for y in (110, 160, 210):
+        p.fill(p.tapered([(43, y), (57, y)], 2.4, 2.4), rgb("7a5a30"))
+    cup = p.poly(smooth_closed([(30, 52), (70, 52), (62, 78), (38, 78)], 4, 0.4))
+    part(p, cup, rgb("8a5a30"), rgb("5a3a1a"), ink=1.0, sd=(1.5, 1.5))
+    flame = p.poly(smooth_closed([(50, 4), (64, 30), (62, 50), (38, 50), (36, 30)], 6, 0.8))
+    p.glow(flame, rgb("ffb040", 0.7), 22)
+    p.fill(flame, p.linear((50, 4), (50, 50), rgb("fff4b0"), rgb("ff6a2a")))
+    for k, col in enumerate((rgb("ff5a7a"), rgb("ffd04a"), rgb("ffffff"), rgb("ff8ad8"))):
+        p.fill(p.ellipse(42 + k * 6, 92 + (k % 2) * 3, 5, 4.5), col)
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
 PIECES = {
+    "beach_cottage": themed(CORAL, lambda: cottage("coral")), "beach_cottage_aqua": themed(CORAL, lambda: cottage("aqua")),
+    "beach_hall": themed(CORAL, lambda: hall("thatch")), "beach_shop": themed(CORAL, shop),
+    "stilt_hut": stilt_hut, "tiki_lamp": tiki_lamp,
     "moss_cottage": themed(MOSS, lambda: cottage("moss")), "moss_cottage_bark": themed(MOSS, lambda: cottage("bark")),
     "moss_hall": themed(MOSS, lambda: hall("moss")), "moss_shop": themed(MOSS, shop),
     "toad_house": toad_house, "branch_lamp": branch_lamp,

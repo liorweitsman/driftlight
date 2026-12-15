@@ -17,6 +17,7 @@ PARCELS = [
     ("tali_letter", "Tali's Letter", "A folded letter sealed with a kite stamp, addressed to Mira."),
     ("corran_letter", "Corran's Letter", "Sealed with grey wax and tied with kite-string. For Oren, the lamplighter of Prism Hollow."),
     ("corran_seed", "Lighthouse Seed", "A warm, faintly glowing seed from the garden of the old lighthouse. For Rowan, in Mossbell."),
+    ("rowan_root", "Humming Root", "A living root from under the Elder Tree. It hums when you hold it to your ear. For Ama, in Coralcove."),
     ("bram_parcel", "Bram's Parcel", "A heavy little box wrapped in sailcloth. It clinks. For Mira, in Windlight."),
 ]
 
@@ -109,6 +110,45 @@ QUESTS = [
          done="And the roots? Glowing, you say, and humming... Then the thief is not in the forest. It is under it,"
               " and under the sky itself. We will need to go further than any ferry sails.",
          xp=900, embers=650, items=[("eldergrove_circlet", 1)]),
+    dict(id="story_12_tides", title="Where the Light Drains", giver="Rowan", kind=DELIVER,
+         parcel="rowan_root", turn_in="Ama", level=30, requires="story_11_elder", story=True,
+         offer="The Elder Tree's roots run deeper than the island. They drink from the sea of clouds itself, and"
+               " the stolen light flows downhill, south, to the Sunfall Isles. Take this root to Ama in Coralcove."
+               " Ama will know how to listen to it. Bram sails there from the east side of Mossbell.",
+         progress="Take the root to Ama in Coralcove. Bram's ferry sails from the east side of Mossbell.",
+         done="A living root, still humming... Yes. I hear it. The same song the sea sings at night, when it glows"
+              " where it should be dark.",
+         xp=1100, embers=700, items=[("coconut_milk", 6)]),
+    dict(id="story_13_husks", title="Nutling Mischief", giver="Ama", kind=COLLECT, target="coconut_husk", count=15,
+         level=31, requires="story_12_tides", story=True,
+         offer="The Nutlings used to be shy. Now they hop about at night, glowing faintly. Bring me fifteen of their"
+               " husks, and I will boil them and read the light inside.",
+         progress="Fifteen Coconut Husks, from the Nutlings on Palm Shore.",
+         done="Look at the steam. Gold, not white. Somebody has been feeding them stolen light, little by little.",
+         xp=1300, embers=800, items=[("mango_nectar", 6)]),
+    dict(id="story_14_jelly", title="The Glowing Tide", giver="Ama", kind=SLAY, target="jellybloom", count=20,
+         level=33, requires="story_13_husks", story=True,
+         offer="The Jellyblooms carry the light down to the Sunken Reef and leave it there, like bees with honey."
+               " Calm twenty of them before they swarm the lagoon.",
+         progress="Twenty Jellyblooms, at Lagoon Falls and in the Sunken Reef (through the portal by the water).",
+         done="The lagoon is dark again, the way the night should be. But the reef... the reef is still shining.",
+         xp=1500, embers=900, items=[("scroll_gloves_60", 1)]),
+    dict(id="story_15_pincers", title="Claws on the Steps", giver="Ama", kind=COLLECT, target="snapclaw_pincer",
+         count=15, level=35, requires="story_14_jelly", story=True,
+         offer="The Snapclaws guard the old jungle steps now, the path the light takes inland. Bring me fifteen of"
+               " their pincers so I can make a key for the stone faces.",
+         progress="Fifteen Snapclaw Pincers, from the Snapclaws on the Jungle Steps and Stormbreak Cape.",
+         done="Click, click... There. The faces will open their mouths for this. Inside, the old people kept maps"
+              " of where the light goes.",
+         xp=1700, embers=1000, items=[("coconut_milk", 6), ("scroll_coat_60", 1)]),
+    dict(id="story_16_cape", title="Storm at the World's Edge", giver="Ama", kind=SLAY, target="snapclaw", count=25,
+         level=37, requires="story_15_pincers", story=True,
+         offer="The map in the stone shows the light flowing past Stormbreak Cape, over the edge of the isles, and"
+               " on toward a desert of sand that floats on nothing. Clear the cape so we can watch where it goes.",
+         progress="Twenty-five Snapclaws. Stormbreak Cape is east of the Jungle Steps.",
+         done="I saw it from the cape, when the lightning flashed: a river of light, pouring toward the dunes far"
+              " away. The thief is waiting at the end of it, child. We will find a way to follow.",
+         xp=1900, embers=1200, items=[("sunfall_diadem", 1)]),
     # ---- Townspeople's quests
     dict(id="tali_quiet_shoals", title="Quiet the Shoals", giver="Tali", kind=SLAY, target="hush", count=8, level=1,
          offer="The Hush have crept all over the Rope Shoals. Could you clear out eight of them? Then the kite-runners can"
@@ -231,6 +271,28 @@ QUESTS = [
          progress="Fifteen Sporepuffs, in Glowcap Hollow and Rootbound Ruins.",
          done="Clean sheets at last! My grandmother wove this hood, she'd want someone brave to wear it.",
          xp=700, embers=450, items=[("leafcrown_hood", 1)]),
+    dict(id="nalu_nutlings", title="Coconut Chaos", giver="Nalu", kind=SLAY, target="nutling", count=15, level=30,
+         offer="The Nutlings keep stealing the surfboards! I've no idea what they want with them. Chase off fifteen?",
+         progress="Fifteen Nutlings, on Palm Shore east of town.",
+         done="Boards are back and only a little bit bitten. Here, take my old sandals. They've seen every beach.",
+         xp=1000, embers=600, items=[("sandstride_sandals", 1)]),
+    dict(id="suri_jelly", title="Jelly for Lamps", giver="Suri", kind=COLLECT, target="jelly_drop", count=12, level=32,
+         offer="A drop of Jellybloom jelly in a jar glows all night, and it's cheaper than oil. Bring me twelve?",
+         progress="Twelve Jelly Drops, from the Jellyblooms at Lagoon Falls.",
+         done="Beautiful! The whole shop will glow tonight. Take some mango nectar for the trouble.",
+         xp=1150, embers=800, items=[("mango_nectar", 8)]),
+    dict(id="suri_husks", title="Husk Rope", giver="Suri", kind=COLLECT, target="coconut_husk", count=20, level=34,
+         requires="suri_jelly",
+         offer="Coconut husk makes the best rope in the sky. Twenty husks and I'll twist enough for Bram's whole ferry.",
+         progress="Twenty Coconut Husks, from the Nutlings.",
+         done="Bram will be thrilled. Well, Bram will grunt. Same thing. These gloves came in a crate, they're yours.",
+         xp=1400, embers=900, items=[("pearl_gloves", 1), ("scroll_weapon_60", 1)]),
+    dict(id="nalu_claws", title="King of the Cape", giver="Nalu", kind=SLAY, target="snapclaw", count=20, level=36,
+         requires="nalu_nutlings",
+         offer="Nobody can surf at Stormbreak Cape with the Snapclaws pinching ankles. Twenty of them, please. For surfing!",
+         progress="Twenty Snapclaws, on the Jungle Steps and Stormbreak Cape.",
+         done="The cape's open! First wave's yours. And this crown of flowers, the kids made it for whoever did it.",
+         xp=1700, embers=1000, items=[("hibiscus_crown", 1)]),
 ]
 
 

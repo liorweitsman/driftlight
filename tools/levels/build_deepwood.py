@@ -1,5 +1,5 @@
 """Builds the Deepwood, the forest continent (levels 20-30): Mossbell, a village of log cabins and a
-toadstool house where the sky ferry from Prism Hollow lands, and five field maps under giant trees,
+toadstool house where the sky ferry from Prism Hollow lands (and another leaves for the Sunfall Isles), and five field maps under giant trees,
 home of the Mosslings (walking stumps), Thornbacks (bramble boars) and Sporepuffs (floating puffballs).
 
   Mossbell -> Mossy Trail -> Fallen Giant -> Rootbound Ruins -> Elder Grove
@@ -18,6 +18,7 @@ TRAIL, GIANT, GLOW, RUINS, ELDER = (DIR + n + ".tscn" for n in (
     "deep_01_mossy_trail", "deep_02_fallen_giant", "deep_03_glowcap_hollow", "deep_04_rootbound_ruins",
     "deep_05_elder_grove"))
 PRISM_HOLLOW = "res://scenes/levels/glass_reach/prism_hollow.tscn"
+CORALCOVE = "res://scenes/levels/sunfall/coralcove.tscn"
 REGION = Region(area_name="Deepwood", music="res://assets/audio/music/deepwood.ogg",
                 art_tiles="res://assets/tiles/deepwood_art_tileset.tres",
                 decor="res://assets/sprites/decor/deepwood_decor.tres",
@@ -61,6 +62,7 @@ def mossbell() -> FieldMap:
         "A mirror in a frame of living bark. A little moss has crept onto the glass.",
         "Fancy a new look for the forest?",
     ])
+    m.ferry("sunfall", 90, CORALCOVE, "ferry", "Sunfall Isles", 80)
     m.exit_right("east", TRAIL, "west")
     m.player_start(22)
     return m

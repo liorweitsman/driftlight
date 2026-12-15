@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"suri_husks"
+title = "Husk Rope"
+giver = "Suri"
+kind = 1
+target = &"coconut_husk"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 34
+requires = &"suri_jelly"
+story = false
+offer_text = "Coconut husk makes the best rope in the sky. Twenty husks and I'll twist enough for Bram's whole ferry."
+progress_text = "Twenty Coconut Husks, from the Nutlings."
+done_text = "Bram will be thrilled. Well, Bram will grunt. Same thing. These gloves came in a crate, they're yours."
+reward_xp = 1400
+reward_embers = 900
+reward_items = Array[StringName]([&"pearl_gloves", &"scroll_weapon_60"])
+reward_counts = Array[int]([1, 1])

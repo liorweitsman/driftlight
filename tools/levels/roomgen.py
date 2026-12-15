@@ -32,10 +32,13 @@ ENEMY_SCENES = {
     "mossling": "res://scenes/enemies/mossling.tscn",
     "thornback": "res://scenes/enemies/thornback.tscn",
     "sporepuff": "res://scenes/enemies/sporepuff.tscn",
+    "nutling": "res://scenes/enemies/nutling.tscn",
+    "snapclaw": "res://scenes/enemies/snapclaw.tscn",
+    "jellybloom": "res://scenes/enemies/jellybloom.tscn",
 }
 # Height above the ground where each kind of enemy is placed (px).
-ENEMY_LIFT = {"hush": 6, "gustling": 40, "shardling": 6, "prism_moth": 40, "mossling": 6, "thornback": 6, "sporepuff": 40}
-FLOATERS = {"gustling", "prism_moth", "sporepuff"}
+ENEMY_LIFT = {"hush": 6, "gustling": 40, "shardling": 6, "prism_moth": 40, "mossling": 6, "thornback": 6, "sporepuff": 40, "nutling": 6, "snapclaw": 6, "jellybloom": 40}
+FLOATERS = {"gustling", "prism_moth", "sporepuff", "jellybloom"}
 # Bosses: placed in their own "Boss" node (not "Enemies"), so they don't come back on a timer.
 BOSS_SCENES = {"prism_warden": "res://scenes/enemies/prism_warden.tscn"}
 

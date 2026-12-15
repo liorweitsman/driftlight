@@ -75,7 +75,24 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(605, 532), "levels": "26-30"},
 		],
 	},
-	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "30-40", "label_at": Vector2(1060, 640), "maps": []},
+	{
+		"id": &"sunfall", "name": "Sunfall Isles", "levels": "30-40", "label_at": Vector2(770, 300),
+		"maps": [
+			{"path": "res://scenes/levels/sunfall/coralcove.tscn", "name": "Coralcove", "town": true,
+				"at": Vector2(690, 382), "levels": "Town"},
+			{"path": "res://scenes/levels/sunfall/sun_01_palm_shore.tscn", "name": "Palm Shore",
+				"at": Vector2(745, 376), "levels": "30-32"},
+			{"path": "res://scenes/levels/sunfall/sun_02_lagoon_falls.tscn", "name": "Lagoon Falls",
+				"at": Vector2(800, 372), "levels": "31-34"},
+			{"path": "res://scenes/levels/sunfall/sun_03_sunken_reef.tscn", "name": "Sunken Reef",
+				"at": Vector2(790, 420), "levels": "33-36"},
+			{"path": "res://scenes/levels/sunfall/sun_04_jungle_steps.tscn", "name": "Jungle Steps",
+				"at": Vector2(860, 410), "levels": "34-37"},
+			{"path": "res://scenes/levels/sunfall/sun_05_stormbreak_cape.tscn", "name": "Stormbreak Cape",
+				"at": Vector2(905, 404), "levels": "36-40"},
+		],
+	},
+	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "60+", "label_at": Vector2(1060, 640), "maps": []},
 ]
 
 

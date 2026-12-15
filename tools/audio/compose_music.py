@@ -571,10 +571,101 @@ def deep_glow() -> None:
     sc.render("deep_glow", 1.6, -21.5, extra=s.wind_bed(sc.seconds, 150, 900, (1, 3)) * 0.35)
 
 
+
+# --- Sunfall Isles: "Warm Wind over the Reef" — C major, 112 bpm. A breezy calypso-style tune: steel
+# pan melody over a marimba ostinato, a bouncing bass, shakers and offbeat claps. --------------------
+
+def sunfall() -> None:
+    sc = Score(112, 4, 16)
+    prog = ["C", "F", "G", "C", "Am", "F", "G7", "C"]
+    voicings = {"C": [52, 55, 60, 64], "F": [53, 57, 60, 65], "G": [50, 55, 59, 62], "Am": [52, 57, 60, 64],
+                "G7": [53, 55, 59, 62]}
+    roots = {"C": 36, "F": 41, "G": 43, "Am": 45, "G7": 43}
+    sc.chords(prog * 2, voicings, voice=lambda n, d: s.pad(n, d, bright=4.0, detune=0.1), gain=0.22, wet=0.5)
+    for bar in range(16):
+        name = (prog * 2)[bar]
+        v = voicings[name]
+        for k, note in enumerate((v[0], v[2], v[3], v[2], v[1] + 12, v[2], v[3], v[2])):  # marimba eighths
+            sc.mix.add(s.marimba(note + 12, 0.3), sc.t(bar, k * 0.5), pan=-0.3, gain=0.3, wet=0.25)
+        r = roots[name]
+        for beat, off in ((0, 0), (1.5, 7), (2, 12), (3, 7), (3.5, 0)):  # bouncing bass
+            sc.mix.add(s.bass(r + off, 0.4 * sc.beat), sc.t(bar, beat), gain=0.5, wet=0.1)
+        sc.mix.add(s.kick(0.55), sc.t(bar, 0), gain=0.5, wet=0.15)
+        sc.mix.add(s.kick(0.4), sc.t(bar, 2.5), gain=0.4, wet=0.15)
+        for k in range(8):
+            sc.mix.add(s.shaker(0.5 + 0.3 * (k % 2)), sc.t(bar, k * 0.5), pan=0.4, gain=0.45, wet=0.2)
+        for beat in (1, 3):
+            sc.mix.add(s.snare(0.35), sc.t(bar, beat), pan=-0.1, gain=0.3, wet=0.3)
+    melody = [
+        (0, 0, 1, 76), (0, 1, 0.5, 77), (0, 1.5, 1.5, 79), (0, 3, 1, 76), (1, 0, 1.5, 77), (1, 1.5, 0.5, 76), (1, 2, 2, 72),
+        (2, 0, 1, 74), (2, 1, 0.5, 76), (2, 1.5, 1.5, 77), (2, 3, 1, 74), (3, 0, 4, 72),
+        (4, 0, 1, 72), (4, 1, 0.5, 74), (4, 1.5, 1.5, 76), (4, 3, 1, 72), (5, 0, 1.5, 77), (5, 1.5, 0.5, 79), (5, 2, 2, 81),
+        (6, 0, 1, 79), (6, 1, 0.5, 77), (6, 1.5, 1.5, 74), (6, 3, 1, 71), (7, 0, 4, 72),
+    ]
+    sc.melody(melody, lambda n, d: s.steel_pan(n, d), gain=0.75, wet=0.35)
+    sc.melody(melody, lambda n, d: s.steel_pan(n, d), gain=0.6, wet=0.35, transpose=12, bar_offset=8, pan=0.2)
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.08, vibrato=0.15), gain=0.4, wet=0.4, bar_offset=8)
+    sc.render("sunfall", 1.0, extra=s.wind_bed(sc.seconds, 400, 2400, (3, 6)) * 0.25)
+
+
+# --- Coralcove: "Hammock Afternoon" — F major, 88 bpm. A lazy town tune: plucked strings strumming
+# offbeats, marimba melody, soft bells; the sound of surf underneath. -----------------------------
+
+def coralcove() -> None:
+    sc = Score(88, 4, 16)
+    prog = ["F", "Dm", "Bb", "C", "F", "Am", "Bb", "C"]
+    voicings = {"F": [53, 57, 60, 65], "Dm": [50, 57, 62, 65], "Bb": [50, 53, 58, 62], "C": [52, 55, 60, 64],
+                "Am": [52, 57, 60, 64]}
+    roots = {"F": 41, "Dm": 38, "Bb": 46, "C": 36, "Am": 45}
+    full = prog * 2
+    for bar, name in enumerate(full):
+        v = voicings[name]
+        sc.mix.add(s.bass(roots[name], 1.6 * sc.beat), sc.t(bar, 0), gain=0.55, wet=0.15)
+        sc.mix.add(s.bass(roots[name] + 7, 0.8 * sc.beat), sc.t(bar, 2), gain=0.35, wet=0.15)
+        for beat in (0.5, 1.5, 2.5, 3.5):  # offbeat strums
+            for j, note in enumerate(v):
+                sc.mix.add(s.pluck(note + 12, 0.25, tone=0.7), sc.t(bar, beat + j * 0.02), pan=-0.4 + j * 0.25, gain=0.13, wet=0.3)
+        sc.mix.add(s.shaker(0.4), sc.t(bar, 1), pan=0.5, gain=0.35, wet=0.3)
+        sc.mix.add(s.shaker(0.4), sc.t(bar, 3), pan=0.5, gain=0.35, wet=0.3)
+    melody = [
+        (0, 0, 1.5, 72), (0, 1.5, 0.5, 74), (0, 2, 2, 77), (1, 0, 1, 76), (1, 1, 1, 74), (1, 2, 2, 69),
+        (2, 0, 1.5, 70), (2, 1.5, 0.5, 72), (2, 2, 2, 74), (3, 0, 3, 72), (3, 3, 1, 67),
+        (4, 0, 1.5, 72), (4, 1.5, 0.5, 74), (4, 2, 2, 77), (5, 0, 1, 79), (5, 1, 1, 77), (5, 2, 2, 76),
+        (6, 0, 1, 74), (6, 1, 1, 72), (6, 2, 2, 70), (7, 0, 4, 72),
+    ]
+    sc.melody(melody, lambda n, d: s.marimba(n, d), gain=0.75, wet=0.35)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=2.0, index=0.6), gain=0.35, wet=0.5, transpose=12, bar_offset=8)
+    sc.melody(melody, lambda n, d: s.marimba(n, d), gain=0.6, wet=0.35, bar_offset=8)
+    surf = s.wind_bed(sc.seconds, 200, 1800, (2, 4)) * 0.45
+    sc.render("coralcove", 1.1, extra=surf)
+
+
+# --- Sunfall dusk: "Coral Lanterns" — A minor, 72 bpm. Slow steel pan and bells over a warm pad. --
+
+def sun_dusk() -> None:
+    sc = Score(72, 4, 16)
+    prog = ["Am", "F", "C", "G"]
+    voicings = {"Am": [45, 52, 57, 60, 64], "F": [41, 53, 57, 60, 65], "C": [48, 52, 55, 60, 64], "G": [43, 50, 55, 59, 62]}
+    sc.chords(prog * 2, voicings, voice=lambda n, d: s.pad(n, d, bright=3.5, detune=0.16), bars_each=2, gain=0.5, wet=0.65)
+    for bar in range(16):
+        name = prog[(bar // 2) % 4]
+        v = voicings[name]
+        for k, note in enumerate((v[1], v[2], v[3], v[4])):
+            sc.mix.add(s.marimba(note + 12, 0.5), sc.t(bar, k), pan=-0.4 + k * 0.25, gain=0.22, wet=0.45)
+    melody = [(0, 0, 2, 76), (0, 2, 2, 72), (1, 0, 4, 69), (2, 0, 2, 72), (2, 2, 2, 76), (3, 0, 4, 74),
+              (4, 0, 2, 79), (4, 2, 2, 76), (5, 0, 4, 72), (6, 0, 2, 74), (6, 2, 2, 71), (7, 0, 4, 69)]
+    sc.melody(melody, lambda n, d: s.steel_pan(n, d), gain=0.6, wet=0.6)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=2.0, index=0.5), gain=0.3, wet=0.7, bar_offset=8, transpose=12)
+    sc.melody(melody, lambda n, d: s.steel_pan(n, d), gain=0.5, wet=0.6, bar_offset=8)
+    sc.render("sun_dusk", 1.5, -21.0, extra=s.wind_bed(sc.seconds, 200, 1500, (2, 3)) * 0.35)
+
 TRACKS = {
     "deepwood": deepwood,
     "mossbell": mossbell,
     "deep_glow": deep_glow,
+    "sunfall": sunfall,
+    "coralcove": coralcove,
+    "sun_dusk": sun_dusk,
     "rope_shoals": rope_shoals,
     "windlight": windlight,
     "windlight_meadows": windlight_meadows,

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"suri_jelly"
+title = "Jelly for Lamps"
+giver = "Suri"
+kind = 1
+target = &"jelly_drop"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 32
+requires = &""
+story = false
+offer_text = "A drop of Jellybloom jelly in a jar glows all night, and it's cheaper than oil. Bring me twelve?"
+progress_text = "Twelve Jelly Drops, from the Jellyblooms at Lagoon Falls."
+done_text = "Beautiful! The whole shop will glow tonight. Take some mango nectar for the trouble."
+reward_xp = 1150
+reward_embers = 800
+reward_items = Array[StringName]([&"mango_nectar"])
+reward_counts = Array[int]([8])

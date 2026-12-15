@@ -11,6 +11,9 @@ flips them to face the player.
   fennel  Mossbell's guide: a forest ranger with green braids and a leaf cap
   hazel   Mossbell's shopkeeper: a honey-brown headscarf and a moss-green apron
   rowan   Mossbell's elder: white-haired, with a bark-brown cloak
+  nalu    Coralcove's guide: a surfer with sun-bleached braids and a coral-red cap
+  suri    Coralcove's shopkeeper: a turquoise headscarf and a palm-print apron
+  ama     Coralcove's elder: silver hair and beard, a sea-green shawl of woven kelp
   mirror  a tall standing mirror in a carved driftwood frame (change your look there)
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
@@ -104,6 +107,34 @@ NPCS = {
         "apron": (rgb("8ac060"), rgb("5a8a3a")),
         "scarf": (rgb("d8a040"), rgb("a87020"), rgb("f8d080")),
         "style": "scarf",
+    },
+    "nalu": {
+        "skin": (rgb("b07850"), rgb("845234"), rgb("d09874")),
+        "hair": (rgb("f0d080"), rgb("c0a050"), rgb("fff0b0")),
+        "iris": (rgb("1a5a6a"), rgb("6ad0e0")),
+        "top": (rgb("4ac8d8"), rgb("1a8098"), rgb("a8f0f8")),
+        "lower": (rgb("f0e4c8"), rgb("c8b894"), rgb("fffaea")),
+        "cap": (rgb("f06a5a"), rgb("b0403a"), rgb("ffb0a0")),
+        "style": "braids",
+    },
+    "suri": {
+        "skin": (rgb("d8a07a"), rgb("a8704e"), rgb("f0c4a0")),
+        "hair": (rgb("1e1410"), rgb("0e0a08"), rgb("3a2a22")),
+        "iris": (rgb("5a3a1a"), rgb("d8a050")),
+        "top": (rgb("fff4e8"), rgb("e0ccb4"), rgb("ffffff")),
+        "lower": (rgb("f08a7a"), rgb("b0504a"), rgb("ffc0b0")),
+        "apron": (rgb("5ad06a"), rgb("2a9050")),
+        "scarf": (rgb("3ac0c8"), rgb("1a8090"), rgb("a8f0f0")),
+        "style": "scarf",
+    },
+    "ama": {
+        "skin": (rgb("8a5a3e"), rgb("62402a"), rgb("aa7a5a")),
+        "hair": (rgb("e8e8f0"), rgb("b0b0c0"), rgb("ffffff")),
+        "iris": (rgb("2a4a5a"), rgb("6ab0c8")),
+        "top": (rgb("f0d890"), rgb("c0a860"), rgb("fff0c0")),
+        "lower": (rgb("3a6a6a"), rgb("224848"), rgb("5a8a8a")),
+        "cloak": (rgb("3a9a80"), rgb("1e6a58"), rgb("7ad0b0")),
+        "style": "elder",
     },
     "rowan": {
         "skin": (rgb("e8c0a0"), rgb("c09070"), rgb("f8dcc4")),

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DecorSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/decor_set.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/icicles.png" id="t_icicles"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/icicles_long.png" id="t_icicles_long"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/pine.png" id="t_pine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/pine_b.png" id="t_pine_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/pine_tall.png" id="t_pine_tall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/snow_bush.png" id="t_snow_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/snow_heap.png" id="t_snow_heap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/snow_heap_small.png" id="t_snow_heap_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/snow_tuft.png" id="t_snow_tuft"]
+
+[resource]
+script = ExtResource("1_script")
+ground = Array[Texture2D]([ExtResource("t_snow_bush"), ExtResource("t_snow_heap"), ExtResource("t_snow_tuft"), ExtResource("t_snow_heap_small"), ExtResource("t_snow_bush"), ExtResource("t_snow_heap"), ExtResource("t_snow_tuft")])
+hanging = Array[Texture2D]([ExtResource("t_icicles"), ExtResource("t_icicles_long"), ExtResource("t_icicles")])
+ground_chance = 0.5
+hanging_chance = 0.45
+trees = Array[Texture2D]([ExtResource("t_pine"), ExtResource("t_pine_b"), ExtResource("t_pine_tall")])
+tree_chance = 0.5
+tree_spacing = 4

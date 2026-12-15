@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DecorSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/decor_set.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/banana_plant.png" id="t_banana_plant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/palm.png" id="t_palm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/palm_b.png" id="t_palm_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/palm_tall.png" id="t_palm_tall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/shells.png" id="t_shells"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tropic_bush.png" id="t_tropic_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tropic_bush_small.png" id="t_tropic_bush_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tropic_fern.png" id="t_tropic_fern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tropic_tuft.png" id="t_tropic_tuft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tropic_vine.png" id="t_tropic_vine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tropic_vine_short.png" id="t_tropic_vine_short"]
+
+[resource]
+script = ExtResource("1_script")
+ground = Array[Texture2D]([ExtResource("t_tropic_bush"), ExtResource("t_tropic_bush_small"), ExtResource("t_banana_plant"), ExtResource("t_tropic_fern"), ExtResource("t_tropic_tuft"), ExtResource("t_shells"), ExtResource("t_tropic_tuft"), ExtResource("t_tropic_bush_small"), ExtResource("t_banana_plant"), ExtResource("t_shells")])
+hanging = Array[Texture2D]([ExtResource("t_tropic_vine"), ExtResource("t_tropic_vine_short"), ExtResource("t_tropic_vine")])
+ground_chance = 0.5
+hanging_chance = 0.35
+trees = Array[Texture2D]([ExtResource("t_palm"), ExtResource("t_palm_b"), ExtResource("t_palm_tall")])
+tree_chance = 0.4
+tree_spacing = 5

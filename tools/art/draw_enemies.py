@@ -9,12 +9,17 @@ Glass Reach: the Shardling (a crystal-backed beetle that crawls) and the Prism M
 glassy rainbow wings that flutters about).
 Deepwood: the Mossling (a stump with a sprout on its head that waddles), the Thornback (a squat
 boar with a back of brambles) and the Sporepuff (a floating puffball that sheds spores).
+Sunfall Isles: the Nutling (a coconut that hops on little feet under a palm-leaf tuft), the
+Snapclaw (a sand crab with stalk eyes and a big claw) and the Jellybloom (a floating jellyfish with
+glowing tentacles).
 All face right; the game flips them.
 """
 from __future__ import annotations
 
 import math
 import sys
+
+import numpy as np
 
 from draw_characters import part
 from paint import Paint, bezier, mix, rgb, smooth_closed, write_sheet
@@ -423,11 +428,138 @@ def write_single(name: str, art: Paint) -> None:
     write_sheet(name, [art.result()], 1, {"default": {"frames": [0], "fps": 1, "loop": False}})
 
 
+def nutling(phase: int, frames: int = 6) -> Paint:
+    """A Nutling: a round coconut with a crack for a grin, two bright eyes, a tuft of palm leaves
+    sprouting on top and stubby feet it hops along on."""
+    p = Paint(112, 112)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    hop = max(0.0, s) * 9
+    ground = 106.0
+    shell, shell_sh, shell_hi = rgb("a8744a"), rgb("5e3a22"), rgb("d8a878")
+    for d in (-1, 1):  # feet
+        foot = p.ellipse(56 + d * 13 + (s * 2 if d > 0 else -s * 2), ground - 4 - hop * 0.4, 9, 5)
+        part(p, foot, rgb("f0c890"), rgb("b08458"), ink=1.0, sd=(1, 1.2))
+    cy = ground - 36 - hop
+    squash = 1.0 + (0.06 if hop < 1 else -0.03)
+    body = p.ellipse(56, cy, 30 * squash, 29 / squash)
+    part(p, body, shell, shell_sh, shell_hi, ink=1.3, sd=(4, 4), hd=(-3, -3))
+    for k in range(9):  # coconut fibres
+        a = -2.4 + k * 0.42
+        x0, y0 = 56 + math.cos(a) * 12, cy + math.sin(a) * 12
+        x1, y1 = 56 + math.cos(a) * 27, cy + math.sin(a) * 26
+        p.fill(p.tapered([(x0, y0), (x1, y1)], 1.4, 0.8) * body, shell_sh, 0.55)
+    for k, ang in enumerate((-60, -20, 20, 60, 0)):  # leaf tuft
+        a = math.radians(ang - 90)
+        tip = (58 + math.cos(a) * 26 + s * 2, cy - 26 + math.sin(a) * 18)
+        leaf = p.tapered(bezier((58, cy - 26), (58 + math.cos(a) * 10, cy - 34), tip, tip, 10), 6, 1)
+        part(p, leaf, rgb("6ad050") if k % 2 else rgb("4ab048"), rgb("2a7a3a"), ink=0.9, sd=(0.8, 1))
+    for ex in (60, 74):  # eyes
+        eye = p.ellipse(ex, cy - 4, 5, 6)
+        p.fill(eye, rgb("ffffff"))
+        p.fill(p.ellipse(ex + 1.5, cy - 3, 2.6, 3.4), rgb("2a1e18"))
+        p.fill(p.ellipse(ex + 0.5, cy - 5, 1.1, 1.1), rgb("ffffff"))
+        p.ink(eye, INK, 0.9)
+    grin = p.tapered(bezier((58, cy + 10), (64, cy + 15), (72, cy + 15), (78, cy + 9), 10), 2.2, 1.4)
+    p.fill(grin, rgb("3a2010"))
+    p.fill(p.ellipse(54, cy + 7, 3.6, 2.2), rgb("ff9a7a", 0.5))
+    p.outline(rgb("2a1a10"), 1.4)
+    return p
+
+
+def snapclaw(phase: int, frames: int = 6) -> Paint:
+    """A Snapclaw: a sand crab with a coral-red shell, eyes on stalks and one big claw it snaps
+    while it scuttles sideways on six pointy legs."""
+    p = Paint(144, 104)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 98.0
+    shell, shell_sh, shell_hi = rgb("f06a4a"), rgb("a8382a"), rgb("ffb090")
+    for k in range(6):  # legs, three each side
+        side = -1 if k < 3 else 1
+        j = k % 3
+        x0 = 72 + side * (14 + j * 8)
+        step = math.sin(t + k * 1.3) * 5
+        knee = (x0 + side * (14 + j * 4), ground - 34 - step * 0.4)
+        foot = (x0 + side * (22 + j * 5) + step * 0.6, ground)
+        leg = np.maximum(p.tapered([(x0, ground - 26), knee], 6, 5), p.tapered([knee, foot], 5, 2))
+        part(p, leg, mix(shell, shell_sh, 0.3 if side < 0 else 0), shell_sh, ink=1.0, sd=(1, 1))
+    bob = abs(s) * 1.5
+    body = p.poly(smooth_closed([(36, ground - 28 - bob), (48, ground - 52 - bob), (72, ground - 58 - bob), (96, ground - 52 - bob),
+                                 (108, ground - 28 - bob), (72, ground - 20 - bob)], 10, 0.8))
+    part(p, body, shell, shell_sh, shell_hi, ink=1.3, sd=(3, 4), hd=(-2, -3))
+    for k in range(4):  # shell spots
+        p.fill(p.ellipse(54 + k * 12, ground - 44 - bob - (k % 2) * 4, 3, 2.4) * body, rgb("ffd0b8"))
+    snap = (math.sin(t * 2) + 1) * 0.5  # big claw opening and closing
+    arm = p.tapered(bezier((100, ground - 36 - bob), (114, ground - 44), (120, ground - 52), (124, ground - 58), 10), 8, 7)
+    part(p, arm, shell, shell_sh, ink=1.0, sd=(1, 1.4))
+    upper = p.poly(smooth_closed([(116, ground - 58), (128, ground - 74 - snap * 6), (140, ground - 70 - snap * 6), (136, ground - 60),
+                                  (126, ground - 56)], 6, 0.7))
+    lower = p.poly(smooth_closed([(116, ground - 56), (138, ground - 54 + snap * 4), (140, ground - 46 + snap * 4), (124, ground - 48)], 6, 0.7))
+    part(p, lower, shell, shell_sh, ink=1.1, sd=(1.4, 1.4))
+    part(p, upper, shell, shell_sh, shell_hi, ink=1.1, sd=(1.4, 1.4), hd=(-1, -1.4))
+    small = p.ellipse(42, ground - 34 - bob, 8, 6, 30)
+    part(p, small, shell, shell_sh, ink=1.0)
+    for ex in (66, 82):  # stalk eyes
+        sway = s * 2
+        p.fill(p.tapered([(ex, ground - 54 - bob), (ex + sway, ground - 72 - bob)], 2.6, 2.2), shell_sh)
+        eye = p.ellipse(ex + sway, ground - 76 - bob, 5, 5.4)
+        p.fill(eye, rgb("ffffff"))
+        p.fill(p.ellipse(ex + sway + 1.5, ground - 76 - bob, 2.6, 3), rgb("1e1414"))
+        p.ink(eye, INK, 0.9)
+    p.fill(p.tapered(bezier((66, ground - 40 - bob), (72, ground - 36 - bob), (78, ground - 36 - bob), (84, ground - 40 - bob), 8), 1.8, 1.4),
+           rgb("5a1a14"))
+    p.outline(rgb("2a1210"), 1.4)
+    return p
+
+
+def jellybloom(phase: int, frames: int = 4) -> Paint:
+    """A Jellybloom: a see-through pink jellyfish that drifts through the warm air, its bell pulsing
+    and its glowing tentacles trailing below."""
+    p = Paint(112, 128)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    cx, cy = 56, 46 + s * 2
+    pulse = 1.0 + s * 0.06
+    for k in range(5):  # tentacles
+        x0 = cx - 18 + k * 9
+        pts = bezier((x0, cy + 10), (x0 + math.sin(t + k) * 6, cy + 34), (x0 - math.sin(t + k) * 6, cy + 54),
+                     (x0 + math.sin(t + k + 1) * 5, cy + 72 - abs(k - 2) * 6), 16)
+        ten = p.tapered(pts, 3.2, 1.0)
+        p.glow(ten, rgb("ffb0e0", 0.4), 3)
+        p.fill(ten, rgb("ffc8ec", 0.9))
+    for k in range(3):  # frilly inner arms
+        x0 = cx - 8 + k * 8
+        p.fill(p.tapered(bezier((x0, cy + 10), (x0 + 4, cy + 22), (x0 - 4, cy + 30), (x0 + 2, cy + 40), 10), 5, 2), rgb("f070b0", 0.8))
+    bell = p.poly(smooth_closed([(cx - 30 * pulse, cy + 12), (cx - 28 * pulse, cy - 12), (cx - 14, cy - 28 / pulse), (cx + 14, cy - 28 / pulse),
+                                 (cx + 28 * pulse, cy - 12), (cx + 30 * pulse, cy + 12), (cx + 18, cy + 8), (cx, cy + 12), (cx - 18, cy + 8)],
+                                8, 0.75))
+    p.glow(bell, rgb("ffa0d8", 0.5), 8)
+    p.fill(bell, p.linear((cx, cy - 28), (cx, cy + 12), rgb("ffe0f4", 0.95), rgb("f890c8", 0.85)))
+    p.shade_edge(bell, 2, 3, rgb("c8508a"), 0.6, soft=1.5)
+    p.fill(p.ellipse(cx - 12, cy - 16, 8, 4, -20) * bell, rgb("ffffff", 0.8))
+    for k in range(4):  # glowing dots round the rim
+        d = p.ellipse(cx - 20 + k * 13, cy + 5, 2.2, 2.2)
+        p.glow(d, rgb("fff0a0", 0.8), 3)
+        p.fill(d, rgb("fffbe0"))
+    for ex in (cx + 2, cx + 14):
+        p.fill(p.ellipse(ex, cy - 4, 2.6, 3.2), rgb("4a1a3a"))
+    p.fill(p.tapered(bezier((cx + 4, cy + 3), (cx + 7, cy + 5.5), (cx + 11, cy + 5.5), (cx + 13, cy + 3), 8), 1.4, 1.2), rgb("4a1a3a"))
+    p.ink(bell, rgb("6a2a5a"), 1.2)
+    return p
+
+
 CREATURES = {
     "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
     "thornback": lambda: write_sheet("thornback", [thornback(i).result() for i in range(6)], 6,
                                      {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
+    "nutling": lambda: write_sheet("nutling", [nutling(i).result() for i in range(6)], 6,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
+    "snapclaw": lambda: write_sheet("snapclaw", [snapclaw(i).result() for i in range(6)], 6,
+                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
+    "jellybloom": lambda: write_sheet("jellybloom", [jellybloom(i).result() for i in range(4)], 4,
+                                      {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
     "sporepuff": lambda: write_sheet("sporepuff", [sporepuff(i).result() for i in range(4)], 4,
                                      {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
     "prism_warden": lambda: write_sheet(

@@ -94,6 +94,31 @@ def bell(note: float, dur: float = 2.0, ratio: float = 3.5, index: float = 2.5) 
     return out * 0.22
 
 
+def marimba(note: float, dur: float = 0.6) -> np.ndarray:
+    """Wooden mallet bar: a round fundamental, a quick high partial for the knock, short ring."""
+    length = max(dur, 0.3) + 0.8
+    t = time_axis(length)
+    f = midi_to_hz(note)
+    out = np.sin(2 * np.pi * f * t) * np.exp(-t * 5.0)
+    out += 0.35 * np.sin(2 * np.pi * f * 3.99 * t) * np.exp(-t * 22.0)
+    out += 0.15 * np.sin(2 * np.pi * f * 9.2 * t) * np.exp(-t * 60.0)
+    out *= np.minimum(t / 0.002, 1.0)
+    return out * 0.32
+
+
+def steel_pan(note: float, dur: float = 0.8) -> np.ndarray:
+    """Steel drum: a bright, slightly detuned ring with an octave and a twelfth that bloom and fade."""
+    length = max(dur, 0.4) + 1.0
+    t = time_axis(length)
+    f = midi_to_hz(note)
+    out = np.sin(2 * np.pi * f * t) * np.exp(-t * 2.6)
+    out += 0.55 * np.sin(2 * np.pi * f * 2.003 * t) * np.exp(-t * 3.4) * np.minimum(t / 0.02, 1.0)
+    out += 0.25 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t * 5.0)
+    out += 0.12 * np.sin(2 * np.pi * f * 4.2 * t) * np.exp(-t * 14.0)
+    out *= np.minimum(t / 0.003, 1.0)
+    return out * 0.26
+
+
 def flute(note: float, dur: float, breath: float = 0.08, vibrato: float = 0.25) -> np.ndarray:
     """Airy whistle/flute lead with delayed vibrato and a little breath noise."""
     length = dur + 0.5

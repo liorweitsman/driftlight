@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"nalu_claws"
+title = "King of the Cape"
+giver = "Nalu"
+kind = 0
+target = &"snapclaw"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 36
+requires = &"nalu_nutlings"
+story = false
+offer_text = "Nobody can surf at Stormbreak Cape with the Snapclaws pinching ankles. Twenty of them, please. For surfing!"
+progress_text = "Twenty Snapclaws, on the Jungle Steps and Stormbreak Cape."
+done_text = "The cape's open! First wave's yours. And this crown of flowers, the kids made it for whoever did it."
+reward_xp = 1700
+reward_embers = 1000
+reward_items = Array[StringName]([&"hibiscus_crown"])
+reward_counts = Array[int]([1])

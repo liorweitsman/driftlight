@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/squidink_quill.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"squidink_quill"
+display_name = "Squid-ink Quill"
+description = "The ink never runs dry. It is a little bit alive, and a little bit grumpy."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 1
+required_level = 36
+jobs = Array[StringName]([&"ink"])
+upgrade_slots = 8
+attack = 96
+focus = 8
+price = 380
+buy_price = 1900

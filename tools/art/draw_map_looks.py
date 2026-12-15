@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 from draw_backdrops import H, SS, W, cloud_band, deepwood_sky, hills, island, mushroom, spire, to_image, trunk, windmill, wrap_x
-from paint import Paint, bezier, rgb
+from paint import Paint, bezier, rgb, smooth_closed
 
 
 def godot_color(hex_value: str) -> str:
@@ -452,6 +452,83 @@ def root_ruins() -> Image.Image:
     return to_image(p, 0.8)
 
 
+# ---------------------------------------------------------------- Sunfall Isles landmarks
+
+def shipwreck() -> Image.Image:
+    """An old wrecked ship far out on the sandbar, its broken mast leaning, a tattered sail."""
+    p = blank()
+    for x in (420, 1380):
+        hull = p.poly(smooth_closed([(x - 150, H - 120), (x + 130, H - 150), (x + 170, H - 110), (x + 120, H - 70),
+                                     (x - 110, H - 66)], 6, 0.6))
+        p.fill(hull, p.linear((0, H - 150), (0, H - 60), c("8a6a4a"), c("4a3424")))
+        for k in range(5):
+            p.fill(p.tapered([(x - 120 + k * 55, H - 128 + k * -5), (x - 110 + k * 55, H - 72)], 2.5, 2.5) * hull, c("3a2818"), 0.6)
+        p.fill(p.tapered([(x + 10, H - 130), (x + 60, H - 330)], 7, 4), c("6a5038"))  # leaning mast
+        p.fill(p.tapered([(x + 24, H - 200), (x + 110, H - 230)], 3, 2), c("6a5038"))
+        sail = p.poly(smooth_closed([(x + 40, H - 300), (x + 100, H - 280), (x + 92, H - 230), (x + 70, H - 245), (x + 44, H - 220)], 5, 0.6))
+        p.fill(sail, c("f0e4c8", 0.85))
+        sand = p.ellipse(x, H - 62, 230, 20)
+        p.fill(sand, c("f8e0a8"))
+    return to_image(p, 0.9)
+
+
+def waterfall() -> Image.Image:
+    """A green cliff with a tall waterfall pouring into the lagoon, mist and a rainbow."""
+    p = blank()
+    for x in (520, 1480):
+        cliff = p.poly(smooth_closed([(x - 260, H), (x - 220, H - 300), (x - 120, H - 360), (x + 140, H - 350),
+                                      (x + 250, H - 280), (x + 280, H)], 6, 0.5))
+        p.fill(cliff, p.linear((x - 260, 0), (x + 280, 0), c("5aa870"), c("2a6a50")))
+        p.fill(p.tapered(bezier((x - 240, H - 320), (x - 100, H - 380), (x + 120, H - 370), (x + 260, H - 290), 20), 30, 20) * cliff,
+               c("6ad070"), 0.8)
+        fall = p.poly([(x - 30, H - 352), (x + 30, H - 350), (x + 46, H - 40), (x - 46, H - 40)])
+        p.fill(fall, p.linear((x - 40, 0), (x + 40, 0), c("e8ffff"), c("8ad8f0")))
+        for k in range(6):
+            p.fill(p.tapered([(x - 24 + k * 10, H - 340), (x - 34 + k * 14, H - 50)], 1.4, 1.4), c("ffffff", 0.7))
+        p.fill(p.blur_mask(p.ellipse(x, H - 40, 110, 30), 10), c("ffffff", 0.7))
+        bow = np.clip(p.ellipse(x + 40, H - 40, 170, 170) - p.ellipse(x + 40, H - 40, 150, 150), 0, 1)
+        bow = bow * (np.arange(p.H)[:, None] / SS < H - 40)
+        p.fill(p.blur_mask(bow, 3), c("ffd8f0", 0.35))
+    return to_image(p, 0.9)
+
+
+def stone_faces() -> Image.Image:
+    """Huge carved stone faces half swallowed by the jungle, vines down their cheeks."""
+    p = blank()
+    for x in (300, 900, 1560):
+        g = H - 60
+        head = p.poly(smooth_closed([(x - 70, g), (x - 80, g - 160), (x - 60, g - 260), (x + 60, g - 262), (x + 76, g - 160),
+                                     (x + 66, g)], 6, 0.6))
+        p.fill(head, p.linear((x - 80, 0), (x + 80, 0), c("a8b098"), c("6a7462")))
+        p.fill(p.poly([(x - 50, g - 200), (x - 14, g - 196), (x - 14, g - 184), (x - 50, g - 186)]) * head, c("4a5446"))
+        p.fill(p.poly([(x + 14, g - 196), (x + 50, g - 200), (x + 50, g - 186), (x + 14, g - 184)]) * head, c("4a5446"))
+        p.fill(p.poly([(x - 8, g - 184), (x + 8, g - 184), (x + 14, g - 120), (x - 14, g - 120)]) * head, c("8a947e"))
+        p.fill(p.poly([(x - 34, g - 90), (x + 34, g - 90), (x + 30, g - 78), (x - 30, g - 78)]) * head, c("4a5446"))
+        for k in range(4):
+            p.fill(p.tapered(bezier((x - 70 + k * 44, g - 262), (x - 66 + k * 44, g - 200), (x - 76 + k * 46, g - 130),
+                                    (x - 70 + k * 45, g - 60 - k * 20), 14), 7, 3), c("3a8a4a"))
+    return to_image(p, 0.9)
+
+
+def coral_arches() -> Image.Image:
+    """Arches of pink and orange coral rising out of a shallow sea at dusk."""
+    p = blank()
+    rng = np.random.default_rng(91)
+    for x in (260, 760, 1240, 1700):
+        g = H - 50
+        span = float(rng.uniform(140, 220))
+        top = g - float(rng.uniform(160, 240))
+        arch = p.tapered(bezier((x - span / 2, g), (x - span / 2, top), (x + span / 2, top), (x + span / 2, g), 30), 34, 26)
+        col = c(str(rng.choice(["f08a9a", "f0a070", "d88ad8"])))
+        p.fill(arch, p.linear((0, top), (0, g), col, c("6a3a5a")))
+        for _ in range(16):
+            t = float(rng.uniform(0, 1))
+            bx = x - span / 2 + span * t
+            by = top + (g - top) * abs(t - 0.5) * 1.6
+            p.fill(p.ellipse(bx, by, 5, 5), c("fff0f0", 0.7))
+    return to_image(p, 0.9)
+
+
 LOOKS = {
     # ---- Rope Shoals: the starting islands, each map a different hour and weather
     "shoals_dawn": dict(
@@ -584,6 +661,34 @@ LOOKS = {
     "deep_elder": dict(
         base="deepwood", sky=lambda: deepwood_sky("1a1a3a", "5a6a8a", "c8d8ff", "101820", 0.6, 480, 80),
         landmark=(lambda: elder_tree(True), "far"), grade={"*": "98a8c8", "fog": "c8e0ff"}),
+    # ---- Sunfall Isles: the tropical continent, from bright beaches to storms and dusk reefs
+    "sun_town": dict(
+        base="sunfall", sky=lambda: sky([(0, c("3a3a8a")), (0.4, c("e86a8a")), (0.75, c("ffb070")), (1, c("ffe0a0"))],
+                                        glow=(480, 400, 480, c("ffd890", 0.85)), stars=20, star_depth=0.2,
+                                        body=dict(x=480, y=400, r=44, color=c("fff4c0"), halo=c("ffc070")), seed=81),
+        landmark=(lanterns, "near"), grade={"*": "ffe4d0", "fog": "ffd0a0"}),
+    "sun_beach": dict(
+        base="sunfall", sky=lambda: sky([(0, c("4a9ae8")), (0.6, c("a8e0f8")), (1, c("fff4e0"))], glow=(220, 380, 420, c("fff0c8", 0.7)),
+                                         body=dict(x=220, y=380, r=30, color=c("fffbea"), halo=c("ffe8b0")),
+                                         wisps=(10, c("ffffff", 0.6)), seed=82),
+        landmark=(shipwreck, "far"), grade={"*": "f4fbff"}),
+    "sun_lagoon": dict(
+        base="sunfall", sky=lambda: sky([(0, c("1a8ae8")), (0.6, c("6ad0f8")), (1, c("d8fbff"))], glow=(700, 80, 400, c("ffffff", 0.6)),
+                                          body=dict(x=700, y=80, r=30, color=c("fffef4"), halo=c("fffbe0")),
+                                          wisps=(12, c("ffffff", 0.6)), seed=83),
+        landmark=(waterfall, "far"), grade={"*": "eaffff"}),
+    "sun_jungle": dict(
+        base="sunfall", sky=lambda: sky([(0, c("3a7a6a")), (0.55, c("8ac8a0")), (1, c("e0f4c8"))], glow=(600, 120, 420, c("f4ffd0", 0.5)),
+                                          wisps=(16, c("f0fff0", 0.45)), seed=84),
+        landmark=(stone_faces, "far"), grade={"*": "c8e8c8", "fog": "e0ffe0"}),
+    "sun_reef": dict(
+        base="sunfall", sky=lambda: sky([(0, c("2a2a6a")), (0.45, c("a86aa8")), (0.8, c("f8a0a0")), (1, c("ffd0b0"))],
+                                        glow=(760, 420, 460, c("ffc0a0", 0.8)), stars=50, star_depth=0.35,
+                                        body=dict(x=760, y=420, r=36, color=c("fff0d8"), halo=c("ffb090")), seed=85),
+        landmark=(coral_arches, "far"), grade={"*": "e8c8d8", "fog": "ffc8d8"}),
+    "sun_storm": dict(
+        base="sunfall", sky=lambda: sky([(0, c("2a3440")), (0.6, c("5a7078")), (1, c("9ab0b0"))], wisps=(20, c("c8d8d8", 0.4)), seed=86),
+        landmark=(storm, "far"), grade={"*": "8a9aa0", "far_clouds": "6a7a80", "fog": "c8d8d8"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

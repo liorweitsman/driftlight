@@ -120,6 +120,18 @@ def main() -> None:
     p.fill(big, rgb("4f9a58"))
     p.shade_edge(big, 4, 4, rgb("2d5a38"))
     p.ink(big, OUTLINE, 1.2, 0.7)
+    # Sunfall Isles: sandy islands ringed by turquoise shallows, with palms, in the middle
+    for cx, cy, rx, d, s in ((760, 390, 110, 84, 41), (885, 418, 56, 46, 42), (650, 400, 40, 34, 43)):
+        p.fill(p.ellipse(cx, cy + 4, rx * 1.12, rx * 0.16), rgb("6ae0e0", 0.55))  # shallows
+        island(p, cx, cy, rx, d, rgb("f4dca0"), rgb("c8a868"), rgb("c08a5a"), rgb("6a4430"), s)
+        for k in range(max(2, int(rx // 26))):
+            x = cx - rx * 0.6 + k * 26 + rng.uniform(-4, 4)
+            lean = rng.uniform(-4, 4)
+            p.fill(p.tapered([(x, cy - 2), (x + lean, cy - 22)], 2.2, 1.4), rgb("a87a4a"))
+            for a in (-150, -110, -70, -30, 10):
+                ang = math.radians(a)
+                p.fill(p.tapered([(x + lean, cy - 22), (x + lean + math.cos(ang) * 12, cy - 22 + math.sin(ang) * 6 + 5)], 2.4, 0.6),
+                       rgb("3aa85a"))
     for _ in range(26):  # the cloud sea along the bottom
         cloud(p, rng.uniform(-100, W + 100), rng.uniform(H * 0.82, H * 1.02), rng.uniform(240, 420), rgb("fff0f0"), 0.55)
     for _ in range(10):  # wisps drifting over the islands

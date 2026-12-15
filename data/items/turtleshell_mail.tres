@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/turtleshell_mail.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"turtleshell_mail"
+display_name = "Turtleshell Mail"
+description = "Plates from shells the old turtles shed, laced with sea-grass. Sturdy and kind."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 3
+required_level = 35
+jobs = Array[StringName]([])
+upgrade_slots = 8
+defense = 22
+vitality = 5
+max_hp = 70
+price = 400
+buy_price = 2000

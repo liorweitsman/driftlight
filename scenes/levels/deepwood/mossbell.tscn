@@ -135,6 +135,15 @@ destination_name = "Glass Reach"
 arrival_offset = Vector2(64, -12)
 fare = 60
 
+[node name="Ferry_sunfall" parent="Exits" instance=ExtResource("ferry")]
+position = Vector2(1448, 240)
+exit_id = &"sunfall"
+target_room = "res://scenes/levels/sunfall/coralcove.tscn"
+target_exit = &"ferry"
+destination_name = "Sunfall Isles"
+arrival_offset = Vector2(-56, -12)
+fare = 80
+
 [node name="Npcs" type="Node2D" parent="."]
 
 [node name="Bram" parent="Npcs" instance=ExtResource("npc")]

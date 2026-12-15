@@ -167,6 +167,48 @@ def spore_jar() -> Paint:
     return p
 
 
+def husk() -> Paint:
+    """A hairy curl of coconut husk from a Nutling."""
+    p = Paint(S, S)
+    shell = p.poly(smooth_closed([(18, 70), (24, 44), (46, 26), (72, 28), (84, 50), (72, 76), (44, 84)], 8, 0.8))
+    part(p, shell, rgb("a8744a"), rgb("5e3a22"), rgb("d8a878"), ink=1.4, sd=(4, 4), hd=(-2.4, -2.4))
+    for k in range(10):
+        a = -2.6 + k * 0.5
+        p.fill(p.tapered([(52 + math.cos(a) * 12, 56 + math.sin(a) * 12), (52 + math.cos(a) * 34, 56 + math.sin(a) * 28)], 1.6, 0.8) * shell,
+               rgb("5e3a22"), 0.6)
+    inner = p.poly(smooth_closed([(36, 64), (48, 52), (66, 54), (64, 70), (46, 74)], 6))
+    part(p, inner * shell, rgb("fff8ec"), rgb("e0d4c0"), ink=0.8, sd=(1, 1))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def pincer() -> Paint:
+    """A Snapclaw's red claw tip."""
+    p = Paint(S, S)
+    upper = p.poly(smooth_closed([(20, 70), (36, 40), (62, 18), (82, 22), (70, 36), (52, 54), (40, 72)], 8, 0.8))
+    lower = p.poly(smooth_closed([(24, 76), (52, 64), (78, 56), (72, 70), (48, 84)], 8, 0.8))
+    part(p, lower, rgb("e85a3a"), rgb("a8382a"), ink=1.3, sd=(3, 3))
+    part(p, upper, rgb("f06a4a"), rgb("a8382a"), rgb("ffb090"), ink=1.4, sd=(4, 4), hd=(-2.4, -2.4))
+    for x, y in ((44, 48), (56, 38), (36, 60)):
+        p.fill(p.ellipse(x, y, 3, 2.4), rgb("ffd0b8"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def jelly() -> Paint:
+    """A glowing drop of Jellybloom jelly."""
+    p = Paint(S, S)
+    drop = p.poly(smooth_closed([(50, 14), (70, 44), (76, 62), (66, 80), (50, 86), (34, 80), (24, 62), (30, 44)], 8, 0.8))
+    p.glow(drop, rgb("ffa0d8", 0.6), 10)
+    p.fill(drop, p.linear((50, 14), (50, 86), rgb("ffe0f4", 0.95), rgb("f070b0", 0.9)))
+    p.fill(p.ellipse(40, 50, 7, 12, -20), rgb("ffffff", 0.75))
+    for x, y in ((56, 64), (46, 72), (62, 52)):
+        p.fill(p.ellipse(x, y, 2.4, 2.4), rgb("fff0a0"))
+    p.ink(drop, rgb("6a2a5a"), 1.4)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 def glass_shard() -> Paint:
     """A broken shard of glowing crystal, sharp edges catching the light."""
     p = Paint(S, S)
@@ -244,6 +286,20 @@ def seed() -> Paint:
     p.fill(p.tapered([(50, 32), (52, 20), (58, 14)], 3, 1.5), rgb("6ac84a"))
     leaf = p.ellipse(62, 14, 7, 3.5)
     p.fill(leaf, rgb("7ad85a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def root() -> Paint:
+    """The Humming Root: a twist of living root with a few glowing rootlets."""
+    p = Paint(S, S)
+    body = p.tapered(bezier((18, 70), (40, 40), (60, 70), (84, 30), 24), 16, 6)
+    p.glow(body, rgb("bfffd0", 0.4), 6)
+    part(p, body, rgb("9a7050"), rgb("5a3e28"), rgb("c8a07a"), ink=1.4, sd=(3, 3), hd=(-2, -2))
+    for x0, y0, x1, y1 in ((30, 58, 24, 84), (52, 58, 58, 84), (70, 50, 80, 64)):
+        r = p.tapered([(x0, y0), (x1, y1)], 3, 1)
+        p.glow(r, rgb("bfffd0", 0.6), 4)
+        p.fill(r, rgb("e8ffe0"))
     p.outline(OUTLINE, 2.4)
     return p
 
@@ -540,8 +596,30 @@ ITEMS = {
     "corran_letter": letter,
     "bram_parcel": parcel,
     "corran_seed": seed,
+    "rowan_root": root,
     "prism_dust": dust_heap,
     "warden_core": warden_core,
+    # Sunfall Isles
+    "coralfang_sabre": lambda: sword(rgb("e8f4ff"), rgb("8aa8c8"), rgb("f08a9a"), rgb("6a4a3a")),
+    "tidebreaker": lambda: sword(rgb("c8e8f0"), rgb("4a7a98"), rgb("e8c46a"), rgb("2a3a4a"), length=68, width=15),
+    "shellfin_brush": lambda: brush(rgb("f8e8f0"), rgb("8ad8e8"), rgb("e0fbff", 0.9)),
+    "squidink_quill": lambda: brush(rgb("4a3a6a"), rgb("2a2040"), rgb("c8a0ff", 0.95)),
+    "palmstring_bow": lambda: bow(rgb("d8b080"), rgb("8a6a40"), rgb("fff4d0"), rgb("4ad05a")),
+    "trade_wind_bow": lambda: bow(rgb("4ab8c8"), rgb("1a7088"), rgb("ffffff"), rgb("ffb030")),
+    "straw_sunhat": lambda: cap(rgb("f0d890"), rgb("b89a50"), rgb("e85a5a")),
+    "hibiscus_crown": lambda: cap(rgb("ff5a7a"), rgb("b02a4a"), rgb("4ad05a"), feather=rgb("ffd0a0")),
+    "breezy_shirt": lambda: coat(rgb("4ac8d8"), rgb("1a8098"), rgb("fff0a0"), buttons=rgb("ffffff")),
+    "turtleshell_mail": lambda: coat(rgb("6a9a5a"), rgb("3a5a34"), rgb("e8d090"), long=True),
+    "pearl_gloves": lambda: gloves(rgb("f8f0e8"), rgb("c8b8b0"), rgb("8ad8e8")),
+    "pincer_gauntlets": lambda: gloves(rgb("f06a4a"), rgb("a8382a"), rgb("ffd0b8")),
+    "sandstride_sandals": lambda: boots(rgb("d8b080"), rgb("8a6a40"), rgb("6a4a2a")),
+    "surfskimmer_boots": lambda: boots(rgb("4ab8c8"), rgb("1a7088"), rgb("2a3a4a"), wing=rgb("c8f8ff")),
+    "sunfall_diadem": lambda: cap(rgb("f8d060"), rgb("c08a20"), rgb("ff7a5a"), feather=rgb("fff0a0")),
+    "coconut_husk": husk,
+    "snapclaw_pincer": pincer,
+    "jelly_drop": jelly,
+    "coconut_milk": lambda: flask(rgb("fff8ec"), rgb("d8ccb8"), rgb("ffffff"), rgb("8a5a3a")),
+    "mango_nectar": lambda: flask(rgb("ffb030"), rgb("d86a10"), rgb("fff0a0"), rgb("4ad05a")),
     "mossy_bark": bark_chip,
     "thorn_bristle": thorn_bristle,
     "spore_dust": spore_jar,
