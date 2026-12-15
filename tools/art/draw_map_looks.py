@@ -355,6 +355,32 @@ def crystal_heart() -> Image.Image:
     return to_image(p, 0.8)
 
 
+def birds(color: tuple, count: int, seed: int) -> Image.Image:
+    """Small flocks of birds gliding in loose V shapes."""
+    p = blank()
+    rng = np.random.default_rng(seed)
+    for _ in range(count):
+        fx, fy = float(rng.uniform(0, W * 2)), float(rng.uniform(60, 260))
+        for k in range(int(rng.integers(3, 7))):
+            x, y = fx - k * 16 + float(rng.uniform(-4, 4)), fy + abs(k - 2) * 7 + float(rng.uniform(-3, 3))
+            s = float(rng.uniform(0.8, 1.2))
+            p.fill(p.line_mask(bezier((x - 7 * s, y - 2), (x - 3 * s, y - 5 * s), (x - 1, y - 2), (x, y), 8), 1.2), color)
+            p.fill(p.line_mask(bezier((x, y), (x + 1, y - 2), (x + 3 * s, y - 5 * s), (x + 7 * s, y - 2), 8), 1.2), color)
+    return to_image(p, 0.4)
+
+
+def rainbows() -> Image.Image:
+    """Soft prism rainbows arching behind the spires: light split by the glass of the Reach."""
+    p = blank()
+    bands = [rgb("ff8a8a"), rgb("ffc86a"), rgb("fff08a"), rgb("8af0a8"), rgb("8ac8ff"), rgb("b89aff")]
+    for cx, cy, r0 in ((520, 520, 300), (1500, 560, 380)):
+        for k, col in enumerate(bands):
+            r = r0 - k * 9
+            pts = [(cx + r * math.cos(a), cy - r * math.sin(a)) for a in np.linspace(0.12, math.pi - 0.12, 60)]
+            p.fill(p.blur_mask(p.line_mask(pts, 9), 4), col[:3] + (0.28,))
+    return to_image(p, 1.0)
+
+
 # ---------------------------------------------------------------- looks
 
 def c(hex_value: str, a: float = 1.0) -> tuple:
@@ -407,6 +433,81 @@ LOOKS = {
         sky=lambda: sky([(0, c("080c24")), (0.6, c("1a2450")), (1, c("3a4a7a"))], stars=200, star_depth=0.7,
                         body=dict(kind="moon", x=320, y=110, r=40, color=c("f4f8ff"), halo=c("b8c8f0")), seed=29),
         landmark=(anchor_chain, "far"), grade={"*": "7a88c0", "fog": "a8b8e8", "near_clouds": "8a98d0"}),
+    # ---- Windlight Meadows: green farmland, one hour of the day per map
+    "meadow_morning": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("4f8fd6")), (0.6, c("a8d4f0")), (1, c("fff2cc"))], glow=(250, 110, 420, c("fff6d8", 0.7)),
+                        body=dict(x=250, y=110, r=30, color=c("fffdf4"), halo=c("fffbe8")), wisps=(9, c("ffffff", 0.55)),
+                        seed=41),
+        landmark=(lambda: birds(c("3a4a6a", 0.7), 5, 42), "far"), grade={}),
+    "meadow_kites": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("2a78d8")), (0.55, c("7ac0f0")), (1, c("e8f8ff"))], glow=(760, 70, 380, c("ffffff", 0.6)),
+                        body=dict(x=760, y=70, r=28, color=c("ffffff"), halo=c("fffbe8")), wisps=(5, c("ffffff", 0.7)),
+                        seed=43),
+        landmark=(lambda: kites([c("f0952f"), c("e86b6b"), c("4fd1c0"), c("f0d04a"), c("ffffff"), c("5a8ae8")], 18, 44,
+                                low=60, high=260), "far"),
+        grade={"*": "f4fbff"}),
+    "meadow_golden": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("6a88c8")), (0.45, c("f8c890")), (1, c("ffb870"))], glow=(700, 330, 520, c("ffd090", 0.85)),
+                        body=dict(x=700, y=330, r=38, color=c("fff0c8"), halo=c("ffc070")), wisps=(10, c("ffe0b0", 0.55)),
+                        seed=45),
+        landmark=(big_windmills, "near"), grade={"*": "ffdcb0", "fog": "ffd8a0"}),
+    "meadow_sunset": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("3a2a6a")), (0.35, c("c8608a")), (0.7, c("ff9a6a")), (1, c("ffd08a"))],
+                        glow=(480, 400, 560, c("ff9a6a", 0.8)), body=dict(x=480, y=410, r=44, color=c("ffe8c0"), halo=c("ff9a6a")),
+                        stars=25, star_depth=0.2, seed=47),
+        landmark=(sky_ships, "far"), grade={"*": "f4b8a8", "fog": "ffb8a0"}),
+    "meadow_evening": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("10184a")), (0.5, c("2a4a8a")), (0.85, c("6a7ac0")), (1, c("c8a8d8"))], stars=140,
+                        body=dict(kind="moon", x=760, y=100, r=26, color=c("fffbea"), halo=c("d8d8ff")), seed=49),
+        landmark=(lambda: birds(c("1a2040", 0.6), 3, 50), "far"), grade={"*": "8a9ad0", "fog": "a8b0e0"}),
+    "windlight_town": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("2a2a6a")), (0.4, c("7a5aa8")), (0.75, c("f0a0a8")), (1, c("ffd8b0"))],
+                        glow=(700, 420, 480, c("ffc0a0", 0.7)), stars=60, star_depth=0.3, seed=51),
+        landmark=(lanterns, "near"), grade={"*": "f4dcec"}),
+    # ---- Glass Reach: crystal and light; day, cave, ice, lanterns, moths, aurora
+    "glass_day": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("5ab0e0")), (0.6, c("a8e8f4")), (1, c("f0fcff"))], glow=(300, 90, 380, c("ffffff", 0.7)),
+                        body=dict(x=300, y=90, r=30, color=c("ffffff"), halo=c("e8fcff")), wisps=(8, c("ffffff", 0.5)), seed=61),
+        landmark=(rainbows, "far"), grade={"*": "e8f8ff", "far_clouds": "ffffff"}),
+    "glass_cave": dict(
+        base="glass_reach", sky=cave, landmark=None,
+        grade={"far_islands": "hide", "far_clouds": "hide", "mid_islands": "6a5a9a", "foliage": "5a4a8a", "fog": "c8b8ff"}),
+    "glass_ice": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("4a6aa8")), (0.5, c("a8c8f0")), (1, c("e8f4ff"))], wisps=(18, c("ffffff", 0.45)),
+                        body=dict(x=640, y=120, r=24, color=c("ffffff"), halo=c("e0f0ff")), seed=63),
+        landmark=(frozen_spires, "far"), grade={"*": "dcecff", "fog": "ffffff"}),
+    "glass_lanterns": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("0c1030")), (0.6, c("202a5a")), (1, c("4a3a6a"))], stars=160, seed=65),
+        landmark=(lanterns, "near"), grade={"*": "8a82b8", "fog": "ffc890"}),
+    "glass_moths": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("2a1a4a")), (0.45, c("8a4a8a")), (1, c("f0a8c8"))], stars=70,
+                        body=dict(kind="moon", x=480, y=170, r=70, color=c("ffe8f4"), halo=c("ffb8d8")), seed=67),
+        landmark=(moths, "far"), grade={"*": "e8c0e0"}),
+    "glass_aurora": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("060a20")), (0.7, c("1a2a5a")), (1, c("2a5a6a"))], stars=200, star_depth=0.6,
+                        aurora=[c("6affd0"), c("a88aff"), c("8ad8ff"), c("6affd0")], seed=69),
+        landmark=None, grade={"*": "8a9ac8"}),
+    "glass_heart": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("041418")), (0.6, c("0a3a3a")), (1, c("1a6a5a"))], stars=120,
+                        aurora=[c("6affd0"), c("8affe0"), c("4ad8a8")], seed=71),
+        landmark=(crystal_heart, "far"), grade={"*": "88c0b8"}),
+    "prism_town": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],
+                        glow=(720, 380, 460, c("ffe0a8", 0.8)), stars=40, star_depth=0.25, seed=73),
+        landmark=(rainbows, "far"), grade={"*": "f4ece8"}),
 }
 
 BACKDROPS = "res://scenes/levels/backdrops/"

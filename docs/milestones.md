@@ -137,4 +137,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
   - [x] Rope Shoals: dawn and a lighthouse (feathers), noon and rope bridges (leaves), golden hour and
         hanging ladders (seed fluff), a grey gale, twilight full of kites (petals), a thunderstorm
         (rain, lightning) and moonlit night with a giant anchor chain (fireflies)
-  - [ ] Windlight Meadows, Glass Reach, towns; music per map
+  - [x] Windlight Meadows: morning with birds, kite-filled noon, golden-hour windmills, sunset with sky
+        ferries, moonlit evening with fireflies
+  - [x] Glass Reach: a rainbow-lit day, a crystal cave (Shard Hollow), icy spires with glass snow, a
+        lantern-strung night grove, a pink-moon moth glade, the aurora, and the Aurora Heart's giant crystal
+  - [x] Towns: Windlight at dusk under paper lanterns and petals; Prism Hollow at golden hour with rainbows
+  - [ ] Music per map

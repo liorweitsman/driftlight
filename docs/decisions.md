@@ -202,6 +202,13 @@ and come first in the quest log. Why: no new systems to learn or save; the chain
 collections and deliveries (the last step hunts the Prism Warden), and a player always knows where
 the story continues.
 
+## Each map's look is a re-coloured region backdrop plus its own sky and landmark (2026-12-15)
+Maps share their region's painted layers (islands, hills, glass trees) but each gets its own sky
+painting, an optional landmark layer, a colour for every shared layer (set as `modulate` in a
+generated backdrop scene), weather particles and a light tint (`CanvasModulate`). Why: every map feels
+like a different place and hour, while the download grows by only a sky and a landmark per map
+(about 3 MB for all 23 looks) instead of seven full layers each.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

@@ -5,7 +5,9 @@
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="tiles"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="art"]
 [ext_resource type="Resource" path="res://assets/sprites/decor/rope_shoals_decor.tres" id="decor"]
-[ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/levels/backdrops/looks/windlight_town.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/weather.tscn" id="weather"]
+[ext_resource type="Resource" path="res://data/weather/petals.tres" id="weather_style"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/portal.tscn" id="portal"]
 [ext_resource type="PackedScene" path="res://scenes/towns/npc.tscn" id="npc"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="exit"]
@@ -31,6 +33,9 @@ area_name = "Windward Isles"
 music = ExtResource("music")
 
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]
+
+[node name="Weather" parent="." instance=ExtResource("weather")]
+style = ExtResource("weather_style")
 
 [node name="Buildings" type="Node2D" parent="."]
 z_index = -1

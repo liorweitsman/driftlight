@@ -27,6 +27,7 @@ REGION = Region(area_name="Glass Reach", music="res://assets/audio/music/glass_w
 
 def prism_hollow() -> FieldMap:
     m = FieldMap(TOWN, "Prism Hollow", REGION, 104, 20)
+    m.look, m.weather, m.tint = "prism_town", "motes", None
     m.music = "res://assets/audio/music/prism_hollow.ogg"
     m.ground([(0, 17), (14, 16), (60, 15), (66, 14), (92, 15)])
     m.plank(2, 17, 14)  # the ferry pier
@@ -59,6 +60,7 @@ def prism_hollow() -> FieldMap:
 def glimmer_path() -> FieldMap:
     """Levels 10-12: a long, gentle path with a few ledges, mostly Shardlings."""
     m = FieldMap(GW1, "Glimmer Path", REGION, 116, 24)
+    m.look, m.weather, m.tint = "glass_day", "motes", None
     m.ground([(0, 20), (22, 19), (40, 20), (58, 18), (80, 19), (100, 20)])
     m.plank(10, 20, 16)
     m.plank(28, 38, 15)
@@ -82,6 +84,7 @@ def glimmer_path() -> FieldMap:
 def shard_hollow() -> FieldMap:
     """Levels 11-13: a dip full of Shardlings, with a portal to the Lantern Grove."""
     m = FieldMap(GW2, "Shard Hollow", REGION, 104, 30)
+    m.look, m.weather, m.tint = "glass_cave", "cave_dust", "c8c0e8"
     m.ground([(0, 22), (14, 24), (30, 26), (54, 25), (72, 23), (90, 22)])
     m.plank(16, 26, 21)
     m.plank(34, 44, 22)
@@ -106,6 +109,7 @@ def shard_hollow() -> FieldMap:
 def crystal_stair() -> FieldMap:
     """Levels 12-15: a tall climb of ledges and ropes; Moth Glade's portal waits at the top."""
     m = FieldMap(GW3, "Crystal Stair", REGION, 90, 44)
+    m.look, m.weather, m.tint = "glass_ice", "glass_snow", "e4eeff"
     m.ground([(0, 40), (20, 39), (44, 40), (64, 38), (78, 39)])
     m.ledge(8, 28, 33)
     m.rope(10, 33)
@@ -135,6 +139,7 @@ def crystal_stair() -> FieldMap:
 def lantern_grove() -> FieldMap:
     """Levels 13-15: a quiet side grove, all Prism Moths drawn to the glow."""
     m = FieldMap(GROVE, "Lantern Grove", REGION, 84, 26)
+    m.look, m.weather, m.tint = "glass_lanterns", "fireflies", "c8c4e4"
     m.ground([(0, 22), (18, 21), (36, 22), (56, 21), (70, 22)])
     m.plank(10, 20, 18)
     m.plank(26, 34, 17)
@@ -154,6 +159,7 @@ def lantern_grove() -> FieldMap:
 def moth_glade() -> FieldMap:
     """Levels 14-17: a high glade above the canopy, thick with moths."""
     m = FieldMap(GLADE, "Moth Glade", REGION, 96, 28)
+    m.look, m.weather, m.tint = "glass_moths", "petals", "f0dcf0"
     m.ground([(0, 24), (20, 23), (40, 24), (60, 22), (80, 23)])
     m.plank(12, 22, 20)
     m.plank(30, 40, 19)
@@ -176,6 +182,7 @@ def moth_glade() -> FieldMap:
 def aurora_deep() -> FieldMap:
     """Levels 16-20: the deepest part of the Wood so far, under the brightest aurora."""
     m = FieldMap(DEEP, "Aurora Deep", REGION, 112, 30)
+    m.look, m.weather, m.tint = "glass_aurora", "aurora_sparks", "b8c4e8"
     m.ground([(0, 26), (16, 25), (34, 26), (52, 24), (70, 25), (90, 26)])
     m.plank(8, 18, 22)
     m.plank(24, 34, 21)
@@ -202,6 +209,7 @@ def aurora_heart() -> FieldMap:
     Warden guards the Wood's heart. A lighthouse by the entrance to rest at (and return to). Two low
     planks to jump to when crystal shockwaves run along the ground."""
     m = FieldMap(HEART, "Aurora Heart", REGION, 64, 24)
+    m.look, m.weather, m.tint = "glass_heart", "aurora_sparks", "c8e4dc"
     m.music = "res://assets/audio/music/boss_prism_warden.ogg"
     m.ground([(0, 20)])
     m.plank(18, 26, 16)

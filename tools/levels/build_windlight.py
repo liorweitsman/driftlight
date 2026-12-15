@@ -93,7 +93,9 @@ def main() -> None:
         ("TileSet", "res://assets/tiles/rope_shoals_tileset.tres", "tiles"),
         ("TileSet", "res://assets/tiles/rope_shoals_art_tileset.tres", "art"),
         ("Resource", "res://assets/sprites/decor/rope_shoals_decor.tres", "decor"),
-        ("PackedScene", "res://scenes/levels/backdrops/rope_shoals_backdrop.tscn", "backdrop"),
+        ("PackedScene", "res://scenes/levels/backdrops/looks/windlight_town.tscn", "backdrop"),
+        ("PackedScene", "res://scenes/levels/props/weather.tscn", "weather"),
+        ("Resource", "res://data/weather/petals.tres", "weather_style"),
         ("PackedScene", "res://scenes/levels/props/portal.tscn", "portal"),
         ("PackedScene", "res://scenes/towns/npc.tscn", "npc"),
         ("Script", "res://scripts/levels/room_exit.gd", "exit"),
@@ -109,6 +111,7 @@ def main() -> None:
             'art_tile_set = ExtResource("art")', 'decor = ExtResource("decor")', 'room_title = "Windlight"',
             'area_name = "Windward Isles"', 'music = ExtResource("music")', "",
             '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', "",
+            '[node name="Weather" parent="." instance=ExtResource("weather")]', 'style = ExtResource("weather_style")', "",
             '[node name="Buildings" type="Node2D" parent="."]', "z_index = -1", ""]
     sizes = {"cottage_teal": (400, 360), "cottage_rust": (400, 360), "hall": (440, 440), "shop": (360, 300),
              "lamp": (80, 240), "sign": (140, 160)}
