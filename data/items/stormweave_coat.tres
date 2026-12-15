@@ -21,3 +21,4 @@ might = 2
 vitality = 3
 max_hp = 15
 price = 120
+buy_price = 600

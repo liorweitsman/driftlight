@@ -137,3 +137,32 @@ func test_details_text_lists_bonuses_and_needs() -> void:
 	assert_string_contains(text, "Attack 26")
 	assert_string_contains(text, "Focus +2")
 	assert_string_contains(text, "Ink")
+
+
+func test_every_area_drops_gear_for_every_slot() -> void:
+	var areas: Dictionary = {
+		"Windward Isles": ["res://data/loot/hush_loot.tres", "res://data/loot/gustling_loot.tres"],
+		"Glass Reach": ["res://data/loot/shardling_loot.tres", "res://data/loot/prism_moth_loot.tres"],
+	}
+	for area: String in areas:
+		var slots: Dictionary = {}
+		for path: String in areas[area]:
+			var table: LootTable = load(path)
+			for item_id: StringName in table.item_ids:
+				var item: ItemData = ItemData.find(item_id)
+				if item.is_gear():
+					slots[item.slot] = true
+		for slot: int in [ItemData.Slot.WEAPON, ItemData.Slot.HAT, ItemData.Slot.COAT,
+				ItemData.Slot.GLOVES, ItemData.Slot.SHOES]:
+			assert_true(slots.has(slot), "%s drops something for slot %d" % [area, slot])
+
+
+func test_gear_bought_in_a_shop_is_rolled_and_costs_more_than_it_sells_for() -> void:
+	var cap: ItemData = ItemData.find(&"sailcloth_cap")
+	assert_gt(cap.buy_price, cap.price)
+	state.embers = cap.buy_price
+	assert_true(Shop.buy(state, cap, 1))
+	assert_eq(state.embers, 0)
+	var slot: Dictionary = state.inventory.slot(ItemData.Kind.EQUIP, 0)
+	assert_eq(slot.get("id"), &"sailcloth_cap")
+	assert_true(slot.has("bonus"), "a bought piece has its own roll")

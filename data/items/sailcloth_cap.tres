@@ -19,3 +19,4 @@ upgrade_slots = 5
 defense = 1
 max_hp = 5
 price = 4
+buy_price = 20

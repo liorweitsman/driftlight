@@ -20,3 +20,4 @@ defense = 8
 vitality = 3
 max_hp = 20
 price = 150
+buy_price = 750

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/tidecloth_tunic.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tidecloth_tunic"
+display_name = "Tidecloth Tunic"
+description = "Woven from salt-stiff sailcloth dyed the green of shallow water."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 3
+required_level = 5
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 4
+max_hp = 10
+price = 16
+buy_price = 80

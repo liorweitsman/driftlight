@@ -100,7 +100,7 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       drag to wear; level and class requirements; attack, defense, stat, HP/MP and speed bonuses
 - [x] Rarity (Common, Uncommon, Rare, Epic, Legendary): coloured names and frames, glowing drops,
       a pillar of light and a chime for rare finds; rarer gear drops far less often
-- [x] Gear data from one table (`tools/data/build_gear.py`): 12 pieces for the Windward Isles, 9 for the Glass Reach
+- [x] Gear data from one table (`tools/data/build_gear.py`): 35 pieces in all, plus 4 boss pieces
 - [x] Random bonus rolls on gear: every piece you find, buy or earn rolls its bonuses a little up or
       down, and may gain an extra stat line (likelier on rarer gear). Its name says how good the roll
       is: Chipped, Fine, Superb or (rarely) Flawless. Rolls are saved, shown in tooltips, and each
@@ -110,7 +110,10 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       if it works, and uses one of the piece's upgrade slots (5-9) either way; the name shows "(+3)".
       100% scrolls sold in Windlight, 60% in Prism Hollow, all of them dropped by creatures (10% only
       dropped). Upgrades stay with the piece and are saved. Tables: `tools/data/build_scrolls.py`.
-- [ ] More gear per region
+- [x] More gear per region: 20 pieces for the Windward Isles, 15 for the Glass Reach plus 4 from the
+      Prism Warden. Every area drops something for every slot (weapon, hat, coat, gloves, shoes), and
+      each class has a rare weapon at level 10. Windlight and Prism Hollow shops now sell basic gear
+      (common and uncommon), rolled like found gear.
 - [x] Quests from townspeople: hunt (slay N creatures), collect (bring N items) and deliver (carry a
       parcel to someone). A gold "!" over a townsperson means a quest for you, "?" means you can hand
       one in. Quest log window (Q). Rewards: EXP, embers and items. Saved with the game.

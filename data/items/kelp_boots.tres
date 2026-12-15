@@ -19,3 +19,4 @@ upgrade_slots = 5
 defense = 1
 speed = 2
 price = 4
+buy_price = 20

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/prism_visor.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"prism_visor"
+display_name = "Prism Visor"
+description = "A crystal brim that splits the glare of the Glass Wood into gentle colours."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 2
+required_level = 15
+jobs = Array[StringName]([])
+upgrade_slots = 6
+defense = 4
+finesse = 2
+max_hp = 15
+price = 140
+buy_price = 700

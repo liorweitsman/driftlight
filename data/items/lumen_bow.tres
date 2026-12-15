@@ -19,3 +19,4 @@ upgrade_slots = 7
 attack = 38
 finesse = 3
 price = 80
+buy_price = 400

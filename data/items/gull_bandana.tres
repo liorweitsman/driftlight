@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/gull_bandana.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gull_bandana"
+display_name = "Gull-Wing Bandana"
+description = "A sky-blue bandana knotted like a pair of gull wings."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 2
+required_level = 4
+jobs = Array[StringName]([])
+upgrade_slots = 5
+defense = 2
+max_hp = 10
+price = 14
+buy_price = 70

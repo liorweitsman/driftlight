@@ -18,3 +18,4 @@ jobs = Array[StringName]([])
 upgrade_slots = 7
 defense = 2
 price = 5
+buy_price = 25

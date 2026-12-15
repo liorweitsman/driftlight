@@ -19,3 +19,4 @@ upgrade_slots = 5
 defense = 3
 max_mp = 10
 price = 40
+buy_price = 200

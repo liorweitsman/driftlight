@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/shardcloth_robe.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shardcloth_robe"
+display_name = "Shardcloth Robe"
+description = "A long robe sewn with tiny shards that catch the aurora light."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 3
+required_level = 12
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 6
+max_mp = 15
+price = 45
+buy_price = 225

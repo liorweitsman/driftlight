@@ -18,3 +18,4 @@ jobs = Array[StringName]([&"wanderer", &"blade"])
 upgrade_slots = 7
 attack = 15
 price = 6
+buy_price = 30

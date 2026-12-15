@@ -52,8 +52,10 @@ func _refresh() -> void:
 	for item_id: StringName in _goods:
 		var item: ItemData = ItemData.find(item_id)
 		if item != null:
-			_buy_list.add_child(_row(item, "%d embers" % item.buy_price, [
-				["Buy 1", func() -> void: _buy(item, 1)], ["Buy 10", func() -> void: _buy(item, 10)]]))
+			var actions: Array = [["Buy 1", func() -> void: _buy(item, 1)]]
+			if not item.is_gear():  # each piece of gear is rolled on its own: one at a time
+				actions.append(["Buy 10", func() -> void: _buy(item, 10)])
+			_buy_list.add_child(_row(item, "%d embers" % item.buy_price, actions))
 	# Gear is listed piece by piece (each has its own roll), everything else by kind.
 	for index: int in Inventory.SLOTS:
 		var content: Dictionary = GameState.inventory.slot(ItemData.Kind.EQUIP, index)

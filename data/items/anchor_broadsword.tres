@@ -19,3 +19,4 @@ upgrade_slots = 7
 attack = 28
 might = 2
 price = 45
+buy_price = 225

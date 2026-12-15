@@ -19,3 +19,4 @@ upgrade_slots = 8
 attack = 54
 focus = 5
 price = 400
+buy_price = 2000

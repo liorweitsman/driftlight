@@ -15,6 +15,7 @@ COMMON, UNCOMMON, RARE, EPIC, LEGENDARY = 0, 1, 2, 3, 4
 UPGRADE_SLOTS = {WEAPON: 7, HAT: 5, COAT: 7, GLOVES: 5, SHOES: 5}
 RARITY_EXTRA_SLOTS = {COMMON: 0, UNCOMMON: 0, RARE: 1, EPIC: 1, LEGENDARY: 2}
 SWORDS = ["wanderer", "blade"]
+BUY_MARKUP = 5  # a shop asks this many times what it pays for a piece
 
 # id, name, slot, rarity, level, jobs, bonuses, sell price, description
 GEAR = [
@@ -43,6 +44,22 @@ GEAR = [
      "Springy soles made of dried sky-kelp."),
     ("windstep_boots", "Windstep Boots", SHOES, LEGENDARY, 5, [], {"defense": 2, "speed": 8, "finesse": 3}, 300,
      "Little wings at the heels. They say the wind itself walked in these once."),
+    ("sailmaker_mitts", "Sailmaker's Mitts", GLOVES, COMMON, 1, [], {"attack": 1, "defense": 1}, 4,
+     "Thick canvas mitts with a leather palm, good for hauling rope and swatting Hushes."),
+    ("gull_bandana", "Gull-Wing Bandana", HAT, UNCOMMON, 4, [], {"defense": 2, "max_hp": 10}, 14,
+     "A sky-blue bandana knotted like a pair of gull wings."),
+    ("tidecloth_tunic", "Tidecloth Tunic", COAT, UNCOMMON, 5, [], {"defense": 4, "max_hp": 10}, 16,
+     "Woven from salt-stiff sailcloth dyed the green of shallow water."),
+    ("driftwalker_sandals", "Driftwalker Sandals", SHOES, UNCOMMON, 6, [], {"defense": 1, "speed": 4}, 18,
+     "Cork-soled sandals that never slip on wet planks."),
+    ("gustgrip_gloves", "Gustgrip Gloves", GLOVES, RARE, 8, [], {"attack": 2, "finesse": 2}, 50,
+     "Fingerless gloves stitched with a Gustling's whirl. Your grip feels lighter than air."),
+    ("tidebreaker", "Tidebreaker", WEAPON, RARE, 10, ["blade"], {"attack": 32, "might": 3}, 70,
+     "A wide sea-green blade. Waves are said to part around it."),
+    ("stormcaller_brush", "Stormcaller Brush", WEAPON, RARE, 10, ["ink"], {"attack": 30, "focus": 3}, 70,
+     "Its bristles crackle. Ink drawn with it smells of rain."),
+    ("seawind_longbow", "Seawind Longbow", WEAPON, RARE, 10, ["wind"], {"attack": 30, "finesse": 3}, 70,
+     "A tall bow of pale driftwood, wrapped in blue sail-ribbon."),
     # Glass Reach (levels 12-20)
     ("prism_edge", "Prism Edge", WEAPON, UNCOMMON, 12, SWORDS, {"attack": 34, "might": 2}, 70,
      "A blade of clear crystal. Light bends around its edge, and so do Shardlings."),
@@ -62,6 +79,18 @@ GEAR = [
      "Heavy, cold and clear. Your punches leave little rainbows."),
     ("glassstep_boots", "Glassstep Boots", SHOES, UNCOMMON, 12, [], {"defense": 2, "speed": 4}, 40,
      "Light lilac boots with crystal heels. They click on the glass paths of the Wood."),
+    ("glassweave_gloves", "Glassweave Gloves", GLOVES, UNCOMMON, 12, [], {"attack": 2, "defense": 1}, 40,
+     "Soft gloves woven with threads of spun glass that shimmer when you move."),
+    ("shardcloth_robe", "Shardcloth Robe", COAT, UNCOMMON, 12, [], {"defense": 6, "max_mp": 15}, 45,
+     "A long robe sewn with tiny shards that catch the aurora light."),
+    ("prism_visor", "Prism Visor", HAT, RARE, 15, [], {"defense": 4, "finesse": 2, "max_hp": 15}, 140,
+     "A crystal brim that splits the glare of the Glass Wood into gentle colours."),
+    ("aurora_striders", "Aurora Striders", SHOES, RARE, 16, [], {"defense": 3, "speed": 6, "finesse": 1}, 150,
+     "Boots that leave faint green footprints of light for a moment after each step."),
+    ("mothsilk_gloves", "Mothsilk Gloves", GLOVES, EPIC, 18, [], {"attack": 5, "focus": 3, "finesse": 2}, 300,
+     "Spun from the wings of Prism Moths. They glow softly in the dark."),
+    ("aurora_mantle", "Aurora Mantle", COAT, EPIC, 18, [], {"defense": 12, "vitality": 4, "max_hp": 40}, 330,
+     "A heavy cloak that ripples with northern lights, even with no wind."),
     # Dropped only by the Prism Warden, the boss of the Glass Wood
     ("wardenglass_crown", "Wardenglass Crown", HAT, LEGENDARY, 18, [],
      {"defense": 6, "might": 3, "finesse": 3, "focus": 3, "vitality": 3, "max_hp": 40}, 800,
@@ -89,6 +118,8 @@ def tres(item_id: str, name: str, slot: int, rarity: int, level: int, jobs: list
     ]
     lines += [f"{key} = {value}" for key, value in bonuses.items()]
     lines.append(f"price = {price}")
+    # Only common and uncommon gear is stocked in shops, but every piece gets a fair asking price.
+    lines.append(f"buy_price = {price * BUY_MARKUP}")
     return "\n".join(lines) + "\n"
 
 
