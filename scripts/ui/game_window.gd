@@ -82,3 +82,32 @@ static func make_label(text: String, font_size: int, color: Color = SOFT, outlin
 	label.add_theme_constant_override("outline_size", outline)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
+
+
+## A gold-rimmed green button with white bold text.
+static func make_button(text: String, font_size: int = 26) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", Color.WHITE)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", Color(1, 0.95, 0.75))
+	button.add_theme_color_override("font_disabled_color", Color(0.6, 0.62, 0.75))
+	button.add_theme_constant_override("outline_size", 5)
+	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var file: String = {"hover": "hover", "pressed": "hover", "disabled": "disabled"}.get(state, "normal")
+		var box := StyleBoxTexture.new()
+		box.texture = load("res://assets/ui/button_%s.png" % file)
+		box.texture_margin_left = 22
+		box.texture_margin_right = 22
+		box.texture_margin_top = 22
+		box.texture_margin_bottom = 22
+		box.content_margin_left = 24
+		box.content_margin_right = 24
+		box.content_margin_top = 8
+		box.content_margin_bottom = 10
+		if state == "focus":
+			box = null
+		button.add_theme_stylebox_override(state, box if box != null else StyleBoxEmpty.new())
+	button.pressed.connect(func() -> void: Audio.play_sfx(&"ui_click"))
+	return button

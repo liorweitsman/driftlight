@@ -62,9 +62,16 @@ Re-planned 2026-12-14 after Lior asked for gameplay close to a classic side-scro
 - [x] Ability points on level-up and a Character window (C): Might, Finesse, Focus, Vitality
 - [x] Key bindings window (O): rebind actions, windows and hotkeys; saved to user://keys.json
 
-## Milestone 3: classes and skills
-Wanderer → Blade / Ink / Wind at level 10, a trainer NPC, skill points and a skills window,
-4 skills per class that cost MP, a skill hotkey bar.
+## Milestone 3: classes and skills ✅ (2026-12-15)
+- [x] Classes as data (`Jobs`): Wanderer, then Blade (Might), Ink (Focus) or Wind (Finesse) at level 10
+- [x] 3 skills per class (`data/skills/*.tres`): strikes, projectiles, a rush, buffs, a passive;
+      3 skill points per level once you have a class
+- [x] Skills cost MP and have cooldowns; six quick slots (1-6) hold potions and skills
+- [x] Skills window (K) with "+" and drag-to-slot; class choice window (opens at level 10)
+- [x] Pell's outfit and weapon change with his class (sword, broadsword, brush, bow)
+- [x] HP and MP refill slowly; buffs raise defense, speed, damage and critical chance
+- [x] Progress saves itself (after changes, every 20 s, when the tab loses focus), including location
+- [ ] Later: a 4th skill per class and a trainer NPC in town (Milestone 4)
 
 ## Milestone 4: world map, towns and continents
 Windlight town (NPCs, shop, trainer, quest board), portals between maps, the world map window with

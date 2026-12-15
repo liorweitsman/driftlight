@@ -111,3 +111,8 @@ func test_class_and_skills_survive_save() -> void:
 	assert_eq(state.job, &"wind")
 	assert_eq(state.skill_rank(&"kite_arrow"), 2)
 	assert_eq(state.skill_points, state.skill_points_per_level - 2)
+
+
+func test_every_class_has_an_outfit() -> void:
+	for job: StringName in [Jobs.WANDERER] + Jobs.choosable():
+		assert_true(ResourceLoader.exists(Player.outfit_path(job)), "%s outfit exists" % job)

@@ -95,6 +95,18 @@ Format: date · decision · why.
   action used the new key, the two swap, so no key ever does two things. Gamepad buttons and
   Esc are fixed. Z moved from Jump to Pick up.
 
+- **2026-12-15 · Progress saves itself.** Lior asked that progression is always kept. The game saves
+  a moment after any change (level, item, skill, class...), every 20 seconds, and when the tab or
+  window loses focus, including the room, position and HP, so the browser build continues where you
+  left off. Tests never touch the real save (`autosave_enabled` is off unless the world turns it on).
+- **2026-12-15 · Default keys don't overlap.** C opens the Character window, K the Skills window,
+  so dash moved to Shift / L. Quick slots are 1-6.
+- **2026-12-15 · Skill hits land once per enemy.** Skill hitboxes and projectiles remember who they
+  hit and ignore enemy invincibility, so a cleave hits every enemy in range and multi-hit skills
+  land each hit, without one hit counting twice.
+- **2026-12-15 · Three skills per class for now.** Three skills (an attack, a group attack or rush,
+  and a buff or passive) make each class feel different; a fourth comes with the trainer NPC.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

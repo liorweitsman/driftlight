@@ -21,6 +21,8 @@ extends CanvasLayer
 const INVENTORY_SCENE: PackedScene = preload("res://scenes/ui/inventory_window.tscn")
 const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
 const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tscn")
+const SKILLS_SCENE: PackedScene = preload("res://scenes/ui/skills_window.tscn")
+const CLASS_SCENE: PackedScene = preload("res://scenes/ui/class_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
 const QUICK_SLOT_STEP: float = 92.0
@@ -28,6 +30,8 @@ const QUICK_SLOT_STEP: float = 92.0
 var inventory_window: InventoryWindow
 var stats_window: StatsWindow
 var keys_window: KeyBindingsWindow
+var skills_window: SkillsWindow
+var class_window: ClassWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 var _buff_row := HBoxContainer.new()
@@ -75,6 +79,17 @@ func _ready() -> void:
 	$Root.add_child(stats_window)
 	keys_window = KEYS_SCENE.instantiate()
 	$Root.add_child(keys_window)
+	skills_window = SKILLS_SCENE.instantiate()
+	$Root.add_child(skills_window)
+	class_window = CLASS_SCENE.instantiate()
+	$Root.add_child(class_window)
+	skills_window.choose_class_requested.connect(class_window.open)
+	GameState.job_changed.connect(func(job: StringName) -> void:
+		if job != Jobs.WANDERER:
+			class_window.close())
+	GameState.leveled_up.connect(func(_level: int) -> void:
+		if GameState.can_choose_job() and not class_window.visible:
+			class_window.open())
 	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
@@ -89,6 +104,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("keys_window"):
 		keys_window.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("skills_window"):
+		if GameState.can_choose_job():
+			class_window.toggle()
+		else:
+			skills_window.toggle()
 		get_viewport().set_input_as_handled()
 
 

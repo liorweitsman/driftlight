@@ -242,31 +242,102 @@ def pell(pose: dict) -> Paint:
 
     # --- front arm holding the blade
     hand = arm(p, (hip[0] + 7, sy + 1), pose.get("front_arm", 20), pose.get("front_elbow", 20), back=False)
-    wa = math.radians(pose.get("weapon", 140))
-    dx, dy = math.sin(wa), math.cos(wa)
-    nx, ny = -dy, dx
-    guard_c = (hand[0] + dx * 5, hand[1] + dy * 5)
-    tip = (hand[0] + dx * 44, hand[1] + dy * 44)
-    blade = p.poly([(guard_c[0] + nx * 3.4, guard_c[1] + ny * 3.4), (guard_c[0] + dx * 30 + nx * 3.6, guard_c[1] + dy * 30 + ny * 3.6),
-                    tip, (guard_c[0] + dx * 30 - nx * 3.6, guard_c[1] + dy * 30 - ny * 3.6),
-                    (guard_c[0] - nx * 3.4, guard_c[1] - ny * 3.4)])
-    p.fill(blade, p.linear((guard_c[0] - nx * 3, guard_c[1] - ny * 3), (guard_c[0] + nx * 3, guard_c[1] + ny * 3), STEEL_SH, STEEL))
-    p.fill(p.tapered([along(guard_c, tip, 0.05), along(guard_c, tip, 0.75)], 1.4, 1.0) * blade, rgb("7fd8e0"))  # fuller
-    p.fill(p.tapered([(guard_c[0] + nx * 2.6 + dx * 4, guard_c[1] + ny * 2.6 + dy * 4), along(guard_c, tip, 0.9)], 1.0, 0.5) * blade,
-           STEEL_HI)
-    p.ink(blade, INK, 1.0)
-    grip = p.tapered([(hand[0] - dx * 7, hand[1] - dy * 7), guard_c], 4.2, 4.2)
-    part(p, grip, COAT_SH, COAT_DK, ink=0.9)
-    pommel = p.ellipse(hand[0] - dx * 8.5, hand[1] - dy * 8.5, 3.0, 3.0)
-    part(p, pommel, TRIM, TRIM_SH, rgb("fff3c0"), ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
-    guard = p.tapered([(guard_c[0] + nx * 7.5, guard_c[1] + ny * 7.5), guard_c, (guard_c[0] - nx * 7.5, guard_c[1] - ny * 7.5)], 3.6, 3.6)
-    part(p, guard, TRIM, TRIM_SH, rgb("fff3c0"), ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
-    p.fill(p.ellipse(guard_c[0], guard_c[1], 2.2, 2.2), COAT_HI)
+    draw_weapon(p, hand, math.radians(pose.get("weapon", 140)))
     fist = p.ellipse(hand[0], hand[1], 4.6, 4.6)
     part(p, fist, SKIN, SKIN_SH, SKIN_HI, ink=1.0, sd=(1.4, 1.4), hd=(-1, -1))
 
     p.outline(OUTLINE, 2.2)
     return p
+
+
+# --- Outfits: one per class. Each swaps the coat colours, trim and weapon; the rest of Pell
+# (hair, scarf, face) stays, so he's recognisable in every class.
+OUTFITS = {
+    "wanderer": {"coat": ("2f8f95", "1f5f6b", "5cc4bd", "17434f"), "trim": ("f4cf62", "b98a2c"), "weapon": "sword"},
+    "blade": {"coat": ("b8384a", "7d1f33", "ee7a7a", "561424"), "trim": ("f4cf62", "b98a2c"), "weapon": "broadsword"},
+    "ink": {"coat": ("5a4ab8", "362a7a", "8f7ee6", "221650"), "trim": ("dfe3f5", "9aa0c0"), "weapon": "brush"},
+    "wind": {"coat": ("3f9a5a", "24653a", "7ad08a", "16422a"), "trim": ("f0d890", "a8884a"), "weapon": "bow"},
+}
+WEAPON = "sword"
+
+
+def use_outfit(job: str) -> None:
+    """Switches the palette and weapon that pell() draws with."""
+    global COAT, COAT_SH, COAT_HI, COAT_DK, TRIM, TRIM_SH, WEAPON
+    o = OUTFITS[job]
+    COAT, COAT_SH, COAT_HI, COAT_DK = (rgb(c) for c in o["coat"])
+    TRIM, TRIM_SH = (rgb(c) for c in o["trim"])
+    WEAPON = o["weapon"]
+
+
+def draw_weapon(p: Paint, hand: tuple, wa: float) -> None:
+    """The weapon in Pell's front hand, pointing along angle `wa` (0 = down)."""
+    dx, dy = math.sin(wa), math.cos(wa)
+    nx, ny = -dy, dx
+    gem = rgb("fff3c0")
+    if WEAPON in ("sword", "broadsword"):
+        broad = WEAPON == "broadsword"
+        length, half = (52, 4.8) if broad else (44, 3.5)
+        guard_c = (hand[0] + dx * 5, hand[1] + dy * 5)
+        tip = (hand[0] + dx * length, hand[1] + dy * length)
+        mid = length - 14
+        blade = p.poly([(guard_c[0] + nx * half, guard_c[1] + ny * half),
+                        (guard_c[0] + dx * mid + nx * (half + 0.3), guard_c[1] + dy * mid + ny * (half + 0.3)), tip,
+                        (guard_c[0] + dx * mid - nx * (half + 0.3), guard_c[1] + dy * mid - ny * (half + 0.3)),
+                        (guard_c[0] - nx * half, guard_c[1] - ny * half)])
+        p.fill(blade, p.linear((guard_c[0] - nx * 3, guard_c[1] - ny * 3), (guard_c[0] + nx * 3, guard_c[1] + ny * 3), STEEL_SH, STEEL))
+        fuller = rgb("ffb0a0") if broad else rgb("7fd8e0")
+        p.fill(p.tapered([along(guard_c, tip, 0.05), along(guard_c, tip, 0.75)], 1.6 if broad else 1.4, 1.0) * blade, fuller)
+        p.fill(p.tapered([(guard_c[0] + nx * (half - 0.8) + dx * 4, guard_c[1] + ny * (half - 0.8) + dy * 4), along(guard_c, tip, 0.9)],
+                         1.0, 0.5) * blade, STEEL_HI)
+        p.ink(blade, INK, 1.0)
+        grip = p.tapered([(hand[0] - dx * 7, hand[1] - dy * 7), guard_c], 4.2, 4.2)
+        part(p, grip, COAT_SH, COAT_DK, ink=0.9)
+        pommel = p.ellipse(hand[0] - dx * 8.5, hand[1] - dy * 8.5, 3.0, 3.0)
+        part(p, pommel, TRIM, TRIM_SH, gem, ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
+        wing = 9.5 if broad else 7.5
+        guard = p.tapered([(guard_c[0] + nx * wing, guard_c[1] + ny * wing), guard_c, (guard_c[0] - nx * wing, guard_c[1] - ny * wing)],
+                          4.2 if broad else 3.6, 3.6)
+        part(p, guard, TRIM, TRIM_SH, gem, ink=0.9, sd=(1, 1), hd=(-0.7, -0.7))
+        p.fill(p.ellipse(guard_c[0], guard_c[1], 2.2, 2.2), COAT_HI)
+    elif WEAPON == "brush":
+        # a long calligraphy brush: lacquered handle, gold ferrule, a glowing ink tip
+        butt = (hand[0] - dx * 10, hand[1] - dy * 10)
+        ferrule = (hand[0] + dx * 30, hand[1] + dy * 30)
+        tip = (hand[0] + dx * 48, hand[1] + dy * 48)
+        handle = p.tapered([butt, ferrule], 4.6, 4.0)
+        part(p, handle, rgb("c58a52"), rgb("7d5232"), rgb("f0c08a"), ink=0.9, sd=(1, 1), hd=(-0.6, -0.6))
+        ring = p.tapered([along(ferrule, tip, -0.12), along(ferrule, tip, 0.12)], 4.6, 4.6)
+        part(p, ring, TRIM, TRIM_SH, rgb("ffffff"), ink=0.9, sd=(0.8, 0.8))
+        bulge = along(ferrule, tip, 0.45)
+        bristles = p.poly(smooth_closed([(ferrule[0] + nx * 4.6, ferrule[1] + ny * 4.6),
+                                         (bulge[0] + nx * 6.0, bulge[1] + ny * 6.0), tip,
+                                         (bulge[0] - nx * 6.0, bulge[1] - ny * 6.0),
+                                         (ferrule[0] - nx * 4.6, ferrule[1] - ny * 4.6)], 8, 0.7))
+        p.glow(bristles, rgb("c0a0ff", 0.95), 4)
+        part(p, bristles, rgb("4a2aa0"), rgb("1a0f3a"), rgb("a88aff"), ink=0.9, sd=(1.4, 1.4), hd=(-1, -1))
+        p.fill(p.ellipse(tip[0], tip[1], 1.8, 1.8), rgb("d8c8ff"))
+        tassel = p.tapered(bezier(butt, (butt[0] - dx * 3 + 4, butt[1] - dy * 3 + 4), (butt[0] + 2, butt[1] + 8),
+                                  (butt[0] + 1, butt[1] + 12), 8), 1.8, 1.0)
+        part(p, tassel, SCARF, SCARF_SH, ink=0.7, sd=(0.6, 0.6))
+    elif WEAPON == "bow":
+        # a short recurve bow held upright across the weapon line, string to the side
+        up = (hand[0] - nx * 27, hand[1] - ny * 27)
+        down = (hand[0] + nx * 27, hand[1] + ny * 27)
+        bend = 10.0
+        for end in (up, down):
+            limb = p.tapered(bezier(hand, along(hand, end, 0.35), (end[0] + dx * bend * 0.8 - (end[0] - hand[0]) * 0.1,
+                                                                  end[1] + dy * bend * 0.8 - (end[1] - hand[1]) * 0.1),
+                                    (end[0] + dx * bend, end[1] + dy * bend), 12), 6.4, 3.0)
+            part(p, limb, rgb("8a5230"), rgb("4a2a18"), rgb("d9a866"), ink=1.0, sd=(1.2, 1.2), hd=(-0.8, -0.8))
+        tip_up = (up[0] + dx * bend, up[1] + dy * bend)
+        tip_down = (down[0] + dx * bend, down[1] + dy * bend)
+        p.fill(p.line_mask([tip_up, (hand[0] - dx * 3, hand[1] - dy * 3), tip_down], 1.3), rgb("fff4dc"))
+        wrap = p.tapered([along(hand, up, 0.18), along(hand, down, 0.18)], 4.8, 4.8)
+        part(p, wrap, TRIM, TRIM_SH, ink=0.8, sd=(0.8, 0.8))
+        ribbon = p.tapered(bezier(tip_up, (tip_up[0] - 5, tip_up[1] + 2), (tip_up[0] - 8, tip_up[1] + 7),
+                                  (tip_up[0] - 12, tip_up[1] + 8), 8), 2.2, 1.0)
+        part(p, ribbon, SCARF, SCARF_SH, ink=0.7, sd=(0.6, 0.6))
 
 
 def pell_poses() -> tuple:
@@ -435,8 +506,14 @@ def ember(frame: int) -> Paint:
 
 
 if __name__ == "__main__":
-    frames, anims = pell_poses()
-    write_sheet("pell", frames, 8, anims)
+    import sys
+    jobs = [j for j in sys.argv[1:] if j in OUTFITS] or list(OUTFITS)
+    for job in jobs:
+        use_outfit(job)
+        frames, anims = pell_poses()
+        write_sheet("pell" if job == "wanderer" else f"pell_{job}", frames, 8, anims)
+    if len(sys.argv) > 1:
+        raise SystemExit
     write_sheet("hush", [hush(i).result() for i in range(6)], 6, {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}})
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

@@ -180,6 +180,22 @@ def plus_button() -> Paint:
     return p
 
 
+def button(state: str) -> Paint:
+    """A wide gold-rimmed button (nine-patch, margins 22): 'normal', 'hover' or 'disabled'."""
+    p = Paint(96, 64)
+    rim = p.poly(rounded_rect(1, 1, 95, 63, (20, 20, 20, 20)))
+    if state == "disabled":
+        p.fill(rim, p.linear((0, 1), (0, 63), rgb("8a8fb8"), rgb("3a3f6a")))
+    else:
+        p.fill(rim, p.linear((0, 1), (0, 63), GOLD_HI, GOLD_SH))
+    inner = p.poly(rounded_rect(5, 5, 91, 59, (16, 16, 16, 16)))
+    top, bottom = {"normal": (rgb("3f9a6a"), rgb("1c5a3c")), "hover": (rgb("56c088"), rgb("267850")),
+                   "disabled": (rgb("3a3f62"), rgb("23263f"))}[state]
+    p.fill(inner, p.linear((0, 5), (0, 59), top, bottom))
+    p.fill(inner * p.poly([(0, 0), (96, 0), (96, 24), (0, 30)]), rgb("ffffff", 0.12))
+    return p
+
+
 def highlight() -> Paint:
     """Selection ring drawn over a slot (84x84)."""
     p = Paint(84, 84)
@@ -196,6 +212,8 @@ if __name__ == "__main__":
     save(tab(False), "tab_off")
     save(close_button(), "close")
     save(highlight(), "slot_highlight")
+    for state in ("normal", "hover", "disabled"):
+        save(button(state), f"button_{state}")
     save(bar_panel(), "bar_panel")
     for kind in ("under", "over", "hp", "mp", "xp"):
         save(gauge(kind), f"gauge_{kind}")
