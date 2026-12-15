@@ -71,11 +71,20 @@ func _load_room(path: String) -> void:
 	for exit: RoomExit in current_room.get_exits():
 		exit.player_entered.connect(_on_exit_entered)
 	_apply_camera_limits(current_room.get_bounds())
+	_fit_foreground()
 	if GameState.has_lost_embers_in(path):
 		LostEmbers.spawn(current_room, GameState.lost_embers_position)
 	_exit_cooldown_left = exit_cooldown
 	_hud.show_room_title(current_room.room_title, current_room.area_name)
 	Audio.play_music(current_room.music)
+
+
+## The backdrop's Foreground layer is fixed to the screen (one screen high at zoom 1); scale it back
+## by the camera zoom so its plants stay along the bottom edge of the screen.
+func _fit_foreground() -> void:
+	var foreground: Node2D = current_room.find_child("Foreground", true, false) as Node2D
+	if foreground != null:
+		foreground.scale = Vector2.ONE / player.camera.zoom
 
 
 func _apply_camera_limits(bounds: Rect2i) -> void:

@@ -343,3 +343,11 @@ sheet now carries three extra one-frame faces (`hurt`, `blink`, `attack`), made 
 face, tremble) before a lunge or dart, so players can read them and step away; all timings are
 exports. Shading: `part()` has a `RICH` mode (four tones, gloss, rim light, lines in a dark version of
 the piece's own colour) turned on for creatures only, so Pell and the townspeople are unchanged.
+
+## Closer camera and a near foreground (2026-12-15)
+Lior found the maps flat and alike, and the characters small and cheap-looking. The camera now
+zooms in to 1.3 (`Player.camera_zoom`; about 370x208 world units on screen), so Pell and the
+creatures appear bigger and sharper, closer to how classic 2D MMOs frame them; all art is drawn at 4x,
+so it stays sharp. Every region's backdrop got a `Foreground` layer (`tools/art/draw_foreground.py`):
+dark, blurred near silhouettes fixed to the bottom of the screen and sliding past at 1.3x the camera,
+scaled back by the zoom in `World._fit_foreground`. Setting `camera_zoom` back to 1 restores the old view.

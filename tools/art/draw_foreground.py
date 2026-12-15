@@ -20,7 +20,9 @@ from PIL import Image, ImageFilter
 from paint import Paint, bezier, mix, rgb, smooth_closed
 
 ROOT = Path(__file__).resolve().parents[2]
-W, H = 1920, 540  # the texture; shown at scale 0.5 -> 960 x 270 world units, one screen high
+OUT_W, OUT_H = 1920, 540  # the texture; shown at scale 0.5 -> 960 x 270 world units, one screen high
+SIZE = 0.66  # how big the pieces are: they are painted on a larger canvas, then scaled down by this
+W, H = round(OUT_W / SIZE), round(OUT_H / SIZE)
 
 # Parallax: moves 1.3x the camera sideways (closer than the ground), fixed to the screen vertically.
 SCROLL = "Vector2(1.3, 0)"
@@ -276,6 +278,6 @@ if __name__ == "__main__":
     import sys
     for area in [a for a in sys.argv[1:] if a in AREAS] or list(AREAS):
         out = ROOT / "assets/backdrops" / area / "foreground.png"
-        AREAS[area]().save(out, optimize=True)
+        AREAS[area]().resize((OUT_W, OUT_H), Image.LANCZOS).save(out, optimize=True)
         add_to_scene(area)
         print("wrote", out.relative_to(ROOT))

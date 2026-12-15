@@ -81,6 +81,10 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var hp_regen_percent: float = 2.0
 ## MP restored each time (percent of max MP, at least 1).
 @export var mp_regen_percent: float = 4.0
+@export_group("Camera")
+## How close the camera is: 1 shows 480x270 world units, 1.3 shows about 370x208 (bigger characters).
+@export var camera_zoom: float = 1.3
+
 @export_group("Items")
 ## While the pickup key is held, seconds between picking up one item and the next.
 @export var pickup_repeat_time: float = 0.12
@@ -127,6 +131,7 @@ const FEET_OFFSET: float = 10.0
 
 func _ready() -> void:
 	add_to_group("player")
+	camera.zoom = Vector2(camera_zoom, camera_zoom)
 	health.max_health = GameState.max_hp()
 	health.current = health.max_health
 	GameState.stats_changed.connect(func() -> void: health.set_max_health(GameState.max_hp()))
