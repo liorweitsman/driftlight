@@ -529,6 +529,82 @@ def coral_arches() -> Image.Image:
     return to_image(p, 0.9)
 
 
+# ---------------------------------------------------------------- Sandsea landmarks
+
+def sand_ships() -> Image.Image:
+    """Little sand-skimmers with bright sails gliding over the far dunes."""
+    p = blank()
+    rng = np.random.default_rng(95)
+    for x in (200, 640, 1100, 1560):
+        y = H - 110 + float(rng.uniform(-30, 20))
+        hull = p.poly(smooth_closed([(x - 50, y), (x + 54, y - 4), (x + 40, y + 14), (x - 40, y + 14)], 5, 0.6))
+        p.fill(hull, c("8a5a3a"))
+        p.fill(p.tapered([(x, y), (x + 2, y - 90)], 3, 2), c("5a3a24"))
+        sail = p.poly(smooth_closed([(x + 4, y - 86), (x + 52, y - 30), (x + 4, y - 14)], 4, 0.5))
+        p.fill(sail, c(str(rng.choice(["f06a4a", "f8d060", "4ab8c8", "ffffff"]))))
+        p.fill(p.blur_mask(p.ellipse(x - 70, y + 12, 50, 6), 4), c("f8e0b0", 0.6))  # a dust trail
+    return to_image(p, 0.9)
+
+
+def oasis() -> Image.Image:
+    """A blue pool ringed by date palms far across the sand."""
+    p = blank()
+    from draw_backdrops import palm_silhouette
+    for x in (500, 1460):
+        pool = p.ellipse(x, H - 70, 220, 26)
+        p.fill(pool, p.linear((0, H - 96), (0, H - 44), c("8ae8f0"), c("2a90b8")))
+        p.fill(p.ellipse(x - 60, H - 76, 60, 4), c("ffffff", 0.6))
+        for k, dx in enumerate((-220, -170, -120, 130, 180, 230)):
+            palm_silhouette(p, x + dx, H - 70, 110 + (k % 3) * 25, c("4a8a50"), -20 if dx < 0 else 20, int(x) + k)
+    return to_image(p, 0.9)
+
+
+def sunken_temple() -> Image.Image:
+    """A great stepped temple half swallowed by the dunes, its doorway dark."""
+    p = blank()
+    for x in (480, 1440):
+        g = H - 40
+        for k in range(5):
+            w = 300 - k * 52
+            step = p.poly([(x - w, g - k * 46), (x + w, g - k * 46), (x + w - 14, g - (k + 1) * 46), (x - w + 14, g - (k + 1) * 46)])
+            p.fill(step, p.linear((x - w, 0), (x + w, 0), c("f0c890"), c("a8784a")))
+            p.fill(p.tapered([(x - w + 14, g - (k + 1) * 46), (x + w - 14, g - (k + 1) * 46)], 3, 3), c("fff0d0", 0.7))
+        p.fill(p.poly([(x - 30, g - 140), (x + 30, g - 140), (x + 30, g - 230), (x, g - 250), (x - 30, g - 230)]), c("3a2418"))
+        dune = p.ellipse(x - 200, g + 10, 260, 60)
+        p.fill(dune, c("f4d090"))
+    return to_image(p, 0.9)
+
+
+def rune_obelisks() -> Image.Image:
+    """Tall obelisks across the night desert, their carved runes glowing blue."""
+    p = blank()
+    rng = np.random.default_rng(97)
+    for x in (180, 520, 860, 1240, 1620):
+        g = H - 50
+        h = float(rng.uniform(180, 280))
+        ob = p.poly([(x - 22, g), (x + 22, g), (x + 16, g - h), (x, g - h - 30), (x - 16, g - h)])
+        p.fill(ob, p.linear((x - 22, 0), (x + 22, 0), c("6a5a7a"), c("2a2238")))
+        for k in range(5):
+            rune = p.ellipse(x, g - h * 0.2 - k * h * 0.15, 5, 7)
+            p.glow(rune, c("8ad8ff", 0.8), 8)
+            p.fill(rune, c("e0f8ff"))
+    return to_image(p, 0.8)
+
+
+def dust_wall() -> Image.Image:
+    """A towering wall of blowing sand rolling in from the horizon."""
+    p = blank()
+    rng = np.random.default_rng(99)
+    wall = np.zeros((p.H, p.W), np.float32)
+    for _ in range(40):
+        x, y = float(rng.uniform(-100, W * 2 + 100)), float(rng.uniform(H * 0.35, H * 0.9))
+        r = float(rng.uniform(80, 160))
+        for off in (-W * 2, 0, W * 2):
+            wall = np.maximum(wall, p.ellipse(x + off, y, r * 1.3, r))
+    p.fill(p.blur_mask(wall, 16), p.linear((0, H * 0.3), (0, H), c("e8b878", 0.75), c("a86a3a", 0.9)))
+    return to_image(p, 1.0)
+
+
 LOOKS = {
     # ---- Rope Shoals: the starting islands, each map a different hour and weather
     "shoals_dawn": dict(
@@ -689,6 +765,33 @@ LOOKS = {
     "sun_storm": dict(
         base="sunfall", sky=lambda: sky([(0, c("2a3440")), (0.6, c("5a7078")), (1, c("9ab0b0"))], wisps=(20, c("c8d8d8", 0.4)), seed=86),
         landmark=(storm, "far"), grade={"*": "8a9aa0", "far_clouds": "6a7a80", "fog": "c8d8d8"}),
+    # ---- Sandsea: the desert continent, from glaring noon to sandstorms and starry nights
+    "sand_town": dict(
+        base="sandsea", sky=lambda: sky([(0, c("2a2a6a")), (0.4, c("c86a8a")), (0.75, c("f8a060")), (1, c("ffd890"))],
+                                        glow=(300, 410, 480, c("ffc880", 0.85)), stars=40, star_depth=0.3,
+                                        body=dict(x=300, y=410, r=46, color=c("fff0c0"), halo=c("ffb060")), seed=91),
+        landmark=(lanterns, "near"), grade={"*": "ffe0c8", "fog": "ffc898"}),
+    "sand_dunes": dict(
+        base="sandsea", sky=lambda: sky([(0, c("3a7ad0")), (0.55, c("9ad0e8")), (1, c("fff0c8"))], glow=(700, 70, 420, c("ffffff", 0.7)),
+                                         body=dict(x=700, y=70, r=30, color=c("fffff0"), halo=c("fff4d0")), seed=92),
+        landmark=(sand_ships, "far"), grade={"*": "fff8f0"}),
+    "sand_oasis": dict(
+        base="sandsea", sky=lambda: sky([(0, c("4a8ae0")), (0.6, c("b0e0f0")), (1, c("fff4e0"))], glow=(200, 360, 420, c("fff0c8", 0.7)),
+                                         body=dict(x=200, y=360, r=30, color=c("fffbea"), halo=c("ffe8b0")),
+                                         wisps=(8, c("ffffff", 0.5)), seed=93),
+        landmark=(oasis, "far"), grade={"*": "f8fff0"}),
+    "sand_temple": dict(
+        base="sandsea", sky=lambda: sky([(0, c("4a2a5a")), (0.45, c("d0705a")), (0.8, c("f8b060")), (1, c("ffe0a0"))],
+                                         glow=(760, 400, 460, c("ffc070", 0.85)),
+                                         body=dict(x=760, y=400, r=40, color=c("fff0c0"), halo=c("ff9a50")), seed=94),
+        landmark=(sunken_temple, "far"), grade={"*": "ffd8b8", "fog": "ffc890"}),
+    "sand_storm": dict(
+        base="sandsea", sky=lambda: sky([(0, c("8a5a3a")), (0.6, c("c89060")), (1, c("e8c090"))], wisps=(24, c("f0c890", 0.5)), seed=95),
+        landmark=(dust_wall, "far"), grade={"*": "d8b898", "fog": "f0c898"}),
+    "sand_night": dict(
+        base="sandsea", sky=lambda: sky([(0, c("0a0a2a")), (0.6, c("1e2a5a")), (1, c("4a4a7a"))], stars=220, star_depth=0.8,
+                                         body=dict(x=640, y=110, r=34, color=c("f4f4ff"), halo=c("b0c0ff"), kind="moon"), seed=96),
+        landmark=(rune_obelisks, "far"), grade={"*": "7a88b8", "fog": "a8b8f0"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

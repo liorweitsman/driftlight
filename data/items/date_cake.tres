@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/date_cake.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"date_cake"
+display_name = "Date Cake"
+description = "A sticky cake of pressed dates and honey from Dunehaven. Restores 320 HP."
+kind = 1
+icon = ExtResource("2_icon")
+max_stack = 20
+heal_hp = 320
+buy_price = 180
+price = 60

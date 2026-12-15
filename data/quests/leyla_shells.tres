@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"leyla_shells"
+title = "Golden Buttons"
+giver = "Leyla"
+kind = 1
+target = &"scarab_shell"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 44
+requires = &"leyla_scales"
+story = false
+offer_text = "Scarab shell makes the finest buttons. Twenty shells and every robe in my shop will shine."
+progress_text = "Twenty Scarab Shells, from the Scarabites."
+done_text = "Shiny! Customers will come from three islands away. These gloves are on the house."
+reward_xp = 2700
+reward_embers = 1600
+reward_items = Array[StringName]([&"sandcloth_gloves", &"scroll_weapon_60"])
+reward_counts = Array[int]([1, 1])

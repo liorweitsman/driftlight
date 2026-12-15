@@ -18,6 +18,7 @@ PARCELS = [
     ("corran_letter", "Corran's Letter", "Sealed with grey wax and tied with kite-string. For Oren, the lamplighter of Prism Hollow."),
     ("corran_seed", "Lighthouse Seed", "A warm, faintly glowing seed from the garden of the old lighthouse. For Rowan, in Mossbell."),
     ("rowan_root", "Humming Root", "A living root from under the Elder Tree. It hums when you hold it to your ear. For Ama, in Coralcove."),
+    ("tide_pearl", "Tide Pearl", "A sea-blue pearl that glows when stolen light passes near. For Tamsin, in Dunehaven."),
     ("bram_parcel", "Bram's Parcel", "A heavy little box wrapped in sailcloth. It clinks. For Mira, in Windlight."),
 ]
 
@@ -149,6 +150,45 @@ QUESTS = [
          done="I saw it from the cape, when the lightning flashed: a river of light, pouring toward the dunes far"
               " away. The thief is waiting at the end of it, child. We will find a way to follow.",
          xp=1900, embers=1200, items=[("sunfall_diadem", 1)]),
+    dict(id="story_17_sands", title="Follow the River of Light", giver="Ama", kind=DELIVER,
+         parcel="tide_pearl", turn_in="Tamsin", level=40, requires="story_16_cape", story=True,
+         offer="This pearl grew where the light pooled in the reef. It glows when stolen light passes near."
+               " Take it to Tamsin, the star-reader of Dunehaven, in the Sandsea. Bram's second ferry sails there"
+               " from the east end of Coralcove.",
+         progress="Take the Tide Pearl to Tamsin in Dunehaven. The ferry sails from the east end of Coralcove.",
+         done="Ama's pearl... and it is glowing already, here in my hand. Then the river of light runs right past"
+              " our town. The stars were not lying.",
+         xp=2200, embers=1300, items=[("date_cake", 6)]),
+    dict(id="story_18_shells", title="Golden Backs", giver="Tamsin", kind=COLLECT, target="scarab_shell", count=15,
+         level=41, requires="story_17_sands", story=True,
+         offer="The Scarabites roll their balls of sand toward the east every night now, as if something calls them."
+               " Bring me fifteen of their shells. Old shells remember the paths they walked.",
+         progress="Fifteen Scarab Shells, from the Scarabites on the Shimmer Dunes.",
+         done="See how the spots line up when I lay them out? An arrow, pointing to the oasis. Clever beetles.",
+         xp=2500, embers=1400, items=[("mint_tea", 6)]),
+    dict(id="story_19_rays", title="Shadows over the Water", giver="Tamsin", kind=SLAY, target="duneray", count=20,
+         level=43, requires="story_18_shells", story=True,
+         offer="The Dunerays drink the light out of the oasis and glide it down into the old temple under the sand."
+               " Twenty of them, before the pool dries up for good.",
+         progress="Twenty Dunerays, at the Palm Oasis and in the Buried Temple (down the steps by the pool).",
+         done="The water is blue again. But the temple... the temple below still hums like a hive.",
+         xp=2800, embers=1600, items=[("scroll_shoes_60", 1)]),
+    dict(id="story_20_flowers", title="A Key of Flowers", giver="Tamsin", kind=COLLECT, target="cactus_flower",
+         count=15, level=45, requires="story_19_rays", story=True,
+         offer="The temple's last door opens only for flowers that never wilt. The Cactlings carry them on their heads."
+               " Fifteen, please, and mind the spines.",
+         progress="Fifteen Cactus Flowers, from the Cactlings in the Buried Temple and the Red Canyon.",
+         done="There. The door has opened, and behind it is a star chart older than this town, with one star"
+              " painted black: over the ruins.",
+         xp=3100, embers=1800, items=[("date_cake", 6), ("scroll_hat_60", 1)]),
+    dict(id="story_21_starfall", title="Where the Stars Fall", giver="Tamsin", kind=SLAY, target="cactling", count=25,
+         level=47, requires="story_20_flowers", story=True,
+         offer="Every star that falls over the ruins is a drop of stolen light, gathered and thrown down to be hidden."
+               " Clear the Starfall Ruins so I can watch the sky from the old tower.",
+         progress="Twenty-five Cactlings. The Starfall Ruins are east of the Red Canyon.",
+         done="I watched all night. The light rises from the ruins and flies north, to the snow, to the peaks"
+              " where the cold keeps everything. Our thief is building something up there.",
+         xp=3500, embers=2100, items=[("sandsea_crown", 1)]),
     # ---- Townspeople's quests
     dict(id="tali_quiet_shoals", title="Quiet the Shoals", giver="Tali", kind=SLAY, target="hush", count=8, level=1,
          offer="The Hush have crept all over the Rope Shoals. Could you clear out eight of them? Then the kite-runners can"
@@ -293,6 +333,30 @@ QUESTS = [
          progress="Twenty Snapclaws, on the Jungle Steps and Stormbreak Cape.",
          done="The cape's open! First wave's yours. And this crown of flowers, the kids made it for whoever did it.",
          xp=1700, embers=1000, items=[("hibiscus_crown", 1)]),
+    dict(id="kesh_scarabs", title="Beetles on the Road", giver="Kesh", kind=SLAY, target="scarabite", count=15, level=40,
+         offer="The caravans can't get out of town with Scarabites rolling all over the road. Fifteen of them, friend?",
+         progress="Fifteen Scarabites, on the Shimmer Dunes east of town.",
+         done="The road's clear! The camels thank you. I thank you. Here, a wrap for the sun.",
+         xp=2100, embers=1300, items=[("linen_wrap", 1), ("date_cake", 5)]),
+    dict(id="leyla_scales", title="Warm Scales", giver="Leyla", kind=COLLECT, target="ray_scale", count=12, level=42,
+         offer="Duneray scales stay warm all night. Sew them into a blanket and the coldest desert night is nothing."
+               " Twelve, please?",
+         progress="Twelve Ray Scales, from the Dunerays at the Palm Oasis.",
+         done="Feel that, still warm! My grandmother will sleep like a cat. Have some tea on me.",
+         xp=2400, embers=1400, items=[("mint_tea", 8)]),
+    dict(id="leyla_shells", title="Golden Buttons", giver="Leyla", kind=COLLECT, target="scarab_shell", count=20,
+         level=44, requires="leyla_scales",
+         offer="Scarab shell makes the finest buttons. Twenty shells and every robe in my shop will shine.",
+         progress="Twenty Scarab Shells, from the Scarabites.",
+         done="Shiny! Customers will come from three islands away. These gloves are on the house.",
+         xp=2700, embers=1600, items=[("sandcloth_gloves", 1), ("scroll_weapon_60", 1)]),
+    dict(id="kesh_canyon", title="Spines in the Canyon", giver="Kesh", kind=SLAY, target="cactling", count=20, level=46,
+         requires="kesh_scarabs",
+         offer="The canyon is the short way to the ruins, but the Cactlings have taken it. Twenty of them and the"
+               " caravans can cut a day off the trip.",
+         progress="Twenty Cactlings, in the Red Canyon and the Buried Temple.",
+         done="A day saved on every trip! The merchants made a collection. It's a bracer full of spines, sorry.",
+         xp=3000, embers=1800, items=[("spineguard_bracers", 1)]),
 ]
 
 

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kesh_scarabs"
+title = "Beetles on the Road"
+giver = "Kesh"
+kind = 0
+target = &"scarabite"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 40
+requires = &""
+story = false
+offer_text = "The caravans can't get out of town with Scarabites rolling all over the road. Fifteen of them, friend?"
+progress_text = "Fifteen Scarabites, on the Shimmer Dunes east of town."
+done_text = "The road's clear! The camels thank you. I thank you. Here, a wrap for the sun."
+reward_xp = 2100
+reward_embers = 1300
+reward_items = Array[StringName]([&"linen_wrap", &"date_cake"])
+reward_counts = Array[int]([1, 5])

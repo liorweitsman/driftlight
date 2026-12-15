@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_21_starfall"
+title = "Where the Stars Fall"
+giver = "Tamsin"
+kind = 0
+target = &"cactling"
+count = 25
+parcel = &""
+turn_in = ""
+min_level = 47
+requires = &"story_20_flowers"
+story = true
+offer_text = "Every star that falls over the ruins is a drop of stolen light, gathered and thrown down to be hidden. Clear the Starfall Ruins so I can watch the sky from the old tower."
+progress_text = "Twenty-five Cactlings. The Starfall Ruins are east of the Red Canyon."
+done_text = "I watched all night. The light rises from the ruins and flies north, to the snow, to the peaks where the cold keeps everything. Our thief is building something up there."
+reward_xp = 3500
+reward_embers = 2100
+reward_items = Array[StringName]([&"sandsea_crown"])
+reward_counts = Array[int]([1])

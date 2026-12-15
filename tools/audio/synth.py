@@ -157,6 +157,32 @@ def bass(note: float, dur: float) -> np.ndarray:
     return out * 0.32
 
 
+def oud(note: float, dur: float = 0.8) -> np.ndarray:
+    """A short-necked lute: a woody, nasal pluck that slides up into the note and fades fast."""
+    length = max(dur, 0.3) + 0.8
+    t = time_axis(length)
+    f = midi_to_hz(note) * (1 - 0.03 * np.exp(-t * 40))  # small slide into the pitch
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    out = np.zeros_like(t)
+    for k, amp in ((1, 1.0), (2, 0.7), (3, 0.55), (4, 0.3), (5, 0.25), (6, 0.12), (7, 0.08)):
+        out += np.sin(phase * k) * amp * np.exp(-t * (2.5 + k * 1.4))
+    out *= np.minimum(t / 0.003, 1.0)
+    out *= np.where(t > dur + 0.2, np.exp(-(t - dur - 0.2) * 8), 1.0)
+    return out * 0.3
+
+
+def frame_drum(strength: float = 1.0, slap: bool = False) -> np.ndarray:
+    """A hand drum with a skin: a soft low 'doum', or a bright 'tek' slap on the rim."""
+    t = time_axis(0.5)
+    if slap:
+        noise = fft_filter(RNG.standard_normal(len(t)), 1800, 7000) * np.exp(-t * 40)
+        ring = np.sin(2 * np.pi * 420 * t) * np.exp(-t * 30)
+        return (noise * 0.3 + ring * 0.2) * strength
+    freq = 70 + 40 * np.exp(-t * 25)
+    phase = 2 * np.pi * np.cumsum(freq) / SR
+    return np.sin(phase) * np.exp(-t * 7) * 0.55 * strength
+
+
 def kick(strength: float = 1.0) -> np.ndarray:
     t = time_axis(0.45)
     freq = 45 + 85 * np.exp(-t * 30)

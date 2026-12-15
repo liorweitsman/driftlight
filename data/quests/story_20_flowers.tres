@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_20_flowers"
+title = "A Key of Flowers"
+giver = "Tamsin"
+kind = 1
+target = &"cactus_flower"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 45
+requires = &"story_19_rays"
+story = true
+offer_text = "The temple's last door opens only for flowers that never wilt. The Cactlings carry them on their heads. Fifteen, please, and mind the spines."
+progress_text = "Fifteen Cactus Flowers, from the Cactlings in the Buried Temple and the Red Canyon."
+done_text = "There. The door has opened, and behind it is a star chart older than this town, with one star painted black: over the ruins."
+reward_xp = 3100
+reward_embers = 1800
+reward_items = Array[StringName]([&"date_cake", &"scroll_hat_60"])
+reward_counts = Array[int]([6, 1])

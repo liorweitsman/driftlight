@@ -14,6 +14,9 @@ flips them to face the player.
   nalu    Coralcove's guide: a surfer with sun-bleached braids and a coral-red cap
   suri    Coralcove's shopkeeper: a turquoise headscarf and a palm-print apron
   ama     Coralcove's elder: silver hair and beard, a sea-green shawl of woven kelp
+  kesh    Dunehaven's guide: a caravan scout with dark braids and a sand-gold cap
+  leyla   Dunehaven's shopkeeper: a saffron headscarf and an indigo apron
+  tamsin  Dunehaven's elder: white hair and beard, a night-blue cloak embroidered with stars
   mirror  a tall standing mirror in a carved driftwood frame (change your look there)
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
@@ -134,6 +137,34 @@ NPCS = {
         "top": (rgb("f0d890"), rgb("c0a860"), rgb("fff0c0")),
         "lower": (rgb("3a6a6a"), rgb("224848"), rgb("5a8a8a")),
         "cloak": (rgb("3a9a80"), rgb("1e6a58"), rgb("7ad0b0")),
+        "style": "elder",
+    },
+    "kesh": {
+        "skin": (rgb("9a6a48"), rgb("70482e"), rgb("ba8a66")),
+        "hair": (rgb("2a1a14"), rgb("140c08"), rgb("4a342a")),
+        "iris": (rgb("4a3a1a"), rgb("c8a050")),
+        "top": (rgb("e8d0a0"), rgb("b8a070"), rgb("fff0c8")),
+        "lower": (rgb("8a4a3a"), rgb("5a2e22"), rgb("b06a58")),
+        "cap": (rgb("e8b840"), rgb("9a6a18"), rgb("fff0a0")),
+        "style": "braids",
+    },
+    "leyla": {
+        "skin": (rgb("c89070"), rgb("9a6448"), rgb("e8b090")),
+        "hair": (rgb("1e1410"), rgb("0e0a08"), rgb("3a2a22")),
+        "iris": (rgb("2a5a3a"), rgb("6ac08a")),
+        "top": (rgb("fff4e0"), rgb("e0ccb0"), rgb("ffffff")),
+        "lower": (rgb("3a4a8a"), rgb("222e5a"), rgb("6070b0")),
+        "apron": (rgb("4a5ab0"), rgb("2a3478")),
+        "scarf": (rgb("f0a830"), rgb("b07018"), rgb("ffd880")),
+        "style": "scarf",
+    },
+    "tamsin": {
+        "skin": (rgb("b0805c"), rgb("84583c"), rgb("d0a07c")),
+        "hair": (rgb("f4f4ec"), rgb("c0c0b4"), rgb("ffffff")),
+        "iris": (rgb("3a3a6a"), rgb("8a8ae0")),
+        "top": (rgb("f0e0c0"), rgb("c8b490"), rgb("fff8e8")),
+        "lower": (rgb("3a2a4a"), rgb("221830"), rgb("5a4a70")),
+        "cloak": (rgb("2a3a7a"), rgb("1a2450"), rgb("5a6ab0")),
         "style": "elder",
     },
     "rowan": {

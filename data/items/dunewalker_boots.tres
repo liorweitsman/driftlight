@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/dunewalker_boots.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dunewalker_boots"
+display_name = "Dunewalker Boots"
+description = "Wide-soled boots that float over soft sand like a ray over the dunes."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 5
+required_level = 40
+jobs = Array[StringName]([])
+upgrade_slots = 5
+defense = 6
+speed = 7
+price = 170
+buy_price = 850

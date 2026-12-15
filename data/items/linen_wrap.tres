@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/linen_wrap.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"linen_wrap"
+display_name = "Linen Wrap"
+description = "A long white head wrap that keeps out sun, sand and unkind questions."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 0
+slot = 2
+required_level = 40
+jobs = Array[StringName]([])
+upgrade_slots = 5
+defense = 9
+max_hp = 45
+price = 60
+buy_price = 300

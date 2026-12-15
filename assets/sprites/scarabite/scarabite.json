@@ -1,0 +1,22 @@
+{
+ "frame_size": [
+  136,
+  100
+ ],
+ "columns": 6,
+ "world_scale": 4,
+ "animations": {
+  "crawl": {
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fps": 11,
+   "loop": true
+  }
+ }
+}

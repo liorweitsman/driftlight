@@ -90,12 +90,12 @@ scale = Vector2(0.25, 0.25)
 texture = ExtResource("tex_tiki_lamp")
 
 [node name="BeachCottageAqua8" type="Sprite2D" parent="Buildings"]
-position = Vector2(1400, 180.0)
+position = Vector2(1330, 180.0)
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("tex_beach_cottage_aqua")
 
 [node name="TikiLamp9" type="Sprite2D" parent="Buildings"]
-position = Vector2(1300, 192.5)
+position = Vector2(1250, 192.5)
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("tex_tiki_lamp")
 
@@ -135,6 +135,15 @@ destination_name = "Deepwood"
 arrival_offset = Vector2(64, -12)
 fare = 80
 
+[node name="Ferry_sandsea" parent="Exits" instance=ExtResource("ferry")]
+position = Vector2(1480, 240)
+exit_id = &"sandsea"
+target_room = "res://scenes/levels/sandsea/dunehaven.tscn"
+target_exit = &"ferry"
+destination_name = "Sandsea"
+arrival_offset = Vector2(-56, -12)
+fare = 100
+
 [node name="Npcs" type="Node2D" parent="."]
 
 [node name="Bram" parent="Npcs" instance=ExtResource("npc")]
@@ -142,7 +151,7 @@ position = Vector2(236, 224)
 display_name = "Bram"
 role = 0
 frames = ExtResource("npc_bram")
-lines = Array[String](["Back to the Deepwood? Eighty embers. Long crossing, but the view's worth every coin.", "Warmest air in the whole sky. I'd retire here if the crabs would let me."])
+lines = Array[String](["Back to the Deepwood? Eighty embers. Long crossing, but the view's worth every coin.", "Warmest air in the whole sky. I'd retire here if the crabs would let me.", "The other ferry, past the big hall, crosses to the Sandsea. Bring a hat."])
 shop_items = Array[StringName]([])
 
 [node name="Nalu" parent="Npcs" instance=ExtResource("npc")]

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/mirage_bow.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mirage_bow"
+display_name = "Mirage Bow"
+description = "Its arrows shimmer as they fly, so nobody is quite sure where they will land."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 1
+required_level = 46
+jobs = Array[StringName]([&"wind"])
+upgrade_slots = 8
+attack = 124
+finesse = 10
+price = 500
+buy_price = 2500

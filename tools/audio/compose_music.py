@@ -659,7 +659,86 @@ def sun_dusk() -> None:
     sc.melody(melody, lambda n, d: s.steel_pan(n, d), gain=0.5, wet=0.6, bar_offset=8)
     sc.render("sun_dusk", 1.5, -21.0, extra=s.wind_bed(sc.seconds, 200, 1500, (2, 3)) * 0.35)
 
+
+
+# --- Sandsea: "Caravan Road" — E Phrygian dominant (the bright-and-dark desert scale), 104 bpm.
+# Oud riffs over a frame-drum groove, a drone and a flute that answers. ---------------------------
+def sandsea() -> None:
+    sc = Score(104, 4, 16)
+    drone = [40, 47, 52]
+    for bar in range(0, 16, 4):
+        for j, n in enumerate(drone):
+            sc.mix.add(s.pad(n, 4 * 4 * sc.beat, bright=3.0, detune=0.08), sc.t(bar), pan=-0.4 + j * 0.4, gain=0.28, wet=0.5)
+    for bar in range(16):
+        for beat, slap, g in ((0, False, 0.9), (1, True, 0.6), (1.5, True, 0.4), (2, False, 0.7), (2.5, False, 0.5), (3, True, 0.7)):
+            sc.mix.add(s.frame_drum(g, slap), sc.t(bar, beat), pan=0.25 if slap else -0.1, gain=0.6, wet=0.2)
+        for k in range(8):
+            sc.mix.add(s.shaker(0.4 + 0.3 * (k % 2)), sc.t(bar, k * 0.5), pan=0.5, gain=0.35, wet=0.2)
+        sc.mix.add(s.bass(28 if bar % 4 != 3 else 29, 1.5 * sc.beat), sc.t(bar), gain=0.5, wet=0.1)
+    riff = [(0, 0, 0.5, 64), (0, 0.5, 0.5, 65), (0, 1, 0.5, 68), (0, 1.5, 0.5, 65), (0, 2, 1, 64), (0, 3, 0.5, 62), (0, 3.5, 0.5, 64),
+            (1, 0, 0.5, 65), (1, 0.5, 0.5, 64), (1, 1, 2, 64)]
+    for rep in range(0, 16, 2):
+        sc.melody(riff, lambda n, d: s.oud(n, d), gain=0.55, wet=0.3, bar_offset=rep, pan=-0.2)
+    melody = [(0, 0, 1.5, 76), (0, 1.5, 0.5, 77), (0, 2, 2, 80), (1, 0, 1, 81), (1, 1, 1, 80), (1, 2, 2, 77),
+              (2, 0, 1.5, 76), (2, 1.5, 0.5, 74), (2, 2, 2, 72), (3, 0, 4, 76),
+              (4, 0, 1, 81), (4, 1, 1, 83), (4, 2, 2, 84), (5, 0, 1, 83), (5, 1, 1, 81), (5, 2, 2, 80),
+              (6, 0, 1, 77), (6, 1, 1, 76), (6, 2, 2, 74), (7, 0, 4, 76)]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.35), gain=0.5, wet=0.45, bar_offset=4)
+    sc.melody(melody, lambda n, d: s.oud(n, d), gain=0.45, wet=0.35, bar_offset=8, transpose=-12, pan=0.3)
+    sc.render("sandsea", 1.2, extra=s.wind_bed(sc.seconds, 300, 1400, (2, 5)) * 0.35)
+
+
+# --- Dunehaven: "Lantern Market" — A Phrygian dominant, 92 bpm. A busy, friendly market: oud
+# strums, hand claps of the frame drum, bells from the stalls. ------------------------------------
+def dunehaven() -> None:
+    sc = Score(92, 4, 16)
+    prog = ["A", "Bb", "A", "Gm", "A", "Bb", "Gm", "A"]
+    voicings = {"A": [45, 52, 57, 61], "Bb": [46, 53, 58, 62], "Gm": [43, 50, 55, 58]}
+    full = prog * 2
+    for bar, name in enumerate(full):
+        v = voicings[name]
+        sc.mix.add(s.bass(v[0] - 12, 1.8 * sc.beat), sc.t(bar), gain=0.5, wet=0.15)
+        for beat in (0, 1.5, 2, 3):
+            for j, note in enumerate(v[1:]):
+                sc.mix.add(s.oud(note + 12, 0.25), sc.t(bar, beat + j * 0.015), pan=-0.3 + j * 0.3, gain=0.16, wet=0.3)
+        sc.mix.add(s.frame_drum(0.8), sc.t(bar, 0), gain=0.55, wet=0.2)
+        sc.mix.add(s.frame_drum(0.6, True), sc.t(bar, 1), pan=0.3, gain=0.5, wet=0.25)
+        sc.mix.add(s.frame_drum(0.6), sc.t(bar, 2.5), gain=0.45, wet=0.2)
+        sc.mix.add(s.frame_drum(0.7, True), sc.t(bar, 3), pan=0.3, gain=0.5, wet=0.25)
+    melody = [(0, 0, 1, 69), (0, 1, 1, 70), (0, 2, 2, 73), (1, 0, 1, 74), (1, 1, 1, 73), (1, 2, 2, 70),
+              (2, 0, 1.5, 69), (2, 1.5, 0.5, 70), (2, 2, 2, 73), (3, 0, 2, 74), (3, 2, 2, 70),
+              (4, 0, 1, 76), (4, 1, 1, 74), (4, 2, 2, 73), (5, 0, 1, 74), (5, 1, 1, 73), (5, 2, 2, 70),
+              (6, 0, 1, 70), (6, 1, 1, 69), (6, 2, 2, 67), (7, 0, 4, 69)]
+    sc.melody(melody, lambda n, d: s.oud(n, d), gain=0.7, wet=0.35)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=2.0, index=0.6), gain=0.3, wet=0.5, transpose=12, bar_offset=8)
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.08, vibrato=0.3), gain=0.4, wet=0.4, bar_offset=8)
+    sc.render("dunehaven", 1.1, extra=s.wind_bed(sc.seconds, 250, 1200, (2, 4)) * 0.25)
+
+
+# --- Sandsea night: "Starfall Ruins" — D minor, 66 bpm. Wide cold pads, slow bells and a lonely
+# flute under the desert stars. -----------------------------------------------------------------
+def sand_night() -> None:
+    sc = Score(66, 4, 16)
+    prog = ["Dm", "Eb", "Dm", "C"]
+    voicings = {"Dm": [38, 50, 57, 62, 65], "Eb": [39, 51, 58, 63, 67], "C": [36, 48, 55, 60, 64]}
+    sc.chords(prog * 2, voicings, voice=lambda n, d: s.pad(n, d, bright=2.5, detune=0.18), bars_each=2, gain=0.5, wet=0.7)
+    for bar in range(16):
+        v = voicings[prog[(bar // 2) % 4]]
+        for k, note in enumerate((v[2], v[3], v[4], v[3])):
+            sc.mix.add(s.bell(note + 12, 1.2, ratio=3.0, index=0.8), sc.t(bar, k), pan=-0.5 + k * 0.3, gain=0.12, wet=0.7)
+        if bar % 2 == 0:
+            sc.mix.add(s.frame_drum(0.5), sc.t(bar), gain=0.35, wet=0.5)
+    melody = [(0, 0, 3, 74), (0, 3, 1, 75), (1, 0, 4, 74), (2, 0, 2, 77), (2, 2, 2, 75), (3, 0, 4, 72),
+              (4, 0, 3, 74), (4, 3, 1, 69), (5, 0, 4, 70), (6, 0, 2, 69), (6, 2, 2, 67), (7, 0, 4, 62)]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.12, vibrato=0.3), gain=0.55, wet=0.65, bar_offset=2)
+    sc.melody(melody, lambda n, d: s.oud(n, d), gain=0.4, wet=0.6, bar_offset=8, transpose=-12)
+    sc.render("sand_night", 1.6, -21.0, extra=s.wind_bed(sc.seconds, 150, 900, (2, 3)) * 0.4)
+
+
 TRACKS = {
+    "sandsea": sandsea,
+    "dunehaven": dunehaven,
+    "sand_night": sand_night,
     "deepwood": deepwood,
     "mossbell": mossbell,
     "deep_glow": deep_glow,

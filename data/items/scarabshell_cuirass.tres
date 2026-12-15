@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/scarabshell_cuirass.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scarabshell_cuirass"
+display_name = "Scarabshell Cuirass"
+description = "Golden plates from old Scarabite shells. It hums faintly when danger is near."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 3
+required_level = 45
+jobs = Array[StringName]([])
+upgrade_slots = 8
+defense = 27
+vitality = 6
+max_hp = 90
+price = 520
+buy_price = 2600

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_17_sands"
+title = "Follow the River of Light"
+giver = "Ama"
+kind = 2
+target = &""
+count = 1
+parcel = &"tide_pearl"
+turn_in = "Tamsin"
+min_level = 40
+requires = &"story_16_cape"
+story = true
+offer_text = "This pearl grew where the light pooled in the reef. It glows when stolen light passes near. Take it to Tamsin, the star-reader of Dunehaven, in the Sandsea. Bram's second ferry sails there from the east end of Coralcove."
+progress_text = "Take the Tide Pearl to Tamsin in Dunehaven. The ferry sails from the east end of Coralcove."
+done_text = "Ama's pearl... and it is glowing already, here in my hand. Then the river of light runs right past our town. The stars were not lying."
+reward_xp = 2200
+reward_embers = 1300
+reward_items = Array[StringName]([&"date_cake"])
+reward_counts = Array[int]([6])

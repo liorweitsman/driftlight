@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_18_shells"
+title = "Golden Backs"
+giver = "Tamsin"
+kind = 1
+target = &"scarab_shell"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 41
+requires = &"story_17_sands"
+story = true
+offer_text = "The Scarabites roll their balls of sand toward the east every night now, as if something calls them. Bring me fifteen of their shells. Old shells remember the paths they walked."
+progress_text = "Fifteen Scarab Shells, from the Scarabites on the Shimmer Dunes."
+done_text = "See how the spots line up when I lay them out? An arrow, pointing to the oasis. Clever beetles."
+reward_xp = 2500
+reward_embers = 1400
+reward_items = Array[StringName]([&"mint_tea"])
+reward_counts = Array[int]([6])

@@ -165,5 +165,12 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         a shipwreck, a waterfall, carved stone faces, coral arches and a storm. Palm trees and beach
         plants, three creatures (Nutling, Snapclaw, Jellybloom), 15 pieces of gear, 2 drinks, 3 music
         tracks (steel pan and marimba), story quests 12-16 and 4 side quests
-  - [x] Tiles, scenery, backdrops and weather for the desert (Sandsea) and snowy peaks (Frostpeak),
-        drawn ahead of their maps
+  - [x] The Sandsea (levels 40-50), a desert continent reached by a second ferry from Coralcove:
+        Dunehaven, a market town (domed houses, windcatcher towers, a striped market tent, brass
+        lanterns, shop, mirror), and five field maps (Shimmer Dunes, Palm Oasis, Buried Temple, Red
+        Canyon, Starfall Ruins) with wrecked sand-ships, an oasis, a sunken temple, a sandstorm and a
+        night of falling stars. Date palms and cacti, three creatures (Scarabite, Cactling, Duneray),
+        15 pieces of gear, 2 drinks, 3 music tracks (oud and frame drum, two new synth voices), story
+        quests 17-21 and 4 side quests
+  - [ ] The snowy peaks (Frostpeak, levels 50-60): tiles, scenery, backdrop and weather are drawn;
+        maps, town, creatures, gear, music and quests next

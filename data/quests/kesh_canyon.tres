@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kesh_canyon"
+title = "Spines in the Canyon"
+giver = "Kesh"
+kind = 0
+target = &"cactling"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 46
+requires = &"kesh_scarabs"
+story = false
+offer_text = "The canyon is the short way to the ruins, but the Cactlings have taken it. Twenty of them and the caravans can cut a day off the trip."
+progress_text = "Twenty Cactlings, in the Red Canyon and the Buried Temple."
+done_text = "A day saved on every trip! The merchants made a collection. It's a bracer full of spines, sorry."
+reward_xp = 3000
+reward_embers = 1800
+reward_items = Array[StringName]([&"spineguard_bracers"])
+reward_counts = Array[int]([1])

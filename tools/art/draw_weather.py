@@ -77,9 +77,10 @@ def snowflake() -> Paint:
 
 
 def sand_grain() -> Paint:
-    """A short streak of blowing sand."""
-    p = Paint(48, 12)
-    p.fill(p.tapered([(4, 6), (44, 6)], 0.6, 2.4), rgb("ffe8b8", 0.85))
+    """A short streak of blowing sand, drawn upright: aligned particles point their Y axis along
+    the way they move, so it ends up lying along the wind."""
+    p = Paint(12, 48)
+    p.fill(p.tapered([(6, 4), (6, 44)], 0.6, 2.4), rgb("ffe8b8", 0.85))
     return p
 
 

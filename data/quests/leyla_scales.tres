@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"leyla_scales"
+title = "Warm Scales"
+giver = "Leyla"
+kind = 1
+target = &"ray_scale"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 42
+requires = &""
+story = false
+offer_text = "Duneray scales stay warm all night. Sew them into a blanket and the coldest desert night is nothing. Twelve, please?"
+progress_text = "Twelve Ray Scales, from the Dunerays at the Palm Oasis."
+done_text = "Feel that, still warm! My grandmother will sleep like a cat. Have some tea on me."
+reward_xp = 2400
+reward_embers = 1400
+reward_items = Array[StringName]([&"mint_tea"])
+reward_counts = Array[int]([8])

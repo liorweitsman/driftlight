@@ -38,7 +38,8 @@ ROOFS = {"teal": (rgb("3f9aa0"), rgb("23646e"), rgb("7fd0cc")), "rust": (rgb("c8
          "crystal": (rgb("8ad0e8"), rgb("4a7ab0"), rgb("e4fbff")), "lilac": (rgb("a88ad8"), rgb("6a4ea0"), rgb("e0d0ff")),
          "moss": (rgb("5aa840"), rgb("2f7a34"), rgb("b8e870")), "bark": (rgb("8a6040"), rgb("553820"), rgb("b88a60")),
          "thatch": (rgb("e8c060"), rgb("b08830"), rgb("fff0a0")), "coral": (rgb("f08a7a"), rgb("b0504a"), rgb("ffc0b0")),
-         "aqua": (rgb("4ac8c8"), rgb("1a8890"), rgb("a8f8f0"))}
+         "aqua": (rgb("4ac8c8"), rgb("1a8890"), rgb("a8f8f0")),
+         "terracotta": (rgb("d8784a"), rgb("9a4a2a"), rgb("f8a878")), "dome": (rgb("3aa8b0"), rgb("1a6a78"), rgb("90e8e0"))}
 WINDLIGHT = {"PLASTER": PLASTER, "PLASTER_SH": PLASTER_SH, "PLASTER_HI": PLASTER_HI, "TIMBER": TIMBER,
              "TIMBER_SH": TIMBER_SH, "TIMBER_HI": TIMBER_HI, "STONE": STONE, "STONE_SH": STONE_SH, "STONE_HI": STONE_HI,
              "GLASS_LIT": GLASS_LIT, "GLASS_EDGE": GLASS_EDGE}
@@ -59,6 +60,12 @@ CORAL = {"HALL_WALL": (rgb("fff4ec"), rgb("e8c8b8"), rgb("ffffff")), "AWNING": r
          "TIMBER": rgb("b89a78"), "TIMBER_SH": rgb("7a6248"), "TIMBER_HI": rgb("e0c8a8"),
          "STONE": rgb("f0d8a8"), "STONE_SH": rgb("c0a070"), "STONE_HI": rgb("fff0d0"),
          "GLASS_LIT": rgb("bff4ff"), "GLASS_EDGE": rgb("4ab8c8")}
+
+SAND = {"HALL_WALL": (rgb("f0d8b0"), rgb("c8a878"), rgb("fff0d8")), "AWNING": rgb("c84a3a"),
+        "PLASTER": rgb("ecd0a4"), "PLASTER_SH": rgb("c0a070"), "PLASTER_HI": rgb("fff0d0"),
+        "TIMBER": rgb("8a5a3a"), "TIMBER_SH": rgb("5a3622"), "TIMBER_HI": rgb("b98058"),
+        "STONE": rgb("d8b888"), "STONE_SH": rgb("a8885a"), "STONE_HI": rgb("f8e0b8"),
+        "GLASS_LIT": rgb("ffd98a"), "GLASS_EDGE": rgb("e09a3a")}
 
 
 def themed(colours: dict, fn):
@@ -449,7 +456,132 @@ def tiki_lamp() -> Paint:
     return p
 
 
+def _arch(p: Paint, cx: float, top: float, bot: float, half: float, lit: bool = True):
+    """An arched window or doorway: a rectangle with a round top."""
+    shape = p.poly([(cx - half, bot), (cx - half, top + half)] + [(cx - half * math.cos(a / 10 * math.pi), top + half - half * math.sin(a / 10 * math.pi)) for a in range(11)] + [(cx + half, bot)])
+    return shape
+
+
+def dome_house() -> Paint:
+    """A Dunehaven house: thick sand-plaster walls, a teal dome, arched windows with carved
+    shutters and a striped cloth over the door."""
+    p = Paint(380, 380)
+    wall_c, wall_sh, wall_hi = SAND["PLASTER"], SAND["PLASTER_SH"], SAND["PLASTER_HI"]
+    dome_c, dome_sh, dome_hi = ROOFS["dome"]
+    dome = p.ellipse(190, 168, 96, 92) * p.poly([(0, 0), (380, 0), (380, 170), (0, 170)])
+    part(p, dome, dome_c, dome_sh, dome_hi, sd=(10, 4), hd=(-12, -8))
+    for k in range(-2, 3):  # dome ribs
+        p.fill(p.tapered(bezier((190 + k * 18, 76), (190 + k * 40, 100), (190 + k * 52, 140), (190 + k * 56, 168), 12), 2, 2) * dome, dome_sh, 0.5)
+    spire = p.tapered([(190, 80), (190, 40)], 5, 2)
+    part(p, spire, rgb("f8d060"), rgb("b08a2a"), ink=1.0)
+    p.fill(p.ellipse(190, 40, 7, 7), rgb("f8d060"))
+    body = p.poly(rounded_rect(40, 160, 340, 378, (16, 16, 0, 0)))
+    part(p, body, wall_c, wall_sh, wall_hi, sd=(8, 0), hd=(-4, -3))
+    for x in range(40, 341, 30):  # crenellated parapet
+        p.fill(p.poly(rounded_rect(x, 150, x + 18, 166, (4, 4, 0, 0))), wall_c)
+    p.fill(p.poly([(40, 164), (340, 164), (340, 172), (40, 172)]), wall_sh, 0.6)
+    for k in range(9):  # plaster cracks and patches
+        x, y = 60 + (k * 73) % 270, 190 + (k * 41) % 150
+        p.fill(p.ellipse(x, y, 10, 5), wall_hi, 0.45)
+    for cx in (92, 288):
+        win = _arch(p, cx, 210, 278, 24)
+        part(p, win, SAND["TIMBER"], SAND["TIMBER_SH"], ink=1.0)
+        glass = _arch(p, cx, 216, 272, 18)
+        p.fill(glass, p.linear((0, 216), (0, 272), rgb("ffe8a0"), rgb("e09a3a")))
+        for k in range(3):
+            p.fill(p.tapered([(cx - 18, 236 + k * 14), (cx + 18, 236 + k * 14)], 1.4, 1.4) * glass, SAND["TIMBER_SH"], 0.8)
+        p.fill(p.poly(rounded_rect(cx - 30, 278, cx + 30, 286, (2, 2, 2, 2))), SAND["STONE_SH"])
+    dw = _arch(p, 190, 250, 378, 36)
+    p.fill(dw, rgb("3a2416"))
+    cloth = _arch(p, 190, 252, 344, 34)
+    for k in range(6):
+        stripe = p.poly([(156 + k * 12, 230), (168 + k * 12, 230), (168 + k * 12, 350), (156 + k * 12, 350)]) * cloth
+        p.fill(stripe, (rgb("c84a3a"), rgb("f8d060"), rgb("3aa8b0"))[k % 3])
+    p.ink(dw, OUTLINE, 1.6)
+    for x in (60, 320):  # little plant pots
+        pot = p.poly(smooth_closed([(x - 14, 352), (x + 14, 352), (x + 10, 378), (x - 10, 378)], 4, 0.4))
+        part(p, pot, rgb("d8784a"), rgb("9a4a2a"), ink=1.0)
+        for a in (-0.6, 0, 0.6):
+            p.fill(p.tapered([(x, 352), (x + math.sin(a) * 18, 326)], 4, 1), rgb("5aa840"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def windcatcher() -> Paint:
+    """A tall square windcatcher tower with vents at the top and a long market banner."""
+    p = Paint(200, 520)
+    tower = p.poly(rounded_rect(50, 60, 150, 518, (6, 6, 0, 0)))
+    part(p, tower, SAND["PLASTER"], SAND["PLASTER_SH"], SAND["PLASTER_HI"], sd=(6, 0))
+    for k in range(3):
+        vent = p.poly(rounded_rect(60 + k * 28, 80, 80 + k * 28, 150, (8, 8, 0, 0)))
+        p.fill(vent, rgb("4a2e1e"))
+        for y in (100, 116, 132):
+            p.fill(p.tapered([(60 + k * 28, y), (80 + k * 28, y)], 2, 2) * vent, SAND["TIMBER"])
+    cap = p.poly(rounded_rect(40, 44, 160, 66, (4, 4, 4, 4)))
+    part(p, cap, SAND["STONE"], SAND["STONE_SH"], SAND["STONE_HI"])
+    for y in (200, 330):
+        p.fill(p.poly([(50, y), (150, y), (150, y + 8), (50, y + 8)]), SAND["PLASTER_SH"], 0.7)
+    banner = p.poly([(70, 180), (130, 180), (130, 320), (100, 300), (70, 320)])
+    part(p, banner, rgb("c84a3a"), rgb("8a2a22"), rgb("f08a6a"), ink=1.0, sd=(2, 0))
+    p.fill(p.ellipse(100, 230, 14, 14), rgb("f8d060"))
+    p.fill(p.ellipse(104, 226, 12, 12), rgb("c84a3a"))
+    door(p, 76, 124, 430, 518)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def market_tent() -> Paint:
+    """A striped market tent on poles, with rugs, jars and a basket of dates out front."""
+    p = Paint(400, 300)
+    for x in (40, 360):
+        pole = p.tapered([(x, 298), (x, 80)], 8, 7)
+        part(p, pole, SAND["TIMBER"], SAND["TIMBER_SH"], SAND["TIMBER_HI"], ink=1.0)
+    canopy = p.poly(smooth_closed([(20, 110), (200, 30), (380, 110), (340, 126), (300, 112), (260, 128), (220, 112),
+                                   (180, 128), (140, 112), (100, 128), (60, 112)], 8, 0.5))
+    for k in range(10):
+        stripe = p.poly([(k * 40, 0), (k * 40 + 40, 0), (k * 40 + 40, 140), (k * 40, 140)]) * canopy
+        p.fill(stripe, rgb("f4ead8") if k % 2 else rgb("3aa8b0"))
+    p.fill(canopy * p.poly([(0, 90), (400, 90), (400, 140), (0, 140)]), rgb("000000"), 0.12)
+    p.ink(canopy, OUTLINE, 1.6)
+    back = p.poly([(48, 120), (352, 120), (352, 296), (48, 296)])
+    p.fill(back, rgb("6a3a2a"), 0.55)
+    rug = p.poly(rounded_rect(70, 150, 200, 290, (4, 4, 4, 4)))
+    part(p, rug, rgb("c84a3a"), rgb("8a2a22"), ink=1.0)
+    for k in range(4):
+        p.fill(p.poly(rounded_rect(84, 164 + k * 30, 186, 172 + k * 30, (2, 2, 2, 2))), rgb("f8d060"), 0.9)
+    counter = p.poly(rounded_rect(40, 230, 360, 298, (6, 6, 0, 0)))
+    part(p, counter, SAND["TIMBER"], SAND["TIMBER_SH"], SAND["TIMBER_HI"], sd=(0, 3))
+    for k, (x, col) in enumerate(((240, rgb("d8784a")), (282, rgb("3aa8b0")), (322, rgb("f8d060")))):
+        jar = p.poly(smooth_closed([(x - 14, 230), (x - 18, 200), (x - 8, 186), (x + 8, 186), (x + 18, 200), (x + 14, 230)], 6, 0.6))
+        part(p, jar, col, mix(col, rgb("000000"), 0.35), ink=1.0, sd=(2, 2))
+    basket = p.ellipse(120, 232, 44, 14)
+    for k in range(9):
+        p.fill(p.ellipse(90 + k * 7, 222 + (k % 3) * 3, 6, 5), rgb("6a2a1a"))
+    part(p, p.poly(rounded_rect(78, 228, 162, 250, (4, 4, 10, 10))), rgb("d8b070"), rgb("9a7a40"), ink=1.0)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def brass_lantern() -> Paint:
+    """A pierced brass lantern on an iron post, glowing warm through star-shaped holes."""
+    p = Paint(100, 260)
+    pole = p.poly([(46, 258), (54, 258), (54, 96), (46, 96)])
+    part(p, pole, rgb("4a3a3a"), rgb("2a2020"), ink=1.0)
+    p.fill(p.tapered(bezier((50, 100), (50, 80), (70, 80), (74, 72), 8), 3, 3), rgb("4a3a3a"))
+    body = p.poly(smooth_closed([(50, 20), (70, 44), (68, 72), (50, 84), (32, 72), (30, 44)], 6, 0.6))
+    p.glow(body, rgb("ffc060", 0.7), 22)
+    part(p, body, rgb("e8b840"), rgb("9a6a18"), rgb("fff0a0"), ink=1.2, sd=(3, 2))
+    for x, y in ((42, 46), (58, 46), (50, 58), (42, 70), (58, 70)):
+        p.fill(p.ellipse(x, y, 3, 3), rgb("fff4c0"))
+    p.fill(p.poly([(44, 22), (56, 22), (50, 8)]), rgb("9a6a18"))
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
 PIECES = {
+    "sand_house": themed(SAND, dome_house), "sand_cottage": themed(SAND, lambda: cottage("terracotta")),
+    "sand_hall": themed(SAND, lambda: hall("dome")), "sand_shop": themed(SAND, shop),
+    "windcatcher": windcatcher, "market_tent": market_tent, "brass_lantern": brass_lantern,
     "beach_cottage": themed(CORAL, lambda: cottage("coral")), "beach_cottage_aqua": themed(CORAL, lambda: cottage("aqua")),
     "beach_hall": themed(CORAL, lambda: hall("thatch")), "beach_shop": themed(CORAL, shop),
     "stilt_hut": stilt_hut, "tiki_lamp": tiki_lamp,

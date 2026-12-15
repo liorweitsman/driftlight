@@ -12,6 +12,8 @@ boar with a back of brambles) and the Sporepuff (a floating puffball that sheds 
 Sunfall Isles: the Nutling (a coconut that hops on little feet under a palm-leaf tuft), the
 Snapclaw (a sand crab with stalk eyes and a big claw) and the Jellybloom (a floating jellyfish with
 glowing tentacles).
+Sandsea: the Scarabite (a gold-shelled scarab beetle), the Cactling (a little walking cactus
+with a flower on its head) and the Duneray (a sand-coloured ray that glides on the hot air).
 All face right; the game flips them.
 """
 from __future__ import annotations
@@ -549,6 +551,104 @@ def jellybloom(phase: int, frames: int = 4) -> Paint:
     return p
 
 
+def scarabite(phase: int, frames: int = 6) -> Paint:
+    """A Scarabite: a round scarab beetle with a shining gold-and-teal shell, a horn and six busy legs."""
+    p = Paint(136, 100)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 94.0
+    shell, shell_sh, shell_hi = rgb("e8b840"), rgb("9a6a18"), rgb("fff0a0")
+    for k in range(3):  # legs
+        for side in (-1, 1):
+            x0 = 54 + k * 14
+            step = math.sin(t + k * 2.1 + (0 if side > 0 else math.pi)) * 5
+            leg = p.tapered([(x0, ground - 22), (x0 + step - 6, ground - 12), (x0 + step - 2, ground)], 4.5, 2.5)
+            part(p, leg, mix(rgb("3a2a2a"), rgb("000000"), 0.3 if side < 0 else 0), rgb("1a1010"), ink=0.9, sd=(0.6, 0.6))
+    bob = abs(s) * 1.5
+    head = p.ellipse(104, ground - 30 - bob, 16, 13)
+    part(p, head, rgb("3a4a4a"), rgb("1a2424"), rgb("6a8080"), ink=1.1, sd=(2, 2))
+    horn = p.tapered(bezier((112, ground - 40 - bob), (120, ground - 50 - bob), (122, ground - 60 - bob), (118, ground - 68 - bob), 10), 6, 1.5)
+    part(p, horn, rgb("3a4a4a"), rgb("1a2424"), ink=1.0, sd=(1, 1))
+    body = p.ellipse(66, ground - 36 - bob, 42, 30)
+    part(p, body, shell, shell_sh, shell_hi, ink=1.3, sd=(4, 4), hd=(-3, -3))
+    p.fill(p.tapered([(66, ground - 64 - bob), (66, ground - 8 - bob)], 2.4, 2.4) * body, shell_sh)
+    for x, y in ((48, 48), (84, 48), (56, 30), (76, 30)):  # teal enamel spots
+        spot = p.ellipse(x, ground - y - bob + 12, 7, 5)
+        part(p, spot * body, rgb("3ac0b0"), rgb("1a7a70"), ink=0.8, sd=(1, 1))
+    p.fill(p.ellipse(52, ground - 52 - bob, 12, 5, -20) * body, rgb("ffffff", 0.6))
+    eye = p.ellipse(110, ground - 32 - bob, 4, 4.5)
+    p.fill(eye, rgb("fff0c0"))
+    p.fill(p.ellipse(111, ground - 32 - bob, 2, 2.6), rgb("1a1010"))
+    p.outline(rgb("201810"), 1.4)
+    return p
+
+
+def cactling(phase: int, frames: int = 6) -> Paint:
+    """A Cactling: a small round cactus that waddles on two stubby roots, arms out, a pink flower
+    on its head and a determined little frown."""
+    p = Paint(112, 120)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 114.0
+    green, green_sh, green_hi = rgb("7ac860"), rgb("2f7a40"), rgb("c8f090")
+    for d in (-1, 1):
+        foot = p.ellipse(56 + d * 12 + s * 3 * d, ground - 5, 10, 6)
+        part(p, foot, rgb("c88a5a"), rgb("8a5a34"), ink=1.0, sd=(1, 1))
+    bob = abs(s) * 2.5
+    lean = s * 3
+    for d in (-1, 1):  # arms
+        arm = p.tapered(bezier((56 + d * 20, ground - 44 - bob), (56 + d * 32, ground - 46 - bob), (56 + d * 34, ground - 56 - bob),
+                               (56 + d * 32 + lean, ground - 66 - bob), 10), 9, 8)
+        part(p, arm, green, green_sh, ink=1.1, sd=(1.5, 1.5))
+    body = p.poly(smooth_closed([(36, ground - 10), (32, ground - 50 - bob), (42, ground - 78 - bob), (56 + lean, ground - 86 - bob),
+                                 (70, ground - 78 - bob), (80, ground - 50 - bob), (76, ground - 10)], 8, 0.8))
+    part(p, body, green, green_sh, green_hi, ink=1.3, sd=(4, 2), hd=(-3, -2))
+    for k in (-1, 0, 1):  # ribs
+        p.fill(p.tapered([(56 + k * 12, ground - 12), (56 + k * 10 + lean, ground - 80 - bob)], 1.8, 1.0) * body, green_sh, 0.6)
+    for k in range(14):  # spines
+        a = k * 0.9
+        x = 56 + math.cos(a) * 20 + lean * 0.5
+        y = ground - 46 - bob + math.sin(a) * 30
+        p.fill(p.tapered([(x, y), (x + math.cos(a) * 5, y + math.sin(a) * 5)], 1.2, 0.4), rgb("fff8d8"))
+    for a in range(5):  # flower
+        ang = a * 2 * math.pi / 5 + s * 0.2
+        p.fill(p.ellipse(56 + lean + math.cos(ang) * 7, ground - 90 - bob + math.sin(ang) * 6, 6, 5), rgb("ff7ab0"))
+    p.fill(p.ellipse(56 + lean, ground - 90 - bob, 3.4, 3.4), rgb("ffe060"))
+    for ex in (60, 72):
+        p.fill(p.ellipse(ex, ground - 54 - bob, 3, 3.6), rgb("1e2a14"))
+        p.fill(p.tapered([(ex - 4, ground - 61 - bob), (ex + 3, ground - 59 - bob + (1 if ex > 64 else -1))], 1.6, 1.4), rgb("1e2a14"))
+    p.fill(p.tapered([(62, ground - 44 - bob), (70, ground - 45 - bob)], 1.6, 1.4), rgb("1e2a14"))
+    p.outline(rgb("16240e"), 1.4)
+    return p
+
+
+def duneray(phase: int, frames: int = 4) -> Paint:
+    """A Duneray: a flat sand-coloured ray that glides on the rising heat, wings rippling, a long
+    whip tail and a sleepy, superior look."""
+    p = Paint(144, 96)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    cx, cy = 74, 46
+    tail = p.tapered(bezier((cx - 20, cy + 4), (cx - 44, cy + 8 + s * 6), (cx - 60, cy - 4 - s * 6), (cx - 70, cy + 2), 16), 5, 1)
+    part(p, tail, rgb("d8a868"), rgb("8a6030"), ink=1.0, sd=(0.8, 0.8))
+    flap = s * 10
+    wing = p.poly(smooth_closed([(cx - 24, cy), (cx - 4, cy - 14 - flap), (cx + 16, cy - 18 - flap * 1.4), (cx + 30, cy - 6),
+                                 (cx + 40, cy + 2), (cx + 30, cy + 10), (cx + 10, cy + 18 + flap * 0.6), (cx - 10, cy + 12)], 10, 0.8))
+    part(p, wing, rgb("f0c888"), rgb("a8783e"), rgb("fff0c8"), ink=1.3, sd=(3, 4), hd=(-2, -3))
+    for k in range(5):  # sand-ripple markings
+        x = cx - 14 + k * 9
+        p.fill(p.tapered([(x, cy - 10 - flap * 0.5), (x + 4, cy + 10)], 1.6, 1.0) * wing, rgb("c89858"), 0.6)
+    for k in range(3):
+        p.fill(p.ellipse(cx + 2 + k * 8, cy - 2 + (k % 2) * 5, 2.6, 2.2) * wing, rgb("fff4d8"))
+    eye = p.ellipse(cx + 30, cy - 3, 3.6, 2.6)
+    p.fill(eye, rgb("fffbe8"))
+    p.fill(p.ellipse(cx + 31, cy - 2.5, 1.8, 1.8), rgb("2a1a10"))
+    p.fill(p.tapered([(cx + 26, cy - 6), (cx + 34, cy - 5.5)], 1.8, 1.4), rgb("8a6030"))  # heavy lid
+    p.fill(p.blur_mask(p.ellipse(cx, cy + 36, 34, 4), 3), rgb("ffe8c0", 0.4))  # heat shimmer below
+    p.outline(rgb("2a1a10"), 1.3)
+    return p
+
+
 CREATURES = {
     "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
@@ -560,6 +660,12 @@ CREATURES = {
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
     "jellybloom": lambda: write_sheet("jellybloom", [jellybloom(i).result() for i in range(4)], 4,
                                       {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
+    "scarabite": lambda: write_sheet("scarabite", [scarabite(i).result() for i in range(6)], 6,
+                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 11, "loop": True}}),
+    "cactling": lambda: write_sheet("cactling", [cactling(i).result() for i in range(6)], 6,
+                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
+    "duneray": lambda: write_sheet("duneray", [duneray(i).result() for i in range(4)], 4,
+                                   {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
     "sporepuff": lambda: write_sheet("sporepuff", [sporepuff(i).result() for i in range(4)], 4,
                                      {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
     "prism_warden": lambda: write_sheet(

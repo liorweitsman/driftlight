@@ -132,6 +132,20 @@ def main() -> None:
                 ang = math.radians(a)
                 p.fill(p.tapered([(x + lean, cy - 22), (x + lean + math.cos(ang) * 12, cy - 22 + math.sin(ang) * 6 + 5)], 2.4, 0.6),
                        rgb("3aa85a"))
+    # Sandsea: golden dune islands with red-rock cliffs, cacti and a domed town, top centre
+    for cx, cy, rx, d, s in ((690, 150, 92, 74, 51), (588, 108, 42, 36, 52), (770, 92, 34, 30, 53)):
+        island(p, cx, cy, rx, d, rgb("f0c87a"), rgb("c89850"), rgb("c8683e"), rgb("6a2e22"), s)
+        for k in range(max(1, int(rx // 30))):  # little cacti
+            x = cx - rx * 0.5 + k * 30 + rng.uniform(-4, 4)
+            p.fill(p.tapered([(x, cy - 1), (x, cy - 16)], 3.2, 2.6), rgb("4f9a4a"))
+            p.fill(p.tapered([(x, cy - 8), (x + 5, cy - 9), (x + 5, cy - 14)], 2, 1.8), rgb("4f9a4a"))
+    for dx in (-6, 8):  # Dunehaven's domes and windcatcher
+        dome = p.ellipse(700 + dx, 146, 8, 9) * p.poly([(680, 130), (730, 130), (730, 147), (680, 147)])
+        p.fill(dome, rgb("3aa8b0"))
+        p.ink(dome, OUTLINE, 1.0, 0.7)
+    tower = p.poly([(716, 148), (716, 124), (724, 124), (724, 148)])
+    p.fill(tower, rgb("ecd0a4"))
+    p.ink(tower, OUTLINE, 1.0, 0.7)
     for _ in range(26):  # the cloud sea along the bottom
         cloud(p, rng.uniform(-100, W + 100), rng.uniform(H * 0.82, H * 1.02), rng.uniform(240, 420), rgb("fff0f0"), 0.55)
     for _ in range(10):  # wisps drifting over the islands

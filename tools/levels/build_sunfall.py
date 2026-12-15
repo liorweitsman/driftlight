@@ -18,6 +18,7 @@ TOWN = DIR + "coralcove.tscn"
 SHORE, FALLS, REEF, JUNGLE, CAPE = (DIR + n + ".tscn" for n in (
     "sun_01_palm_shore", "sun_02_lagoon_falls", "sun_03_sunken_reef", "sun_04_jungle_steps", "sun_05_stormbreak_cape"))
 MOSSBELL = "res://scenes/levels/deepwood/mossbell.tscn"
+DUNEHAVEN = "res://scenes/levels/sandsea/dunehaven.tscn"
 MUSIC = "res://assets/audio/music/"
 REGION = Region(area_name="Sunfall Isles", music=MUSIC + "sunfall.ogg",
                 art_tiles="res://assets/tiles/sunfall_art_tileset.tres",
@@ -35,13 +36,15 @@ def coralcove() -> FieldMap:
     m.plank(44, 52, 12)
     m.plank(74, 82, 10)
     m.ferry("ferry", 9, MOSSBELL, "sunfall", "Deepwood", 80, arrival_dx=64)
+    m.ferry("sandsea", 92, DUNEHAVEN, "ferry", "Sandsea", 100)
     m.npc("Bram", "bram", 236, "TALK", [
         "Back to the Deepwood? Eighty embers. Long crossing, but the view's worth every coin.",
         "Warmest air in the whole sky. I'd retire here if the crabs would let me.",
+        "The other ferry, past the big hall, crosses to the Sandsea. Bring a hat.",
     ], on_planks=True)
     for tex, x in (("beach_cottage", 320), ("tiki_lamp", 400), ("beach_shop", 520), ("stilt_hut", 700), ("tiki_lamp", 620),
-                   ("tiki_lamp", 880), ("beach_hall", 1140), ("tiki_lamp", 1040), ("beach_cottage_aqua", 1400),
-                   ("tiki_lamp", 1300), ("sign", 284)):
+                   ("tiki_lamp", 880), ("beach_hall", 1140), ("tiki_lamp", 1040), ("beach_cottage_aqua", 1330),
+                   ("tiki_lamp", 1250), ("sign", 284)):
         m.building(tex, x)
     m.npc("Nalu", "nalu", 420, "TALK", [
         "Aloha-ish! Welcome to Coralcove. Sand between your toes yet? Give it a minute.",

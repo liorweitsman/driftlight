@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/sandsea_crown.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sandsea_crown"
+display_name = "Sandsea Crown"
+description = "The crown of a city the dunes swallowed long ago. It still remembers its streets."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 4
+slot = 2
+required_level = 48
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 14
+might = 5
+finesse = 5
+focus = 5
+vitality = 5
+max_hp = 90
+max_mp = 60
+price = 1700
+buy_price = 8500

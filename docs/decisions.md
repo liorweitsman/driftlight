@@ -270,3 +270,13 @@ its own level range: the Deepwood is 20-30, and the next ones follow. Every cont
 full set: tiles, trees, a town, music, creatures, gear and quests. It is reached by ferry, so the
 world grows outward and the early maps stay as they were. Story quests are now sorted by their
 `requires` chain rather than by file name, because file names put "story_10" before "story_2".
+
+## The Sandsea sits at the top of the world map (2026-12-15)
+The world map's free space is running out. The desert continent sits at the top centre, between
+the Windward Isles and the Glass Reach. The top left is kept for the snowy peaks: high up and cold.
+Cloudfloor keeps the bottom right for later. Coralcove has two ferries: the one by the pier goes
+back to Mossbell, and a new one at the east end crosses to the Sandsea. That way each town links
+the continent before it and the one after.
+Aligned weather particles (`align=True`) turn their Y axis along the way they move, so the sprite
+must be drawn upright, like the raindrop. The first sand streak was drawn lying down and blew
+sideways while standing on end.

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/dunecutter.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dunecutter"
+display_name = "Dunecutter"
+description = "A wide curved blade with a brass hilt, polished by years of blowing sand."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 1
+required_level = 41
+jobs = Array[StringName]([&"wanderer", &"blade"])
+upgrade_slots = 7
+attack = 108
+might = 5
+price = 240
+buy_price = 1200

@@ -92,6 +92,23 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(905, 404), "levels": "36-40"},
 		],
 	},
+	{
+		"id": &"sandsea", "name": "Sandsea", "levels": "40-50", "label_at": Vector2(690, 52),
+		"maps": [
+			{"path": "res://scenes/levels/sandsea/dunehaven.tscn", "name": "Dunehaven", "town": true,
+				"at": Vector2(706, 140), "levels": "Town"},
+			{"path": "res://scenes/levels/sandsea/sand_01_shimmer_dunes.tscn", "name": "Shimmer Dunes",
+				"at": Vector2(650, 146), "levels": "40-42"},
+			{"path": "res://scenes/levels/sandsea/sand_02_palm_oasis.tscn", "name": "Palm Oasis",
+				"at": Vector2(610, 104), "levels": "41-44"},
+			{"path": "res://scenes/levels/sandsea/sand_03_buried_temple.tscn", "name": "Buried Temple",
+				"at": Vector2(580, 120), "levels": "43-46"},
+			{"path": "res://scenes/levels/sandsea/sand_04_red_canyon.tscn", "name": "Red Canyon",
+				"at": Vector2(752, 156), "levels": "45-48"},
+			{"path": "res://scenes/levels/sandsea/sand_05_starfall_ruins.tscn", "name": "Starfall Ruins",
+				"at": Vector2(772, 88), "levels": "47-50"},
+		],
+	},
 	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "60+", "label_at": Vector2(1060, 640), "maps": []},
 ]
 

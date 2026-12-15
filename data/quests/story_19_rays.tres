@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_19_rays"
+title = "Shadows over the Water"
+giver = "Tamsin"
+kind = 0
+target = &"duneray"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 43
+requires = &"story_18_shells"
+story = true
+offer_text = "The Dunerays drink the light out of the oasis and glide it down into the old temple under the sand. Twenty of them, before the pool dries up for good."
+progress_text = "Twenty Dunerays, at the Palm Oasis and in the Buried Temple (down the steps by the pool)."
+done_text = "The water is blue again. But the temple... the temple below still hums like a hive."
+reward_xp = 2800
+reward_embers = 1600
+reward_items = Array[StringName]([&"scroll_shoes_60"])
+reward_counts = Array[int]([1])

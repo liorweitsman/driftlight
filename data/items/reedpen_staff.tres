@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/reedpen_staff.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"reedpen_staff"
+display_name = "Reedpen Staff"
+description = "A tall oasis reed with a pen nib at the top. It writes in the air with sunlight."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 1
+required_level = 41
+jobs = Array[StringName]([&"ink"])
+upgrade_slots = 7
+attack = 100
+focus = 6
+price = 240
+buy_price = 1200

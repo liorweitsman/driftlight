@@ -17,11 +17,16 @@ ETC_ITEMS = [
     ("coconut_husk", "Coconut Husk", "A hairy scrap of husk from a Nutling. It still smells faintly of milk.", 20),
     ("snapclaw_pincer", "Snapclaw Pincer", "A hard red claw tip. Hold it carefully, it remembers how to pinch.", 24),
     ("jelly_drop", "Jelly Drop", "A wobbly drop of Jellybloom jelly that glows softly in the dark.", 22),
+    ("scarab_shell", "Scarab Shell", "A shiny golden wing case from a Scarabite. Jewellers love these.", 30),
+    ("cactus_flower", "Cactus Flower", "A bright pink flower from a Cactling's head. It never wilts.", 32),
+    ("ray_scale", "Ray Scale", "A smooth sandy scale from a Duneray. It is always warm.", 31),
 ]
 # id, name, description, heal_hp, heal_mp, sell price
 POTIONS = [
     ("coconut_milk", "Coconut Milk", "Cool, sweet coconut milk from Coralcove. Restores 220 HP.", 220, 0, 42),
     ("mango_nectar", "Mango Nectar", "Thick golden mango juice with a pinch of sea salt. Restores 130 MP.", 0, 130, 50),
+    ("date_cake", "Date Cake", "A sticky cake of pressed dates and honey from Dunehaven. Restores 320 HP.", 320, 0, 60),
+    ("mint_tea", "Mint Tea", "Sweet hot mint tea, poured from high up. Restores 190 MP.", 0, 190, 70),
 ]
 SCROLL_DROPS = [(f"scroll_{slot}_{rate}", chance, 1) for rate, chance in ((100, 0.012), (60, 0.006), (10, 0.0008))
                 for slot in ("weapon", "hat", "coat", "gloves", "shoes")]
@@ -38,6 +43,18 @@ LOOT = {
                    ("squidink_quill", 0.006, 1), ("shellfin_brush", 0.012, 1), ("palmstring_bow", 0.012, 1),
                    ("straw_sunhat", 0.015, 1), ("surfskimmer_boots", 0.002, 1), ("trade_wind_bow", 0.006, 1),
                    ("sunfall_diadem", 0.0005, 1)],
+    "scarabite": [("scarab_shell", 0.6, 2), ("date_cake", 0.1, 1), ("mint_tea", 0.05, 1), ("linen_wrap", 0.015, 1),
+                  ("nomad_robe", 0.012, 1), ("dunewalker_boots", 0.012, 1), ("dunecutter", 0.012, 1),
+                  ("reedpen_staff", 0.012, 1), ("caravan_bow", 0.012, 1), ("scarab_circlet", 0.006, 1),
+                  ("scarabshell_cuirass", 0.005, 1), ("sandsea_crown", 0.0005, 1)],
+    "cactling": [("cactus_flower", 0.6, 2), ("date_cake", 0.12, 1), ("mint_tea", 0.06, 1), ("sunforged_glaive", 0.008, 1),
+                 ("starchart_quill", 0.006, 1), ("mirage_bow", 0.006, 1), ("spineguard_bracers", 0.003, 1),
+                 ("scarabshell_cuirass", 0.006, 1), ("sandcloth_gloves", 0.012, 1), ("dunewalker_boots", 0.012, 1),
+                 ("sandsea_crown", 0.0008, 1)],
+    "duneray": [("ray_scale", 0.6, 2), ("mint_tea", 0.1, 1), ("date_cake", 0.06, 1), ("scarab_circlet", 0.006, 1),
+                ("starchart_quill", 0.006, 1), ("reedpen_staff", 0.012, 1), ("caravan_bow", 0.012, 1),
+                ("linen_wrap", 0.015, 1), ("heatwave_striders", 0.002, 1), ("mirage_bow", 0.006, 1),
+                ("sandcloth_gloves", 0.012, 1), ("sandsea_crown", 0.0005, 1)],
 }
 
 

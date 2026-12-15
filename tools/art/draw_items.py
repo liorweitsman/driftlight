@@ -209,6 +209,58 @@ def jelly() -> Paint:
     return p
 
 
+def scarab_shell() -> Paint:
+    """A Scarabite's golden wing case with teal enamel spots."""
+    p = Paint(S, S)
+    shell = p.poly(smooth_closed([(50, 14), (74, 28), (80, 56), (66, 82), (50, 88), (34, 82), (20, 56), (26, 28)], 8, 0.8))
+    part(p, shell, rgb("e8b840"), rgb("9a6a18"), rgb("fff0a0"), ink=1.4, sd=(4, 4), hd=(-2.4, -2.4))
+    p.fill(p.tapered([(50, 16), (50, 86)], 2.2, 2.2) * shell, rgb("9a6a18"))
+    for x, y in ((36, 42), (64, 42), (38, 64), (62, 64)):
+        part(p, p.ellipse(x, y, 6, 5) * shell, rgb("3ac0b0"), rgb("1a7a70"), ink=0.8, sd=(1, 1))
+    p.fill(p.ellipse(36, 28, 8, 4, -30), rgb("ffffff", 0.6))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def cactus_flower() -> Paint:
+    """A bright pink Cactling flower on a stub of green."""
+    p = Paint(S, S)
+    stub = p.poly(smooth_closed([(36, 90), (34, 66), (50, 58), (66, 66), (64, 90)], 6, 0.8))
+    part(p, stub, rgb("7ac860"), rgb("2f7a40"), rgb("c8f090"), ink=1.2, sd=(2, 2))
+    for k in range(5):
+        a = -math.pi / 2 + k * 2 * math.pi / 5
+        petal = p.ellipse(50 + math.cos(a) * 16, 40 + math.sin(a) * 16, 13, 10, math.degrees(a))
+        part(p, petal, rgb("ff7ab0"), rgb("c03a78"), rgb("ffd0e4"), ink=1.1, sd=(1.5, 1.5))
+    part(p, p.ellipse(50, 40, 8, 8), rgb("ffe060"), rgb("c89a20"), ink=1.0, sd=(1, 1))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def ray_scale() -> Paint:
+    """A smooth, warm, sand-coloured Duneray scale with a ripple pattern."""
+    p = Paint(S, S)
+    scale = p.poly(smooth_closed([(50, 12), (78, 40), (70, 76), (50, 88), (30, 76), (22, 40)], 8, 0.8))
+    p.glow(scale, rgb("ffc080", 0.4), 6)
+    part(p, scale, rgb("f0c888"), rgb("a8783e"), rgb("fff0c8"), ink=1.4, sd=(4, 4), hd=(-2.4, -2.4))
+    for k in range(4):
+        y = 34 + k * 13
+        p.fill(p.tapered(bezier((30, y), (42, y - 6), (58, y + 6), (70, y), 10), 1.8, 1.8) * scale, rgb("c89858"), 0.8)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def tide_pearl() -> Paint:
+    """The Tide Pearl: a big sea-blue pearl in a cupped shell, sent from Coralcove to Dunehaven."""
+    p = Paint(S, S)
+    shell = p.poly(smooth_closed([(14, 60), (30, 84), (50, 90), (70, 84), (86, 60), (50, 70)], 8, 0.8))
+    part(p, shell, rgb("f8d8c8"), rgb("c08a7a"), rgb("fff4ec"), ink=1.3, sd=(3, 3))
+    pearl = p.ellipse(50, 50, 20, 20)
+    p.glow(pearl, rgb("a0f0ff", 0.6), 8)
+    part(p, pearl, rgb("c8f4ff"), rgb("5aa8c8"), rgb("ffffff"), ink=1.3, sd=(4, 4), hd=(-4, -4))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 def glass_shard() -> Paint:
     """A broken shard of glowing crystal, sharp edges catching the light."""
     p = Paint(S, S)
@@ -615,6 +667,27 @@ ITEMS = {
     "sandstride_sandals": lambda: boots(rgb("d8b080"), rgb("8a6a40"), rgb("6a4a2a")),
     "surfskimmer_boots": lambda: boots(rgb("4ab8c8"), rgb("1a7088"), rgb("2a3a4a"), wing=rgb("c8f8ff")),
     "sunfall_diadem": lambda: cap(rgb("f8d060"), rgb("c08a20"), rgb("ff7a5a"), feather=rgb("fff0a0")),
+    "dunecutter": lambda: sword(rgb("fff4e0"), rgb("b89a6a"), rgb("e8c46a"), rgb("6a3a2a")),
+    "sunforged_glaive": lambda: sword(rgb("fff0b0"), rgb("d8902a"), rgb("e85a3a"), rgb("4a2a1a"), length=68, width=15),
+    "reedpen_staff": lambda: brush(rgb("c8d890"), rgb("e8c46a"), rgb("fff8d0", 0.9)),
+    "starchart_quill": lambda: brush(rgb("2a2a5a"), rgb("1a1a3a"), rgb("fff0a0", 0.95)),
+    "caravan_bow": lambda: bow(rgb("c89a6a"), rgb("7a5a3a"), rgb("fff4d0"), rgb("d84a3a")),
+    "mirage_bow": lambda: bow(rgb("f0d0a0"), rgb("b07a4a"), rgb("ffffff"), rgb("3ac0b0")),
+    "linen_wrap": lambda: cap(rgb("f8f4e8"), rgb("c8bca8"), rgb("d8a050")),
+    "scarab_circlet": lambda: cap(rgb("e8b840"), rgb("9a6a18"), rgb("3ac0b0"), feather=rgb("fff0a0")),
+    "nomad_robe": lambda: coat(rgb("e8d0a0"), rgb("a8885a"), rgb("c84a3a"), long=True),
+    "scarabshell_cuirass": lambda: coat(rgb("e8b840"), rgb("9a6a18"), rgb("3ac0b0"), buttons=rgb("3ac0b0")),
+    "sandcloth_gloves": lambda: gloves(rgb("d8b888"), rgb("8a6a40"), rgb("c84a3a")),
+    "spineguard_bracers": lambda: gloves(rgb("7ac860"), rgb("2f7a40"), rgb("ff7ab0")),
+    "dunewalker_boots": lambda: boots(rgb("c8a070"), rgb("7a5a3a"), rgb("4a3020")),
+    "heatwave_striders": lambda: boots(rgb("f08a3a"), rgb("a8481a"), rgb("3a2a1a"), wing=rgb("fff0c0")),
+    "sandsea_crown": lambda: cap(rgb("f8d060"), rgb("c08a20"), rgb("3ac0b0"), feather=rgb("ff7ab0")),
+    "scarab_shell": scarab_shell,
+    "cactus_flower": cactus_flower,
+    "ray_scale": ray_scale,
+    "tide_pearl": tide_pearl,
+    "date_cake": lambda: flask(rgb("a8603a"), rgb("6a3a1a"), rgb("e8a070"), rgb("f8d060")),
+    "mint_tea": lambda: flask(rgb("7ad8a0"), rgb("2a8a5a"), rgb("e0fff0"), rgb("c84a3a")),
     "coconut_husk": husk,
     "snapclaw_pincer": pincer,
     "jelly_drop": jelly,
