@@ -186,5 +186,6 @@ func _animate(delta: float) -> void:
 		Flight.ORBIT:
 			if _sprite != null:
 				_sprite.rotation += TAU * spin_speed * delta
-	_visual.scale = Vector2(direction * sx, sy)  # the art faces right
+	var hit: Vector2 = hit_scale()
+	_visual.scale = Vector2(direction * sx * hit.x, sy * hit.y)  # the art faces right
 	_visual.rotation = angle

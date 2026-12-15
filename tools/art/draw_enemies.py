@@ -27,8 +27,9 @@ import sys
 
 import numpy as np
 
-from draw_characters import part
-from paint import Paint, bezier, mix, rgb, smooth_closed, write_sheet
+from draw_characters import hurt_face, part
+from paint import Paint, bezier, mix, rgb, smooth_closed
+from paint import write_sheet as _write_sheet
 
 INK = rgb("2a2a48")
 
@@ -881,6 +882,39 @@ def defeat_puff(phase: int, frames: int = 6) -> Paint:
         p.glow(star, rgb("ffe890", 0.7 * fade), 2)
         p.fill(star, rgb("fff8d8", fade))
     return p
+
+
+# Where each creature's eyes are in its first frame (x, y, rx, ry, side), the frame its hurt face is
+# drawn on, and the ink for the squeezed-shut eyes. Side-view creatures have one eye ("L").
+HURT_FACES = {
+    "gustling": (lambda: gustling(0), [(66, 52, 4.6, 6.4, "L"), (80, 52, 4.6, 6.4, "R")], rgb("2a3a6a")),
+    "shardling": (lambda: shardling(0), [(96, 57, 3, 4, "L"), (105, 57, 3, 4, "R")], rgb("1a2040")),
+    "prism_moth": (lambda: prism_moth(0), [(84, 57, 2.6, 3.4, "L"), (90, 57, 2.6, 3.4, "R")], rgb("3a3460")),
+    "mossling": (lambda: mossling(0), [(63, 66, 3.4, 4, "L"), (74, 66, 3.4, 4, "R")], rgb("f8f0a0")),
+    "thornback": (lambda: thornback(0), [(113, 50, 3.2, 3.4, "L")], rgb("2a1e18")),
+    "sporepuff": (lambda: sporepuff(0), [(60, 54, 3.5, 2.5, "L"), (72, 54, 3.5, 2.5, "R")], rgb("4a2a5a")),
+    "nutling": (lambda: nutling(0), [(60, 66, 5, 6, "L"), (74, 66, 5, 6, "R")], rgb("2a1e18")),
+    "snapclaw": (lambda: snapclaw(0), [(66, 22, 5, 5.4, "L"), (82, 22, 5, 5.4, "R")], rgb("1e1414")),
+    "jellybloom": (lambda: jellybloom(0), [(58, 42, 2.6, 3.2, "L"), (70, 42, 2.6, 3.2, "R")], rgb("4a1a3a")),
+    "scarabite": (lambda: scarabite(0), [(110, 62, 4, 4.5, "L")], rgb("1a1010")),
+    "cactling": (lambda: cactling(0), [(60, 60, 3, 3.6, "L"), (72, 60, 3, 3.6, "R")], rgb("1e2a14")),
+    "duneray": (lambda: duneray(0), [(104, 43, 3.6, 2.6, "L")], rgb("2a1a10")),
+    "snowbun": (lambda: snowbun(0), [(66, 100, 3.4, 4.4, "L"), (80, 100, 3.4, 4.4, "R")], rgb("1a2a4a")),
+    "icehorn": (lambda: icehorn(0), [(119, 54, 3, 3.6, "L")], rgb("101820")),
+    "frostwisp": (lambda: frostwisp(0), [(54, 49, 4, 2.5, "L"), (66, 49, 4, 2.5, "R")], rgb("2a4a6a")),
+    "tufthop": (lambda: tufthop(2), [(66, 66, 3.4, 4.4, "L"), (80, 66, 3.4, 4.4, "R")], rgb("2a3048")),
+    "geodite": (lambda: geodite(0), [(70, 64, 3.6, 3, "L"), (84, 64, 3.6, 3, "R")], rgb("fff4ff")),
+}
+
+
+def write_sheet(name: str, frames: list, columns: int, animations: dict) -> None:
+    """Writes a creature's sheet with its hurt face added as one more frame (the "hurt" animation)."""
+    if name in HURT_FACES:
+        draw, eyes, ink = HURT_FACES[name]
+        frames = frames + [hurt_face(draw(), eyes, ink).result()]
+        animations = {**animations, "hurt": {"frames": [len(frames) - 1], "fps": 1, "loop": True}}
+        columns = len(frames)
+    _write_sheet(name, frames, columns, animations)
 
 
 CREATURES = {

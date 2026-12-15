@@ -3,7 +3,7 @@
   136,
   100
  ],
- "columns": 8,
+ "columns": 9,
  "world_scale": 4,
  "animations": {
   "crawl": {
@@ -24,6 +24,13 @@
     7
    ],
    "fps": 2,
+   "loop": true
+  },
+  "hurt": {
+   "frames": [
+    8
+   ],
+   "fps": 1,
    "loop": true
   }
  }

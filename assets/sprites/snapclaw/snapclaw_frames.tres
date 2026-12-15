@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=8 format=3]
+[gd_resource type="SpriteFrames" load_steps=9 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/snapclaw/snapclaw.png" id="1_sheet"]
 
@@ -26,5 +26,9 @@ region = Rect2(576, 0, 144, 104)
 atlas = ExtResource("1_sheet")
 region = Rect2(720, 0, 144, 104)
 
+[sub_resource type="AtlasTexture" id="frame_6"]
+atlas = ExtResource("1_sheet")
+region = Rect2(864, 0, 144, 104)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 10.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 10.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"hurt", "speed": 1.0}]

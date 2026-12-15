@@ -45,6 +45,35 @@ def part(p: Paint, mask, base, shade=None, hi=None, ink: float = 1.1, sd: tuple 
         p.ink(mask, INK, ink)
 
 
+def hurt_face(p: Paint, eyes: list, ink: tuple, sweat: bool = True) -> Paint:
+    """Turns a creature's face into its hurt face: each eye (x, y, rx, ry, side) is covered with the
+    colour around it and redrawn squeezed shut as a chevron (side "L" draws ">", "R" draws "<"),
+    and a sweat drop flies off above. Returns the same Paint."""
+    for x, y, rx, ry, side in eyes:
+        ring = []
+        for k in range(16):
+            a = k / 16 * 2 * math.pi
+            sx = int(round((x + math.cos(a) * (rx + 2.5)) * p.ss))
+            sy = int(round((y + math.sin(a) * (ry + 2.5)) * p.ss))
+            if 0 <= sx < p.W and 0 <= sy < p.H and p.img[sy, sx, 3] > 0.9:
+                ring.append(p.img[sy, sx, :3])
+        if ring:
+            colour = tuple(float(c) for c in np.median(np.array(ring), axis=0)) + (1.0,)
+            p.fill(p.blur_mask(p.ellipse(x, y, rx + 1.6, ry + 1.6), 0.6), colour)
+        w, h = rx * 0.95, ry * 0.75
+        d = 1 if side == "L" else -1
+        p.fill(p.tapered([(x - w * d, y - h), (x + w * d, y), (x - w * d, y + h)], 1.9, 1.5), ink)
+    if sweat and eyes:
+        top = min(e[1] - e[3] for e in eyes)
+        right = max(e[0] + e[2] for e in eyes)
+        dx, dy = right + 5, top - 7
+        drop = p.poly(smooth_closed([(dx, dy - 6), (dx + 3.4, dy + 1), (dx, dy + 4), (dx - 3.4, dy + 1)], 8, 0.6))
+        p.fill(drop, rgb("bfe8ff"))
+        p.fill(p.ellipse(dx - 0.8, dy, 1.0, 1.6), rgb("ffffff"))
+        p.ink(drop, rgb("3a6a9a"), 0.8)
+    return p
+
+
 def limb_points(root: tuple, angle: float, bend: float, upper: float, lower: float) -> tuple:
     """Joint and end of a two-segment limb. angle 0 points down, positive swings forward (+x)."""
     a = math.radians(angle)
@@ -514,6 +543,9 @@ def ember(frame: int) -> Paint:
 
 if __name__ == "__main__":
     # Pell himself is drawn by draw_pell.py (in layers, from these poses, colours and weapons).
-    write_sheet("hush", [hush(i).result() for i in range(6)], 6, {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}})
+    hush_hurt = hurt_face(hush(0), [(79, 48, 3.4, 5.2, "L"), (91, 48, 3.4, 5.2, "R")], rgb("1a1230"))
+    write_sheet("hush", [hush(i).result() for i in range(6)] + [hush_hurt.result()], 7,
+                {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True},
+                 "hurt": {"frames": [6], "fps": 1, "loop": True}})
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

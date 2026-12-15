@@ -18,6 +18,12 @@ extends CharacterBody2D
 @export var knockback_taken: float = 1.0
 ## Seconds it flashes after being hit.
 @export var flash_time: float = 0.1
+## Seconds it shows its hurt face after a hit (at least).
+@export var hurt_face_time: float = 0.3
+## How hard a hit squashes it (0.25 = 25% wider and 20% flatter for an instant).
+@export var hit_squash: float = 0.25
+## How quickly the hit squash springs back (per second).
+@export var hit_squash_recover: float = 6.0
 ## Sound played when it's defeated.
 @export var death_sound: StringName = &"hush_die"
 
@@ -35,6 +41,9 @@ const PUFF_FRAMES: SpriteFrames = preload("res://assets/sprites/defeat_puff/defe
 
 var _rng := RandomNumberGenerator.new()
 var _dying: bool = false
+var _hurt_face_left: float = 0.0
+var _anim_before_hurt: StringName = &""
+var _punch: float = 0.0
 var _stun_left: float = 0.0
 var _flash_left: float = 0.0
 
@@ -53,6 +62,37 @@ func _tick_hurt(delta: float) -> void:
 	_stun_left = maxf(_stun_left - delta, 0.0)
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_visual.modulate = Color(3, 3, 3) if _flash_left > 0.0 else Color.WHITE
+	_punch = move_toward(_punch, 0.0, hit_squash_recover * delta)
+	if _hurt_face_left > 0.0:
+		_hurt_face_left -= delta
+		if _hurt_face_left <= 0.0:
+			_end_hurt_face()
+
+
+## Scale to multiply the creature's look by right after a hit: wider and flatter, springing back.
+func hit_scale() -> Vector2:
+	return Vector2(1.0 + hit_squash * _punch, 1.0 - hit_squash * 0.8 * _punch)
+
+
+## The sprite showing the creature, if it has one.
+func body_sprite() -> AnimatedSprite2D:
+	return _visual.get_node_or_null("Sprite") as AnimatedSprite2D
+
+
+func _show_hurt_face() -> void:
+	var sprite: AnimatedSprite2D = body_sprite()
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(&"hurt"):
+		return
+	if sprite.animation != &"hurt":
+		_anim_before_hurt = sprite.animation
+	sprite.play(&"hurt")
+	_hurt_face_left = maxf(hurt_face_time, hurt_stun_time)
+
+
+func _end_hurt_face() -> void:
+	var sprite: AnimatedSprite2D = body_sprite()
+	if sprite != null and sprite.animation == &"hurt" and _anim_before_hurt != &"" and not _dying:
+		sprite.play(_anim_before_hurt)
 
 
 func is_stunned() -> bool:
@@ -67,6 +107,8 @@ func _on_hurt(hitbox: Hitbox) -> void:
 		DamageNumber.spawn(get_parent(), global_position + Vector2(0, -12), dealt, Color(1.0, 0.78, 0.25))
 	_flash_left = flash_time
 	_stun_left = hurt_stun_time
+	_punch = 1.0
+	_show_hurt_face()
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken
 
 
@@ -96,7 +138,7 @@ func _play_defeat() -> void:
 	var contact: Area2D = get_node_or_null("ContactHitbox") as Area2D
 	if contact != null:
 		contact.set_deferred("monitorable", false)
-	var sprite: AnimatedSprite2D = _visual.get_node_or_null("Sprite") as AnimatedSprite2D
+	var sprite: AnimatedSprite2D = body_sprite()
 	if sprite != null and sprite.sprite_frames != null:
 		for anim: StringName in [&"die", &"hurt"]:
 			if sprite.sprite_frames.has_animation(anim):

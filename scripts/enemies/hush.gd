@@ -253,7 +253,8 @@ func _animate(delta: float) -> void:
 	var sx: float = 1.0 + _squash * 0.8 - stretch * 0.5
 	if gait == Gait.AMBUSH and _hidden and (_sprite == null or not _sprite.sprite_frames.has_animation(&"hidden")):
 		sy *= 0.35
-	_visual.scale = Vector2(direction * sx, sy)
+	var hit: Vector2 = hit_scale()
+	_visual.scale = Vector2(direction * sx * hit.x, sy * hit.y)
 	var moving: bool = absf(velocity.x) > 1.0 and is_on_floor()
 	_walk_time += delta if moving else 0.0
 	var angle: float = 0.0
