@@ -27,6 +27,16 @@ extends CharacterBody2D
 ## Sound played when it's defeated.
 @export var death_sound: StringName = &"hush_die"
 
+@export_group("Life")
+## Seconds between blinks, at random from this up to twice this.
+@export var blink_interval: float = 2.5
+## Seconds a blink lasts.
+@export var blink_time: float = 0.14
+## How much it swells and settles while breathing when standing still (0.03 = 3%).
+@export var breathe_amount: float = 0.035
+## Breaths per second.
+@export var breathe_speed: float = 0.7
+
 @export_group("Defeat")
 ## Seconds the defeat takes: pop up, tip over and fade away.
 @export var death_time: float = 0.6
@@ -44,6 +54,12 @@ var _dying: bool = false
 var _hurt_face_left: float = 0.0
 var _anim_before_hurt: StringName = &""
 var _punch: float = 0.0
+## True while it stands still (set by each kind of creature): it breathes, and blinks show.
+var _standing: bool = false
+var _blink_wait: float = 1.0
+var _blink_left: float = 0.0
+var _blink_return: StringName = &""
+var _life_time: float = 0.0
 var _stun_left: float = 0.0
 var _flash_left: float = 0.0
 
@@ -63,10 +79,52 @@ func _tick_hurt(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_visual.modulate = Color(3, 3, 3) if _flash_left > 0.0 else Color.WHITE
 	_punch = move_toward(_punch, 0.0, hit_squash_recover * delta)
+	_tick_life(delta)
 	if _hurt_face_left > 0.0:
 		_hurt_face_left -= delta
 		if _hurt_face_left <= 0.0:
 			_end_hurt_face()
+
+
+## Blinks now and then. A blink only starts on the first frame of its moving loop, which is the pose
+## the blink frame was drawn on, so the body doesn't jump.
+func _tick_life(delta: float) -> void:
+	_life_time += delta
+	var sprite: AnimatedSprite2D = body_sprite()
+	if sprite == null or sprite.sprite_frames == null or _dying or not sprite.sprite_frames.has_animation(&"blink"):
+		return
+	if _blink_left > 0.0:
+		_blink_left -= delta
+		if _blink_left <= 0.0 and sprite.animation == &"blink":
+			sprite.play(_blink_return)
+			sprite.frame = 0 if _standing else mini(1, sprite.sprite_frames.get_frame_count(_blink_return) - 1)
+		return
+	_blink_wait -= delta
+	if _blink_wait <= 0.0 and sprite.animation in [&"crawl", &"float"] and sprite.frame == 0:
+		_blink_return = sprite.animation
+		sprite.play(&"blink")
+		_blink_left = blink_time
+		_blink_wait = _rng.randf_range(blink_interval, blink_interval * 2.0)
+
+
+## Scale for breathing while it stands still (1, 1 while moving).
+func life_scale() -> Vector2:
+	if not _standing:
+		return Vector2.ONE
+	var b: float = sin(_life_time * TAU * breathe_speed) * breathe_amount
+	return Vector2(1.0 - b * 0.5, 1.0 + b)
+
+
+## Plays `anim` on the body sprite if it has it (and isn't showing its hurt face).
+func _play_body(anim: StringName) -> void:
+	var sprite: AnimatedSprite2D = body_sprite()
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim):
+		return
+	if sprite.animation == &"hurt" and _hurt_face_left > 0.0:
+		_anim_before_hurt = anim
+		return
+	if sprite.animation != anim:
+		sprite.play(anim)
 
 
 ## Scale to multiply the creature's look by right after a hit: wider and flatter, springing back.

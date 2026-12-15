@@ -27,7 +27,7 @@ import sys
 
 import numpy as np
 
-from draw_characters import hurt_face, part
+from draw_characters import angry_face, blink_face, hurt_face, part
 from paint import Paint, bezier, mix, rgb, smooth_closed
 from paint import write_sheet as _write_sheet
 
@@ -908,11 +908,16 @@ HURT_FACES = {
 
 
 def write_sheet(name: str, frames: list, columns: int, animations: dict) -> None:
-    """Writes a creature's sheet with its hurt face added as one more frame (the "hurt" animation)."""
+    """Writes a creature's sheet with three faces added on its first frame: hurt (eyes squeezed
+    shut), blink (eyes closed) and attack (angry brows)."""
     if name in HURT_FACES:
         draw, eyes, ink = HURT_FACES[name]
-        frames = frames + [hurt_face(draw(), eyes, ink).result()]
-        animations = {**animations, "hurt": {"frames": [len(frames) - 1], "fps": 1, "loop": True}}
+        n = len(frames)
+        frames = frames + [hurt_face(draw(), eyes, ink).result(), blink_face(draw(), eyes, ink).result(),
+                           angry_face(draw(), eyes, ink).result()]
+        animations = {**animations, "hurt": {"frames": [n], "fps": 1, "loop": True},
+                      "blink": {"frames": [n + 1], "fps": 1, "loop": True},
+                      "attack": {"frames": [n + 2], "fps": 1, "loop": True}}
         columns = len(frames)
     _write_sheet(name, frames, columns, animations)
 

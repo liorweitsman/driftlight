@@ -3,7 +3,7 @@
   120,
   128
  ],
- "columns": 5,
+ "columns": 7,
  "world_scale": 4,
  "animations": {
   "crawl": {
@@ -19,6 +19,20 @@
   "hurt": {
    "frames": [
     4
+   ],
+   "fps": 1,
+   "loop": true
+  },
+  "blink": {
+   "frames": [
+    5
+   ],
+   "fps": 1,
+   "loop": true
+  },
+  "attack": {
+   "frames": [
+    6
    ],
    "fps": 1,
    "loop": true

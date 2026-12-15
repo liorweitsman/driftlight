@@ -69,6 +69,24 @@ enum Gait { CRAWL, HOP, CHARGE, SCUTTLE, AMBUSH, ROLL }
 ## Rolling speed once it has seen you (px/s).
 @export var roll_chase_speed: float = 90.0
 
+@export_group("Stand")
+## A crawler stops to stand and look about every this many seconds (at random up to twice this).
+@export var stand_every: float = 4.0
+## Seconds it stands still.
+@export var stand_time: float = 1.4
+
+@export_group("Lunge")
+## Crawlers, scuttlers and ambushers lunge at you when you're this close ahead (px). 0 = never.
+@export var lunge_range: float = 40.0
+## Seconds of the angry wind-up before a lunge.
+@export var lunge_windup: float = 0.4
+## Sideways speed of the lunge (px/s).
+@export var lunge_speed: float = 110.0
+## Upward speed of the lunge's little leap (px/s).
+@export var lunge_lift: float = 130.0
+## Seconds before it can lunge again.
+@export var lunge_cooldown: float = 2.2
+
 @export_group("Squash")
 ## How much it squashes on landing or before a hop (0.2 = 20% flatter).
 @export var squash_amount: float = 0.22
@@ -84,6 +102,11 @@ var _walk_time: float = 0.0
 var _was_on_floor: bool = true
 var _hidden: bool = false
 var _visual_base: Vector2 = Vector2.ONE
+var _stand_wait: float = 3.0
+var _stand_left: float = 0.0
+var _lunge: int = 0  # 0 none, 1 winding up, 2 in the air
+var _lunge_timer: float = 0.0
+var _lunge_wait: float = 0.0
 
 @onready var _edge_ray: RayCast2D = $EdgeRay
 @onready var _sprite: AnimatedSprite2D = $Visual.get_node_or_null("Sprite") as AnimatedSprite2D
@@ -94,6 +117,7 @@ func _ready() -> void:
 	super._ready()
 	direction = float(start_direction)
 	_timer = _rng.randf_range(0.0, 0.6)
+	_stand_wait = _rng.randf_range(stand_every * 0.5, stand_every * 1.5)
 	if gait == Gait.AMBUSH:
 		_set_hidden(true)
 	_face(direction)
@@ -102,8 +126,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_tick_hurt(delta)
 	_timer = maxf(_timer - delta, 0.0)
+	_lunge_wait = maxf(_lunge_wait - delta, 0.0)
+	_standing = false
 	if is_stunned():
 		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+		if _lunge != 0:
+			_end_lunge()
+	elif _lunge != 0 or _should_lunge():
+		_do_lunge(delta)
 	else:
 		match gait:
 			Gait.HOP:
@@ -117,7 +147,7 @@ func _physics_process(delta: float) -> void:
 			Gait.ROLL:
 				velocity.x = direction * (roll_chase_speed if _sees_player() else walk_speed)
 			_:
-				velocity.x = direction * walk_speed
+				_crawl(delta)
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
 	if is_on_floor() and not _was_on_floor:
@@ -165,9 +195,63 @@ func _sees_player() -> bool:
 	return in_sight(_player_offset(), direction, sight_range, sight_height)
 
 
+func _crawl(delta: float) -> void:
+	if _stand_left > 0.0:
+		_stand_left -= delta
+		_standing = true
+		velocity.x = 0.0
+		if _stand_left <= 0.0 and _rng.randf() < 0.4:
+			direction = -direction  # looked about, and goes the other way
+			_face(direction)
+		return
+	_stand_wait -= delta
+	if _stand_wait <= 0.0 and is_on_floor():
+		_stand_wait = _rng.randf_range(stand_every, stand_every * 2.0)
+		_stand_left = stand_time
+	velocity.x = direction * walk_speed
+
+
+func _should_lunge() -> bool:
+	if lunge_range <= 0.0 or _lunge_wait > 0.0 or not is_on_floor() or _hidden:
+		return false
+	if not (gait == Gait.CRAWL or gait == Gait.SCUTTLE or gait == Gait.AMBUSH):
+		return false
+	if gait == Gait.AMBUSH and _timer > 0.0:
+		return false
+	return in_sight(_player_offset(), direction, lunge_range, sight_height)
+
+
+## The lunge: an angry wind-up on the spot (trembling), a short leap at you, then back to normal.
+func _do_lunge(delta: float) -> void:
+	_lunge_timer -= delta
+	match _lunge:
+		0:
+			_lunge = 1
+			_lunge_timer = lunge_windup
+			_play_body(&"attack")
+			velocity.x = 0.0
+		1:
+			velocity.x = 0.0
+			_squash = maxf(_squash, squash_amount * 0.6)
+			if _lunge_timer <= 0.0:
+				_lunge = 2
+				velocity = Vector2(direction * lunge_speed, -lunge_lift)
+				_lunge_timer = 0.15
+		2:
+			if is_on_floor() and _lunge_timer <= 0.0:
+				_end_lunge()
+
+
+func _end_lunge() -> void:
+	_lunge = 0
+	_lunge_wait = lunge_cooldown
+	_play_body(&"crawl")
+
+
 func _hop() -> void:
 	if not is_on_floor():
 		return  # keep the arc's sideways speed
+	_standing = true
 	velocity.x = 0.0
 	if _timer <= 0.0:
 		if not _edge_ray.is_colliding():
@@ -186,6 +270,7 @@ func _charge() -> void:
 			if is_on_floor() and _timer <= 0.0 and _sees_player():
 				_phase = 1
 				_timer = charge_windup
+				_play_body(&"attack")
 		1:
 			velocity.x = 0.0
 			if _timer <= 0.0:
@@ -200,6 +285,7 @@ func _charge() -> void:
 func _rest_after_charge() -> void:
 	_phase = 0
 	_timer = charge_rest
+	_play_body(&"crawl")
 
 
 func _scuttle() -> void:
@@ -213,6 +299,7 @@ func _scuttle() -> void:
 			if _rng.randf() < scuttle_turn_chance:
 				direction = -direction
 				_face(direction)
+	_standing = _phase == 1
 	velocity.x = 0.0 if _phase == 1 else direction * walk_speed
 
 
@@ -253,7 +340,7 @@ func _animate(delta: float) -> void:
 	var sx: float = 1.0 + _squash * 0.8 - stretch * 0.5
 	if gait == Gait.AMBUSH and _hidden and (_sprite == null or not _sprite.sprite_frames.has_animation(&"hidden")):
 		sy *= 0.35
-	var hit: Vector2 = hit_scale()
+	var hit: Vector2 = hit_scale() * life_scale()
 	_visual.scale = Vector2(direction * sx * hit.x, sy * hit.y)
 	var moving: bool = absf(velocity.x) > 1.0 and is_on_floor()
 	_walk_time += delta if moving else 0.0
@@ -266,13 +353,15 @@ func _animate(delta: float) -> void:
 				angle = -0.12 * direction + sin(_timer * 60.0) * 0.04  # rears back and stamps
 			elif _phase == 2:
 				angle = 0.1 * direction  # leans into the rush
+		_ when _lunge == 1:
+			angle = sin(_lunge_timer * 70.0) * 0.06  # trembles with anger before the leap
 		Gait.ROLL:
 			if _sprite != null:  # spin the sprite about its own middle
 				_sprite.rotation += velocity.x * delta / maxf(roll_radius, 1.0)
 	_visual.rotation = angle
 	if _sprite != null:
 		var fast: bool = (gait == Gait.CHARGE and _phase == 2) or (gait == Gait.ROLL and absf(velocity.x) > walk_speed + 1.0)
-		var still: bool = (gait == Gait.SCUTTLE and _phase == 1) or (gait == Gait.CHARGE and _phase == 1)
+		var still: bool = _standing or _lunge == 1
 		_sprite.speed_scale = 0.0 if still else (2.2 if fast else 1.0)
 		if gait == Gait.HOP and _sprite.animation == &"crawl":
 			_sprite.speed_scale = 0.0

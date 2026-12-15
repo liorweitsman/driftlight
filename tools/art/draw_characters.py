@@ -74,6 +74,39 @@ def hurt_face(p: Paint, eyes: list, ink: tuple, sweat: bool = True) -> Paint:
     return p
 
 
+def _cover_eyes(p: Paint, eyes: list) -> None:
+    """Paints over each eye (x, y, rx, ry, side) with the colour of the face around it."""
+    for x, y, rx, ry, _side in eyes:
+        ring = []
+        for k in range(16):
+            a = k / 16 * 2 * math.pi
+            sx = int(round((x + math.cos(a) * (rx + 2.5)) * p.ss))
+            sy = int(round((y + math.sin(a) * (ry + 2.5)) * p.ss))
+            if 0 <= sx < p.W and 0 <= sy < p.H and p.img[sy, sx, 3] > 0.9:
+                ring.append(p.img[sy, sx, :3])
+        if ring:
+            colour = tuple(float(c) for c in np.median(np.array(ring), axis=0)) + (1.0,)
+            p.fill(p.blur_mask(p.ellipse(x, y, rx + 1.6, ry + 1.6), 0.6), colour)
+
+
+def blink_face(p: Paint, eyes: list, ink: tuple) -> Paint:
+    """The creature with its eyes closed: each eye becomes a soft downward curve (a happy blink)."""
+    _cover_eyes(p, eyes)
+    for x, y, rx, ry, _side in eyes:
+        w = rx * 1.05
+        p.fill(p.tapered(bezier((x - w, y), (x - w * 0.4, y + ry * 0.55), (x + w * 0.4, y + ry * 0.55), (x + w, y), 8), 1.7, 1.7), ink)
+    return p
+
+
+def angry_face(p: Paint, eyes: list, ink: tuple) -> Paint:
+    """The creature about to attack: thick brows slanting down toward its nose over each eye."""
+    for x, y, rx, ry, side in eyes:
+        d = 1 if side == "L" else -1
+        top = y - ry - 2.2
+        p.fill(p.tapered([(x - rx * 1.3 * d, top - 2.6), (x + rx * 1.2 * d, top + 1.4)], 2.6, 2.0), ink)
+    return p
+
+
 def limb_points(root: tuple, angle: float, bend: float, upper: float, lower: float) -> tuple:
     """Joint and end of a two-segment limb. angle 0 points down, positive swings forward (+x)."""
     a = math.radians(angle)
@@ -543,9 +576,12 @@ def ember(frame: int) -> Paint:
 
 if __name__ == "__main__":
     # Pell himself is drawn by draw_pell.py (in layers, from these poses, colours and weapons).
-    hush_hurt = hurt_face(hush(0), [(79, 48, 3.4, 5.2, "L"), (91, 48, 3.4, 5.2, "R")], rgb("1a1230"))
-    write_sheet("hush", [hush(i).result() for i in range(6)] + [hush_hurt.result()], 7,
+    hush_eyes = [(79, 48, 3.4, 5.2, "L"), (91, 48, 3.4, 5.2, "R")]
+    faces = [hurt_face(hush(0), hush_eyes, rgb("1a1230")), blink_face(hush(0), hush_eyes, rgb("8fe6ff")),
+             angry_face(hush(0), hush_eyes, rgb("8fe6ff"))]
+    write_sheet("hush", [hush(i).result() for i in range(6)] + [f.result() for f in faces], 9,
                 {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True},
-                 "hurt": {"frames": [6], "fps": 1, "loop": True}})
+                 "hurt": {"frames": [6], "fps": 1, "loop": True}, "blink": {"frames": [7], "fps": 1, "loop": True},
+                 "attack": {"frames": [8], "fps": 1, "loop": True}})
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

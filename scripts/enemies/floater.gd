@@ -56,7 +56,22 @@ enum Flight { DRIFT, FLUTTER, PULSE, SWOOP, ORBIT }
 ## Spin of the sprite (turns per second).
 @export var spin_speed: float = 0.35
 
+@export_group("Dart")
+## Fliers (except swoopers) dart at you when you're this close (px). 0 = never.
+@export var dart_range: float = 48.0
+## Seconds of the angry, puffed-up wind-up before a dart.
+@export var dart_windup: float = 0.45
+## Speed of the dart (px/s).
+@export var dart_speed: float = 120.0
+## Seconds the dart lasts.
+@export var dart_time: float = 0.35
+## Seconds before it can dart again.
+@export var dart_cooldown: float = 2.5
+
 var direction: float = -1.0
+var _dart: int = 0  # 0 none, 1 winding up, 2 darting
+var _dart_timer: float = 0.0
+var _dart_wait: float = 1.0
 var _home: Vector2 = Vector2.ZERO
 var _time: float = 0.0
 var _timer: float = 0.0
@@ -80,9 +95,14 @@ func _physics_process(delta: float) -> void:
 	_tick_hurt(delta)
 	_time += delta
 	_timer = maxf(_timer - delta, 0.0)
+	_dart_wait = maxf(_dart_wait - delta, 0.0)
 	if is_stunned():
 		velocity = velocity.move_toward(Vector2.ZERO, knockback_drag * delta)
 		_diving = false
+		if _dart != 0:
+			_end_dart()
+	elif _dart != 0 or _should_dart():
+		_do_dart(delta)
 	else:
 		match flight:
 			Flight.FLUTTER:
@@ -120,6 +140,47 @@ static func orbit_point(home: Vector2, radius: float, angle: float) -> Vector2:
 ## Whether a swooper should dive at something `offset` away (target minus self).
 static func should_swoop(offset: Vector2, reach: float, min_drop: float) -> bool:
 	return absf(offset.x) <= reach and offset.y >= min_drop
+
+
+func _player_offset() -> Vector2:
+	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return Vector2(INF, INF)
+	return player.global_position - global_position
+
+
+func _should_dart() -> bool:
+	if dart_range <= 0.0 or _dart_wait > 0.0 or flight == Flight.SWOOP:
+		return false
+	return _player_offset().length() <= dart_range
+
+
+## The dart: stops and puffs up with an angry face, then shoots at where you are, then carries on.
+func _do_dart(delta: float) -> void:
+	_dart_timer -= delta
+	match _dart:
+		0:
+			_dart = 1
+			_dart_timer = dart_windup
+			_play_body(&"attack")
+		1:
+			velocity = velocity.move_toward(Vector2.ZERO, knockback_drag * delta)
+			if _dart_timer <= 0.0:
+				var offset: Vector2 = _player_offset()
+				if offset.x != INF:
+					direction = signf(offset.x) if absf(offset.x) > 1.0 else direction
+					velocity = offset.normalized() * dart_speed
+				_dart = 2
+				_dart_timer = dart_time
+		2:
+			if _dart_timer <= 0.0:
+				_end_dart()
+
+
+func _end_dart() -> void:
+	_dart = 0
+	_dart_wait = dart_cooldown
+	_play_body(&"float")
 
 
 func _drift() -> void:
@@ -186,6 +247,13 @@ func _animate(delta: float) -> void:
 		Flight.ORBIT:
 			if _sprite != null:
 				_sprite.rotation += TAU * spin_speed * delta
-	var hit: Vector2 = hit_scale()
+	if _dart == 1:  # puffs up and shivers
+		var grow: float = 1.0 - clampf(_dart_timer / maxf(dart_windup, 0.01), 0.0, 1.0)
+		sx *= 1.0 + 0.15 * grow
+		sy *= 1.0 + 0.15 * grow
+		angle = sin(_time * 60.0) * 0.05
+	elif _dart == 2:
+		angle = clampf(velocity.y / 300.0, -0.4, 0.4) * direction
+	var hit: Vector2 = hit_scale() * life_scale()
 	_visual.scale = Vector2(direction * sx * hit.x, sy * hit.y)  # the art faces right
 	_visual.rotation = angle

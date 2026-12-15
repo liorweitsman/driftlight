@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=9 format=3]
+[gd_resource type="SpriteFrames" load_steps=11 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/shardling/shardling.png" id="1_sheet"]
 
@@ -30,5 +30,13 @@ region = Rect2(640, 0, 128, 88)
 atlas = ExtResource("1_sheet")
 region = Rect2(768, 0, 128, 88)
 
+[sub_resource type="AtlasTexture" id="frame_7"]
+atlas = ExtResource("1_sheet")
+region = Rect2(896, 0, 128, 88)
+
+[sub_resource type="AtlasTexture" id="frame_8"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1024, 0, 128, 88)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"hurt", "speed": 1.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 8.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}], "loop": true, "name": &"attack", "speed": 1.0}]
