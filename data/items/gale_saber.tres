@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/gale_saber.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gale_saber"
+display_name = "Gale Saber"
+description = "A thin curved blade that sings when it cuts the wind."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 1
+required_level = 6
+jobs = Array[StringName]([&"wanderer", &"blade"])
+attack = 21
+finesse = 2
+price = 40

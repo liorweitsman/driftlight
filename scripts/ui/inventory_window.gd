@@ -1,7 +1,8 @@
 class_name InventoryWindow
 extends GameWindow
 ## The inventory (I): Equip / Use / Etc tabs, a 6x4 grid of slots, details of the selected item
-## and your embers. Double-click a potion to drink it; drag it onto a quick slot (1-4) for a hotkey.
+## and your embers. Double-click a potion to drink it or gear to wear it; drag a potion onto a quick
+## slot for a hotkey, or gear onto the Equipment window.
 
 const TAB_ON: Texture2D = preload("res://assets/ui/tab_on.png")
 const TAB_OFF: Texture2D = preload("res://assets/ui/tab_off.png")
@@ -69,7 +70,7 @@ func _build_info() -> void:
 	box.patch_margin_right = 20
 	box.patch_margin_bottom = 20
 	box.position = Vector2(28, 500)
-	box.size = Vector2(544, 140)
+	box.size = Vector2(544, 196)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	_info_icon.position = Vector2(16, 20)
@@ -82,20 +83,20 @@ func _build_info() -> void:
 	box.add_child(_info_name)
 	_info_text = make_label("", 21, SOFT, 0)
 	_info_text.position = Vector2(124, 50)
-	_info_text.size = Vector2(404, 84)
+	_info_text.size = Vector2(404, 140)
 	_info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_info_text)
 	var ember := TextureRect.new()
 	ember.texture = EMBER
-	ember.position = Vector2(28, 650)
+	ember.position = Vector2(28, 708)
 	ember.size = Vector2(36, 36)
 	ember.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(ember)
 	_embers = make_label("0", 26, GOLD, 6)
-	_embers.position = Vector2(70, 650)
+	_embers.position = Vector2(70, 708)
 	add_child(_embers)
-	var hint: Label = make_label("Double-click to use  -  drag to a quick slot", 19, Color(0.7, 0.72, 0.85), 0)
-	hint.position = Vector2(200, 656)
+	var hint: Label = make_label("Double-click to use or wear", 19, Color(0.7, 0.72, 0.85), 0)
+	hint.position = Vector2(200, 714)
 	hint.size = Vector2(372, 30)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(hint)
@@ -118,7 +119,8 @@ func _refresh() -> void:
 	var item: ItemData = ItemData.find(_slots[_selected].item_id()) if _selected >= 0 else null
 	_info_icon.texture = item.icon if item != null else null
 	_info_name.text = item.display_name if item != null else ""
-	_info_text.text = item.description if item != null else "Select an item to see what it does."
+	_info_name.add_theme_color_override("font_color", item.rarity_color() if item != null and item.is_gear() else GOLD)
+	_info_text.text = item.details_text() if item != null else "Select an item to see what it does."
 
 
 func _on_slot_selected(slot: ItemSlot) -> void:
@@ -127,4 +129,12 @@ func _on_slot_selected(slot: ItemSlot) -> void:
 
 
 func _on_slot_activated(slot: ItemSlot) -> void:
+	var item: ItemData = ItemData.find(slot.item_id())
+	if item != null and item.is_gear():
+		var problem: String = GameState.equip(item.id)
+		if problem != "":
+			get_tree().call_group("hud", "show_message", problem, 1.5)
+		else:
+			Audio.play_sfx(&"ui_click")
+		return
 	get_tree().call_group("player", "use_item", slot.item_id())

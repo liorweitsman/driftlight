@@ -134,6 +134,19 @@ def level_up() -> np.ndarray:
     return s.reverb(out * 0.8, size=1.0, damp=4500)
 
 
+def rare_find() -> np.ndarray:
+    """Picking up rare gear: a soft rising shimmer of three warm bell tones over a pad, in reverb.
+    Brighter than a normal pickup, but still calm."""
+    out = np.zeros(int(1.8 * s.SR))
+    pad = s.pad(62, 1.2, bright=2.5) * 0.3
+    out[: len(pad)] += pad[: len(out)]
+    for i, note in enumerate((74, 78, 81)):  # D5 F#5 A5
+        tone = s.bell(note, 1.0, ratio=2.0, index=0.5)
+        start = int(i * 0.07 * s.SR)
+        out[start:start + len(tone)] += tone[: len(out) - start] * 0.4
+    return s.reverb(out, size=0.9, damp=5000)
+
+
 def death() -> np.ndarray:
     t = s.time_axis(1.6)
     fall = sweep(t, 300, 55, 0.5) * env(t, 0.01, 2.2)
@@ -219,7 +232,7 @@ SOUNDS = {
     "cleave": cleave, "dash": dash, "bolt": bolt, "arrow": arrow,
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
-    "portal": portal, "level_up": level_up,
+    "portal": portal, "level_up": level_up, "rare_find": rare_find,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
 }
 

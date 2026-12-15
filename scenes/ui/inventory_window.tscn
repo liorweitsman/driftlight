@@ -6,5 +6,5 @@
 offset_left = 1260.0
 offset_top = 150.0
 offset_right = 1860.0
-offset_bottom = 850.0
+offset_bottom = 910.0
 script = ExtResource("1_script")

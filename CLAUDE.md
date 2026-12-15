@@ -47,7 +47,7 @@ The owner is new to game development: briefly explain what you do and why, in pl
 ```
 scenes/    player/ enemies/ levels/ towns/ ui/   (.tscn)
 scripts/   mirrors scenes/, plus components/ and systems/ (save, xp, loot, quests)
-data/      .tres resources: items, enemies, classes, quests
+data/      .tres resources: items, loot, skills (gear items come from tools/data/build_gear.py)
 assets/    sprites/ tiles/ audio/ fonts/
 tests/     GUT tests: files named test_*.gd, extending GutTest
 addons/gut GUT 9.7.1 (do not edit)

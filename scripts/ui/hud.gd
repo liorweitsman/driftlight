@@ -28,7 +28,8 @@ extends CanvasLayer
 
 ## The menu buttons: window to open (or &"pause"), label, action whose key is shown.
 const MENU_BUTTONS: Array[Array] = [
-	[&"inventory", "Items", &"inventory"], [&"stats", "Stats", &"stats_window"],
+	[&"inventory", "Items", &"inventory"], [&"equipment", "Gear", &"equip_window"],
+	[&"stats", "Stats", &"stats_window"],
 	[&"skills", "Skills", &"skills_window"], [&"keys", "Keys", &"keys_window"],
 	[&"pause", "Menu", &"pause"],
 ]
@@ -39,6 +40,7 @@ const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tsc
 const SKILLS_SCENE: PackedScene = preload("res://scenes/ui/skills_window.tscn")
 const CLASS_SCENE: PackedScene = preload("res://scenes/ui/class_window.tscn")
 const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_window.tscn")
+const EQUIPMENT_SCENE: PackedScene = preload("res://scenes/ui/equipment_window.tscn")
 const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
@@ -50,6 +52,7 @@ var keys_window: KeyBindingsWindow
 var skills_window: SkillsWindow
 var class_window: ClassWindow
 var dialogue_window: DialogueWindow
+var equipment_window: EquipmentWindow
 var shop_window: ShopWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
@@ -98,6 +101,8 @@ func _ready() -> void:
 	$Root.add_child(stats_window)
 	keys_window = KEYS_SCENE.instantiate()
 	$Root.add_child(keys_window)
+	equipment_window = EQUIPMENT_SCENE.instantiate()
+	$Root.add_child(equipment_window)
 	skills_window = SKILLS_SCENE.instantiate()
 	$Root.add_child(skills_window)
 	class_window = CLASS_SCENE.instantiate()
@@ -139,6 +144,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("skills_window"):
 		skills_window.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("equip_window"):
+		equipment_window.toggle()
 		get_viewport().set_input_as_handled()
 
 
@@ -188,6 +196,7 @@ func _refresh_menu_bar() -> void:
 func open_from_menu(target: StringName) -> void:
 	match target:
 		&"inventory": inventory_window.toggle()
+		&"equipment": equipment_window.toggle()
 		&"stats": stats_window.toggle()
 		&"skills": skills_window.toggle()
 		&"keys": keys_window.toggle()
@@ -197,7 +206,7 @@ func open_from_menu(target: StringName) -> void:
 ## Closes every open window. Returns true if one was open (so Esc closes windows before pausing).
 func close_open_windows() -> bool:
 	var any: bool = false
-	for window: GameWindow in [inventory_window, stats_window, keys_window, skills_window,
+	for window: GameWindow in [inventory_window, equipment_window, stats_window, keys_window, skills_window,
 			class_window, dialogue_window, shop_window]:
 		if window.visible:
 			window.close()
@@ -275,7 +284,8 @@ func log_pickup(item: ItemData, count: int) -> void:
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_END
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var label: Label = GameWindow.make_label("+%d %s" % [count, item.display_name], 24, Color(1, 0.95, 0.8), 8)
+	var color: Color = item.rarity_color() if item.is_gear() else Color(1, 0.95, 0.8)
+	var label: Label = GameWindow.make_label("+%d %s" % [count, item.display_name], 24, color, 8)
 	line.add_child(label)
 	var icon := TextureRect.new()
 	icon.texture = item.icon
@@ -290,6 +300,8 @@ func log_pickup(item: ItemData, count: int) -> void:
 	fade.tween_interval(pickup_log_time)
 	fade.tween_property(line, "modulate:a", 0.0, 0.5)
 	fade.tween_callback(line.queue_free)
+	if item.rarity >= ItemData.Rarity.RARE:
+		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[item.rarity], item.display_name], 2.5)
 
 
 ## Opens the dialogue box for a townsperson (called by Npc).

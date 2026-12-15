@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/rope_gloves.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rope_gloves"
+display_name = "Rope-Grip Gloves"
+description = "Worn by kite-rope climbers. Nothing slips from these hands."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 4
+required_level = 3
+jobs = Array[StringName]([])
+attack = 1
+finesse = 1
+price = 12

@@ -50,6 +50,9 @@ func refresh() -> void:
 	var content: Dictionary = GameState.inventory.slot(kind, index)
 	var item: ItemData = ItemData.find(content.get("id", &""))
 	_icon.texture = item.icon if item != null else null
+	# Gear frames take the colour of their rarity, so good finds stand out in the grid.
+	var tinted: bool = item != null and item.is_gear() and item.rarity >= ItemData.Rarity.UNCOMMON
+	self_modulate = item.rarity_color().lerp(Color.WHITE, 0.25) if tinted else Color.WHITE
 	_count.text = str(content["count"]) if item != null and int(content["count"]) > 1 else ""
 
 

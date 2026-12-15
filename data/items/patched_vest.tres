@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/patched_vest.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"patched_vest"
+display_name = "Patched Vest"
+description = "More patches than vest by now, but it holds."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 0
+slot = 3
+required_level = 1
+jobs = Array[StringName]([])
+defense = 2
+price = 5

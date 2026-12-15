@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/sailcloth_cap.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sailcloth_cap"
+display_name = "Sailcloth Cap"
+description = "Stitched from an old sail. Keeps the sun and the odd Hush off your head."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 0
+slot = 2
+required_level = 1
+jobs = Array[StringName]([])
+defense = 1
+max_hp = 5
+price = 4

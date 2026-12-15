@@ -85,17 +85,206 @@ def dust_pouch() -> Paint:
     return p
 
 
+# ---------------------------------------------------------------- gear
+STEEL, STEEL_SH, STEEL_HI = rgb("cfd8e6"), rgb("7f8ca6"), rgb("ffffff")
+
+
+def _shine(p: Paint, mask, a: tuple, b: tuple, w: float = 1.6) -> None:
+    p.fill(p.tapered([a, b], w, w * 0.4) * mask, rgb("ffffff", 0.85))
+
+
+def sword(blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple, length: float = 62, width: float = 9,
+          glow: tuple | None = None, curve: float = 0.0) -> Paint:
+    """A sword lying diagonally, tip at the upper right. `curve` bends it into a sabre."""
+    p = Paint(S, S)
+    hilt = (26, 70)
+    ang = math.radians(-45)
+    ux, uy = math.cos(ang), math.sin(ang)  # along the blade
+    nx, ny = -uy, ux                       # across it
+    tip = (hilt[0] + ux * length, hilt[1] + uy * length)
+    mid = (hilt[0] + ux * length * 0.55 + nx * curve, hilt[1] + uy * length * 0.55 + ny * curve)
+    edge_a = [(hilt[0] + nx * width / 2, hilt[1] + ny * width / 2)]
+    edge_b = [(hilt[0] - nx * width / 2, hilt[1] - ny * width / 2)]
+    spine = bezier(hilt, mid, mid, tip, 16)
+    left, right = [], []
+    for i, (x, y) in enumerate(spine):
+        w = width / 2 * (1 - (i / (len(spine) - 1)) ** 3)
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+    blade_m = p.poly(edge_a + left + right[::-1] + edge_b)
+    if glow is not None:
+        p.glow(blade_m, glow, 4, 0.8)
+    part(p, blade_m, blade, blade_sh, STEEL_HI, ink=1.3, sd=(2, 2), hd=(-1.4, -1.4))
+    _shine(p, blade_m, (hilt[0] + ux * 10 + nx * 1.5, hilt[1] + uy * 10 + ny * 1.5),
+           (hilt[0] + ux * length * 0.7 + nx * 1.5, hilt[1] + uy * length * 0.7 + ny * 1.5))
+    gx, gy = nx * (width + 7), ny * (width + 7)
+    guard_m = p.tapered([(hilt[0] + gx, hilt[1] + gy), (hilt[0] - gx, hilt[1] - gy)], 6, 6)
+    part(p, guard_m, guard, mix(guard, rgb("000000"), 0.35), mix(guard, rgb("ffffff"), 0.4), ink=1.2)
+    pommel_at = (hilt[0] - ux * 16, hilt[1] - uy * 16)
+    grip_m = p.tapered([(hilt[0] - ux * 2, hilt[1] - uy * 2), pommel_at], 6, 5.4)
+    part(p, grip_m, grip, mix(grip, rgb("000000"), 0.35), ink=1.2, sd=(1.4, 1.4))
+    for k in range(3):
+        c = (hilt[0] - ux * (5 + k * 4), hilt[1] - uy * (5 + k * 4))
+        p.fill(p.tapered([(c[0] + nx * 3, c[1] + ny * 3), (c[0] - nx * 3, c[1] - ny * 3)], 1.2, 1.2), INK, 0.6)
+    pommel = p.ellipse(pommel_at[0] - ux * 2, pommel_at[1] - uy * 2, 4.6, 4.6)
+    part(p, pommel, guard, mix(guard, rgb("000000"), 0.35), mix(guard, rgb("ffffff"), 0.4), ink=1.2)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def brush(handle: tuple, bristle: tuple, glow: tuple) -> Paint:
+    """A calligraphy brush, glowing at the tip with ink-light."""
+    p = Paint(S, S)
+    shaft = p.tapered([(22, 78), (62, 36)], 7.4, 6.4)
+    part(p, shaft, handle, mix(handle, rgb("000000"), 0.35), mix(handle, rgb("ffffff"), 0.35), ink=1.2)
+    for t in (0.25, 0.5):
+        c = (22 + 40 * t, 78 - 42 * t)
+        p.fill(p.tapered([(c[0] - 3, c[1] - 3), (c[0] + 3, c[1] + 3)], 1.6, 1.6), INK, 0.5)
+    ferrule = p.tapered([(60, 38), (67, 31)], 9, 9)
+    part(p, ferrule, rgb("e8c46a"), rgb("a8822e"), rgb("fff0b0"), ink=1.2)
+    tuft = p.poly(smooth_closed([(60, 26), (72, 36), (82, 24), (90, 8), (72, 14)], 8, 0.8))
+    p.glow(tuft, glow, 5, 0.9)
+    part(p, tuft, bristle, mix(bristle, rgb("000000"), 0.4), mix(bristle, rgb("ffffff"), 0.5), ink=1.2)
+    tassel = p.tapered(bezier((22, 78), (18, 84), (22, 88), (16, 92), 10), 2.4, 1.2)
+    p.fill(tassel, rgb("d8504a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def bow(wood: tuple, wood_sh: tuple, string: tuple, wrap: tuple) -> Paint:
+    """A recurve bow standing upright with a kite-tail ribbon."""
+    p = Paint(S, S)
+    limb = bezier((40, 8), (78, 22), (78, 74), (40, 88), 30)
+    pts = [(x, y) for x, y in limb]
+    lim = p.tapered(pts[:16], 4.0, 8.0) + p.tapered(pts[14:], 8.0, 4.0)
+    lim = lim.clip(0, 1)
+    part(p, lim, wood, wood_sh, mix(wood, rgb("ffffff"), 0.35), ink=1.2, sd=(1.8, 0), hd=(-1.2, 0))
+    for end, d in (((40, 8), (-5, -3)), ((40, 88), (-5, 3))):
+        p.fill(p.tapered([end, (end[0] + d[0], end[1] + d[1])], 4, 2.4), wood_sh)
+    p.fill(p.tapered([(39, 9), (39, 87)], 1.4, 1.4), string)
+    grip = p.tapered([(70, 40), (70, 56)], 9, 9)
+    part(p, grip, wrap, mix(wrap, rgb("000000"), 0.35), mix(wrap, rgb("ffffff"), 0.3), ink=1.1)
+    ribbon = p.tapered(bezier((72, 54), (82, 62), (76, 72), (86, 82), 14), 4, 1.5)
+    p.fill(ribbon, rgb("e85a5a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def cap(cloth: tuple, cloth_sh: tuple, band: tuple, feather: tuple | None = None) -> Paint:
+    """A soft cap with a short brim; an optional long feather."""
+    p = Paint(S, S)
+    crown = p.poly(smooth_closed([(20, 62), (26, 36), (48, 24), (72, 32), (80, 58), (50, 66)], 8, 0.9))
+    part(p, crown, cloth, cloth_sh, mix(cloth, rgb("ffffff"), 0.35), ink=1.3, sd=(3, 3))
+    brim = p.poly(smooth_closed([(12, 66), (48, 58), (86, 62), (78, 74), (48, 72), (16, 74)], 6, 0.8))
+    part(p, brim, mix(cloth, rgb("000000"), 0.15), cloth_sh, ink=1.3, sd=(0, 2.4))
+    b = p.poly(smooth_closed([(21, 60), (50, 55), (79, 58), (79, 64), (50, 62), (21, 66)], 4, 0.6)) * crown
+    p.fill(b, band)
+    p.fill(p.ellipse(48, 25, 4, 3), band)
+    if feather is not None:  # tucked into the band, sweeping up and back
+        f = p.tapered(bezier((70, 58), (82, 40), (78, 22), (90, 8), 18), 9, 2)
+        part(p, f, feather, mix(feather, rgb("000000"), 0.3), mix(feather, rgb("ffffff"), 0.5), ink=1.1)
+        p.fill(p.tapered(bezier((70, 58), (82, 40), (78, 22), (89, 9), 18), 1.2, 0.4), mix(feather, rgb("000000"), 0.45))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def coat(cloth: tuple, cloth_sh: tuple, trim: tuple, long: bool = False, buttons: tuple = rgb("e8c46a")) -> Paint:
+    """A jacket seen from the front, sleeves out a little."""
+    p = Paint(S, S)
+    bottom = 90 if long else 80
+    body = p.poly(smooth_closed([(32, 16), (48, 22), (64, 16), (72, 30), (70, bottom), (48, bottom + 2),
+                                 (26, bottom), (24, 30)], 6, 0.5))
+    sl = p.poly(smooth_closed([(28, 18), (14, 40), (10, 66), (20, 68), (26, 44)], 6, 0.6))
+    sr = p.poly(smooth_closed([(68, 18), (82, 40), (86, 66), (76, 68), (70, 44)], 6, 0.6))
+    for s in (sl, sr):
+        part(p, s, cloth, cloth_sh, mix(cloth, rgb("ffffff"), 0.3), ink=1.3, sd=(2.4, 2.4))
+    part(p, body, cloth, cloth_sh, mix(cloth, rgb("ffffff"), 0.3), ink=1.3, sd=(3, 3))
+    lapel_l = p.poly([(34, 16), (48, 22), (46, 46), (36, 30)])
+    lapel_r = p.poly([(62, 16), (48, 22), (50, 46), (60, 30)])
+    for l in (lapel_l, lapel_r):
+        part(p, l, trim, mix(trim, rgb("000000"), 0.3), ink=1.1, sd=(1.4, 1.4))
+    p.fill(p.tapered([(48, 46), (48, bottom)], 1.4, 1.4), INK, 0.7)
+    for y in range(52, bottom - 4, 10):
+        p.fill(p.ellipse(52, y, 2.2, 2.2), buttons)
+    hem = p.poly([(24, bottom - 6), (72, bottom - 6), (72, bottom + 4), (24, bottom + 4)]) * body
+    p.fill(hem, trim)
+    for cx in (14, 82):
+        cuff = p.ellipse(cx + (1 if cx < 48 else -1), 65, 6, 3.4) * (sl + sr).clip(0, 1)
+        p.fill(cuff, trim)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def gloves(leather: tuple, leather_sh: tuple, cuff: tuple) -> Paint:
+    """A pair of gloves, one overlapping the other."""
+    p = Paint(S, S)
+    for ox, flip in ((-12, 1), (12, -1)):
+        def X(x: float) -> float:
+            return 48 + ox + (x - 48) * flip
+        palm = p.poly(smooth_closed([(X(36), 36), (X(56), 34), (X(60), 60), (X(52), 74), (X(38), 74), (X(34), 58)], 6, 0.7))
+        thumb = p.tapered(bezier((X(36), 52), (X(26), 48), (X(24), 40), (X(26), 34), 10), 9, 7)
+        fingers = sum(p.tapered([(X(x), 38), (X(x + 1), 16 + abs(x - 47) * 0.6)], 7.4, 6.6)
+                      for x in (40, 46, 52, 57)).clip(0, 1)
+        g = (palm + thumb + fingers).clip(0, 1)
+        part(p, g, leather, leather_sh, mix(leather, rgb("ffffff"), 0.3), ink=1.2, sd=(2.4, 2.4))
+        c = p.poly(smooth_closed([(X(36), 70), (X(54), 70), (X(56), 84), (X(34), 84)], 4, 0.4))
+        part(p, c, cuff, mix(cuff, rgb("000000"), 0.3), mix(cuff, rgb("ffffff"), 0.3), ink=1.2)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def boots(leather: tuple, leather_sh: tuple, sole: tuple, wing: tuple | None = None) -> Paint:
+    """A pair of boots, the back one a little higher; optional little wings at the heels."""
+    p = Paint(S, S)
+    for ox, oy in ((10, -8), (-8, 6)):
+        def P(x: float, y: float) -> tuple:
+            return (x + ox, y + oy)
+        shaft = p.poly(smooth_closed([P(32, 22), P(52, 22), P(54, 60), P(70, 66), P(74, 76), P(30, 78)], 6, 0.5))
+        if wing is not None:
+            w = p.poly(smooth_closed([P(32, 40), P(14, 30), P(18, 42), P(10, 46), P(28, 52)], 6, 0.7))
+            part(p, w, wing, mix(wing, rgb("000000"), 0.25), rgb("ffffff"), ink=1.0)
+        part(p, shaft, leather, leather_sh, mix(leather, rgb("ffffff"), 0.3), ink=1.3, sd=(2.4, 2.4))
+        s = p.poly(smooth_closed([P(28, 74), P(76, 72), P(76, 82), P(28, 82)], 4, 0.5))
+        part(p, s, sole, mix(sole, rgb("000000"), 0.35), ink=1.2)
+        top = p.poly(smooth_closed([P(30, 20), P(54, 20), P(54, 30), P(30, 30)], 4, 0.5))
+        part(p, top, mix(leather, rgb("ffffff"), 0.2), leather_sh, ink=1.2)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+GEAR = {
+    "driftwood_sword": lambda: sword(rgb("d8c09a"), rgb("9a7a52"), rgb("8a5a32"), rgb("5a3a24"), width=10),
+    "gale_saber": lambda: sword(rgb("dff2ff"), rgb("7fa6cf"), rgb("5bc0e8"), rgb("2a4a7a"), width=8, curve=7,
+                               glow=rgb("9fe2ff", 0.8)),
+    "anchor_broadsword": lambda: sword(STEEL, STEEL_SH, rgb("c49a48"), rgb("6a3a2a"), length=64, width=19),
+    "reed_brush": lambda: brush(rgb("b98a52"), rgb("3a4a8a"), rgb("9fb4ff", 0.9)),
+    "willow_bow": lambda: bow(rgb("c89a5a"), rgb("8a6232"), rgb("f2ecd8"), rgb("4a7a5a")),
+    "sailcloth_cap": lambda: cap(rgb("e9e2cc"), rgb("b3a888"), rgb("3a7ab0")),
+    "tern_feather_hat": lambda: cap(rgb("3a6aa8"), rgb("23426e"), rgb("e8c46a"), feather=rgb("f4f4f8")),
+    "patched_vest": lambda: coat(rgb("a8885a"), rgb("6e5636"), rgb("d8c49a"), buttons=rgb("6e5636")),
+    "stormweave_coat": lambda: coat(rgb("4a3a8a"), rgb("2a2058"), rgb("9fe2ff"), long=True),
+    "rope_gloves": lambda: gloves(rgb("c49a68"), rgb("86643e"), rgb("e9dcb8")),
+    "kelp_boots": lambda: boots(rgb("4f8a5a"), rgb("2f5a3a"), rgb("6a5038")),
+    "windstep_boots": lambda: boots(rgb("f0e6c8"), rgb("b4a47a"), rgb("e8a43a"), wing=rgb("ffffff")),
+}
+
+
 ITEMS = {
     "kelp_tonic": lambda: flask(rgb("e23a4a"), rgb("9a1f33"), rgb("ff9a8a"), rgb("6fd08a")),
     "skyberry_juice": lambda: flask(rgb("3a7ae2"), rgb("1f3f9a"), rgb("8ad4ff"), rgb("c98ce8")),
     "frayed_thread": thread_spool,
     "hush_dust": dust_pouch,
+    **GEAR,
 }
 
 
 if __name__ == "__main__":
     out = ROOT / "assets" / "items"
     out.mkdir(parents=True, exist_ok=True)
+    import sys
+    wanted = set(sys.argv[1:])  # e.g. "gale_saber" to draw only that
     for name, draw in ITEMS.items():
+        if wanted and name not in wanted:
+            continue
         draw().result().save(out / f"{name}.png", optimize=True)
         print("wrote", f"assets/items/{name}.png")

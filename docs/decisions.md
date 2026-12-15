@@ -124,6 +124,14 @@ Lior couldn't find the inventory or key bindings from the keys alone. A menu bar
 corner (Items, Stats, Skills, Keys, Menu) opens each window and shows its key. Esc closes open
 windows before it pauses. Townspeople can also be clicked to talk.
 
+## Gear has fixed stats per item for now; rarity is per item (2026-12-15)
+Lior asked for drops where some are common (Etc items, embers) and some rare (gear and weapons).
+Each piece of gear is one data file with fixed bonuses and a rarity; the rarer it is, the stronger
+and the less often it drops (Common about 3% per enemy, Legendary well under 0.1%). Gear doesn't
+stack, so each piece takes one slot. Random bonus rolls per drop can come later without changing
+the save format much (an equipped piece is saved by id). Gear files are generated from one table
+in `tools/data/build_gear.py` so balance is easy to compare.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

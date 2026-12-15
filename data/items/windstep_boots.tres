@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/windstep_boots.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"windstep_boots"
+display_name = "Windstep Boots"
+description = "Little wings at the heels. They say the wind itself walked in these once."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 4
+slot = 5
+required_level = 5
+jobs = Array[StringName]([])
+defense = 2
+speed = 8
+finesse = 3
+price = 300

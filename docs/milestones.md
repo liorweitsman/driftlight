@@ -78,8 +78,13 @@ Windlight town (NPCs, shop, trainer, quest board), portals between maps, the wor
 continents, the second continent (the Glass Reach) with its own town and fields.
 
 ## Milestone 5: gear, loot and quests
-Equipment slots and an equip window, rarities with random bonuses, shops, quests (slay, gather,
-deliver) and story quests.
+- [x] Gear: five slots (weapon, hat, coat, gloves, shoes), an Equipment window (G), double-click or
+      drag to wear; level and class requirements; attack, defense, stat, HP/MP and speed bonuses
+- [x] Rarity (Common, Uncommon, Rare, Epic, Legendary): coloured names and frames, glowing drops,
+      a pillar of light and a chime for rare finds; rarer gear drops far less often
+- [x] Gear data from one table (`tools/data/build_gear.py`), 12 pieces for the Windward Isles
+- [ ] Random bonus rolls on gear, more gear per region
+- [ ] Quests (slay, gather, deliver) and story quests
 
 ## Milestone 6: bosses, the wider world and polish
 The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, audio and art pass.

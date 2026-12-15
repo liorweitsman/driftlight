@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/equipment_window.gd" id="1_script"]
+
+[node name="EquipmentWindow" type="NinePatchRect"]
+offset_left = 680.0
+offset_top = 150.0
+offset_right = 1240.0
+offset_bottom = 940.0
+script = ExtResource("1_script")

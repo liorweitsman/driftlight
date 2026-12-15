@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/stormweave_coat.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"stormweave_coat"
+display_name = "Stormweave Coat"
+description = "Woven from thread that was spun inside a storm cloud. It crackles when you move."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 3
+slot = 3
+required_level = 8
+jobs = Array[StringName]([])
+defense = 5
+might = 2
+vitality = 3
+max_hp = 15
+price = 120

@@ -5,6 +5,24 @@ extends Resource
 
 ## Which inventory tab the item goes in.
 enum Kind { EQUIP, USE, ETC }
+## Where a piece of gear is worn (NONE for items that aren't gear).
+enum Slot { NONE, WEAPON, HAT, COAT, GLOVES, SHOES }
+## How rare an item is: rarer gear is stronger and drops less often. Shown as the name's colour.
+enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
+
+## Name colour for each rarity.
+const RARITY_COLORS: Array[Color] = [
+	Color(0.93, 0.93, 0.96), Color(0.45, 0.9, 0.5), Color(0.4, 0.72, 1.0),
+	Color(0.78, 0.5, 1.0), Color(1.0, 0.72, 0.25),
+]
+const RARITY_NAMES: Array[String] = ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
+const SLOT_NAMES: Array[String] = ["", "Weapon", "Hat", "Coat", "Gloves", "Shoes"]
+## Gear bonuses an item can give, in the order the tooltip lists them, with their labels.
+const BONUS_FIELDS: Array[Array] = [
+	[&"attack", "Attack"], [&"defense", "Defense"], [&"might", "Might"], [&"finesse", "Finesse"],
+	[&"focus", "Focus"], [&"vitality", "Vitality"], [&"max_hp", "Max HP"], [&"max_mp", "Max MP"],
+	[&"speed", "Speed %"],
+]
 
 const FOLDER: String = "res://data/items/"
 
@@ -21,6 +39,29 @@ static var _cache: Dictionary[StringName, ItemData] = {}
 @export var icon: Texture2D
 ## How many fit in one inventory slot.
 @export var max_stack: int = 100
+@export var rarity: Rarity = Rarity.COMMON
+@export_group("Equipment")
+## Where it's worn (NONE = not gear).
+@export var slot: Slot = Slot.NONE
+## Level needed to wear it.
+@export var required_level: int = 1
+## Classes that can wear it (empty = everyone).
+@export var jobs: Array[StringName] = []
+## Weapon attack (weapons), or extra attack (other gear).
+@export var attack: int = 0
+## Defense: each point blocks 1% of incoming damage (up to the game's limit).
+@export var defense: int = 0
+## Stat bonuses while worn.
+@export var might: int = 0
+@export var finesse: int = 0
+@export var focus: int = 0
+@export var vitality: int = 0
+## Extra maximum hit points while worn.
+@export var max_hp: int = 0
+## Extra maximum mana while worn.
+@export var max_mp: int = 0
+## Extra movement speed while worn (percent).
+@export var speed: int = 0
 @export_group("Use effect")
 ## Hit points restored when used.
 @export var heal_hp: int = 0
@@ -49,6 +90,45 @@ static func find(item_id: StringName) -> ItemData:
 
 func is_usable() -> bool:
 	return kind == Kind.USE and (heal_hp > 0 or heal_mp > 0)
+
+
+func is_gear() -> bool:
+	return slot != Slot.NONE
+
+
+func rarity_color() -> Color:
+	return RARITY_COLORS[rarity]
+
+
+## The value of one gear bonus (a name from BONUS_FIELDS).
+func gear_value(field: StringName) -> int:
+	return int(get(field))
+
+
+## Empty when you can wear it; otherwise why not ("Needs level 10", "Blade only").
+static func wear_problem(item: ItemData, at_level: int, job: StringName) -> String:
+	if item == null or not item.is_gear():
+		return "That isn't gear."
+	if at_level < item.required_level:
+		return "Needs level %d." % item.required_level
+	if not item.jobs.is_empty() and not job in item.jobs:
+		return "%s only." % " / ".join(item.jobs.map(func(j: StringName) -> String: return Jobs.name_of(j)))
+	return ""
+
+
+## Text for the item's details: rarity, slot, bonuses and requirements, then the description.
+func details_text() -> String:
+	if not is_gear():
+		return description
+	var parts: Array[String] = []
+	for entry: Array in BONUS_FIELDS:
+		var value: int = gear_value(entry[0])
+		if value != 0:
+			parts.append(("%s %d" if entry[0] == &"attack" or entry[0] == &"defense" else "%s +%d") % [entry[1], value])
+	var needs: String = "Lv %d" % required_level
+	if not jobs.is_empty():
+		needs += ", " + " / ".join(jobs.map(func(j: StringName) -> String: return Jobs.name_of(j)))
+	return "%s %s   (%s)\n%s\n%s" % [RARITY_NAMES[rarity], SLOT_NAMES[slot], needs, "   ".join(parts), description]
 
 
 ## Tab name for the inventory window.

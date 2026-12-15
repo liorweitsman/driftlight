@@ -20,6 +20,8 @@ signal job_changed(job: StringName)
 signal skills_changed
 ## A buff started or ended.
 signal buffs_changed
+## Gear was put on or taken off.
+signal equipment_changed
 
 ## The four stats, in the order the stats window shows them.
 const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitality"]
@@ -57,7 +59,7 @@ const SAVE_VERSION: int = 1
 ## Extra maximum mana per level gained.
 @export var mana_per_level: int = 4
 @export_group("Damage")
-## Attack of the weapon in hand (the bare Wanderer's blade until gear exists).
+## Attack with no weapon equipped (Pell's old practice blade).
 @export var weapon_attack: int = 12
 ## Extra damage per point of Might (0.08 = +8%).
 @export var might_damage_bonus: float = 0.08
@@ -107,6 +109,8 @@ var autosave_enabled: bool = false
 var _save_delay_left: float = -1.0
 var _autosave_left: float = 0.0
 var inventory: Inventory = Inventory.new()
+## Gear worn: ItemData.Slot -> item id.
+var equipped: Dictionary[int, StringName] = {}
 ## Item or skill id on each quick slot ("" = empty).
 var quick_slots: Array[StringName] = []
 
@@ -242,15 +246,81 @@ func xp_to_next(at_level: int) -> int:
 
 func max_mana() -> int:
 	var base: int = base_max_mana + mp_per_focus * stat(&"focus") + mana_per_level * (level - 1)
-	return int(round(base * (1.0 + bonus(&"max_mp") / 100.0)))
+	return int(round(base * (1.0 + bonus(&"max_mp") / 100.0))) + gear_total(&"max_mp")
 
 
 func max_hp() -> int:
-	return base_max_hp + hp_per_vitality * stat(&"vitality") + hp_per_level * (level - 1)
+	return base_max_hp + hp_per_vitality * stat(&"vitality") + hp_per_level * (level - 1) + gear_total(&"max_hp")
 
 
+## A stat with gear bonuses included.
 func stat(stat_name: StringName) -> int:
+	return base_stat(stat_name) + gear_total(stat_name)
+
+
+## A stat from levels and ability points only (no gear).
+func base_stat(stat_name: StringName) -> int:
 	return stats.get(stat_name, starting_stat)
+
+
+## Sum of one bonus (an ItemData.BONUS_FIELDS name) over all worn gear.
+func gear_total(field: StringName) -> int:
+	var total: int = 0
+	for worn_slot: int in equipped:
+		var item: ItemData = ItemData.find(equipped[worn_slot])
+		if item != null and not (field == &"attack" and worn_slot == ItemData.Slot.WEAPON):
+			total += item.gear_value(field)
+	return total
+
+
+## Attack of the weapon in hand plus attack from other gear.
+func attack_power() -> int:
+	var weapon: ItemData = ItemData.find(equipped.get(ItemData.Slot.WEAPON, &""))
+	return (weapon.attack if weapon != null else weapon_attack) + gear_total(&"attack")
+
+
+## Puts on gear from the inventory; what was in that slot goes back to the inventory.
+## Returns "" on success, or why it can't be worn.
+func equip(item_id: StringName) -> String:
+	var item: ItemData = ItemData.find(item_id)
+	var problem: String = ItemData.wear_problem(item, level, job)
+	if problem != "":
+		return problem
+	if inventory.count_of(item_id) <= 0:
+		return "You don't have that."
+	inventory.remove(item_id, 1)
+	var old: StringName = equipped.get(item.slot, &"")
+	equipped[item.slot] = item_id
+	if old != &"":
+		inventory.add(ItemData.find(old), 1)
+	_gear_changed()
+	return ""
+
+
+## Takes off the gear in `slot` into the inventory. Returns false if the Equip tab is full.
+func unequip(slot: int) -> bool:
+	var item: ItemData = ItemData.find(equipped.get(slot, &""))
+	if item == null:
+		return false
+	if inventory.add(item, 1) > 0:
+		return false
+	equipped.erase(slot)
+	_gear_changed()
+	return true
+
+
+func _gear_changed() -> void:
+	mana = mini(mana, max_mana())
+	mana_changed.emit(mana, max_mana())
+	equipment_changed.emit()
+	stats_changed.emit()
+
+
+## Takes off gear the current class can't wear (after choosing a class).
+func _remove_unwearable_gear() -> void:
+	for worn_slot: int in equipped.keys():
+		if ItemData.wear_problem(ItemData.find(equipped[worn_slot]), level, job) != "":
+			unequip(worn_slot)
 
 
 ## Spends one ability point on a stat. Returns false if there are no points or no such stat.
@@ -258,7 +328,7 @@ func add_stat_point(stat_name: StringName) -> bool:
 	if ability_points <= 0 or not stat_name in STAT_NAMES:
 		return false
 	ability_points -= 1
-	stats[stat_name] = stat(stat_name) + 1
+	stats[stat_name] = base_stat(stat_name) + 1
 	if stat_name == &"focus":
 		mana = mini(mana + mp_per_focus, max_mana())
 		mana_changed.emit(mana, max_mana())
@@ -270,7 +340,7 @@ func add_stat_point(stat_name: StringName) -> bool:
 ## stat powers it (Might for Wanderers and Blades, Focus for Ink, Finesse for Wind).
 func damage_range() -> Vector2i:
 	var power: float = 1.0 + might_damage_bonus * stat(Jobs.main_stat(job))
-	var high: int = int(round(weapon_attack * power * (1.0 + bonus(&"damage") / 100.0)))
+	var high: int = int(round(attack_power() * power * (1.0 + bonus(&"damage") / 100.0)))
 	var mastery: float = minf(max_mastery, base_mastery + mastery_per_finesse * stat(&"finesse"))
 	return Vector2i(maxi(1, int(round(high * mastery))), high)
 
@@ -281,12 +351,12 @@ func crit_chance() -> float:
 
 ## Share of incoming damage blocked by buffs (0..max_defense_percent/100).
 func defense() -> float:
-	return clampf(bonus(&"defense"), 0.0, max_defense_percent) / 100.0
+	return clampf(bonus(&"defense") + gear_total(&"defense"), 0.0, max_defense_percent) / 100.0
 
 
 ## Movement speed multiplier from buffs (1 = normal).
 func speed_multiplier() -> float:
-	return 1.0 + bonus(&"speed") / 100.0
+	return 1.0 + (bonus(&"speed") + gear_total(&"speed")) / 100.0
 
 
 ## Total bonus (percent) to `stat` from learned passives and running buffs.
@@ -311,6 +381,7 @@ func choose_job(new_job: StringName) -> bool:
 		return false
 	job = new_job
 	skill_points += skill_points_per_level * (1 + level - Jobs.ADVANCE_LEVEL)
+	_remove_unwearable_gear()
 	job_changed.emit(job)
 	skills_changed.emit()
 	stats_changed.emit()
@@ -423,6 +494,8 @@ func reset() -> void:
 	skill_points = 0
 	skill_ranks.clear()
 	buffs.clear()
+	equipped.clear()
+	equipment_changed.emit()
 	stats_changed.emit()
 	job_changed.emit(job)
 	skills_changed.emit()
@@ -472,6 +545,7 @@ func to_dict() -> Dictionary:
 		"lost_embers_room": lost_embers_room,
 		"lost_embers_position": [lost_embers_position.x, lost_embers_position.y],
 		"inventory": inventory.to_dict(),
+		"equipped": _equipped_to_dict(),
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 	}
 
@@ -514,11 +588,26 @@ func from_dict(data: Dictionary) -> void:
 	lost_embers_changed.emit()
 	if data.get("inventory") is Dictionary:
 		inventory.from_dict(data["inventory"])
+	var saved_gear: Variant = data.get("equipped")
+	if saved_gear is Dictionary:
+		for slot_name: Variant in saved_gear:
+			var at: int = ItemData.SLOT_NAMES.find(str(slot_name))
+			var item: ItemData = ItemData.find(StringName(str(saved_gear[slot_name])))
+			if at > 0 and item != null and item.slot == at:
+				equipped[at] = item.id
+		_gear_changed()
 	var saved_slots: Variant = data.get("quick_slots")
 	if saved_slots is Array:
 		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):
 			quick_slots[i] = StringName(str(saved_slots[i]))
 		quick_slots_changed.emit()
+
+
+func _equipped_to_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for worn_slot: int in equipped:
+		out[ItemData.SLOT_NAMES[worn_slot]] = String(equipped[worn_slot])
+	return out
 
 
 func save_game(path: String = SAVE_PATH) -> Error:

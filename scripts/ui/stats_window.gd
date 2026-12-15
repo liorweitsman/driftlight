@@ -64,8 +64,8 @@ func _add_stat_row(stat_name: StringName, y: float) -> void:
 	about.position = Vector2(32, y + 36)
 	add_child(about)
 	var value: Label = make_label("", 30, GOLD, 6)
-	value.position = Vector2(size.x - 190, y)
-	value.size = Vector2(80, 40)
+	value.position = Vector2(size.x - 250, y)
+	value.size = Vector2(140, 40)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(value)
 	_values[stat_name] = value
@@ -88,11 +88,12 @@ func _refresh() -> void:
 	var hp_text: String = str(GameState.max_hp())
 	if player is Player:
 		hp_text = "%d / %d" % [(player as Player).health.current, GameState.max_hp()]
-	_summary.text = "Level %d  %s\nHP   %s\nMP   %d / %d\nDamage   %d - %d\nCritical   %d%%" % [
+	_summary.text = "Level %d  %s\nHP   %s\nMP   %d / %d\nDamage   %d - %d\nCritical   %d%%   Defense   %d%%" % [
 		GameState.level, Jobs.name_of(GameState.job), hp_text, GameState.mana, GameState.max_mana(), spread.x, spread.y,
-		int(round(GameState.crit_chance() * 100.0))]
+		int(round(GameState.crit_chance() * 100.0)), int(round(GameState.defense() * 100.0))]
 	for stat_name: StringName in GameState.STAT_NAMES:
-		_values[stat_name].text = str(GameState.stat(stat_name))
+		var from_gear: int = GameState.gear_total(stat_name)
+		_values[stat_name].text = str(GameState.stat(stat_name)) + (" (+%d)" % from_gear if from_gear != 0 else "")
 		_buttons[stat_name].disabled = GameState.ability_points <= 0
 		_buttons[stat_name].modulate = Color.WHITE if GameState.ability_points > 0 else Color(0.4, 0.4, 0.45)
 	_points.text = "Ability points: %d" % GameState.ability_points
