@@ -105,6 +105,11 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       down, and may gain an extra stat line (likelier on rarer gear). Its name says how good the roll
       is: Chipped, Fine, Superb or (rarely) Flawless. Rolls are saved, shown in tooltips, and each
       piece sells on its own. Tuning in `data/gear_rolls.tres`.
+- [x] Upgrade scrolls: 15 scrolls (weapon, hat, coat, gloves, shoes; 100%, 60% and 10%). Read one
+      onto the gear you're wearing (double-click, or drag it onto the Gear window). It adds its bonus
+      if it works, and uses one of the piece's upgrade slots (5-9) either way; the name shows "(+3)".
+      100% scrolls sold in Windlight, 60% in Prism Hollow, all of them dropped by creatures (10% only
+      dropped). Upgrades stay with the piece and are saved. Tables: `tools/data/build_scrolls.py`.
 - [ ] More gear per region
 - [x] Quests from townspeople: hunt (slay N creatures), collect (bring N items) and deliver (carry a
       parcel to someone). A gold "!" over a townsperson means a quest for you, "?" means you can hand

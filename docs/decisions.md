@@ -176,6 +176,15 @@ point), uniformly, so better and worse copies are equally common; a quality word
 a good roll easy to spot. Rolls happen when gear enters the bag (drops, quests, shops); starting
 gear is plain. Tuning lives in `data/gear_rolls.tres` (`GearRolls`).
 
+## Upgrade scrolls work on worn gear and always use a slot (2026-12-15)
+Scrolls are ordinary Use items whose own bonus fields say what they add, with `scroll_for` (the gear
+slot) and `scroll_chance`. A piece's upgrades ({scroll, used, wins}) live next to its roll, in the
+bag slot, in `GameState.equipped_extra` while worn, and in the save. A scroll always uses one
+upgrade slot, whether it works or not, so risky scrolls are a real choice: a 10% scroll gives much
+more but usually wastes the slot. Scrolls apply to the gear you're wearing (double-click, or drag
+onto the Gear window); that keeps it to one simple action. Nothing is ever destroyed by a scroll.
+The rules are plain functions in `Upgrades` so they're easy to test and tune.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

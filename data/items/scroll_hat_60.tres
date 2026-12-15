@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/scroll_hat_60.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scroll_hat_60"
+display_name = "Hat Scroll: Defense 60%"
+description = "Upgrades the hat you're wearing: Defense +2, Focus +1. Works 60% of the time. Uses one upgrade slot either way. Double-click, or drag it onto your gear."
+kind = 1
+icon = ExtResource("2_icon")
+max_stack = 50
+rarity = 1
+scroll_for = 2
+scroll_chance = 60
+defense = 2
+focus = 1
+price = 20
+buy_price = 220

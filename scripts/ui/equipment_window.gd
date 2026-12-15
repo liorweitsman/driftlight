@@ -113,9 +113,9 @@ func _refresh() -> void:
 		_rings[slot].visible = slot == _selected
 	var chosen: ItemData = ItemData.find(GameState.equipped.get(_selected, &""))
 	if chosen != null:
-		_info_name.text = chosen.shown_name(GameState.worn_bonus(_selected))
+		_info_name.text = chosen.shown_name(GameState.worn_bonus(_selected), GameState.worn_extra(_selected))
 		_info_name.add_theme_color_override("font_color", chosen.rarity_color())
-		set_fitted_text(_info_text, chosen.details_text(GameState.worn_bonus(_selected)), [20, 18, 16, 15], 134.0)
+		set_fitted_text(_info_text, chosen.details_text(GameState.worn_bonus(_selected), GameState.worn_extra(_selected)), [20, 18, 16, 15], 134.0)
 	else:
 		_info_name.text = ""
 		set_fitted_text(_info_text, "Double-click gear in your inventory (or drag it here) to wear it. Double-click a slot here to take it off.", [20, 18, 16, 15], 134.0)
@@ -141,10 +141,16 @@ func _can_drop_on_slot(_at: Vector2, data: Variant, slot: int) -> bool:
 	if not data is Dictionary or not data.has("item_id"):
 		return false
 	var item: ItemData = ItemData.find(data["item_id"])
-	return item != null and item.slot == slot
+	return item != null and (item.slot == slot or item.scroll_for == slot)
 
 
 func _drop_on_slot(_at: Vector2, data: Variant, slot: int) -> void:
+	var dropped: ItemData = ItemData.find(data["item_id"])
+	if dropped != null and dropped.is_scroll():
+		get_tree().call_group("hud", "read_scroll", dropped.id)
+		_selected = slot
+		_refresh()
+		return
 	var problem: String = GameState.equip(data["item_id"], int(data.get("index", -1)))
 	if problem != "":
 		get_tree().call_group("hud", "show_message", problem, 1.5)

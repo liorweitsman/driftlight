@@ -72,7 +72,8 @@ addons/gut GUT 9.7.1 (do not edit)
   hunts count the enemy's `kind_id`). `tests/unit/test_quests.gd` checks every name they use.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
-  with `GameState.give_item` so gear gets rolled.
+  with `GameState.give_item` so gear gets rolled. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in
+  `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

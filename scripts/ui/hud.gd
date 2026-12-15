@@ -297,6 +297,16 @@ func _build_pickup_log() -> void:
 	$Root.add_child(_pickup_log)
 
 
+## Reads an upgrade scroll onto worn gear and tells the player how it went.
+func read_scroll(scroll_id: StringName) -> void:
+	var result: Dictionary = GameState.use_scroll(scroll_id)
+	if not result["ok"]:
+		show_message(result["message"], 2.0)
+		return
+	Audio.play_sfx(&"rare_find" if result["worked"] else &"hurt", -4.0 if result["worked"] else -10.0)
+	show_message(result["message"], 2.5)
+
+
 ## Adds a line like "+2 Frayed Kite-String" above the quick slots.
 func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	var line := HBoxContainer.new()

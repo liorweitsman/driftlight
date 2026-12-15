@@ -15,6 +15,7 @@ rarity = 2
 slot = 1
 required_level = 6
 jobs = Array[StringName]([&"wanderer", &"blade"])
+upgrade_slots = 8
 attack = 21
 finesse = 2
 price = 40

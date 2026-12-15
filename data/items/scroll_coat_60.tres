@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/scroll_coat_60.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scroll_coat_60"
+display_name = "Coat Scroll: Vitality 60%"
+description = "Upgrades the coat you're wearing: Vitality +2, Max HP +10. Works 60% of the time. Uses one upgrade slot either way. Double-click, or drag it onto your gear."
+kind = 1
+icon = ExtResource("2_icon")
+max_stack = 50
+rarity = 1
+scroll_for = 3
+scroll_chance = 60
+vitality = 2
+max_hp = 10
+price = 20
+buy_price = 220

@@ -15,6 +15,7 @@ rarity = 4
 slot = 5
 required_level = 5
 jobs = Array[StringName]([])
+upgrade_slots = 7
 defense = 2
 speed = 8
 finesse = 3

@@ -15,6 +15,7 @@ rarity = 1
 slot = 1
 required_level = 10
 jobs = Array[StringName]([&"blade"])
+upgrade_slots = 7
 attack = 28
 might = 2
 price = 45

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/scroll_weapon_100.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"scroll_weapon_100"
+display_name = "Weapon Scroll: Attack 100%"
+description = "Upgrades the weapon you're wearing: Attack +1. Never fails. Uses one upgrade slot either way. Double-click, or drag it onto your gear."
+kind = 1
+icon = ExtResource("2_icon")
+max_stack = 50
+rarity = 0
+scroll_for = 1
+scroll_chance = 100
+attack = 1
+price = 8
+buy_price = 90

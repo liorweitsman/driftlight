@@ -48,7 +48,8 @@ def prism_hollow() -> FieldMap:
     m.npc("Vessa", "vessa", 500, "SHOP", [
         "Tonics in glass bottles, the finest in the Reach. What can I get you?",
         "Glass Wood creatures drop shards and dust. I'll buy whatever you bring back.",
-    ], ("kelp_tonic", "skyberry_juice", "glow_tonic", "crystal_dew"))
+    ], ("kelp_tonic", "skyberry_juice", "glow_tonic", "crystal_dew", "scroll_weapon_60", "scroll_hat_60",
+        "scroll_coat_60", "scroll_gloves_60", "scroll_shoes_60"))
     m.exit_right("east", GW1, "west")
     m.player_start(22)
     return m

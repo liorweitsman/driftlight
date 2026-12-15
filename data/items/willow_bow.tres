@@ -15,6 +15,7 @@ rarity = 1
 slot = 1
 required_level = 10
 jobs = Array[StringName]([&"wind"])
+upgrade_slots = 7
 attack = 26
 finesse = 2
 price = 45

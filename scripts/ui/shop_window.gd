@@ -62,7 +62,7 @@ func _refresh() -> void:
 			continue
 		var at: int = index
 		_sell_list.add_child(_row(gear, "%d embers" % gear.price, [
-			["Sell", func() -> void: _sell_piece(at)]], content.get("bonus", {})))
+			["Sell", func() -> void: _sell_piece(at)]], content.get("bonus", {}), content.get("extra", {})))
 	for item_id: StringName in GameState.inventory.item_ids():
 		var item: ItemData = ItemData.find(item_id)
 		if item == null or item.price <= 0 or item.kind == ItemData.Kind.EQUIP:
@@ -72,7 +72,7 @@ func _refresh() -> void:
 			["Sell 1", func() -> void: _sell(item, 1)], ["Sell all", func() -> void: _sell(item, have)]]))
 
 
-func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}) -> Control:
+func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}, extra: Dictionary = {}) -> Control:
 	var row := NinePatchRect.new()
 	row.texture = PANEL
 	row.patch_margin_left = 20
@@ -85,9 +85,9 @@ func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}
 	icon.position = Vector2(12, 10)
 	icon.size = Vector2(64, 64)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.tooltip_text = item.details_text(bonus)
+	icon.tooltip_text = item.details_text(bonus, extra)
 	row.add_child(icon)
-	var name_label: Label = make_label(item.shown_name(bonus), 22, item.rarity_color() if item.is_gear() else Color.WHITE, 5)
+	var name_label: Label = make_label(item.shown_name(bonus, extra), 22, item.rarity_color() if item.is_gear() else Color.WHITE, 5)
 	name_label.position = Vector2(88, 10)
 	row.add_child(name_label)
 	var detail_label: Label = make_label(detail, 19, Color(1.0, 0.8, 0.5), 0)

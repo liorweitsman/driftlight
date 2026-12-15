@@ -54,7 +54,8 @@ NPCS = [
         "Fresh tonics, brewed this morning! Need anything for the road?",
         "Kelp Tonic mends wounds; Skyberry Juice clears the mind. Stock up before you head out.",
         "Bring me anything the Hush drop. I'll pay good embers for it.",
-    ], ["kelp_tonic", "skyberry_juice"]),
+    ], ["kelp_tonic", "skyberry_juice", "scroll_weapon_100", "scroll_hat_100", "scroll_coat_100",
+        "scroll_gloves_100", "scroll_shoes_100"]),
     ("Corran", "corran", 1230, "TRAINER", [
         "The wind teaches three ways: the Blade, the Ink and the Wind. Each asks something different of you.",
         "Patience. Strength comes from many small steps, like a kite climbing.",

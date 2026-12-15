@@ -62,6 +62,14 @@ static var _cache: Dictionary[StringName, ItemData] = {}
 @export var max_mp: int = 0
 ## Extra movement speed while worn (percent).
 @export var speed: int = 0
+## How many upgrade scrolls this piece can take (each try uses one, whether it works or not).
+@export var upgrade_slots: int = 5
+@export_group("Upgrade scroll")
+## Which worn gear a scroll upgrades (NONE = not a scroll). On success it adds this item's own
+## bonus fields (attack, defense, ...) to that gear.
+@export var scroll_for: Slot = Slot.NONE
+## Chance a scroll works (percent).
+@export var scroll_chance: int = 100
 @export_group("Use effect")
 ## Hit points restored when used.
 @export var heal_hp: int = 0
@@ -96,6 +104,28 @@ func is_gear() -> bool:
 	return slot != Slot.NONE
 
 
+func is_scroll() -> bool:
+	return scroll_for != Slot.NONE
+
+
+## What a scroll adds when it works: {field: amount} for each bonus it has.
+func scroll_gains() -> Dictionary:
+	var out: Dictionary = {}
+	for entry: Array in BONUS_FIELDS:
+		var value: int = int(get(entry[0]))
+		if value != 0:
+			out[entry[0]] = value
+	return out
+
+
+## Two sets of bonus changes added together (a roll and scroll upgrades, say).
+static func add_bonuses(a: Dictionary, b: Dictionary) -> Dictionary:
+	var out: Dictionary = a.duplicate()
+	for field: Variant in b:
+		out[field] = int(out.get(field, 0)) + int(b[field])
+	return out
+
+
 func rarity_color() -> Color:
 	return RARITY_COLORS[rarity]
 
@@ -105,10 +135,13 @@ func gear_value(field: StringName, bonus: Dictionary = {}) -> int:
 	return int(get(field)) + int(bonus.get(field, 0))
 
 
-## The name with the roll's quality word in front ("Superb Prism Edge"), if it has one.
-func shown_name(bonus: Dictionary = {}) -> String:
+## The name with the roll's quality word in front ("Superb Prism Edge") and, for upgraded gear,
+## how many scrolls worked ("Prism Edge (+3)"). `extra` is the piece's upgrades (see Upgrades).
+func shown_name(bonus: Dictionary = {}, extra: Dictionary = {}) -> String:
 	var quality: String = GearRolls.get_default().quality_name(self, bonus) if is_gear() else ""
-	return display_name if quality == "" else "%s %s" % [quality, display_name]
+	var text: String = display_name if quality == "" else "%s %s" % [quality, display_name]
+	var wins: int = int(extra.get("wins", 0))
+	return text if wins <= 0 else "%s (+%d)" % [text, wins]
 
 
 ## Empty when you can wear it; otherwise why not ("Needs level 10", "Blade only").
@@ -124,9 +157,10 @@ static func wear_problem(item: ItemData, at_level: int, job: StringName) -> Stri
 
 ## Text for the item's details: rarity, slot, bonuses (with this piece's roll, the change from
 ## the usual value in brackets) and requirements, then the description.
-func details_text(bonus: Dictionary = {}) -> String:
+func details_text(bonus: Dictionary = {}, extra: Dictionary = {}) -> String:
 	if not is_gear():
 		return description
+	bonus = add_bonuses(bonus, extra.get("scroll", {}))
 	var parts: Array[String] = []
 	for entry: Array in BONUS_FIELDS:
 		var value: int = gear_value(entry[0], bonus)
@@ -139,7 +173,8 @@ func details_text(bonus: Dictionary = {}) -> String:
 	var needs: String = "Lv %d" % required_level
 	if not jobs.is_empty():
 		needs += ", " + " / ".join(jobs.map(func(j: StringName) -> String: return Jobs.name_of(j)))
-	return "%s %s   (%s)\n%s\n%s" % [RARITY_NAMES[rarity], SLOT_NAMES[slot], needs, "   ".join(parts), description]
+	var upgrades: String = "Upgrades left: %d of %d" % [upgrade_slots - int(extra.get("used", 0)), upgrade_slots]
+	return "%s %s   (%s)\n%s\n%s\n%s" % [RARITY_NAMES[rarity], SLOT_NAMES[slot], needs, "   ".join(parts), upgrades, description]
 
 
 ## Tab name for the inventory window.

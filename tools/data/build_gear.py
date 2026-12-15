@@ -11,6 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WEAPON, HAT, COAT, GLOVES, SHOES = 1, 2, 3, 4, 5
 COMMON, UNCOMMON, RARE, EPIC, LEGENDARY = 0, 1, 2, 3, 4
+# Upgrade slots (how many scrolls a piece can take): by slot, plus a little more for rarer gear.
+UPGRADE_SLOTS = {WEAPON: 7, HAT: 5, COAT: 7, GLOVES: 5, SHOES: 5}
+RARITY_EXTRA_SLOTS = {COMMON: 0, UNCOMMON: 0, RARE: 1, EPIC: 1, LEGENDARY: 2}
 SWORDS = ["wanderer", "blade"]
 
 # id, name, slot, rarity, level, jobs, bonuses, sell price, description
@@ -72,6 +75,7 @@ def tres(item_id: str, name: str, slot: int, rarity: int, level: int, jobs: list
         'description = "%s"' % description.replace('"', '\\"'), "kind = 0", 'icon = ExtResource("2_icon")',
         "max_stack = 1", f"rarity = {rarity}", f"slot = {slot}", f"required_level = {level}",
         "jobs = Array[StringName]([%s])" % ", ".join(f'&"{j}"' for j in jobs),
+        f"upgrade_slots = {UPGRADE_SLOTS[slot] + RARITY_EXTRA_SLOTS[rarity]}",
     ]
     lines += [f"{key} = {value}" for key, value in bonuses.items()]
     lines.append(f"price = {price}")

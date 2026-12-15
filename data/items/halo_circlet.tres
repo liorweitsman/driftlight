@@ -15,6 +15,7 @@ rarity = 4
 slot = 2
 required_level = 16
 jobs = Array[StringName]([])
+upgrade_slots = 7
 defense = 4
 focus = 4
 max_mp = 30

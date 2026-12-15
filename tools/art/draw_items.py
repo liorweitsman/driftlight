@@ -169,6 +169,37 @@ def parcel() -> Paint:
     return p
 
 
+def scroll(ribbon: tuple, ribbon_sh: tuple, seal: tuple, seal_hi: tuple) -> Paint:
+    """A rolled parchment scroll lying slightly tilted: curled ends, a ribbon round its middle in
+    the colour of the gear slot it's for, and a wax seal whose colour shows how likely it is to work."""
+    p = Paint(S, S)
+    sheet = p.poly([(18, 40), (76, 26), (80, 60), (22, 74)])
+    part(p, sheet, rgb("f4e6c4"), rgb("cdb487"), rgb("fff6de"), ink=1.4, sd=(2, 2))
+    for (x0, y0, x1, y1) in ((30, 44, 70, 35), (31, 52, 71, 43), (33, 60, 66, 52)):
+        p.fill(p.line_mask([(x0, y0), (x1, y1)], 1.3), rgb("b8a070", 0.8))
+    for cx, cy in ((19, 57), (79, 43)):
+        roll = p.ellipse(cx, cy, 8, 19, angle=-14)
+        part(p, roll, rgb("e8d4a8"), rgb("b89c68"), rgb("fff2d2"), ink=1.4, sd=(1, 1))
+        p.fill(p.ellipse(cx, cy, 3.5, 9, angle=-14), rgb("a88a58"))
+    band = p.poly([(44, 30), (54, 28), (59, 66), (49, 68)])
+    part(p, band, ribbon, ribbon_sh, ink=1.2, sd=(0, 0))
+    seal_mask = p.ellipse(52, 66, 10, 10)
+    part(p, seal_mask, seal, mix(seal, rgb("000000"), 0.35), seal_hi, ink=1.2, sd=(1.5, 1.5))
+    p.fill(p.poly([(52, 60), (57, 66), (52, 72), (47, 66)]), seal_hi)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+# Ribbon colours by slot, seal colours by chance (100% green, 60% blue, 10% gold).
+SCROLL_RIBBONS = {"weapon": (rgb("d0584c"), rgb("8e3430")), "hat": (rgb("4a8ad8"), rgb("2a5698")),
+                  "coat": (rgb("8a5ac8"), rgb("5a3690")), "gloves": (rgb("e0a03a"), rgb("a06a1e")),
+                  "shoes": (rgb("4fb06a"), rgb("2e7444"))}
+SCROLL_SEALS = {100: (rgb("6fd08a"), rgb("d8ffe0")), 60: (rgb("5aa8f0"), rgb("d8ecff")),
+                10: (rgb("f0c040"), rgb("fff4c0"))}
+SCROLLS = {f"scroll_{slot}_{chance}": (lambda r=ribbon, s=seal: scroll(r[0], r[1], s[0], s[1]))
+           for slot, ribbon in SCROLL_RIBBONS.items() for chance, seal in SCROLL_SEALS.items()}
+
+
 # ---------------------------------------------------------------- gear
 STEEL, STEEL_SH, STEEL_HI = rgb("cfd8e6"), rgb("7f8ca6"), rgb("ffffff")
 
@@ -377,6 +408,7 @@ ITEMS = {
     "bram_parcel": parcel,
     "prism_dust": dust_heap,
     **GEAR,
+    **SCROLLS,
 }
 
 

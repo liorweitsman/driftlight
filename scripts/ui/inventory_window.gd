@@ -119,9 +119,10 @@ func _refresh() -> void:
 	var item: ItemData = ItemData.find(_slots[_selected].item_id()) if _selected >= 0 else null
 	_info_icon.texture = item.icon if item != null else null
 	var bonus: Dictionary = GameState.inventory.bonus_at(current_kind, _selected) if item != null else {}
-	_info_name.text = item.shown_name(bonus) if item != null else ""
+	var extra: Dictionary = GameState.inventory.extra_at(current_kind, _selected) if item != null else {}
+	_info_name.text = item.shown_name(bonus, extra) if item != null else ""
 	_info_name.add_theme_color_override("font_color", item.rarity_color() if item != null and item.is_gear() else GOLD)
-	set_fitted_text(_info_text, item.details_text(bonus) if item != null else "Select an item to see what it does.", [21, 19, 17, 15], 138.0)
+	set_fitted_text(_info_text, item.details_text(bonus, extra) if item != null else "Select an item to see what it does.", [21, 19, 17, 15], 138.0)
 
 
 func _on_slot_selected(slot: ItemSlot) -> void:
@@ -131,6 +132,9 @@ func _on_slot_selected(slot: ItemSlot) -> void:
 
 func _on_slot_activated(slot: ItemSlot) -> void:
 	var item: ItemData = ItemData.find(slot.item_id())
+	if item != null and item.is_scroll():
+		get_tree().call_group("hud", "read_scroll", item.id)
+		return
 	if item != null and item.is_gear():
 		var problem: String = GameState.equip(item.id, slot.index)
 		if problem != "":

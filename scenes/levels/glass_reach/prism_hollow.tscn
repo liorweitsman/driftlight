@@ -147,7 +147,7 @@ display_name = "Vessa"
 role = 1
 frames = ExtResource("npc_vessa")
 lines = Array[String](["Tonics in glass bottles, the finest in the Reach. What can I get you?", "Glass Wood creatures drop shards and dust. I'll buy whatever you bring back."])
-shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice", &"glow_tonic", &"crystal_dew"])
+shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice", &"glow_tonic", &"crystal_dew", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
 
 [node name="Enemies" type="Node2D" parent="."]
 z_index = 2

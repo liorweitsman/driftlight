@@ -119,6 +119,8 @@ var inventory: Inventory = Inventory.new()
 var equipped: Dictionary[int, StringName] = {}
 ## The roll of each worn piece of gear that has one (slot -> GearRolls roll).
 var equipped_bonus: Dictionary[int, Dictionary] = {}
+## The scroll upgrades of each worn piece that has some (slot -> Upgrades dictionary).
+var equipped_extra: Dictionary[int, Dictionary] = {}
 ## Rolls gear bonuses (and anything else random that should be saved with the item).
 var _rng := RandomNumberGenerator.new()
 ## Quests taken: id -> {"state": QUEST_ACTIVE or QUEST_DONE, "kills": int}.
@@ -291,8 +293,41 @@ func gear_total(field: StringName) -> int:
 	for worn_slot: int in equipped:
 		var item: ItemData = ItemData.find(equipped[worn_slot])
 		if item != null and not (field == &"attack" and worn_slot == ItemData.Slot.WEAPON):
-			total += item.gear_value(field, equipped_bonus.get(worn_slot, {}))
+			total += item.gear_value(field, worn_changes(worn_slot))
 	return total
+
+
+## The scroll upgrades of the gear worn in `slot` (empty if none).
+func worn_extra(slot: int) -> Dictionary:
+	return equipped_extra.get(slot, {})
+
+
+## Everything that changes the worn piece's numbers: its roll plus what scrolls added.
+func worn_changes(slot: int) -> Dictionary:
+	return ItemData.add_bonuses(worn_bonus(slot), worn_extra(slot).get("scroll", {}))
+
+
+## Reads an upgrade scroll from the bag onto the gear worn in the scroll's slot.
+## Returns {"ok": false, "message": why} if it couldn't be read, else {"ok": true, "worked": bool,
+## "message": what happened}. A scroll that was read is used up, whether it worked or not.
+func use_scroll(scroll_id: StringName, roll: int = -1) -> Dictionary:
+	var scroll: ItemData = ItemData.find(scroll_id)
+	if scroll == null or inventory.count_of(scroll_id) <= 0:
+		return {"ok": false, "message": "You don't have that scroll."}
+	var gear: ItemData = ItemData.find(equipped.get(scroll.scroll_for, &""))
+	var before: Dictionary = worn_extra(scroll.scroll_for)
+	var why: String = Upgrades.problem(scroll, gear, before)
+	if why != "":
+		return {"ok": false, "message": why}
+	inventory.remove(scroll_id, 1)
+	var after: Dictionary = Upgrades.apply(scroll, before, roll if roll > 0 else _rng.randi_range(1, 100))
+	equipped_extra[scroll.scroll_for] = after
+	_gear_changed()
+	var worked: bool = Upgrades.worked(before, after)
+	var left: int = Upgrades.slots_left(gear, after)
+	var message: String = ("The scroll worked! %s is now +%d." % [gear.display_name, int(after["wins"])]) if worked \
+		else "The scroll failed. Nothing happened to %s." % gear.display_name
+	return {"ok": true, "worked": worked, "message": "%s (%d upgrade%s left)" % [message, left, "" if left == 1 else "s"]}
 
 
 ## The roll of the gear worn in `slot` (empty if none).
@@ -320,7 +355,7 @@ func give_item(item: ItemData, count: int = 1) -> int:
 ## Attack of the weapon in hand plus attack from other gear.
 func attack_power() -> int:
 	var weapon: ItemData = ItemData.find(equipped.get(ItemData.Slot.WEAPON, &""))
-	var weapon_power: int = weapon.gear_value(&"attack", worn_bonus(ItemData.Slot.WEAPON)) if weapon != null else weapon_attack
+	var weapon_power: int = weapon.gear_value(&"attack", worn_changes(ItemData.Slot.WEAPON)) if weapon != null else weapon_attack
 	return weapon_power + gear_total(&"attack")
 
 
@@ -341,12 +376,21 @@ func equip(item_id: StringName, index: int = -1) -> String:
 	var taken: Dictionary = inventory.take(ItemData.Kind.EQUIP, index)
 	var old: StringName = equipped.get(item.slot, &"")
 	var old_bonus: Dictionary = worn_bonus(item.slot)
+	var old_extra: Dictionary = worn_extra(item.slot)
 	equipped[item.slot] = item_id
 	_set_worn_bonus(item.slot, taken.get("bonus", {}))
+	_set_worn_extra(item.slot, taken.get("extra", {}))
 	if old != &"":
-		inventory.add(ItemData.find(old), 1, old_bonus)
+		inventory.add(ItemData.find(old), 1, old_bonus, old_extra)
 	_gear_changed()
 	return ""
+
+
+func _set_worn_extra(slot: int, extra: Dictionary) -> void:
+	if extra.is_empty():
+		equipped_extra.erase(slot)
+	else:
+		equipped_extra[slot] = extra
 
 
 func _set_worn_bonus(slot: int, bonus: Dictionary) -> void:
@@ -361,10 +405,11 @@ func unequip(slot: int) -> bool:
 	var item: ItemData = ItemData.find(equipped.get(slot, &""))
 	if item == null:
 		return false
-	if inventory.add(item, 1, worn_bonus(slot)) > 0:
+	if inventory.add(item, 1, worn_bonus(slot), worn_extra(slot)) > 0:
 		return false
 	equipped.erase(slot)
 	equipped_bonus.erase(slot)
+	equipped_extra.erase(slot)
 	_gear_changed()
 	return true
 
@@ -558,6 +603,7 @@ func reset() -> void:
 	buffs.clear()
 	equipped.clear()
 	equipped_bonus.clear()
+	equipped_extra.clear()
 	equipment_changed.emit()
 	stats_changed.emit()
 	job_changed.emit(job)
@@ -612,6 +658,7 @@ func to_dict() -> Dictionary:
 		"inventory": inventory.to_dict(),
 		"equipped": _equipped_to_dict(),
 		"equipped_bonus": _equipped_bonus_to_dict(),
+		"equipped_extra": _equipped_extra_to_dict(),
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 		"quests": _quests_to_dict(),
 	}
@@ -672,6 +719,12 @@ func from_dict(data: Dictionary) -> void:
 				var at: int = ItemData.SLOT_NAMES.find(str(slot_name))
 				if equipped.has(at):
 					_set_worn_bonus(at, GearRolls.clean(saved_rolls[slot_name]))
+		var saved_upgrades: Variant = data.get("equipped_extra")
+		if saved_upgrades is Dictionary:
+			for slot_name: Variant in saved_upgrades:
+				var at: int = ItemData.SLOT_NAMES.find(str(slot_name))
+				if equipped.has(at):
+					_set_worn_extra(at, Upgrades.clean(saved_upgrades[slot_name]))
 		_gear_changed()
 	var saved_slots: Variant = data.get("quick_slots")
 	if saved_slots is Array:
@@ -768,6 +821,13 @@ func complete_quest(quest_id: StringName) -> bool:
 	quests_changed.emit()
 	add_xp(quest.reward_xp)
 	return true
+
+
+func _equipped_extra_to_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for worn_slot: int in equipped_extra:
+		out[ItemData.SLOT_NAMES[worn_slot]] = Upgrades.to_save(equipped_extra[worn_slot])
+	return out
 
 
 func _equipped_bonus_to_dict() -> Dictionary:
