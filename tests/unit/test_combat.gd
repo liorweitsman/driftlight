@@ -52,8 +52,21 @@ func test_forward_strike_follows_facing() -> void:
 
 func test_glide_caps_fall_speed() -> void:
 	var player: Player = autofree(PLAYER_SCENE.instantiate())
-	assert_eq(player.next_vertical_velocity(300.0, 0.016, true), player.glide_fall_speed)
-	assert_gt(player.next_vertical_velocity(300.0, 0.016, false), player.glide_fall_speed)
+	assert_eq(player.next_vertical_velocity(300.0, 0.016, 1.0), player.glide_fall_speed)
+	assert_eq(player.next_vertical_velocity(300.0, 0.016, 0.1), player.glide_fall_cap(0.1))
+	assert_gt(player.next_vertical_velocity(300.0, 0.016, 0.0), player.glide_fall_speed_weak)
+
+
+func test_kite_glide_improves_with_rank() -> void:
+	var player: Player = autofree(PLAYER_SCENE.instantiate())
+	var skill: SkillData = SkillData.find(&"kite_glide")
+	assert_eq(skill.job, &"wind", "gliding belongs to the Wind class")
+	assert_true(Jobs.skills_of(&"wind").has(&"kite_glide"))
+	assert_false(Jobs.skills_of(&"blade").has(&"kite_glide"))
+	var weak: float = player.glide_fall_cap(skill.bonus_at(&"glide", 1) / 100.0)
+	var strong: float = player.glide_fall_cap(skill.bonus_at(&"glide", skill.max_rank) / 100.0)
+	assert_gt(weak, strong, "higher ranks fall slower")
+	assert_eq(strong, player.glide_fall_speed, "full rank reaches the best glide")
 
 
 func test_hush_turns_at_walls_and_ledges() -> void:

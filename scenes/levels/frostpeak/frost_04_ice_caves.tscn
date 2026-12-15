@@ -47,6 +47,14 @@ length = 80.0
 position = Vector2(1352, 208)
 length = 144.0
 
+[node name="Rope2" parent="Ropes" instance=ExtResource("rope")]
+position = Vector2(632, 128)
+length = 64.0
+
+[node name="Rope3" parent="Ropes" instance=ExtResource("rope")]
+position = Vector2(264, 288)
+length = 48.0
+
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="Portal_falls" parent="Exits" instance=ExtResource("portal")]

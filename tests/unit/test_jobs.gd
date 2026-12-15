@@ -24,7 +24,7 @@ func _reach_level(target: int) -> void:
 func test_every_class_skill_exists_with_icon() -> void:
 	for job: StringName in Jobs.choosable():
 		var skills: Array[StringName] = Jobs.skills_of(job)
-		assert_eq(skills.size(), 3, "%s has three skills" % job)
+		assert_between(skills.size(), 3, 4, "%s has three or four skills" % job)
 		for skill_id: StringName in skills:
 			var skill: SkillData = SkillData.find(skill_id)
 			assert_not_null(skill, "skill %s exists" % skill_id)

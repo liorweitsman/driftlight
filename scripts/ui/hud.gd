@@ -99,7 +99,8 @@ func _ready() -> void:
 	GameState.embers_changed.connect(_on_embers_changed)
 	GameState.xp_changed.connect(_on_xp_changed)
 	GameState.mana_changed.connect(_on_mana_changed)
-	GameState.ability_unlocked.connect(func(_a: StringName) -> void: _refresh_slots())
+	GameState.skills_changed.connect(_refresh_slots)
+	GameState.job_changed.connect(func(_j: StringName) -> void: _refresh_slots())
 	_on_embers_changed(GameState.embers)
 	_on_xp_changed(GameState.level, GameState.xp, GameState.xp_to_next(GameState.level))
 	_on_mana_changed(GameState.mana, GameState.max_mana())
@@ -491,7 +492,7 @@ func _on_xp_changed(level: int, xp: int, needed: int) -> void:
 
 
 func _refresh_slots() -> void:
-	var b: float = 1.0 if GameState.has_ability(&"glide") else locked_slot_brightness
+	var b: float = 1.0 if GameState.bonus(&"glide") > 0.0 else locked_slot_brightness  # Kite Glide learned
 	_glide_icon.modulate = Color(b, b, b, 1.0)
 
 

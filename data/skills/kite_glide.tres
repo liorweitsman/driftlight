@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/kite_glide.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kite_glide"
+display_name = "Kite Glide"
+description = "Hold Jump while falling to glide. Each rank falls slower and drifts faster."
+job = &"wind"
+icon = ExtResource("2_icon")
+kind = 4
+bonus_base = 10
+bonus_per_rank = 10
+bonus_stat = &"glide"
+effect_color = Color(0.6, 1.0, 0.8, 1)

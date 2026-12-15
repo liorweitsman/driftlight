@@ -4,7 +4,7 @@
 
 [node name="SkillsWindow" type="NinePatchRect"]
 offset_left = 680.0
-offset_top = 150.0
+offset_top = 90.0
 offset_right = 1400.0
-offset_bottom = 830.0
+offset_bottom = 940.0
 script = ExtResource("1_script")

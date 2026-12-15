@@ -21,7 +21,7 @@ func _ready() -> void:
 	_header.size = Vector2(size.x - 56, 40)
 	add_child(_header)
 	_rows.position = Vector2(20, 112)
-	_rows.size = Vector2(size.x - 40, ROW_HEIGHT * 3)
+	_rows.size = Vector2(size.x - 40, ROW_HEIGHT * 4)  # up to four skills per class
 	add_child(_rows)
 	_points = make_label("", 26, GOLD, 6)
 	_points.position = Vector2(28, size.y - 112)

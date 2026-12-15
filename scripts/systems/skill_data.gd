@@ -63,7 +63,7 @@ static var _cache: Dictionary[StringName, SkillData] = {}
 ## Seconds the rush lasts.
 @export var dash_time: float = 0.18
 @export_group("Bonus")
-## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed" or &"max_mp" (percents).
+## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed" or &"max_mp" (percents), or &"glide" (Kite Glide strength, 100 = full).
 @export var bonus_stat: StringName
 ## Bonus at rank 1 (percent).
 @export var bonus_base: float = 0.0
@@ -140,4 +140,4 @@ func describe(rank: int) -> String:
 
 static func stat_label(stat: StringName) -> String:
 	return {&"damage": "Damage", &"defense": "Defense", &"crit": "Critical", &"speed": "Speed",
-		&"max_mp": "Max MP"}.get(stat, String(stat))
+		&"max_mp": "Max MP", &"glide": "Glide"}.get(stat, String(stat))

@@ -17,8 +17,8 @@ const INFO: Dictionary = {
 		"skills": [&"ink_bolt", &"brush_storm", &"deep_well"],
 		"blurb": "Paints spells from a brush. Piercing ink bolts, a storm of strokes all around, and a deep well of mana. Powered by Focus."},
 	&"wind": {"name": "Wind", "role": "Ranged", "main_stat": &"finesse",
-		"skills": [&"kite_arrow", &"twin_loose", &"tailwind"],
-		"blurb": "Shoots kite-tailed arrows from afar. Long shots, two arrows at once, and a tailwind for speed and critical hits. Powered by Finesse."},
+		"skills": [&"kite_arrow", &"twin_loose", &"tailwind", &"kite_glide"],
+		"blurb": "Shoots kite-tailed arrows from afar. Long shots, two arrows at once, a tailwind for speed and critical hits, and a kite glide that grows with practice. Powered by Finesse."},
 }
 
 

@@ -1,11 +1,12 @@
 class_name AbilityShrine
 extends Area2D
-## A shrine holding an ability. Touch it to learn the ability for good.
+## A shrine holding a relic. Touch it to take the relic for good (remembered as an ability).
+## The Kite Shrine's relic is lore: gliding itself is the Wind class's Kite Glide skill.
 
 ## The ability this shrine gives (see GameState.has_ability).
-@export var ability: StringName = &"glide"
-## Shown when the ability is found.
-@export_multiline var found_message: String = "You found the Kite Cloak!\nHold Jump while falling to glide."
+@export var ability: StringName = &"kite_relic"
+## Shown when the relic is found.
+@export_multiline var found_message: String = "An old kite cloak, frayed by the wind.\nWind archers learn to glide (Kite Glide skill)."
 ## How long the message stays (seconds).
 @export var message_time: float = 4.0
 ## Height the relic floats at above the shrine's base (px, negative is up).

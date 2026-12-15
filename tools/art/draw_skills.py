@@ -181,6 +181,23 @@ def tailwind() -> Paint:
     return p
 
 
+def kite_glide() -> Paint:
+    """A kite-cloak wing drifting down on a curl of wind."""
+    p = tile("wind")
+    pts = bezier((14, 74), (34, 82), (60, 80), (84, 66), 16)
+    m = p.tapered(pts, 2, 5)
+    p.glow(m, rgb("d8fff0", 0.8), 2)
+    p.fill(m, rgb("f0fff8"))
+    kite = p.poly(smooth_closed([(20, 40), (50, 18), (80, 30), (60, 46), (50, 58), (38, 46)], 8, 0.35))
+    part(p, kite, rgb("ffb238"), rgb("c0701c"), ink=1.4, sd=(2, 2))
+    p.fill(p.tapered(bezier((50, 18), (50, 32), (50, 44), (50, 58), 10), 1.4, 1.0), rgb("8a5a22"))
+    p.fill(p.tapered(bezier((20, 40), (40, 40), (60, 38), (80, 30), 10), 1.2, 1.0), rgb("8a5a22"))
+    tail = p.tapered(bezier((50, 58), (44, 64), (56, 68), (48, 76), 10), 2.2, 1.0)
+    p.fill(tail, rgb("4fd1c0"))
+    p.outline(OUTLINE, 1.8)
+    return p
+
+
 def ink_bolt_shot() -> Paint:
     """The flying ink bolt (shown at 0.25): a glossy droplet with a trail of droplets."""
     p = Paint(112, 56)
@@ -205,6 +222,7 @@ ICONS = {
     "gale_cleave": gale_cleave, "rushing_edge": rushing_edge, "iron_resolve": iron_resolve,
     "ink_bolt": ink_bolt, "brush_storm": brush_storm, "deep_well": deep_well,
     "kite_arrow": kite_arrow, "twin_loose": twin_loose, "tailwind": tailwind,
+    "kite_glide": kite_glide,
     "ink_bolt_shot": ink_bolt_shot, "kite_arrow_shot": kite_arrow_shot,
 }
 

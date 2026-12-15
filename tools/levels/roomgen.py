@@ -24,6 +24,10 @@ def godot_color(hex_value: str) -> str:
 
 ROOT = Path(__file__).resolve().parents[2]
 T = 16
+## The most rows a plain jump climbs (Player.jump_speed and gravity give a 44 px rise). A plank or
+## ledge whose top is higher than this above everything under it gets a rope automatically.
+## tests/unit/test_reachability.gd checks every doorway can still be reached on foot.
+JUMP_ROWS = 2
 ENEMY_SCENES = {
     "hush": "res://scenes/enemies/hush.tscn",
     "gustling": "res://scenes/enemies/gustling.tscn",
@@ -215,8 +219,41 @@ class FieldMap:
                     data += struct.pack("<hhhhhh", x, y, 0, 2, 0, 0)
         return base64.b64encode(bytes(data)).decode()
 
+    def add_missing_ropes(self) -> None:
+        """Hangs a rope from every plank or ledge you can't jump onto from the ground under it
+        (or from right beside it), so the whole map stays reachable without gliding."""
+        tied = {(x // T, top // T) for x, top, _ in self.ropes}
+        for r in range(1, self.height):
+            c = 0
+            while c < self.width:
+                if self.grid[r][c] not in "#=" or self.grid[r - 1][c] in "#=":
+                    c += 1
+                    continue
+                c0 = c
+                while c < self.width and self.grid[r][c] in "#=" and self.grid[r - 1][c] not in "#=":
+                    c += 1
+                gaps = {}
+                for x in range(c0, c):
+                    below = r
+                    while below < self.height and self.grid[below][x] in "#=":
+                        below += 1
+                    gaps[x] = self.surface_row(x, below) - r
+                if all(g >= self.height - r for g in gaps.values()):
+                    continue  # nothing under it: the ground itself, or floating over the void
+                if min(gaps.values()) <= JUMP_ROWS:
+                    continue
+                if any(self.surface_row(x, max(0, r - 8)) <= r + JUMP_ROWS for x in (c0 - 1, c) if 0 <= x < self.width):
+                    continue  # you can step or drop onto it from right beside it
+                if any(c0 <= tx < c and ty == r for tx, ty in tied):
+                    continue
+                inner = [x for x in range(c0 + 1, c - 1)] or list(range(c0, c))
+                x = min(inner, key=lambda col: (gaps[col], col))
+                self.rope(x, r)
+                tied.add((x, r))
+
     def write(self) -> None:
         self.close_edges()
+        self.add_missing_ropes()
         kinds = sorted({e[0] for e in self.enemies})
         ext = [
             ("Script", "res://scripts/levels/room.gd", "room"),

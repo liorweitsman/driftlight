@@ -105,6 +105,14 @@ tile_set = ExtResource("tiles")
 
 [node name="Ropes" type="Node2D" parent="."]
 
+[node name="Rope0" parent="Ropes" instance=ExtResource("rope")]
+position = Vector2(1272, 176)
+length = 48.0
+
+[node name="Rope1" parent="Ropes" instance=ExtResource("rope")]
+position = Vector2(792, 208)
+length = 48.0
+
 [node name="Exits" type="Node2D" parent="."]
 
 [node name="Exit_east" type="Area2D" parent="Exits"]

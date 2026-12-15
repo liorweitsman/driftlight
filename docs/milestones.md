@@ -24,11 +24,14 @@ and follows the scope addendum at the end of `docs/design.md`.)
 - [x] One enemy, the Hush crawler: turns at edges, hurts on touch, dies after 3 hits, drops embers
 - [x] HP and a death screen, small lighthouse to save and respawn, embers that drop and are recovered once
 - [x] Rope Shoals: 7 connected rooms, with one passage that only opens after the glide
+      (later, 2026-12-15: glide became the Wind class's Kite Glide skill, so the Severed Span got
+      floating planks and every room is crossable on foot)
 - [x] Glide ability: found in the Kite Shrine, needed to cross the Severed Span to the last room
+      (now a relic with a hint; see "Base movement" below)
 - [x] GUT tests for damage, health, embers, saving, abilities and room links (30 tests)
 
 Map: Landing Isle ↔ Frayed Bridge ↔ Rope Ladder ↔ Wind Hollow ↔ Kite Shrine (glide).
-Rope Ladder (bottom right) ↔ Severed Span (glide across) ↔ Silent Anchor (goal).
+Rope Ladder (bottom right) ↔ Severed Span (planks across) ↔ Silent Anchor (goal).
 
 Known limits: enemies respawn whenever you re-enter a room; no title menu yet
 (the game continues from your last lighthouse; see README to start fresh).
@@ -181,3 +184,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         theme), story quests 22-26 and 4 side quests
   - [ ] Next for the story: the way up from the Cold Summit to the thief above the clouds (Cloudfloor,
         60+) and a boss at the tower
+  - [x] Base movement (2026-12-15, Lior's request): a plain run speed (100) and jump (about 2.75
+        tiles) for everyone. Speed only rises with Tailwind (for a while) or speed gear. Glide is now
+        Kite Glide, a Wind-class passive skill: rank 1 falls at 103 px/s, rank 10 at 40 px/s and
+        drifts 25% faster. Ledges too high to jump get ropes automatically (`roomgen.JUMP_ROWS`),
+        the hand-made Rope Shoals rooms got plank steps and ropes, and a test walks every map to
+        check each doorway can be reached on foot

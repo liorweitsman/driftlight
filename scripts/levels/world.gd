@@ -29,8 +29,6 @@ func _ready() -> void:
 	add_to_group("world")
 	if load_save_on_start:
 		GameState.load_game()
-	player.can_glide = GameState.has_ability(&"glide")
-	GameState.ability_unlocked.connect(_on_ability_unlocked)
 	GameState.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_player_died)
 	_hud.bind_player(player)
@@ -138,11 +136,6 @@ func _respawn() -> void:
 	player.respawn(spawn_position)
 	player.set_safe_position(spawn_position)
 	_death_screen.clear()
-
-
-func _on_ability_unlocked(ability: StringName) -> void:
-	if ability == &"glide":
-		player.can_glide = true
 
 
 func _on_leveled_up(level: int) -> void:

@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## The player character, Pell: runs, jumps, strikes, gets hurt and (once found) glides.
+## The player character, Pell: runs, jumps, strikes, gets hurt and (Wind class, Kite Glide skill) glides.
 
 signal died
 
@@ -8,7 +8,7 @@ enum AttackDirection { FORWARD, UP, DOWN }
 
 @export_group("Run")
 ## Top horizontal speed, in pixels per second.
-@export var run_speed: float = 120.0
+@export var run_speed: float = 100.0
 ## How fast we reach run_speed on the ground (px/s²).
 @export var ground_acceleration: float = 900.0
 ## How fast we stop on the ground when no direction is held (px/s²).
@@ -18,7 +18,7 @@ enum AttackDirection { FORWARD, UP, DOWN }
 
 @export_group("Jump")
 ## Upward speed at the start of a jump (px/s). Full jump height ≈ jump_speed² / (2 × gravity).
-@export var jump_speed: float = 360.0
+@export var jump_speed: float = 282.0
 ## Downward acceleration while rising (px/s²).
 @export var gravity: float = 900.0
 ## Gravity is multiplied by this while falling, so jumps feel snappy instead of floaty (×).
@@ -34,8 +34,13 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var jump_buffer_time: float = 0.12
 
 @export_group("Glide")
-## Falling speed while gliding (px/s). Only works once the glide ability is found.
+## Falling speed while gliding at full Kite Glide strength (px/s). Gliding needs the Wind class's
+## Kite Glide skill; its rank sets the strength (GameState.bonus(&"glide"), 100 = full).
 @export var glide_fall_speed: float = 40.0
+## Falling speed while gliding at the lowest strength, rank 1 (px/s).
+@export var glide_fall_speed_weak: float = 110.0
+## Extra sideways speed while gliding at full strength (fraction of run speed: 0.25 = +25%).
+@export var glide_air_speed_bonus: float = 0.25
 
 @export_group("Climb")
 ## Climbing speed on ropes (px/s).
@@ -83,8 +88,6 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var item_use_cooldown: float = 0.25
 
 var facing: float = 1.0
-## Set by the world from saved abilities.
-var can_glide: bool = false
 
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
@@ -161,10 +164,11 @@ func _physics_process(delta: float) -> void:
 	if not is_zero_approx(input_dir) and _attack_active_left <= 0.0 and _cast_left <= 0.0:
 		facing = signf(input_dir)
 	if _stun_left <= 0.0:
+		var glide: float = glide_strength() if is_gliding() else 0.0
 		velocity.x = next_horizontal_velocity(velocity.x, input_dir, is_on_floor(), delta,
-			GameState.speed_multiplier())
+			GameState.speed_multiplier() * (1.0 + glide_air_speed_bonus * glide))
 	_update_jump(delta)
-	velocity.y = next_vertical_velocity(velocity.y, delta, is_gliding())
+	velocity.y = next_vertical_velocity(velocity.y, delta, glide_strength() if is_gliding() else 0.0)
 	_update_attack(delta)
 	_update_items(delta)
 	var fall_speed: float = velocity.y
@@ -500,7 +504,18 @@ func _update_visuals() -> void:
 
 
 func is_gliding() -> bool:
-	return can_glide and not is_on_floor() and velocity.y > 0.0 and Input.is_action_pressed("jump")
+	return glide_strength() > 0.0 and not is_on_floor() and velocity.y > 0.0 \
+		and Input.is_action_pressed("jump")
+
+
+## How well you glide, 0 (can't) to 1 (full), from the Kite Glide skill's rank.
+func glide_strength() -> float:
+	return clampf(GameState.bonus(&"glide") / 100.0, 0.0, 1.0)
+
+
+## Falling speed cap while gliding at `strength` (0-1): slower as the skill ranks up.
+func glide_fall_cap(strength: float) -> float:
+	return lerpf(glide_fall_speed_weak, glide_fall_speed, clampf(strength, 0.0, 1.0))
 
 
 func is_dead() -> bool:
@@ -523,9 +538,11 @@ func next_horizontal_velocity(current: float, input_dir: float, on_floor: bool, 
 
 
 ## Returns the new vertical velocity after gravity for one physics step.
-func next_vertical_velocity(current: float, delta: float, gliding: bool = false) -> float:
+## `glide` is the glide strength (0-1) while gliding, or 0 when not gliding.
+func next_vertical_velocity(current: float, delta: float, glide: float = 0.0) -> float:
+	var gliding: bool = glide > 0.0
 	var applied_gravity: float = gravity if current < 0.0 else gravity * fall_gravity_multiplier
-	var cap: float = glide_fall_speed if gliding else max_fall_speed
+	var cap: float = glide_fall_cap(glide) if gliding else max_fall_speed
 	var next: float = current + applied_gravity * delta
 	if gliding and current > cap:
 		return cap

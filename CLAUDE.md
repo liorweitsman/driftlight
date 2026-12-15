@@ -70,6 +70,10 @@ addons/gut GUT 9.7.1 (do not edit)
   The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`. Scenery comes from the region's
   `DecorSet` (`assets/sprites/decor/*_decor.tres`): ground pieces, hanging pieces and big `trees` (`m.trees = False` in towns).
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
+  Every doorway must be reachable with the base run and jump (no glide, no speed bonus):
+  `tests/unit/test_reachability.gd` checks it, and roomgen adds ropes to ledges higher than `JUMP_ROWS`.
+- Movement: base `run_speed`/`jump_speed` in `player.gd`. Speed rises only through Tailwind or gear
+  (`GameState.speed_multiplier()`); glide is the Wind class's Kite Glide passive (`GameState.bonus(&"glide")`).
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
   (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.

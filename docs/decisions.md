@@ -284,3 +284,21 @@ Frostpeak takes the top left of the world map. The Windward Isles' label moved d
 above its islands to make room. The story now runs Windlight → Prism Hollow → Mossbell →
 Coralcove → Dunehaven → Hollowfrost, each elder sending you on with a parcel. It ends at the Cold
 Summit's tower, which points up toward Cloudfloor, the next continent.
+
+## Base movement and glide as a class skill (2026-12-15)
+Lior: everyone should have a base speed and jump; running this fast and jumping this high, with a
+glide for all, didn't make sense. Glide should be one class's skill that improves over time, and
+speed should rise only for a while through a skill, or through gear.
+- Run speed 120 → 100 px/s, jump 360 → 282 px/s (a rise of about 44 px, 2.75 tiles; it was 4.5).
+  Speed bonuses already came only from Tailwind (a timed buff) and the "speed" stat on gear; that stays.
+- Glide is Kite Glide, a Wind passive (`data/skills/kite_glide.tres`, bonus stat "glide": 10 per rank,
+  100 = full). `Player.glide_strength()` reads it; the fall cap moves from `glide_fall_speed_weak`
+  (110) to `glide_fall_speed` (40), and gliding adds up to `glide_air_speed_bonus` (25%) sideways.
+  The Kite Shrine's relic is kept as lore with a hint; old saves' "glide" ability does nothing now.
+- With the lower jump some ledges could no longer be reached. `roomgen.py` now hangs a rope from any
+  plank or ledge more than `JUMP_ROWS` (2) rows above everything under it, and
+  `tests/unit/test_reachability.gd` walks each room (run, jump, drop, climb, with the player's real
+  numbers and no glide or bonuses) to prove every doorway can be reached from every arrival point.
+  It found the Kite Hill portal was already unreachable before this change. The hand-made Rope
+  Shoals rooms got plank steps, the Rope Ladder got its ropes, and the Severed Span (glide-only
+  before) got floating planks, because a class skill must never be needed to get through the world.
