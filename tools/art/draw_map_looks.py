@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from draw_backdrops import H, SS, W, cloud_band, hills, island, spire, to_image, windmill, wrap_x
+from draw_backdrops import H, SS, W, cloud_band, deepwood_sky, hills, island, mushroom, spire, to_image, trunk, windmill, wrap_x
 from paint import Paint, bezier, rgb
 
 
@@ -390,6 +390,68 @@ def c(hex_value: str, a: float = 1.0) -> tuple:
 # look name -> region backdrop scene, its sky painter, an optional landmark (painter, depth) and a
 # colour for each shared layer ("*" for the rest; "hide" hides that layer).
 # Depth "far" sits behind the region's mid layer, "near" just behind its foliage.
+# ---------------------------------------------------------------- Deepwood landmarks
+
+def elder_tree(glow: bool = False) -> Image.Image:
+    """One colossal tree far off, wider than a house, its crown lost in the canopy."""
+    p = Paint(W * 2, H, SS)
+    for x in (520, 1480):
+        trunk(p, x, H - 60, 120, -40, c("5a6a4a"), c("3a4a34"), c("7a8a64"), int(x))
+        for d in (-1, 1):  # great roots
+            p.fill(p.tapered(bezier((x + d * 60, H - 120), (x + d * 140, H - 90), (x + d * 200, H - 70), (x + d * 260, H - 50), 14),
+                             50, 12), c("4a5a3e"))
+        if glow:
+            for k in range(7):
+                spot = p.ellipse(x - 50 + k * 16, H - 140 - (k % 3) * 60, 5, 5)
+                p.glow(spot, c("bfffd0", 0.8), 10)
+                p.fill(spot, c("f4fff0"))
+    return to_image(p, 1.0)
+
+
+def glow_caps() -> Image.Image:
+    """Giant glowing mushrooms rising between the trunks."""
+    p = Paint(W * 2, H, SS)
+    rng = np.random.default_rng(401)
+    for x in range(60, W * 2, 180):
+        x2 = x + float(rng.uniform(-40, 40))
+        mushroom(p, x2, H - 70 + float(rng.uniform(-10, 10)), float(rng.uniform(60, 120)),
+                 c(str(rng.choice(["7af0d0", "a8a0ff", "f0a0d8"]))), True)
+    return to_image(p, 0.6)
+
+
+def fallen_log() -> Image.Image:
+    """A huge fallen tree lying across the forest, used as a bridge, with a rope rail."""
+    p = Paint(W * 2, H, SS)
+    for x0 in (100, 1060):
+        log = p.tapered(bezier((x0, H - 150), (x0 + 250, H - 180), (x0 + 500, H - 170), (x0 + 760, H - 200), 30), 70, 50)
+        p.fill(log, p.linear((0, H - 230), (0, H - 120), c("8a7050"), c("3a2c1e")))
+        p.fill(p.tapered(bezier((x0, H - 175), (x0 + 250, H - 205), (x0 + 500, H - 195), (x0 + 760, H - 222), 30), 10, 8) * log,
+               c("6aa848"), 0.7)
+        end = p.ellipse(x0, H - 150, 22, 36)
+        p.fill(end, c("e0c090"))
+        for r in (14, 7):
+            p.ink(p.ellipse(x0, H - 150, r, r * 1.6), c("a8805a"), 1.2)
+    return to_image(p, 0.8)
+
+
+def root_ruins() -> Image.Image:
+    """Old stone arches of a forgotten people, wrapped in roots."""
+    p = Paint(W * 2, H, SS)
+    for x in (300, 980, 1600):
+        g = H - 60
+        for d in (-1, 1):
+            p.fill(p.poly([(x + d * 90 - 18, g), (x + d * 90 + 18, g), (x + d * 86 + 14, g - 200), (x + d * 86 - 14, g - 200)]),
+                   c("8a9a88"))
+        arch = np.clip(p.ellipse(x, g - 200, 104, 70) - p.ellipse(x, g - 196, 72, 50), 0, 1)
+        arch = arch * (np.arange(p.H)[:, None] / SS < g - 190)
+        p.fill(arch, c("8a9a88"))
+        for k in range(4):
+            p.fill(p.tapered(bezier((x - 110 + k * 70, g - 260), (x - 80 + k * 50, g - 160), (x - 60 + k * 40, g - 90), (x - 70 + k * 45, g), 16),
+                             9, 4), c("5a4a30"))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), c("8aa890"), 0.25)
+    return to_image(p, 0.8)
+
+
 LOOKS = {
     # ---- Rope Shoals: the starting islands, each map a different hour and weather
     "shoals_dawn": dict(
@@ -503,6 +565,25 @@ LOOKS = {
         sky=lambda: sky([(0, c("041418")), (0.6, c("0a3a3a")), (1, c("1a6a5a"))], stars=120,
                         aurora=[c("6affd0"), c("8affe0"), c("4ad8a8")], seed=71),
         landmark=(crystal_heart, "far"), grade={"*": "88c0b8"}),
+    # ---- Deepwood: the forest continent; under the canopy, each map a different light
+    "deep_town": dict(
+        base="deepwood", sky=lambda: deepwood_sky("3a3a5a", "e8b880", "ffd8a0", "202a24", 0.8, 700),
+        landmark=(lanterns, "near"), grade={"*": "ffe8d0", "fog": "ffd8a8"}),
+    "deep_morning": dict(
+        base="deepwood", sky=lambda: deepwood_sky("3a7a4a", "d8f0a8", "fffbe0", "1e4a2a", 1.3, 260),
+        landmark=(elder_tree, "far"), grade={"*": "f4ffe8"}),
+    "deep_glow": dict(
+        base="deepwood", sky=lambda: deepwood_sky("0a1426", "1e3a4a", "8af0e0", "0a1a1a", 0.35, 500, 60),
+        landmark=(glow_caps, "far"), grade={"*": "6a8aa8", "fog": "a8fff0"}),
+    "deep_rain": dict(
+        base="deepwood", sky=lambda: deepwood_sky("3a4a44", "8a9a90", "e0e8e0", "1e2a24", 0.3, 600),
+        landmark=(fallen_log, "far"), grade={"*": "a8b8b0", "fog": "e0ece8"}),
+    "deep_ruins": dict(
+        base="deepwood", sky=lambda: deepwood_sky("5a4a2a", "f0c070", "ffe0a0", "3a2a18", 1.1, 760),
+        landmark=(root_ruins, "far"), grade={"*": "ffe0b8", "fog": "ffd8a0"}),
+    "deep_elder": dict(
+        base="deepwood", sky=lambda: deepwood_sky("1a1a3a", "5a6a8a", "c8d8ff", "101820", 0.6, 480, 80),
+        landmark=(lambda: elder_tree(True), "far"), grade={"*": "98a8c8", "fog": "c8e0ff"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

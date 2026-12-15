@@ -56,6 +56,17 @@ THEMES = {
         "ROPE": rgb("e8f4ff"), "ROPE_SH": rgb("9ab0c8"),
         "CRYSTALS": True,
     },
+    "deepwood": {
+        "SOIL_HI": rgb("7a6a48"), "SOIL": rgb("5a4c34"), "SOIL_SH": rgb("433826"), "SOIL_DK": rgb("30281c"),
+        "STONE_HI": rgb("b8c4a0"), "STONE": rgb("8a9878"), "STONE_SH": rgb("5c6a50"), "STONE_INK": rgb("26301e"),
+        "STONE_GLINT": rgb("e4f0c8"),
+        "EDGE": rgb("1a1c10"), "DEEP": rgb("16180e")[:3],
+        "GRASS_HI": rgb("b8f070"), "GRASS": rgb("5aa840"), "GRASS_SH": rgb("2f7a34"), "GRASS_DK": rgb("1c5028"),
+        "GRASS_GLEAM": rgb("e0ffa0"),
+        "ROOT_C": rgb("4a3a24"),
+        "WOOD_HI": rgb("b08a5a"), "WOOD": rgb("7a5a38"), "WOOD_SH": rgb("4e3820"),
+        "ROPE": rgb("d8e0a8"), "ROPE_SH": rgb("8a9860"),
+    },
 }
 
 

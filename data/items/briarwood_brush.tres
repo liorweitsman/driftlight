@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/briarwood_brush.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"briarwood_brush"
+display_name = "Briarwood Brush"
+description = "A brush cut from briar, its bristles dipped in green sap. The ink smells of rain on leaves."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 1
+required_level = 21
+jobs = Array[StringName]([&"ink"])
+upgrade_slots = 7
+attack = 56
+focus = 4
+price = 120
+buy_price = 600

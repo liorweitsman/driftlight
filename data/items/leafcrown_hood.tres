@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/leafcrown_hood.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"leafcrown_hood"
+display_name = "Leafcrown Hood"
+description = "A hood of overlapping leaves that never wilt. You hear the forest whisper in it."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 2
+required_level = 24
+jobs = Array[StringName]([])
+upgrade_slots = 6
+defense = 6
+focus = 3
+max_mp = 20
+price = 220
+buy_price = 1100

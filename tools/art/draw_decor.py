@@ -25,6 +25,8 @@ BLOOMS = (rgb("ff8fb0"), rgb("fff0a0"), rgb("9fd8ff"), rgb("ffffff"))
 GREEN = {"OUTLINE": OUTLINE, "LEAF_HI": LEAF_HI, "LEAF": LEAF, "LEAF_SH": LEAF_SH, "LEAF_DK": LEAF_DK, "BLOOMS": BLOOMS}
 GLASS = {"OUTLINE": rgb("1c1a34"), "LEAF_HI": rgb("d8fff6"), "LEAF": rgb("7ad8d0"), "LEAF_SH": rgb("3c8ea8"),
          "LEAF_DK": rgb("2a5a80"), "BLOOMS": (rgb("f0d8ff"), rgb("ffffff"), rgb("bff4ff"), rgb("ffd8f0"))}
+DEEP = {"OUTLINE": rgb("16200f"), "LEAF_HI": rgb("a8e070"), "LEAF": rgb("4a9a44"), "LEAF_SH": rgb("2a6a34"),
+        "LEAF_DK": rgb("163e22"), "BLOOMS": (rgb("f8e080"), rgb("f0a0d8"), rgb("ffffff"), rgb("a0f0e0"))}
 CRYSTAL_HI, CRYSTAL, CRYSTAL_SH = rgb("f4feff"), rgb("a8e4f4"), rgb("5c8ec8")
 
 
@@ -273,7 +275,70 @@ def tree(w: int, h: int, seed: int, shape: str = "round", bark: tuple = None) ->
     return p
 
 
+def toadstool(w: int, h: int, seed: int, caps: int) -> Paint:
+    """A cluster of glowing toadstools: pale stems, round spotted caps that light the air around them."""
+    p = Paint(w, h)
+    rng = np.random.default_rng(seed)
+    colours = [(rgb("7af0d0"), rgb("2fa090")), (rgb("f0a0d8"), rgb("a8508a")), (rgb("f8e080"), rgb("c09030"))]
+    base = h - 2
+    for k in range(caps):
+        x = w * (0.3 + 0.4 * k / max(1, caps - 1)) + float(rng.uniform(-4, 4))
+        sh = h * float(rng.uniform(0.32, 0.5)) * (1.0 if k != caps // 2 else 1.15)
+        cr = sh * 0.42
+        cap_c, cap_sh = colours[int(rng.integers(0, 3))]
+        stem = p.tapered(bezier((x, base), (x - 2, base - sh * 0.4), (x + 2, base - sh * 0.7), (x, base - sh), 8),
+                         cr * 0.36, cr * 0.28)
+        p.fill(stem, p.linear((x - cr, 0), (x + cr, 0), rgb("fff8e8"), rgb("cfc0a0")))
+        p.ink(stem, OUTLINE, 1.2)
+        cap = p.poly(smooth_closed([(x - cr, base - sh + cr * 0.15), (x - cr * 0.7, base - sh - cr * 0.6), (x, base - sh - cr * 0.85),
+                                    (x + cr * 0.7, base - sh - cr * 0.6), (x + cr, base - sh + cr * 0.15), (x, base - sh + cr * 0.05)], 8, 0.8))
+        p.glow(cap, cap_c[:3] + (0.5,), cr * 0.6)
+        p.fill(cap, p.linear((x - cr, base - sh - cr), (x + cr, base - sh), mix_white(cap_c), cap_sh))
+        for d in range(4):
+            p.fill(p.ellipse(x - cr * 0.5 + d * cr * 0.33, base - sh - cr * (0.35 + 0.15 * (d % 2)), cr * 0.11, cr * 0.09) * cap,
+                   rgb("ffffff", 0.9))
+        p.ink(cap, OUTLINE, 1.3)
+    p.outline(OUTLINE, 1.2)
+    return p
+
+
+def mix_white(c: tuple) -> tuple:
+    return tuple(min(1.0, v * 0.6 + 0.4) for v in c[:3]) + (c[3] if len(c) > 3 else 1.0,)
+
+
+def stump(seed: int) -> Paint:
+    """An old cut stump with rings on top and moss down one side."""
+    p = Paint(110, 80)
+    x, base = 55, 78
+    body = p.poly(smooth_closed([(x - 36, base), (x - 28, base - 10), (x - 30, base - 48), (x + 30, base - 50), (x + 28, base - 10),
+                                 (x + 38, base)], 6, 0.6))
+    p.fill(body, p.linear((x - 36, 0), (x + 36, 0), rgb("a8805a"), rgb("5a3e28")))
+    p.shade_edge(body, 4, 0, rgb("3e2a1a"), 0.8)
+    top = p.ellipse(x, base - 49, 30, 9)
+    p.fill(top, rgb("e8c898"))
+    for r in (22, 14, 6):
+        p.ink(p.ellipse(x, base - 49, r, r * 0.3), rgb("a8805a"), 1.0)
+    moss = p.poly(smooth_closed([(x - 34, base), (x - 30, base - 40), (x - 18, base - 44), (x - 14, base - 20), (x - 20, base)], 6))
+    p.fill(moss * body, rgb("5aa840"))
+    p.shade_edge(moss * body, 2, 2, rgb("2f7a34"), 0.7)
+    p.outline(OUTLINE, 1.6)
+    del seed
+    return p
+
+
 PIECES = {
+    "deep_tree": themed(DEEP, lambda: tree(300, 460, 41, "round", (rgb("6a5038"), rgb("3a2a1c"), rgb("8a6c4c")))),
+    "deep_tree_tall": themed(DEEP, lambda: tree(240, 500, 42, "tall", (rgb("5a4830"), rgb("30261a"), rgb("7a6448")))),
+    "deep_tree_b": themed(DEEP, lambda: tree(280, 420, 43, "round", (rgb("6a5038"), rgb("3a2a1c"), rgb("8a6c4c")))),
+    "deep_bush": themed(DEEP, lambda: bush(120, 70, 44, 2)),
+    "deep_bush_small": themed(DEEP, lambda: bush(90, 54, 45, 0)),
+    "deep_fern": themed(DEEP, lambda: fern(46)),
+    "deep_tuft": themed(DEEP, lambda: tuft(60, 36, 47)),
+    "deep_vine": themed(DEEP, lambda: vine(150, 48)),
+    "deep_vine_short": themed(DEEP, lambda: vine(90, 49)),
+    "toadstools": lambda: toadstool(120, 100, 50, 3),
+    "toadstool_one": lambda: toadstool(80, 96, 51, 1),
+    "stump": lambda: stump(52),
     "tree_round": lambda: tree(240, 360, 31, "round"),
     "tree_round_b": lambda: tree(260, 330, 32, "round"),
     "tree_tall": lambda: tree(200, 420, 33, "tall"),

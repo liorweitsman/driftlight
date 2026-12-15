@@ -476,7 +476,143 @@ def glass_reach() -> dict:
     }
 
 
-AREAS = {"rope_shoals": rope_shoals, "windlight_meadows": windlight_meadows, "glass_reach": glass_reach}
+# ---------------------------------------------------------------- Deepwood
+
+def deepwood_sky(top: str = "2e5a3a", bottom: str = "a8d890", light: str = "f4ffd0", canopy: str = "1e3a26",
+                 rays: float = 1.0, gap_x: float = 300, stars: int = 0) -> Image.Image:
+    """Under the canopy: green gloom, a bright gap far above, and slanting shafts of light
+    (map looks recolour it: top and bottom colours, light colour and strength, canopy colour)."""
+    p = Paint(W, H, SS)
+    full = np.ones((p.H, p.W), np.float32)
+    p.fill(full, p.linear((0, 0), (0, H), rgb(top), rgb(bottom)))
+    rng0 = np.random.default_rng(300)
+    for _ in range(stars):
+        x, y = float(rng0.uniform(0, W)), float(rng0.uniform(40, H * 0.5))
+        p.fill(p.ellipse(x, y, 1.0, 1.0), rgb("f4f2ff", float(rng0.uniform(0.3, 0.9))))
+    p.fill(full, p.radial(gap_x, 40, 360, rgb(light, 0.75 * min(1.0, rays)), rgb(light, 0.0), 1.4))
+    for x0, w, a in ((180, 60, 0.22), (300, 90, 0.28), (470, 50, 0.18), (640, 80, 0.2), (820, 40, 0.15)):
+        ray = p.poly([(x0, -10), (x0 + w, -10), (x0 + w + 260, H + 10), (x0 + 200, H + 10)])
+        p.fill(p.blur_mask(ray, 10), rgb(light, a * rays))
+    rng = np.random.default_rng(301)
+    leaves = np.zeros((p.H, p.W), np.float32)  # the canopy's ragged underside across the top
+    for _ in range(60):
+        x = float(rng.uniform(-40, W + 40))
+        leaves = np.maximum(leaves, p.ellipse(x, float(rng.uniform(-30, 40)), float(rng.uniform(40, 90)), float(rng.uniform(20, 46))))
+    p.fill(leaves, rgb(canopy, 0.85))
+    return to_image(p, 0.8)
+
+
+def trunk(p: Paint, x: float, ground: float, width: float, top: float, bark: tuple, shade: tuple, hi: tuple,
+          seed: int) -> None:
+    """A giant tree trunk rising out of view, flaring into roots at its foot."""
+    rng = np.random.default_rng(seed)
+    lean = float(rng.uniform(-14, 14))
+    body = p.poly([(x - width * 0.5 + lean, top), (x + width * 0.5 + lean, top), (x + width * 0.55, ground - width * 0.6),
+                   (x + width * 1.1, ground + 4), (x - width * 1.1, ground + 4), (x - width * 0.55, ground - width * 0.6)])
+    p.fill(body, p.linear((x - width, 0), (x + width, 0), hi, shade))
+    for k in range(5):  # bark furrows
+        fx = x - width * 0.35 + k * width * 0.18 + float(rng.uniform(-3, 3))
+        p.fill(p.tapered([(fx + lean, top), (fx + lean * 0.3, ground - width * 0.4), (fx * 0.98 + x * 0.02, ground)],
+                         2.2, 1.4) * body, shade, 0.55)
+    moss = p.tapered([(x - width * 0.3, ground), (x - width * 0.25 + lean * 0.3, ground - width * 2.2)], width * 0.35, 2) * body
+    p.fill(p.blur_mask(moss, 2), rgb("6aa848", 0.35))
+    del bark
+
+
+def deepwood_far() -> Image.Image:
+    p = Paint(W * 2, H, SS)
+    ridge = hills(p, 380, 14, (2, 3, 5), 311, rgb("5a8a6a"), rgb("3a6a50"), rgb("a8d8a0"))
+    rng = np.random.default_rng(312)
+    for _ in range(14):
+        x = float(rng.uniform(0, W * 2))
+        g = float(ridge[int(x * SS) % p.W]) + 4
+        w = float(rng.uniform(16, 30))
+        for off in (-W * 2, 0, W * 2):
+            trunk(p, x + off, g, w, -20, rgb("6a9a80"), rgb("4a7a64"), rgb("8ab8a0"), int(x))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("9ac8a8"), 0.35)
+    return to_image(p, 1.6)
+
+
+def mushroom(p: Paint, x: float, ground: float, h: float, cap: tuple, glow: bool) -> None:
+    stem = p.tapered([(x, ground), (x + h * 0.05, ground - h)], h * 0.16, h * 0.12)
+    p.fill(stem, rgb("efe4cc"))
+    top = p.poly(smooth_closed([(x - h * 0.5, ground - h * 0.9), (x, ground - h * 1.35), (x + h * 0.55, ground - h * 0.9),
+                                (x, ground - h * 0.82)], 8, 0.8))
+    if glow:
+        p.glow(top, cap[:3] + (0.5,), 8)
+    p.fill(top, cap)
+    for k in range(3):
+        p.fill(p.ellipse(x - h * 0.22 + k * h * 0.2, ground - h * (1.05 + 0.08 * (k % 2)), h * 0.06, h * 0.05), rgb("ffffff", 0.8))
+
+
+def deepwood_mid() -> Image.Image:
+    p = Paint(W * 2, H + 180, SS)
+    ridge = hills(p, 420, 18, (2, 3, 4), 321, rgb("3a6a40"), rgb("1e3a24"), rgb("8ac870"))
+    rng = np.random.default_rng(322)
+    for x in range(80, W * 2, 260):
+        x2 = x + float(rng.uniform(-50, 50))
+        g = float(ridge[int(x2 * SS) % p.W]) + 6
+        trunk(p, x2, g, float(rng.uniform(34, 52)), -20, rgb("6a5a40"), rgb("3a3224"), rgb("8a7a58"), int(x2))
+    for x in range(30, W * 2, 70):
+        x2 = x + float(rng.uniform(-20, 20))
+        g = float(ridge[int(x2 * SS) % p.W]) + 4
+        mushroom(p, x2, g, float(rng.uniform(10, 22)), rgb(str(rng.choice(["7af0d0", "f0a0d8", "f8e080"]))), True)
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("4a7a50"), 0.3)
+    return to_image(p, 0.6)
+
+
+def deepwood_foliage() -> Image.Image:
+    p = Paint(W, H + 180, SS)
+    ground = 456.0
+    rng = np.random.default_rng(331)
+    for x in (140, 520, 860):
+        for off in (-W, 0, W):
+            trunk(p, x + off, ground, 60, -40, rgb("5a4a30"), rgb("2a2418"), rgb("7a6a48"), int(x))
+    for x in range(0, W, 46):  # fern fronds along the floor
+        for off in (-W, 0, W):
+            fx = x + off + float(rng.uniform(-10, 10))
+            for a in (-60, -30, 0, 30, 60):
+                tip = (fx + math.sin(math.radians(a)) * 40, ground - math.cos(math.radians(a)) * 34)
+                p.fill(p.tapered(bezier((fx, ground), (fx + (tip[0] - fx) * 0.3, ground - 30), tip, tip, 10), 6, 1),
+                       rgb("2f6a34"))
+    yy = np.arange(p.H, dtype=np.float32)[:, None] / SS
+    below = (yy > ground - 4).astype(np.float32) * np.ones((1, p.W), np.float32)
+    p.fill(below, p.linear((0, ground), (0, H + 180), rgb("2a4a28"), rgb("101a10")))
+    p.fill_inside(np.ones((p.H, p.W), np.float32), rgb("2a4a30"), 0.4)
+    return to_image(p, 0.4)
+
+
+def deepwood_mist() -> Image.Image:
+    p = Paint(W, H, SS)
+    rng = np.random.default_rng(341)
+    fog = np.zeros((p.H, p.W), np.float32)
+    for _ in range(12):
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.7, H * 0.92))
+        for off in (-W, 0, W):
+            fog = np.maximum(fog, p.ellipse(x + off, y, float(rng.uniform(100, 200)), float(rng.uniform(10, 18))))
+    p.fill(p.blur_mask(fog, 12), rgb("d8f0c8", 0.3))
+    for _ in range(36):  # drifting spores
+        x, y = float(rng.uniform(0, W)), float(rng.uniform(H * 0.2, H * 0.9))
+        m = p.ellipse(x, y, 1.5, 1.5)
+        p.glow(m, rgb("e8ffa0", 0.6), 4)
+        p.fill(m, rgb("fbffe0", 0.9))
+    return to_image(p)
+
+
+def deepwood() -> dict:
+    return {
+        "sky": deepwood_sky,
+        "far_islands": deepwood_far,
+        "far_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+        "mid_islands": deepwood_mid,
+        "near_clouds": lambda: Image.new("RGBA", (W, H), (0, 0, 0, 0)),
+        "foliage": deepwood_foliage,
+        "fog": deepwood_mist,
+    }
+
+
+AREAS = {"rope_shoals": rope_shoals, "windlight_meadows": windlight_meadows, "glass_reach": glass_reach,
+         "deepwood": deepwood}
 
 
 if __name__ == "__main__":

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DecorSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/decor_set.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_bush.png" id="t_deep_bush"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_bush_small.png" id="t_deep_bush_small"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_fern.png" id="t_deep_fern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_tree.png" id="t_deep_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_tree_b.png" id="t_deep_tree_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_tree_tall.png" id="t_deep_tree_tall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_tuft.png" id="t_deep_tuft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_vine.png" id="t_deep_vine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/deep_vine_short.png" id="t_deep_vine_short"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/stump.png" id="t_stump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/toadstool_one.png" id="t_toadstool_one"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/toadstools.png" id="t_toadstools"]
+
+[resource]
+script = ExtResource("1_script")
+ground = Array[Texture2D]([ExtResource("t_deep_bush"), ExtResource("t_deep_bush_small"), ExtResource("t_deep_fern"), ExtResource("t_deep_tuft"), ExtResource("t_deep_fern"), ExtResource("t_toadstools"), ExtResource("t_toadstool_one"), ExtResource("t_deep_tuft"), ExtResource("t_stump"), ExtResource("t_deep_bush_small"), ExtResource("t_toadstool_one")])
+hanging = Array[Texture2D]([ExtResource("t_deep_vine"), ExtResource("t_deep_vine_short"), ExtResource("t_deep_vine")])
+ground_chance = 0.5
+hanging_chance = 0.4
+trees = Array[Texture2D]([ExtResource("t_deep_tree"), ExtResource("t_deep_tree_tall"), ExtResource("t_deep_tree_b")])
+tree_chance = 0.45
+tree_spacing = 5

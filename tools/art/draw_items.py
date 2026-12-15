@@ -120,6 +120,53 @@ def warden_core() -> Paint:
     return p
 
 
+def bark_chip() -> Paint:
+    """A curl of mossy bark from a Mossling, with a tiny sprout still growing on it."""
+    p = Paint(S, S)
+    chip = p.poly(smooth_closed([(20, 70), (30, 40), (52, 26), (76, 30), (80, 52), (64, 78), (36, 84)], 8, 0.8))
+    part(p, chip, rgb("9a7050"), rgb("5a3e28"), rgb("c8a07a"), ink=1.4, sd=(4, 4), hd=(-2.4, -2.4))
+    for k in range(4):
+        x = 32 + k * 12
+        p.fill(p.tapered(bezier((x, 36 + k * 2), (x + 4, 50), (x + 2, 64), (x + 6, 78 - k * 3), 10), 2.0, 1.0) * chip, rgb("5a3e28"), 0.6)
+    moss = p.poly(smooth_closed([(24, 64), (36, 52), (50, 58), (46, 76), (30, 80)], 6))
+    part(p, moss * chip, rgb("6abf4a"), rgb("2f7a34"), rgb("b8f070"), ink=0.8, sd=(1.5, 2))
+    p.fill(p.tapered([(60, 32), (62, 18)], 2.6, 2), rgb("4a9a3a"))
+    for d in (-1, 1):
+        part(p, p.ellipse(62 + d * 7, 16 - d * 2, 8, 4, d * 25), rgb("7ad050"), rgb("3a8a3a"), rgb("d8ff90"), ink=1.0, sd=(1, 1))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def thorn_bristle() -> Paint:
+    """A curved green-brown thorn from a Thornback's back, sharp enough to sew leather."""
+    p = Paint(S, S)
+    thorn = p.tapered(bezier((24, 80), (34, 50), (56, 28), (82, 14), 20), 18, 1.5)
+    part(p, thorn, rgb("6a8a3a"), rgb("3a5a24"), rgb("c8e080"), ink=1.4, sd=(3, 3), hd=(-2, -2))
+    p.fill(p.tapered(bezier((26, 74), (36, 50), (54, 32), (76, 18), 16), 2.4, 0.5), rgb("e8f8b0"), 0.7)
+    base = p.ellipse(26, 80, 11, 7, -30)
+    part(p, base, rgb("7a5a48"), rgb("4a3428"), ink=1.2, sd=(2, 2))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def spore_jar() -> Paint:
+    """A little stoppered jar of glowing spore dust."""
+    p = Paint(S, S)
+    jar = p.poly(smooth_closed([(34, 34), (62, 34), (72, 52), (70, 80), (48, 86), (26, 80), (24, 52)], 8))
+    p.fill(jar, rgb("e8f4ff", 0.5))
+    dust = p.poly(smooth_closed([(26, 58), (48, 52), (70, 58), (70, 80), (48, 86), (26, 80)], 8)) * jar
+    p.glow(dust, rgb("e8ffa0", 0.6), 6)
+    p.fill(dust, p.linear((0, 52), (0, 86), rgb("f8ffc8"), rgb("b8d860")))
+    for x, y in ((38, 64), (52, 70), (60, 62), (44, 76)):
+        p.fill(p.ellipse(x, y, 2.2, 2.2), rgb("ffffff", 0.9))
+    p.shade_edge(jar, 3, 2, rgb("8aa0c0"), 0.6)
+    p.ink(jar, INK, 1.4)
+    cork = p.poly(smooth_closed([(36, 24), (60, 24), (60, 36), (36, 36)], 4, 0.4))
+    part(p, cork, rgb("c8a07a"), rgb("8a6040"), ink=1.2, sd=(2, 1))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 def glass_shard() -> Paint:
     """A broken shard of glowing crystal, sharp edges catching the light."""
     p = Paint(S, S)
@@ -445,6 +492,22 @@ GEAR = {
     "warden_edge": lambda: sword(rgb("e8fbff"), rgb("6ab8e0"), rgb("6a5ca8"), rgb("2a2450"), length=68, width=16),
     "aurora_quill": lambda: brush(rgb("6a5ca8"), rgb("6ad8a8"), rgb("8ff0c8", 0.95)),
     "heartglass_bow": lambda: bow(rgb("b8acf0"), rgb("6a5ca8"), rgb("8ff0c8"), rgb("ff9ad8")),
+    # Deepwood
+    "mossbark_blade": lambda: sword(rgb("d8e8c8"), rgb("8aa070"), rgb("6a8a3a"), rgb("5a3e28")),
+    "thornheart_greatsword": lambda: sword(rgb("c8e0a0"), rgb("5a7a3a"), rgb("8a5a3a"), rgb("3a2a1c"), length=68, width=15),
+    "briarwood_brush": lambda: brush(rgb("7a5a38"), rgb("6ac84a"), rgb("b8f070", 0.9)),
+    "spore_quill": lambda: brush(rgb("a088c0"), rgb("e8d0f0"), rgb("f8ffc8", 0.95)),
+    "yewheart_bow": lambda: bow(rgb("9a7050"), rgb("5a3e28"), rgb("e8f0c8"), rgb("6ac84a")),
+    "elderbranch_bow": lambda: bow(rgb("6a5a40"), rgb("3a3224"), rgb("bfffd0"), rgb("f8e080")),
+    "acorn_helm": lambda: cap(rgb("b08050"), rgb("6a4828"), rgb("6a8a3a")),
+    "leafcrown_hood": lambda: cap(rgb("4a9a44"), rgb("2a6a34"), rgb("f8e080"), feather=rgb("a8e070")),
+    "barkplate_vest": lambda: coat(rgb("8a6a48"), rgb("4e3820"), rgb("6ac84a")),
+    "mossweave_cloak": lambda: coat(rgb("3a7a44"), rgb("1e4a28"), rgb("d8f070"), long=True),
+    "vinegrip_gloves": lambda: gloves(rgb("6a9a44"), rgb("3a6a28"), rgb("9a7050")),
+    "thorn_knuckles": lambda: gloves(rgb("7a5a48"), rgb("4a3428"), rgb("8ab040")),
+    "rootwalker_boots": lambda: boots(rgb("8a6a48"), rgb("4e3820"), rgb("3a2a1c")),
+    "fernstep_boots": lambda: boots(rgb("4a9a44"), rgb("2a6a34"), rgb("5a3e28"), wing=rgb("b8f070")),
+    "eldergrove_circlet": lambda: cap(rgb("e8d090"), rgb("a88a40"), rgb("6ac84a"), feather=rgb("bfffd0")),
 }
 
 
@@ -462,6 +525,11 @@ ITEMS = {
     "bram_parcel": parcel,
     "prism_dust": dust_heap,
     "warden_core": warden_core,
+    "mossy_bark": bark_chip,
+    "thorn_bristle": thorn_bristle,
+    "spore_dust": spore_jar,
+    "forest_tonic": lambda: flask(rgb("6ac84a"), rgb("2f7a34"), rgb("d8ffa0"), rgb("f0a0d8")),
+    "nectar_draught": lambda: flask(rgb("f0b030"), rgb("b06a10"), rgb("fff0a0"), rgb("6ac84a")),
     **GEAR,
     **SCROLLS,
 }

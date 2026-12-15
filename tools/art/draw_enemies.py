@@ -6,7 +6,10 @@ drawn at 4x world size; run make_spriteframes.py afterwards.
 
 Windward Isles: the Gustling (a stray puff of wind that floats about).
 Glass Reach: the Shardling (a crystal-backed beetle that crawls) and the Prism Moth (a moth with
-glassy rainbow wings that flutters about). All face right; the game flips them.
+glassy rainbow wings that flutters about).
+Deepwood: the Mossling (a stump with a sprout on its head that waddles), the Thornback (a squat
+boar with a back of brambles) and the Sporepuff (a floating puffball that sheds spores).
+All face right; the game flips them.
 """
 from __future__ import annotations
 
@@ -291,11 +294,142 @@ def warden_shockwave() -> Paint:
     return p
 
 
+def mossling(phase: int, frames: int = 6) -> Paint:
+    """A Mossling: a little tree stump that woke up, with mossy shoulders, root feet that shuffle,
+    a leafy sprout on top and two round, sleepy eyes in a hollow."""
+    p = Paint(112, 112)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 106.0
+    bark, bark_sh, bark_hi = rgb("9a7050"), rgb("5a3e28"), rgb("c8a07a")
+    for k, d in enumerate((-1, 1)):  # root feet
+        step = s * 4 * d
+        foot = p.tapered(bezier((56 + d * 10, ground - 14), (56 + d * 16 + step, ground - 6), (56 + d * 20 + step, ground - 1),
+                                (56 + d * 26 + step, ground), 8), 9, 5)
+        part(p, foot, mix(bark, bark_sh, 0.3 if d < 0 else 0), bark_sh, ink=1.0, sd=(1, 1.4))
+    bob = abs(s) * 2
+    body = p.poly(smooth_closed([(30, ground - 12), (32, ground - 60 - bob), (44, ground - 70 - bob), (70, ground - 70 - bob),
+                                 (82, ground - 58 - bob), (84, ground - 12), (56, ground - 6)], 8, 0.7))
+    part(p, body, bark, bark_sh, bark_hi, ink=1.2, sd=(4, 2), hd=(-2.4, -1.4))
+    for k in range(4):  # bark grooves
+        gx = 38 + k * 12
+        p.fill(p.tapered([(gx, ground - 58 - bob), (gx + 2, ground - 34), (gx, ground - 14)], 1.8, 1.0) * body, bark_sh, 0.6)
+    top = p.ellipse(57, ground - 68 - bob, 25, 6)
+    p.fill(top, rgb("e8c898"))
+    p.ink(p.ellipse(57, ground - 68 - bob, 15, 3.4), rgb("a8805a"), 1.0)
+    p.ink(top, INK, 1.0)
+    moss = p.poly(smooth_closed([(28, ground - 56 - bob), (46, ground - 66 - bob), (60, ground - 60 - bob), (48, ground - 48),
+                                 (32, ground - 40)], 8))
+    part(p, moss * body, rgb("6abf4a"), rgb("2f7a34"), rgb("b8f070"), ink=0.8, sd=(1.5, 2))
+    sprout = p.tapered(bezier((60, ground - 68 - bob), (62, ground - 78 - bob), (60 + s * 2, ground - 84 - bob),
+                              (62 + s * 3, ground - 90 - bob), 8), 3, 2)
+    p.fill(sprout, rgb("4a9a3a"))
+    for d in (-1, 1):
+        leaf = p.ellipse(62 + s * 3 + d * 9, ground - 92 - bob - d * 2, 10, 5, d * 25 + s * 8)
+        part(p, leaf, rgb("7ad050"), rgb("3a8a3a"), rgb("d8ff90"), ink=1.0, sd=(1, 1.2))
+    hollow = p.ellipse(68, ground - 40 - bob, 13, 11)
+    p.fill(hollow, rgb("3a2418"))
+    blink = phase == frames - 1
+    for ex in (63, 74):
+        if blink:
+            p.fill(p.tapered([(ex - 3, ground - 40 - bob), (ex + 3, ground - 40 - bob)], 1.6, 1.6), rgb("f8f0a0"))
+            continue
+        eye = p.ellipse(ex, ground - 40 - bob, 3.4, 4.0)
+        p.glow(eye, rgb("f8f0a0", 0.6), 3)
+        p.fill(eye, rgb("fffbd8"))
+    p.outline(rgb("201a12"), 1.4)
+    return p
+
+
+def thornback(phase: int, frames: int = 6) -> Paint:
+    """A Thornback: a squat forest boar with a mane of bramble thorns down its back, little tusks
+    and a stubborn glare. Trots on short legs."""
+    p = Paint(144, 104)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 98.0
+    fur, fur_sh, fur_hi = rgb("7a5a48"), rgb("4a3428"), rgb("a8806a")
+    for k, x in enumerate((44, 60, 92, 106)):  # legs
+        step = math.sin(t + (k % 2) * math.pi) * 6
+        back = k in (1, 3)
+        leg = p.tapered([(x, ground - 24), (x + step * 0.5, ground - 10), (x + step, ground)], 10, 7)
+        part(p, leg, mix(fur, fur_sh, 0.45 if back else 0.1), fur_sh, ink=1.0, sd=(1.4, 0))
+        p.fill(p.ellipse(x + step, ground - 2, 5.5, 3.2), rgb("2a1e18"))
+    bob = abs(s) * 1.5
+    body = p.poly(smooth_closed([(28, ground - 30), (36, ground - 56 - bob), (70, ground - 66 - bob), (104, ground - 60 - bob),
+                                 (122, ground - 46 - bob), (130, ground - 30), (112, ground - 20), (40, ground - 20)], 10, 0.8))
+    part(p, body, fur, fur_sh, fur_hi, ink=1.2, sd=(3, 4), hd=(-2, -2.4))
+    for k in range(7):  # bramble thorns along the back
+        x = 38 + k * 11
+        base = ground - 58 - bob + abs(x - 76) * 0.12
+        h = 16 - abs(k - 3) * 2 + (k % 2) * 3
+        lean = -6 + k * 0.8
+        thorn = p.poly([(x - 6, base + 6), (x + lean, base - h), (x + 6, base + 6)])
+        part(p, thorn, rgb("6a8a3a"), rgb("3a5a24"), rgb("b8d870"), ink=0.9, sd=(1.2, 1.2))
+    vine = p.tapered(bezier((36, ground - 50 - bob), (60, ground - 62 - bob), (90, ground - 62 - bob), (118, ground - 46 - bob), 20), 4, 3)
+    p.fill(vine * body, rgb("4a7a30"))
+    snout = p.ellipse(128, ground - 36 - bob, 10, 8)
+    part(p, snout, rgb("c89a80"), rgb("8a6050"), ink=1.0, sd=(1.2, 1.2))
+    for k in (-1, 1):
+        p.fill(p.ellipse(130, ground - 36 - bob + k * 3, 1.6, 1.8), rgb("3a2418"))
+    tusk = p.tapered(bezier((122, ground - 30 - bob), (126, ground - 28 - bob), (130, ground - 34 - bob), (131, ground - 42 - bob), 8), 3.2, 1.0)
+    part(p, tusk, rgb("fff4e0"), rgb("c8b898"), ink=0.8, sd=(0.6, 0.6))
+    blink = phase == frames - 1
+    eye_y = ground - 48 - bob
+    p.fill(p.tapered([(106, eye_y - 6), (118, eye_y - 3)], 2.6, 2.0), rgb("2a1e18"))  # a glaring brow
+    if blink:
+        p.fill(p.tapered([(110, eye_y), (116, eye_y)], 1.6, 1.6), rgb("2a1e18"))
+    else:
+        p.fill(p.ellipse(113, eye_y, 3.2, 3.4), rgb("fff0c0"))
+        p.fill(p.ellipse(114, eye_y, 1.6, 2.2), rgb("2a1e18"))
+    ear = p.poly(smooth_closed([(100, ground - 58 - bob), (104, ground - 72 - bob), (110, ground - 58 - bob)], 5, 0.5))
+    part(p, ear, fur, fur_sh, ink=1.0)
+    p.outline(rgb("1e1612"), 1.4)
+    return p
+
+
+def sporepuff(phase: int, frames: int = 4) -> Paint:
+    """A Sporepuff: a round puffball mushroom that floats like a balloon, with a frilled skirt, a
+    sleepy smile and a ring of glowing spores drifting round it."""
+    p = Paint(112, 112)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    cx, cy = 56, 52 + s * 2.5
+    cap, cap_sh, cap_hi = rgb("e8d0f0"), rgb("a088c0"), rgb("ffffff")
+    skirt = p.poly(smooth_closed([(cx - 24, cy + 12), (cx - 18, cy + 26 + s), (cx - 8, cy + 22), (cx, cy + 28 - s), (cx + 8, cy + 22),
+                                  (cx + 18, cy + 26 + s), (cx + 24, cy + 12)], 8, 0.7))
+    part(p, skirt, rgb("c8b0e0"), rgb("7a60a0"), ink=1.0, sd=(0, 2))
+    body = p.ellipse(cx, cy, 30, 27)
+    part(p, body, cap, cap_sh, cap_hi, ink=1.2, sd=(3, 4), hd=(-3, -3))
+    for k, (dx, dy, r) in enumerate(((-12, -12, 5), (6, -18, 4), (14, -6, 3.4), (-18, 2, 3))):
+        spot = p.ellipse(cx + dx, cy + dy, r, r * 0.9)
+        p.fill(spot, rgb("b090d8"))
+    for ex in (cx + 4, cx + 16):
+        p.fill(p.tapered(bezier((ex - 3.5, cy + 2), (ex - 1.5, cy + 4.5), (ex + 1.5, cy + 4.5), (ex + 3.5, cy + 2), 8), 1.8, 1.4),
+               rgb("3a2a4a"))
+    p.fill(p.tapered(bezier((cx + 6, cy + 10), (cx + 8, cy + 12.5), (cx + 12, cy + 12.5), (cx + 14, cy + 10), 8), 1.6, 1.4), rgb("3a2a4a"))
+    for bx in (cx - 1, cx + 21):
+        p.fill(p.ellipse(bx, cy + 8, 3.4, 2), rgb("ff9fc8", 0.6))
+    for k in range(5):  # spores circling
+        a = t * 0.5 + k * 2 * math.pi / 5
+        spore = p.ellipse(cx + math.cos(a) * 42, cy + math.sin(a) * 30, 2.6, 2.6)
+        p.glow(spore, rgb("e8ffa0", 0.8), 4)
+        p.fill(spore, rgb("fbffe0"))
+    p.outline(rgb("241a34"), 1.3)
+    return p
+
+
 def write_single(name: str, art: Paint) -> None:
     write_sheet(name, [art.result()], 1, {"default": {"frames": [0], "fps": 1, "loop": False}})
 
 
 CREATURES = {
+    "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
+                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
+    "thornback": lambda: write_sheet("thornback", [thornback(i).result() for i in range(6)], 6,
+                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
+    "sporepuff": lambda: write_sheet("sporepuff", [sporepuff(i).result() for i in range(4)], 4,
+                                     {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
     "prism_warden": lambda: write_sheet(
         "prism_warden", [prism_warden("walk", i).result() for i in range(4)]
         + [prism_warden("windup").result(), prism_warden("leap").result()], 3,
