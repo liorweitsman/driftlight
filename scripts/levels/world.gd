@@ -87,6 +87,7 @@ func _apply_camera_limits(bounds: Rect2i) -> void:
 
 
 func _place_player(at_position: Vector2) -> void:
+	player.let_go_of_rope()
 	player.global_position = at_position
 	player.set_safe_position(at_position)
 	player.camera.reset_smoothing()

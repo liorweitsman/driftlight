@@ -118,6 +118,42 @@ def windlight() -> None:
     sc.render("windlight", 0.9)
 
 
+# --- Windlight Meadows: "Sunlit Rows" — G mixolydian, 88 bpm. Easygoing, grassy, open. ----
+
+def windlight_meadows() -> None:
+    sc = Score(88, 4, 16)
+    prog = ["G", "F", "C", "G", "G", "F", "Am7", "D", "G", "F", "C", "Em7", "C", "F", "D", "G"]
+    voicings = {"G": [55, 59, 62, 67], "F": [53, 57, 60, 65], "C": [52, 55, 60, 64], "Am7": [55, 57, 60, 64],
+                "D": [54, 57, 62, 66], "Em7": [55, 59, 62, 64]}
+    roots = {"G": 43, "F": 41, "C": 36, "Am7": 45, "D": 38, "Em7": 40}
+    sc.chords(prog, voicings, gain=0.5, wet=0.5)
+    for bar, name in enumerate(prog):
+        v = voicings[name]
+        # a lazy fingerpicked pattern: low, high, middle, high with a little swing
+        for beat, note, gain in ((0, v[0], 0.5), (0.67, v[3] + 12, 0.32), (1, v[2], 0.38), (1.67, v[3], 0.3),
+                                 (2, v[1], 0.42), (2.67, v[3] + 12, 0.3), (3, v[2], 0.36), (3.67, v[1] + 12, 0.28)):
+            sc.mix.add(s.pluck(note, 0.7, tone=0.9), sc.t(bar, beat), pan=-0.35 if beat % 1 else 0.25, gain=gain, wet=0.35)
+        sc.mix.add(s.bass(roots[name], 1.6 * sc.beat), sc.t(bar, 0), gain=0.75, wet=0.1)
+        sc.mix.add(s.bass(roots[name] + 7, 0.8 * sc.beat), sc.t(bar, 2), gain=0.5, wet=0.1)
+        if bar >= 4:
+            for off in (0.67, 1.67, 2.67, 3.67):
+                sc.mix.add(s.shaker(0.45), sc.t(bar, off), pan=0.45, wet=0.25)
+    melody = [
+        (0, 0, 1.5, 74), (0, 1.5, 0.5, 76), (0, 2, 2, 79), (1, 0, 1, 77), (1, 1, 1, 76), (1, 2, 2, 72),
+        (2, 0, 1.5, 76), (2, 1.5, 0.5, 74), (2, 2, 1, 72), (2, 3, 1, 69), (3, 0, 4, 71),
+        (4, 0, 1, 74), (4, 1, 1, 79), (4, 2, 1.5, 81), (4, 3.5, 0.5, 79), (5, 0, 2, 77), (5, 2, 2, 72),
+        (6, 0, 1, 76), (6, 1, 1, 72), (6, 2, 2, 69), (7, 0, 3, 74), (7, 3, 1, 78),
+        (8, 0, 2, 79), (8, 2, 1, 83), (8, 3, 1, 81), (9, 0, 2, 77), (9, 2, 2, 81),
+        (10, 0, 1.5, 79), (10, 1.5, 0.5, 76), (10, 2, 2, 72), (11, 0, 2, 74), (11, 2, 2, 71),
+        (12, 0, 1, 72), (12, 1, 1, 76), (12, 2, 2, 79), (13, 0, 1.5, 81), (13, 1.5, 0.5, 79), (13, 2, 2, 77),
+        (14, 0, 2, 78), (14, 2, 2, 74), (15, 0, 4, 79),
+    ]
+    sc.melody(melody, s.flute, pan=0.05, gain=0.75, wet=0.4, transpose=-12)
+    for bar in range(8, 16, 2):  # a few soft bells answering in the second half
+        sc.mix.add(s.bell(83, 1.6, ratio=2.0, index=0.6), sc.t(bar, 3), pan=0.5, gain=0.25, wet=0.55)
+    sc.render("windlight_meadows", 1.0, extra=s.wind_bed(sc.seconds) * 0.6)
+
+
 # --- Glass Wood: "Prism Canopy" — E lydian, 104 bpm. Bright, crystalline, restless. -------
 
 def glass_wood() -> None:
@@ -224,6 +260,7 @@ def boss_anchor_warden() -> None:
 TRACKS = {
     "rope_shoals": rope_shoals,
     "windlight": windlight,
+    "windlight_meadows": windlight_meadows,
     "glass_wood": glass_wood,
     "under_clouds": under_clouds,
     "silent_tower": silent_tower,

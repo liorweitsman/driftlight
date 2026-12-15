@@ -380,6 +380,13 @@ def pell_poses() -> tuple:
     add("attack_down", [dict(bob=-1, flare=-0.4, front_leg=40, front_knee=-70, back_leg=-10, back_knee=60,
                              front_arm=20, front_elbow=-10, weapon=10, back_arm=-80, mouth="shout",
                              hood_tip=-25)], 1, False)
+    climb = []
+    for k in range(4):  # hand over hand up a rope in front of him, legs pushing
+        s = math.sin(k / 4 * 2 * math.pi)
+        climb.append(dict(bob=s * 1.5, lean=5, flare=-0.2, front_leg=20 + s * 25, front_knee=-60 - s * 20,
+                          back_leg=-5 - s * 25, back_knee=50 + s * 20, front_arm=-150 + s * 20, front_elbow=-25,
+                          weapon=160, back_arm=-165 - s * 20, back_elbow=-15, hood_tip=-10, head_dy=-1))
+    add("climb", climb, 8, True)
     add("hurt", [dict(bob=1, lean=-6, flare=-0.5, front_leg=-20, front_knee=30, back_leg=-35, back_knee=30,
                       front_arm=-90, front_elbow=40, weapon=200, back_arm=-100, eyes="hurt", mouth="shout",
                       hood_tip=15)], 1, False)

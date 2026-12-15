@@ -113,7 +113,11 @@ func test_worn_gear_is_saved() -> void:
 
 
 func test_rarer_gear_drops_less_often() -> void:
-	var table: LootTable = load("res://data/loot/hush_loot.tres")
+	for path: String in ["res://data/loot/hush_loot.tres", "res://data/loot/gustling_loot.tres"]:
+		_check_rarity_order(load(path) as LootTable)
+
+
+func _check_rarity_order(table: LootTable) -> void:
 	var by_rarity: Dictionary[int, float] = {}
 	for i: int in table.item_ids.size():
 		var item: ItemData = ItemData.find(table.item_ids[i])

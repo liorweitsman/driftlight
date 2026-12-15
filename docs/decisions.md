@@ -132,6 +132,21 @@ stack, so each piece takes one slot. Random bonus rolls per drop can come later 
 the save format much (an equipped piece is saved by id). Gear files are generated from one table
 in `tools/data/build_gear.py` so balance is easy to compare.
 
+## Field maps are generated from short Python descriptions (2026-12-15)
+Lior asked for many maps to explore. Writing each room by hand in the editor is slow and easy to
+break (a doorway that leads nowhere), so field maps are described in a few lines each
+(`tools/levels/build_meadows.py`: ground steps, planks, ledges, ropes, enemies, doorways) and
+`tools/levels/roomgen.py` writes the scenes. The generator closes each map's edges with cliffs so
+the player stays in and the room's size (which comes from its tiles) covers the whole map. To
+change a map, edit its description and run the script again. `tests/unit/test_rooms.gd` still
+checks every doorway, and `tests/unit/test_world_atlas.gd` checks every map is on the world map.
+
+## Ropes put you on the ledge at the top (2026-12-15)
+Ropes hang from ledges too high to jump onto. While climbing the player moves straight up and
+down and ignores walls, so a rope can pass through the ledge it hangs from; reaching the top
+puts you standing on the ledge, and Down at the top of a rope climbs back down. Getting hurt
+knocks you off. Values (climb speed, jump-off speed) are exports on the Player.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

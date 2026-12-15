@@ -85,6 +85,25 @@ def dust_pouch() -> Paint:
     return p
 
 
+def wisp_bead() -> Paint:
+    """A glass bead with a curl of wind spinning inside it, on a loop of string."""
+    p = Paint(S, S)
+    p.fill(p.tapered(bezier((48, 10), (38, 4), (58, 4), (48, 26), 12), 2.2, 2.2), rgb("efe0b4"))
+    bead = p.ellipse(48, 56, 28, 28)
+    p.fill(bead, p.radial(42, 48, 34, rgb("f2fbff", 0.85), rgb("9fc4ef", 0.8)))
+    for k, (r, w) in enumerate(((16, 5), (10, 4), (5, 3))):
+        a0 = k * 1.3
+        pts = [(48 + math.cos(a0 + u) * r * (1 - u / 9), 56 + math.sin(a0 + u) * r * (1 - u / 9)) for u in [i * 0.3 for i in range(18)]]
+        p.fill(p.tapered(pts, w, 1) * bead, rgb("ffffff"), 0.9)
+    p.shade_edge(bead, 3, 3, rgb("6f8fc8"), 0.7)
+    p.fill(p.ellipse(38, 44, 6, 4, -30), rgb("ffffff", 0.9))
+    p.ink(bead, INK, 1.6)
+    cap = p.poly(smooth_closed([(40, 24), (56, 24), (56, 31), (40, 31)], 4, 0.4))
+    part(p, cap, rgb("e8c46a"), rgb("a8822e"), rgb("fff0b0"), ink=1.2)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 # ---------------------------------------------------------------- gear
 STEEL, STEEL_SH, STEEL_HI = rgb("cfd8e6"), rgb("7f8ca6"), rgb("ffffff")
 
@@ -274,6 +293,7 @@ ITEMS = {
     "skyberry_juice": lambda: flask(rgb("3a7ae2"), rgb("1f3f9a"), rgb("8ad4ff"), rgb("c98ce8")),
     "frayed_thread": thread_spool,
     "hush_dust": dust_pouch,
+    "gust_wisp": wisp_bead,
     **GEAR,
 }
 

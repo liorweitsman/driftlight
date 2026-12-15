@@ -37,6 +37,18 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## Falling speed while gliding (px/s). Only works once the glide ability is found.
 @export var glide_fall_speed: float = 40.0
 
+@export_group("Climb")
+## Climbing speed on ropes (px/s).
+@export var climb_speed: float = 64.0
+## Upward speed when jumping off a rope (px/s).
+@export var climb_jump_speed: float = 220.0
+## Sideways speed when jumping off a rope (px/s).
+@export var climb_jump_side_speed: float = 100.0
+## Seconds after letting go before a rope can be grabbed again.
+@export var regrab_delay: float = 0.3
+## How far above a rope's bottom you still grab it, and how close to its top counts as standing on it (px).
+@export var rope_grab_margin: float = 6.0
+
 @export_group("Attack")
 ## Seconds the strike can hit.
 @export var attack_active_time: float = 0.12
@@ -92,6 +104,12 @@ var _cast_left: float = 0.0
 var _rush_left: float = 0.0
 var _rush_speed: float = 0.0
 var _regen_left: float = 0.0
+## Ropes the player is touching, and the one being climbed (null when not climbing).
+var _ropes: Array[Rope] = []
+var _climbing: Rope = null
+var _regrab_left: float = 0.0
+## Distance from the body's centre down to the feet (px).
+const FEET_OFFSET: float = 10.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -132,6 +150,14 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2(_rush_speed, 0.0)
 		move_and_slide()
 		_update_visuals()
+		return
+	_regrab_left = tick_timer(_regrab_left, delta)
+	if _climbing != null and not is_instance_valid(_climbing):
+		let_go_of_rope()
+	if _climbing == null and _stun_left <= 0.0:
+		_try_grab_rope()
+	if _climbing != null:
+		_climb(delta)
 		return
 	var input_dir: float = 0.0 if _stun_left > 0.0 else Input.get_axis("move_left", "move_right")
 	if not is_zero_approx(input_dir) and _attack_active_left <= 0.0 and _cast_left <= 0.0:
@@ -198,7 +224,86 @@ func use_quick_slot(index: int) -> bool:
 
 ## True when the player is free to start an attack or a skill.
 func can_act() -> bool:
-	return not _is_dead and _stun_left <= 0.0 and _rush_left <= 0.0 and _attack_active_left <= 0.0
+	return not _is_dead and _stun_left <= 0.0 and _rush_left <= 0.0 and _attack_active_left <= 0.0 and _climbing == null
+
+
+## Called by a Rope when the player starts or stops touching it.
+func touch_rope(rope: Rope, touching: bool) -> void:
+	if touching and not rope in _ropes:
+		_ropes.append(rope)
+	elif not touching:
+		_ropes.erase(rope)
+
+
+func is_climbing() -> bool:
+	return _climbing != null
+
+
+## Up grabs a rope you're touching (from below its top); Down grabs it while you stand at its top.
+func _try_grab_rope() -> void:
+	_ropes = _ropes.filter(func(r: Rope) -> bool: return is_instance_valid(r))
+	if _ropes.is_empty() or _regrab_left > 0.0:
+		return
+	var rope: Rope = _ropes[-1]
+	var grab: int = rope_grab(global_position.y + FEET_OFFSET, rope.top_y(), rope.bottom_y(),
+		Input.is_action_pressed("move_up"), Input.is_action_pressed("move_down"), is_on_floor(), rope_grab_margin)
+	if grab == 0:
+		return
+	_climbing = rope
+	velocity = Vector2.ZERO
+	global_position.x = rope.global_position.x
+	if grab < 0:  # climbing down from the ledge: start just below its edge
+		global_position.y = rope.top_y() + rope_grab_margin + 2.0 - FEET_OFFSET
+
+
+## Whether a rope gets grabbed: 1 = from below (Up), -1 = from its top (Down), 0 = not.
+static func rope_grab(feet_y: float, top: float, bottom: float, up: bool, down: bool, on_floor: bool,
+		margin: float) -> int:
+	if up and feet_y > top + margin and feet_y <= bottom + margin:
+		return 1
+	if down and on_floor and absf(feet_y - top) <= margin:
+		return -1
+	return 0
+
+
+func _climb(delta: float) -> void:
+	var rope: Rope = _climbing
+	var dir: float = Input.get_axis("move_up", "move_down")
+	velocity = Vector2.ZERO
+	global_position.x = rope.global_position.x
+	global_position.y += dir * climb_speed * delta
+	_update_items(delta)
+	var feet: float = global_position.y + FEET_OFFSET
+	if feet <= rope.top_y():
+		global_position.y = rope.top_y() - FEET_OFFSET - 0.5  # step onto the ledge it hangs from
+		let_go_of_rope()
+	elif feet >= rope.bottom_y() and dir > 0.0:
+		let_go_of_rope()
+	elif Input.is_action_just_pressed("jump"):
+		var side: float = Input.get_axis("move_left", "move_right")
+		if not is_zero_approx(side):
+			let_go_of_rope()
+			facing = signf(side)
+			velocity = Vector2(side * climb_jump_side_speed, -climb_jump_speed)
+			_jump_buffer_left = 0.0
+			_coyote_left = 0.0
+			Audio.play_sfx(&"jump", -7.0)
+	if _climbing != null:
+		if _sprite.animation != &"climb" and _sprite.sprite_frames.has_animation(&"climb"):
+			_sprite.play(&"climb")
+		if is_zero_approx(dir):
+			_sprite.pause()
+		elif not _sprite.is_playing():
+			_sprite.play()
+		_body_visual.scale.x = facing
+
+
+func let_go_of_rope() -> void:
+	if _climbing != null:
+		_regrab_left = regrab_delay
+	_climbing = null
+	if _sprite.animation == &"climb":
+		_sprite.play(&"fall")
 
 
 ## Dresses Pell for his class: each class has its own sheet (coat colours and weapon).
@@ -327,6 +432,7 @@ func _on_attack_landed(_hurtbox: Area2D) -> void:
 func _on_hurt(hitbox: Hitbox) -> void:
 	if _is_dead:
 		return
+	let_go_of_rope()
 	var dealt: int = health.take_damage(reduced_damage(hitbox.damage, GameState.defense()))
 	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(0.9, 0.45, 1.0))
 	Audio.play_sfx(&"hurt")

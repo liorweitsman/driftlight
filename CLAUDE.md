@@ -62,6 +62,10 @@ addons/gut GUT 9.7.1 (do not edit)
 - Towns are rooms too (`scenes/levels/windward_isles/windlight.tscn`), built from a text layout by
   `tools/levels/build_windlight.py` (change the script and re-run it). Townspeople are `Npc`
   scenes (`scenes/towns/npc.tscn`: talk, shop or trainer); `Portal`s are doorways you enter with Up.
+- Field maps from the Meadows on are generated: describe them in `tools/levels/build_<area>.py` with
+  `tools/levels/roomgen.py` (ground, planks, ledges, `Rope`s, enemies, doorways) and re-run it.
+  Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
+- Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, `Floater` flies.
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

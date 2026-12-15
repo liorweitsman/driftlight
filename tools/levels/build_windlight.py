@@ -23,8 +23,8 @@ W, H = 96, 17
 def make_layout() -> list[str]:
     """Cliff walls at both ends, flat ground, a hill rising to the east, two plank ledges."""
     grid = [["." for _ in range(W)] for _ in range(H)]
-    for y in range(H):
-        for x in (0, 1, W - 2, W - 1):
+    for y in range(H):  # a cliff wall on the west; the east opens onto Windlight Meadows
+        for x in (0, 1):
             grid[y][x] = "#"
     for y in range(14, H):
         for x in range(W):
@@ -95,6 +95,7 @@ def main() -> None:
         ("PackedScene", "res://scenes/levels/backdrops/rope_shoals_backdrop.tscn", "backdrop"),
         ("PackedScene", "res://scenes/levels/props/portal.tscn", "portal"),
         ("PackedScene", "res://scenes/towns/npc.tscn", "npc"),
+        ("Script", "res://scripts/levels/room_exit.gd", "exit"),
     ]
     textures = sorted({b for b, _ in BUILDINGS} | {"lamp", "sign"})
     ext += [("Texture2D", f"res://assets/sprites/town/{t}.png", f"tex_{t}") for t in textures]
@@ -102,6 +103,7 @@ def main() -> None:
 
     out = ["[gd_scene format=3]", ""]
     out += [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for t, p, i in ext]
+    out += ["", '[sub_resource type="RectangleShape2D" id="exit_shape"]', "size = Vector2(16, 48)"]
     out += ["", "[node name=\"Windlight\" type=\"Node2D\"]", 'script = ExtResource("room")',
             'art_tile_set = ExtResource("art")', 'decor = ExtResource("decor")', 'room_title = "Windlight"',
             'area_name = "Windward Isles"', 'music = ExtResource("music")', "",
@@ -122,6 +124,13 @@ def main() -> None:
             f"position = Vector2({PORTAL_X}, {ground_y(PORTAL_X, rows)})", 'exit_id = &"shoals"',
             'target_room = "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"', 'target_exit = &"town"',
             'destination_name = "Rope Shoals"', "",
+            '[node name="Exit_meadow" type="Area2D" parent="Exits"]',
+            f"position = Vector2({W * T}, {ground_y(W * T - 8, rows) - 24})", "collision_layer = 0", "collision_mask = 2",
+            "monitorable = false", 'script = ExtResource("exit")', 'exit_id = &"meadow"',
+            'target_room = "res://scenes/levels/windlight_meadows/meadow_01_meadow_path.tscn"', 'target_exit = &"west"',
+            "arrival_offset = Vector2(-40, 14)", "",
+            '[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_meadow"]',
+            'shape = SubResource("exit_shape")', "",
             '[node name="Npcs" type="Node2D" parent="."]', ""]
     for name, nid, x, role, lines, goods in NPCS:
         role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2}[role]

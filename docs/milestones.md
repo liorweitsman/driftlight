@@ -76,6 +76,16 @@ Re-planned 2026-12-14 after Lior asked for gameplay close to a classic side-scro
 ## Milestone 4: world map, towns and continents
 Windlight town (NPCs, shop, trainer, quest board), portals between maps, the world map window with
 continents, the second continent (the Glass Reach) with its own town and fields.
+- [x] Windlight town: townspeople you talk to (E or click), Mira's shop, Corran the class trainer,
+      a portal back to the Rope Shoals
+- [x] World map window (M): three continents, a pin per map with its level range, paths read from
+      the rooms' doorways, "?" on maps you haven't visited yet, "you are here"
+- [x] Ropes to climb (Up to grab, Up/Down to climb, Jump + direction to let go)
+- [x] Windlight Meadows, five field maps east of town (levels 5-12), built by a generator
+      (`tools/levels/roomgen.py`, `build_meadows.py`) with their own music and sunny backdrop
+- [x] The Gustling: a flying enemy that drifts back and forth, with its own drops
+- [ ] The ferry from Ferry Landing to the Glass Reach, its town and its fields
+- [ ] Quest board
 
 ## Milestone 5: gear, loot and quests
 - [x] Gear: five slots (weapon, hat, coat, gloves, shoes), an Equipment window (G), double-click or

@@ -171,7 +171,47 @@ def glow(size: int = 192) -> Paint:
     return p
 
 
+def rope_strip() -> Paint:
+    """A climbable rope, 32x64 and seamless top to bottom (tiled down the rope's length): a thick
+    twisted cord with diagonal strands and a soft shadow side."""
+    p = Paint(32, 64)
+    cord = p.poly([(11, -2), (21, -2), (21, 66), (11, 66)])
+    p.fill(cord, rgb("e8d3a0"))
+    p.shade_edge(cord, 3, 0, rgb("b0915e"))
+    p.shade_edge(cord, -2, 0, rgb("fff3d0"), 0.8)
+    for k in range(-1, 6):  # twisted strands, spaced so 64 px repeats
+        y = k * 12.8
+        strand = p.tapered(bezier((11, y), (14, y + 3), (18, y + 7), (21, y + 10), 10), 2.0, 2.0) * cord
+        p.fill(strand, rgb("8a6a3e"), 0.75)
+    p.fill(p.poly([(10, -2), (11.4, -2), (11.4, 66), (10, 66)]), OUTLINE)
+    p.fill(p.poly([(20.6, -2), (22, -2), (22, 66), (20.6, 66)]), OUTLINE)
+    return p
+
+
+def rope_top() -> Paint:
+    """Where a rope is tied on: a wooden peg with the rope knotted round it (48x40)."""
+    p = Paint(48, 40)
+    peg = p.poly(smooth_closed([(6, 10), (42, 10), (42, 20), (6, 20)], 4, 0.5))
+    p.fill(peg, WOOD)
+    p.shade_edge(peg, 0, 3, WOOD_SH)
+    knot = p.ellipse(24, 18, 9, 8)
+    p.fill(knot, rgb("e8d3a0"))
+    p.shade_edge(knot, 2.4, 2.4, rgb("b0915e"))
+    for d in (-4, 0, 4):
+        p.fill(p.tapered([(18 + d, 12), (30 + d, 24)], 1.6, 1.6) * knot, rgb("8a6a3e"), 0.7)
+    p.fill(p.poly([(17, 24), (31, 24), (30, 40), (18, 40)]), rgb("e8d3a0"))
+    p.outline(OUTLINE, 1.6)
+    return p
+
+
 if __name__ == "__main__":
+    import sys
+    if "rope" in sys.argv[1:]:
+        (SPRITES / "fx").mkdir(parents=True, exist_ok=True)
+        rope_strip().result().save(SPRITES / "fx" / "rope.png")
+        rope_top().result().save(SPRITES / "fx" / "rope_top.png")
+        print("rope written")
+        raise SystemExit
     write_sheet("lighthouse", [lighthouse(False, k).result() for k in range(4)] + [lighthouse(True, k).result() for k in range(4)],
                 4, {"unlit": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True},
                     "lit": {"frames": [4, 5, 6, 7], "fps": 6, "loop": True}})
