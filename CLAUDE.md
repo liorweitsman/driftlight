@@ -81,6 +81,11 @@ addons/gut GUT 9.7.1 (do not edit)
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
   with `GameState.give_item` so gear gets rolled. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
+- Pell is drawn in three layers (`tools/art/draw_pell.py`): `pell2_body_<class>`, `pell2_head_<hairstyle>` and
+  `pell2_arm_<class>` (weapon). `PellLook` (`scripts/components/pell_look.gd`, a child of the player's sprite)
+  stacks them and tints hair, skin and eyes with `assets/shaders/pell_tint.gdshader` using each sheet's
+  `_mask.png`. Hairstyles and colours are in `Looks`; the chosen look is `GameState.look` (LookWindow,
+  mirrors in towns are `Npc`s with role MIRROR).
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

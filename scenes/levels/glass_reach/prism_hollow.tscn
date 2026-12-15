@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/props/ferry.tscn" id="ferry"]
 [ext_resource type="PackedScene" path="res://scenes/towns/npc.tscn" id="npc"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_bram/npc_bram_frames.tres" id="npc_bram"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/npc_mirror/npc_mirror_frames.tres" id="npc_mirror"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_oren/npc_oren_frames.tres" id="npc_oren"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_vessa/npc_vessa_frames.tres" id="npc_vessa"]
 [ext_resource type="Texture2D" path="res://assets/sprites/town/crystal_lamp.png" id="tex_crystal_lamp"]
@@ -153,6 +154,14 @@ role = 1
 frames = ExtResource("npc_vessa")
 lines = Array[String](["Tonics in glass bottles, the finest in the Reach. What can I get you?", "Glass Wood creatures drop shards and dust. I'll buy whatever you bring back."])
 shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice", &"glow_tonic", &"crystal_dew", &"glasswing_hood", &"shardcloth_robe", &"glassweave_gloves", &"glassstep_boots", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
+
+[node name="Mirror" parent="Npcs" instance=ExtResource("npc")]
+position = Vector2(790, 256)
+display_name = "Mirror"
+role = 3
+frames = ExtResource("npc_mirror")
+lines = Array[String](["A mirror framed in grown glass. Your reflection shimmers in every colour.", "Fancy a new look before the Glass Wood?"])
+shop_items = Array[StringName]([])
 
 [node name="Enemies" type="Node2D" parent="."]
 z_index = 2

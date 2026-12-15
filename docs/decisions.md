@@ -209,6 +209,15 @@ generated backdrop scene), weather particles and a light tint (`CanvasModulate`)
 like a different place and hour, while the download grows by only a sky and a landmark per map
 (about 3 MB for all 23 looks) instead of seven full layers each.
 
+## Pell is drawn in layers and tinted by a shader (2026-12-15)
+Lior asked for customisation. Drawing every hairstyle x hair colour x skin x eyes x class as its own
+sheet would be thousands of sheets, so Pell is three aligned layers (body per class, head per
+hairstyle, front arm with the weapon per class) and hair, skin and eyes are painted in neutral
+greys. A mask sheet per layer (made by drawing each region black and then white and comparing)
+tells the `pell_tint` shader which pixels to colour. 4 + 4 + 4 sheets cover every combination, and
+a new colour is one line in `Looks`. The look is saved in `GameState.look`; saves from before it
+existed get the first Pell's colours and don't open the look window.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

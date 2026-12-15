@@ -1,5 +1,5 @@
-"""Draws Driftlight's characters in the smooth, hand-drawn 2D style: Pell (the player), the Hush,
-the slash effect and embers. Each frame is posed from a few numbers (limb angles, bob, cloak
+"""Draws Driftlight's characters in the smooth, hand-drawn 2D style: the Hush, the slash effect and embers,
+plus the poses, colours and weapons that draw_pell.py uses for Pell (the player). Each frame is posed from a few numbers (limb angles, bob, cloak
 flare), so animations stay consistent. Sprites are drawn at 4x world size (world_scale 4) and
 shown at scale 0.25 in Godot.
 
@@ -513,14 +513,7 @@ def ember(frame: int) -> Paint:
 
 
 if __name__ == "__main__":
-    import sys
-    jobs = [j for j in sys.argv[1:] if j in OUTFITS] or list(OUTFITS)
-    for job in jobs:
-        use_outfit(job)
-        frames, anims = pell_poses()
-        write_sheet("pell" if job == "wanderer" else f"pell_{job}", frames, 8, anims)
-    if len(sys.argv) > 1:
-        raise SystemExit
+    # Pell himself is drawn by draw_pell.py (in layers, from these poses, colours and weapons).
     write_sheet("hush", [hush(i).result() for i in range(6)], 6, {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}})
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

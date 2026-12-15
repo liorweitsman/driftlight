@@ -16,6 +16,8 @@ signal stats_changed
 signal keys_changed
 ## You chose a class.
 signal job_changed(job: StringName)
+## Pell's hairstyle or colours changed.
+signal look_changed
 ## Skill points or skill ranks changed.
 signal skills_changed
 ## A buff started or ended.
@@ -90,6 +92,10 @@ var stats: Dictionary[StringName, int] = {}
 var ability_points: int = 0
 ## Your class (see Jobs).
 var job: StringName = Jobs.WANDERER
+## Pell's appearance: {"style", "hair", "skin", "eyes"} (see Looks).
+var look: Dictionary = Looks.default_look()
+## False until the player has chosen a look (a new game opens the look window first).
+var look_chosen: bool = false
 ## Points not yet spent on skills.
 var skill_points: int = 0
 ## Rank of each learned skill.
@@ -495,6 +501,14 @@ func choose_job(new_job: StringName) -> bool:
 	return true
 
 
+## Changes Pell's look (hairstyle and colours) and saves it.
+func set_look(new_look: Dictionary) -> void:
+	look = Looks.sanitize(new_look)
+	look_chosen = true
+	look_changed.emit()
+	request_save()
+
+
 func skill_rank(skill_id: StringName) -> int:
 	return skill_ranks.get(skill_id, 0)
 
@@ -601,6 +615,9 @@ func reset() -> void:
 		stats[stat_name] = starting_stat
 	ability_points = 0
 	job = Jobs.WANDERER
+	look = Looks.default_look()
+	look_chosen = false
+	look_changed.emit()
 	skill_points = 0
 	skill_ranks.clear()
 	buffs.clear()
@@ -645,6 +662,8 @@ func to_dict() -> Dictionary:
 		"stats": stats.duplicate(),
 		"ability_points": ability_points,
 		"job": String(job),
+		"look": look.duplicate(),
+		"look_chosen": look_chosen,
 		"skill_points": skill_points,
 		"skill_ranks": skill_ranks.duplicate(),
 		"embers": embers,
@@ -679,6 +698,10 @@ func from_dict(data: Dictionary) -> void:
 	ability_points = int(data.get("ability_points", 0))
 	var saved_job: StringName = StringName(str(data.get("job", Jobs.WANDERER)))
 	job = saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER
+	# Saves from before looks existed keep the first Pell's look and don't ask again.
+	look = Looks.sanitize(data.get("look"))
+	look_chosen = bool(data.get("look_chosen", true))
+	look_changed.emit()
 	skill_points = int(data.get("skill_points", 0))
 	var saved_ranks: Variant = data.get("skill_ranks")
 	if saved_ranks is Dictionary:

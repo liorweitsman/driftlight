@@ -133,8 +133,6 @@ func _ready() -> void:
 	hurtbox.hazard_touched.connect(func(_hitbox: Hitbox) -> void: return_to_safe_ground())
 	attack_hitbox.landed_hit.connect(_on_attack_landed)
 	health.died.connect(_on_died)
-	GameState.job_changed.connect(_wear_outfit)
-	_wear_outfit(GameState.job)
 	_end_attack()
 
 
@@ -306,21 +304,9 @@ func let_go_of_rope() -> void:
 		_sprite.play(&"fall")
 
 
-## Dresses Pell for his class: each class has its own sheet (coat colours and weapon).
-func _wear_outfit(job: StringName) -> void:
-	var path: String = outfit_path(job)
-	if not ResourceLoader.exists(path) or _sprite.sprite_frames.resource_path == path:
-		return
-	var animation: StringName = _sprite.animation
-	_sprite.sprite_frames = load(path)
-	_sprite.play(animation)
-
-
-## SpriteFrames for a class's outfit (the Wanderer wears the starting coat).
+## SpriteFrames of the body layer for a class's outfit (PellLook adds the head and weapon arm).
 static func outfit_path(job: StringName) -> String:
-	if job == Jobs.WANDERER:
-		return "res://assets/sprites/pell/pell_frames.tres"
-	return "res://assets/sprites/pell_%s/pell_%s_frames.tres" % [job, job]
+	return Looks.body_path(job)
 
 
 ## Plays the strike pose for a skill and keeps facing fixed for `seconds`.

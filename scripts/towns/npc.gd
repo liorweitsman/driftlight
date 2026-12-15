@@ -4,7 +4,7 @@ extends Area2D
 ## for a shopkeeper or trainer, what they can do for you. They turn to face you.
 
 ## What they offer besides talking.
-enum Role { TALK, SHOP, TRAINER }
+enum Role { TALK, SHOP, TRAINER, MIRROR }
 
 @export var display_name: String = "Villager"
 @export var role: Role = Role.TALK
@@ -54,7 +54,7 @@ func _ready() -> void:
 	body_entered.connect(func(body: Node2D) -> void:
 		if body is Player:
 			_player_inside = body
-			_prompt.text = "%s: Talk" % KeyBindings.key_text(KeyBindings.primary_key(&"interact"))
+			_prompt.text = ("%s: Look" if role == Role.MIRROR else "%s: Talk") % KeyBindings.key_text(KeyBindings.primary_key(&"interact"))
 			_prompt.visible = true)
 	body_exited.connect(func(body: Node2D) -> void:
 		if body == _player_inside:

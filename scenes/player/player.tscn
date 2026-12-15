@@ -4,10 +4,11 @@
 [ext_resource type="Script" path="res://scripts/components/health.gd" id="2_health"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="3_hurtbox"]
 [ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="4_hitbox"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/pell/pell_frames.tres" id="5_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/pell2_body_wanderer/pell2_body_wanderer_frames.tres" id="5_frames"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/slash/slash_frames.tres" id="6_slash"]
 [ext_resource type="FontVariation" path="res://assets/ui/bold_font.tres" id="7_bold"]
 [ext_resource type="Script" path="res://scripts/components/skill_caster.gd" id="8_skills"]
+[ext_resource type="Script" path="res://scripts/components/pell_look.gd" id="9_look"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(12, 20)
@@ -44,6 +45,9 @@ scale = Vector2(0.25, 0.25)
 sprite_frames = ExtResource("5_frames")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="PellLook" type="Node" parent="Visual/Sprite"]
+script = ExtResource("9_look")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position_smoothing_enabled = true

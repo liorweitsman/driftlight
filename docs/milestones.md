@@ -145,3 +145,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
   - [x] Music per part of each region: 6 new tracks (a storm, a kite-day romp, a dusk lullaby, a glass
         stair, a lantern-night music box, the aurora) plus the cave and silent themes now in use;
         15 tracks across 23 maps
+- [x] Character 2.0: Pell redrawn taller and more human (smaller head, longer body and legs, smaller
+      eyes), in three layers so it can be customised: 4 hairstyles (windswept, side-swept, ponytail,
+      long), 9 hair colours, 6 skin tones, 7 eye colours. Chosen in a "Your look" window when a new
+      game starts, changed later at the mirror in Windlight or Prism Hollow; saved (old saves keep the
+      first Pell's copper hair and teal eyes)
+- [ ] Biomes: Deepwood forest (and more trees on existing maps), tropical coast, desert, snowy peaks

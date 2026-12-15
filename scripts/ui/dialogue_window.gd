@@ -6,6 +6,8 @@ extends GameWindow
 signal shop_requested(npc: Npc)
 signal class_requested
 signal skills_requested
+## The player wants to change their look (a mirror).
+signal look_requested
 
 var npc: Npc = null
 ## Font sizes to try for what they say, largest first, until it fits above the buttons (points).
@@ -57,6 +59,8 @@ func talk_to(who: Npc) -> void:
 	match who.role:
 		Npc.Role.SHOP:
 			_add_button("Buy and sell", func() -> void: shop_requested.emit(who))
+		Npc.Role.MIRROR:
+			_add_button("Change my look", func() -> void: look_requested.emit())
 		Npc.Role.TRAINER:
 			if GameState.can_choose_job():
 				_say("You've grown strong, traveller. It's time to choose your path.")

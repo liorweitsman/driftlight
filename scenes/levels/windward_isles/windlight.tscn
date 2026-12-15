@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/town/sign.png" id="tex_sign"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_tali/npc_tali_frames.tres" id="npc_tali"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_mira/npc_mira_frames.tres" id="npc_mira"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/npc_mirror/npc_mirror_frames.tres" id="npc_mirror"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_corran/npc_corran_frames.tres" id="npc_corran"]
 
 [sub_resource type="RectangleShape2D" id="exit_shape"]
@@ -144,6 +145,14 @@ role = 1
 frames = ExtResource("npc_mira")
 lines = Array[String](["Fresh tonics, brewed this morning! Need anything for the road?", "Kelp Tonic mends wounds; Skyberry Juice clears the mind. Stock up before you head out.", "Bring me anything the Hush drop. I'll pay good embers for it."])
 shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice", &"driftwood_sword", &"sailcloth_cap", &"patched_vest", &"sailmaker_mitts", &"kelp_boots", &"scroll_weapon_100", &"scroll_hat_100", &"scroll_coat_100", &"scroll_gloves_100", &"scroll_shoes_100"])
+
+[node name="Mirror" parent="Npcs" instance=ExtResource("npc")]
+position = Vector2(760, 224)
+display_name = "Mirror"
+role = 3
+frames = ExtResource("npc_mirror")
+lines = Array[String](["A tall mirror in a driftwood frame. The glass ripples like water when you lean close.", "Your reflection grins back. Fancy a new look?"])
+shop_items = Array[StringName]([])
 
 [node name="Corran" parent="Npcs" instance=ExtResource("npc")]
 position = Vector2(1230, 176)

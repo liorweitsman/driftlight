@@ -52,6 +52,10 @@ def prism_hollow() -> FieldMap:
         "Glass Wood creatures drop shards and dust. I'll buy whatever you bring back.",
     ], ("kelp_tonic", "skyberry_juice", "glow_tonic", "crystal_dew", "glasswing_hood", "shardcloth_robe", "glassweave_gloves", "glassstep_boots", "scroll_weapon_60", "scroll_hat_60",
         "scroll_coat_60", "scroll_gloves_60", "scroll_shoes_60"))
+    m.npc("Mirror", "mirror", 790, "MIRROR", [
+        "A mirror framed in grown glass. Your reflection shimmers in every colour.",
+        "Fancy a new look before the Glass Wood?",
+    ])
     m.exit_right("east", GW1, "west")
     m.player_start(22)
     return m

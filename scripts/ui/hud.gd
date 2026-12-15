@@ -50,6 +50,7 @@ const EQUIPMENT_SCENE: PackedScene = preload("res://scenes/ui/equipment_window.t
 const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.tscn")
 const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
 const QUEST_LOG_SCENE: PackedScene = preload("res://scenes/ui/quest_log_window.tscn")
+const LOOK_SCENE: PackedScene = preload("res://scenes/ui/look_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
 const QUICK_SLOT_STEP: float = 92.0
@@ -64,6 +65,7 @@ var equipment_window: EquipmentWindow
 var world_map_window: WorldMapWindow
 var shop_window: ShopWindow
 var quest_log_window: QuestLogWindow
+var look_window: LookWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 var _buff_row := HBoxContainer.new()
@@ -125,6 +127,11 @@ func _ready() -> void:
 	$Root.add_child(shop_window)
 	quest_log_window = QUEST_LOG_SCENE.instantiate()
 	$Root.add_child(quest_log_window)
+	look_window = LOOK_SCENE.instantiate()
+	$Root.add_child(look_window)
+	dialogue_window.look_requested.connect(func() -> void:
+		dialogue_window.close()
+		look_window.open())
 	GameState.quest_progressed.connect(func(_quest: QuestData, text: String) -> void: show_message(text, 1.6))
 	dialogue_window.shop_requested.connect(func(npc: Npc) -> void:
 		dialogue_window.close()
@@ -230,7 +237,7 @@ func open_from_menu(target: StringName) -> void:
 func close_open_windows() -> bool:
 	var any: bool = false
 	for window: GameWindow in [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
-			class_window, dialogue_window, shop_window, quest_log_window]:
+			class_window, dialogue_window, shop_window, quest_log_window, look_window]:
 		if window.visible:
 			window.close()
 			any = true

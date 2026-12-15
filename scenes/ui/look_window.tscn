@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/look_window.gd" id="1_script"]
+
+[node name="LookWindow" type="NinePatchRect"]
+offset_left = 480.0
+offset_top = 200.0
+offset_right = 1440.0
+offset_bottom = 820.0
+script = ExtResource("1_script")

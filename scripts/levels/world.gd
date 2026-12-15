@@ -46,6 +46,8 @@ func _ready() -> void:
 	if GameState.saved_hp > 0 and GameState.saved_hp < player.health.max_health:
 		player.health.take_damage(player.health.max_health - GameState.saved_hp)
 	GameState.autosave_enabled = load_save_on_start
+	if load_save_on_start and not GameState.look_chosen:  # a new game: choose how Pell looks first
+		_hud.look_window.open.call_deferred()
 
 
 func _physics_process(delta: float) -> void:

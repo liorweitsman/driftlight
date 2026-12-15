@@ -169,7 +169,7 @@ class FieldMap:
 
     def npc(self, name: str, sprite: str, x_px: int, role: str, lines: list, goods: tuple = (), from_row: int = 0,
             on_planks: bool = False) -> None:
-        """A townsperson (role TALK, SHOP or TRAINER) standing on the ground under x_px (or on a plank
+        """A townsperson (role TALK, SHOP, TRAINER, or MIRROR for a mirror) standing on the ground under x_px (or on a plank
         there, with on_planks: e.g. a ferry captain on a pier)."""
         y = self.surface_y(x_px, from_row, not on_planks)
         self.npcs.append((name, sprite, x_px, y, role, lines, list(goods)))
@@ -272,7 +272,7 @@ class FieldMap:
         if self.npcs:
             out += ['[node name="Npcs" type="Node2D" parent="."]', ""]
             for name, sprite, x, y, role, lines, goods in self.npcs:
-                role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2}[role]
+                role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2, "MIRROR": 3}[role]
                 said = ", ".join('"%s"' % line.replace('"', '\\"') for line in lines)
                 items = ", ".join(f'&"{g}"' for g in goods)
                 out += [f'[node name="{name}" parent="Npcs" instance=ExtResource("npc")]', f"position = Vector2({x}, {y})",

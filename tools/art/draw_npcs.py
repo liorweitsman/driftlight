@@ -8,6 +8,7 @@ flips them to face the player.
   bram    the ferry captain at Ferry Landing: an old sailor with a grey beard and a sea-blue coat
   vessa   Prism Hollow's glass-seller: a violet headscarf and a crystal-blue apron
   oren    Prism Hollow's guide: a young lamplighter with braids and a lilac cap
+  mirror  a tall standing mirror in a carved driftwood frame (change your look there)
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
 Run:  python3 tools/art/draw_npcs.py [names...]
@@ -249,8 +250,45 @@ def villager(name: str, phase: int) -> Paint:
     return p
 
 
+def mirror(phase: int) -> Paint:
+    """A tall oval mirror on a carved stand; a gleam slides across the glass."""
+    p = Paint(FW, FH)
+    wood, wood_sh, wood_hi = rgb("b07a4a"), rgb("6e4428"), rgb("e0b080")
+    brass, brass_sh = rgb("f4cf62"), rgb("b98a2c")
+    cx, cy = 64.0, 74.0
+    for x0, x1 in ((40, 30), (88, 98)):  # splayed feet
+        leg = p.tapered([(x0, 118), (x1, 156)], 6.5, 5.0)
+        part(p, leg, wood, wood_sh, wood_hi, ink=1.0, sd=(1.4, 0))
+    post = p.tapered([(cx, 112), (cx, 154)], 7.0, 8.5)
+    part(p, post, wood, wood_sh, wood_hi, ink=1.0, sd=(1.6, 0))
+    frame = p.ellipse(cx, cy, 34, 46)
+    part(p, frame, wood, wood_sh, wood_hi, sd=(2.4, 2.4), hd=(-1.8, -1.8))
+    rim = np.clip(p.ellipse(cx, cy, 29.5, 41.5) - p.ellipse(cx, cy, 27, 39), 0, 1)
+    p.fill(rim, brass)
+    p.ink(rim, brass_sh, 0.6)
+    glass = p.ellipse(cx, cy, 27, 39)
+    p.fill(glass, p.linear((0, cy - 39), (0, cy + 39), rgb("d8f2ff"), rgb("7fb4d8")))
+    p.shade_edge(glass, 3, 3, rgb("5a86b0"), 0.8)
+    t = phase / 4.0
+    for offset, width, alpha in ((0.0, 7.0, 0.75), (13.0, 3.0, 0.55)):
+        gx = cx - 40 + t * 80 + offset
+        gleam = p.tapered([(gx - 10, cy + 34), (gx + 14, cy - 34)], width, width) * glass
+        p.fill(gleam, rgb("ffffff"), alpha)
+    p.ink(glass, INK, 1.0)
+    crest = p.poly(smooth_closed([(cx - 12, cy - 44), (cx, cy - 58), (cx + 12, cy - 44), (cx, cy - 40)], 6, 0.5))
+    part(p, crest, brass, brass_sh, rgb("fff3c0"), ink=1.0, sd=(1.2, 1.2))
+    gem = p.ellipse(cx, cy - 47, 3.6, 3.6)
+    p.glow(gem, rgb("9ff0ff", 0.7), 3)
+    part(p, gem, rgb("7fe0f0"), rgb("2f8f95"), rgb("ffffff"), ink=0.8, sd=(1, 1))
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
 if __name__ == "__main__":
-    names = [n for n in sys.argv[1:] if n in NPCS] or list(NPCS)
+    if "mirror" in sys.argv[1:] or len(sys.argv) == 1:
+        write_sheet("npc_mirror", [mirror(k).result() for k in range(4)], 4,
+                    {"idle": {"frames": [0, 1, 2, 3, 3, 3, 3, 3], "fps": 6, "loop": True}})
+    names = [n for n in sys.argv[1:] if n in NPCS] or ([] if sys.argv[1:] == ["mirror"] else list(NPCS))
     for name in names:
         frames = [villager(name, k).result() for k in range(4)]
         write_sheet(f"npc_{name}", frames, 4, {"idle": {"frames": [0, 1, 2, 1, 0, 0, 1, 2, 1, 3], "fps": 4, "loop": True}})

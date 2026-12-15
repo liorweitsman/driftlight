@@ -56,6 +56,10 @@ NPCS = [
         "Bring me anything the Hush drop. I'll pay good embers for it.",
     ], ["kelp_tonic", "skyberry_juice", "driftwood_sword", "sailcloth_cap", "patched_vest", "sailmaker_mitts", "kelp_boots", "scroll_weapon_100", "scroll_hat_100", "scroll_coat_100",
         "scroll_gloves_100", "scroll_shoes_100"]),
+    ("Mirror", "mirror", 760, "MIRROR", [
+        "A tall mirror in a driftwood frame. The glass ripples like water when you lean close.",
+        "Your reflection grins back. Fancy a new look?",
+    ], []),
     ("Corran", "corran", 1230, "TRAINER", [
         "The wind teaches three ways: the Blade, the Ink and the Wind. Each asks something different of you.",
         "Patience. Strength comes from many small steps, like a kite climbing.",
@@ -137,7 +141,7 @@ def main() -> None:
             'shape = SubResource("exit_shape")', "",
             '[node name="Npcs" type="Node2D" parent="."]', ""]
     for name, nid, x, role, lines, goods in NPCS:
-        role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2}[role]
+        role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2, "MIRROR": 3}[role]
         packed = ", ".join('"%s"' % l.replace('"', '\\"') for l in lines)
         items = ", ".join(f'&"{g}"' for g in goods)
         out += [f'[node name="{name}" parent="Npcs" instance=ExtResource("npc")]', f"position = Vector2({x}, {ground_y(x, rows)})",
