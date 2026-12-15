@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/fur_parka.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fur_parka"
+display_name = "Fur Parka"
+description = "A long hooded parka lined with soft fluff. The pockets are always warm."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 3
+required_level = 50
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 26
+max_hp = 70
+price = 220
+buy_price = 1100

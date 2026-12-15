@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_22_north"
+title = "North, to the Snow"
+giver = "Tamsin"
+kind = 2
+target = &""
+count = 1
+parcel = &"star_compass"
+turn_in = "Halden"
+min_level = 50
+requires = &"story_21_starfall"
+story = true
+offer_text = "Take my star compass north to Halden of Hollowfrost. He has watched the peaks longer than I have watched the sky. The needle will lead you both. Bram's ferry sails from the east end of town."
+progress_text = "Take the Star Compass to Halden in Hollowfrost. The ferry sails from the east end of Dunehaven."
+done_text = "Tamsin's compass... and it points straight at the summit, as I feared. Sit, warm up. We have a mountain to climb."
+reward_xp = 4000
+reward_embers = 2400
+reward_items = Array[StringName]([&"hot_cocoa"])
+reward_counts = Array[int]([6])

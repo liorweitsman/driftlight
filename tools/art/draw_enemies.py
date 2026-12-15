@@ -14,6 +14,8 @@ Snapclaw (a sand crab with stalk eyes and a big claw) and the Jellybloom (a floa
 glowing tentacles).
 Sandsea: the Scarabite (a gold-shelled scarab beetle), the Cactling (a little walking cactus
 with a flower on its head) and the Duneray (a sand-coloured ray that glides on the hot air).
+Frostpeak: the Snowbun (a round snow-rabbit puffball with ice-blue ears), the Icehorn (a stocky
+mountain ram with crystal horns) and the Frostwisp (a floating snowflake spirit).
 All face right; the game flips them.
 """
 from __future__ import annotations
@@ -649,6 +651,97 @@ def duneray(phase: int, frames: int = 4) -> Paint:
     return p
 
 
+def snowbun(phase: int, frames: int = 6) -> Paint:
+    """A Snowbun: a round, fluffy snowball of a rabbit with long ice-blue ears that hops everywhere."""
+    p = Paint(112, 140)
+    t = phase / frames
+    hop = math.sin(t * math.pi) * 14
+    squash = 1 + 0.12 * math.cos(t * 2 * math.pi)
+    ground = 134.0
+    cy = ground - 30 - hop
+    p.fill(p.blur_mask(p.ellipse(56, ground - 2, 26 - hop * 0.6, 4), 2), rgb("4a6a8a", 0.35))
+    for d, lean in ((-1, -0.3), (1, 0.15)):  # ears
+        ear = p.tapered(bezier((56 + d * 8, cy - 22), (56 + d * 10 + lean * 20, cy - 44), (56 + d * 4 + lean * 30, cy - 60),
+                               (56 + d * 2 + lean * 34, cy - 66), 10), 9, 5)
+        part(p, ear, rgb("f8fcff"), rgb("b8cce0"), ink=1.1, sd=(1.5, 1.5))
+        p.fill(p.tapered(bezier((56 + d * 8, cy - 26), (56 + d * 10 + lean * 20, cy - 44), (56 + d * 4 + lean * 30, cy - 56),
+                                (56 + d * 3 + lean * 32, cy - 60), 10), 4, 2), rgb("8ad0f8"))
+    body = p.ellipse(56, cy, 32 * (2 - squash), 30 * squash)
+    part(p, body, rgb("ffffff"), rgb("b8cce0"), rgb("ffffff"), ink=1.3, sd=(4, 4), hd=(-3, -3))
+    for k in range(10):  # fluff on the outline
+        a = k / 10 * 2 * math.pi
+        p.fill(p.ellipse(56 + math.cos(a) * 30, cy + math.sin(a) * 28, 6, 5), rgb("ffffff"))
+    p.fill(p.ellipse(28, cy + 8, 7, 6), rgb("ffffff"))  # tail
+    for ex in (66, 80):
+        p.fill(p.ellipse(ex, cy - 4, 3.4, 4.4), rgb("1a2a4a"))
+        p.fill(p.ellipse(ex + 1, cy - 6, 1.3, 1.3), rgb("ffffff"))
+    for ex in (62, 86):
+        p.fill(p.ellipse(ex, cy + 4, 4, 2.4), rgb("ffb0c8", 0.7))
+    p.fill(p.ellipse(74, cy + 3, 2, 1.6), rgb("ff8aa8"))
+    p.outline(rgb("1e2a40"), 1.4)
+    return p
+
+
+def icehorn(phase: int, frames: int = 6) -> Paint:
+    """An Icehorn: a stocky mountain ram in a thick snowy fleece, with curling horns of clear ice."""
+    p = Paint(144, 116)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 110.0
+    for k, x0 in enumerate((40, 54, 86, 100)):  # legs
+        step = math.sin(t + (0 if k % 2 else math.pi)) * 5
+        leg = p.tapered([(x0, ground - 26), (x0 + step, ground - 4)], 9, 8)
+        part(p, leg, rgb("5a6a80") if k in (0, 2) else rgb("6a7a90"), rgb("3a4a5a"), ink=1.0, sd=(1, 1))
+        p.fill(p.ellipse(x0 + step, ground - 3, 6, 4), rgb("2a3040"))
+    bob = abs(s) * 1.5
+    body = p.ellipse(70, ground - 40 - bob, 46, 28)
+    part(p, body, rgb("f4f8ff"), rgb("b0c0d8"), rgb("ffffff"), ink=1.3, sd=(4, 4), hd=(-3, -3))
+    for k in range(16):  # curly fleece
+        a = k / 16 * 2 * math.pi
+        p.fill(p.ellipse(70 + math.cos(a) * 38, ground - 40 - bob + math.sin(a) * 20, 7, 6) * body, rgb("dbe6f4"))
+    head = p.ellipse(114, ground - 54 - bob, 16, 15)
+    part(p, head, rgb("6a7a90"), rgb("3a4a5a"), rgb("8a9ab0"), ink=1.2, sd=(2, 2))
+    horn = p.tapered(bezier((106, ground - 62 - bob), (84, ground - 92 - bob), (128, ground - 108 - bob), (128, ground - 80 - bob), 20)
+                     + bezier((128, ground - 80 - bob), (128, ground - 66 - bob), (114, ground - 70 - bob), (116, ground - 80 - bob), 10)[1:], 13, 3)
+    p.glow(horn, rgb("bff4ff", 0.6), 6)
+    part(p, horn, rgb("d8f8ff"), rgb("6ab8e0"), rgb("ffffff"), ink=1.2, sd=(2, 2))
+    p.fill(p.ellipse(119, ground - 56 - bob, 3, 3.6), rgb("101820"))
+    p.fill(p.ellipse(120, ground - 57.5 - bob, 1.2, 1.2), rgb("ffffff"))
+    p.fill(p.tapered([(116, ground - 61 - bob), (124, ground - 59 - bob)], 1.6, 1.4), rgb("2a3040"))  # stern brow
+    p.fill(p.ellipse(127, ground - 48 - bob, 3, 2), rgb("2a3040"))
+    p.outline(rgb("1a2030"), 1.4)
+    return p
+
+
+def frostwisp(phase: int, frames: int = 4) -> Paint:
+    """A Frostwisp: a floating six-pointed snowflake spirit with a sleepy face, trailing ice glitter."""
+    p = Paint(112, 112)
+    t = phase / frames * 2 * math.pi
+    cx, cy = 56, 50 + math.sin(t) * 3
+    spin = t / 6
+    for k in range(6):  # arms
+        a = spin + k * math.pi / 3
+        x1, y1 = cx + math.cos(a) * 40, cy + math.sin(a) * 40
+        arm = p.tapered([(cx, cy), (x1, y1)], 7, 3)
+        p.glow(arm, rgb("bff4ff", 0.5), 6)
+        part(p, arm, rgb("e8fbff"), rgb("7ab8e0"), ink=1.0, sd=(1, 1))
+        for f in (0.55, 0.78):
+            bx, by = cx + math.cos(a) * 40 * f, cy + math.sin(a) * 40 * f
+            for d in (-1, 1):
+                b = a + d * 0.9
+                p.fill(p.tapered([(bx, by), (bx + math.cos(b) * 10, by + math.sin(b) * 10)], 3, 1.2), rgb("e8fbff"))
+    core = p.ellipse(cx, cy, 20, 20)
+    p.glow(core, rgb("bff4ff", 0.7), 10)
+    part(p, core, rgb("f4feff"), rgb("8ac8f0"), rgb("ffffff"), ink=1.2, sd=(2, 2), hd=(-2, -2))
+    for ex in (cx - 2, cx + 10):  # sleepy closed eyes
+        p.fill(p.tapered(bezier((ex - 4, cy - 1), (ex - 2, cy + 2), (ex + 2, cy + 2), (ex + 4, cy - 1), 8), 1.6, 1.6), rgb("2a4a6a"))
+    p.fill(p.ellipse(cx + 4, cy + 7, 2.4, 1.6), rgb("2a4a6a"))
+    for k in range(5):  # glitter trail
+        p.fill(p.ellipse(cx - 30 - k * 8, cy + 24 + (k % 2) * 6 + math.sin(t + k) * 3, 2.4 - k * 0.3, 2.4 - k * 0.3), rgb("ffffff", 0.9 - k * 0.15))
+    p.outline(rgb("1a3050"), 1.2)
+    return p
+
+
 CREATURES = {
     "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
@@ -660,6 +753,12 @@ CREATURES = {
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
     "jellybloom": lambda: write_sheet("jellybloom", [jellybloom(i).result() for i in range(4)], 4,
                                       {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
+    "snowbun": lambda: write_sheet("snowbun", [snowbun(i).result() for i in range(6)], 6,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
+    "icehorn": lambda: write_sheet("icehorn", [icehorn(i).result() for i in range(6)], 6,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
+    "frostwisp": lambda: write_sheet("frostwisp", [frostwisp(i).result() for i in range(4)], 4,
+                                     {"float": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}}),
     "scarabite": lambda: write_sheet("scarabite", [scarabite(i).result() for i in range(6)], 6,
                                      {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 11, "loop": True}}),
     "cactling": lambda: write_sheet("cactling", [cactling(i).result() for i in range(6)], 6,

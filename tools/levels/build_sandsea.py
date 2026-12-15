@@ -19,6 +19,7 @@ TOWN = DIR + "dunehaven.tscn"
 DUNES, OASIS, TEMPLE, CANYON, RUINS = (DIR + n + ".tscn" for n in (
     "sand_01_shimmer_dunes", "sand_02_palm_oasis", "sand_03_buried_temple", "sand_04_red_canyon", "sand_05_starfall_ruins"))
 CORALCOVE = "res://scenes/levels/sunfall/coralcove.tscn"
+HOLLOWFROST = "res://scenes/levels/frostpeak/hollowfrost.tscn"
 MUSIC = "res://assets/audio/music/"
 REGION = Region(area_name="Sandsea", music=MUSIC + "sandsea.ogg",
                 art_tiles="res://assets/tiles/sandsea_art_tileset.tres",
@@ -34,13 +35,15 @@ def dunehaven() -> FieldMap:
     m.ground([(0, 17), (14, 16), (50, 15), (60, 14), (86, 15)])
     m.plank(2, 17, 14)  # the ferry pier
     m.ferry("ferry", 9, CORALCOVE, "sandsea", "Sunfall Isles", 100, arrival_dx=64)
+    m.ferry("frostpeak", 92, HOLLOWFROST, "ferry", "Frostpeak", 120)
     m.npc("Bram", "bram", 236, "TALK", [
         "Back to Coralcove? A hundred embers. Mind the sand in the rigging, it gets everywhere.",
         "Dry as an old biscuit, this place. Lovely tea, though. Try the mint.",
+        "The ferry at the far end goes north to Frostpeak. Pack a coat. Pack two.",
     ], on_planks=True)
     for tex, x in (("sign", 284), ("sand_house", 340), ("brass_lantern", 410), ("market_tent", 520), ("windcatcher", 640),
                    ("brass_lantern", 720), ("sand_house", 960), ("brass_lantern", 1060), ("sand_hall", 1180),
-                   ("brass_lantern", 1290), ("windcatcher", 1350), ("sand_house", 1450)):
+                   ("brass_lantern", 1290), ("windcatcher", 1350)):
         m.building(tex, x)
     m.npc("Kesh", "kesh", 440, "TALK", [
         "Welcome to Dunehaven, traveller. Drink water. Then drink more water.",

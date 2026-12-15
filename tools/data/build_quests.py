@@ -18,6 +18,7 @@ PARCELS = [
     ("corran_letter", "Corran's Letter", "Sealed with grey wax and tied with kite-string. For Oren, the lamplighter of Prism Hollow."),
     ("corran_seed", "Lighthouse Seed", "A warm, faintly glowing seed from the garden of the old lighthouse. For Rowan, in Mossbell."),
     ("rowan_root", "Humming Root", "A living root from under the Elder Tree. It hums when you hold it to your ear. For Ama, in Coralcove."),
+    ("star_compass", "Star Compass", "Tamsin's brass compass. Its needle points at stolen light. For Halden, in Hollowfrost."),
     ("tide_pearl", "Tide Pearl", "A sea-blue pearl that glows when stolen light passes near. For Tamsin, in Dunehaven."),
     ("bram_parcel", "Bram's Parcel", "A heavy little box wrapped in sailcloth. It clinks. For Mira, in Windlight."),
 ]
@@ -189,6 +190,44 @@ QUESTS = [
          done="I watched all night. The light rises from the ruins and flies north, to the snow, to the peaks"
               " where the cold keeps everything. Our thief is building something up there.",
          xp=3500, embers=2100, items=[("sandsea_crown", 1)]),
+    dict(id="story_22_north", title="North, to the Snow", giver="Tamsin", kind=DELIVER,
+         parcel="star_compass", turn_in="Halden", level=50, requires="story_21_starfall", story=True,
+         offer="Take my star compass north to Halden of Hollowfrost. He has watched the peaks longer than I have"
+               " watched the sky. The needle will lead you both. Bram's ferry sails from the east end of town.",
+         progress="Take the Star Compass to Halden in Hollowfrost. The ferry sails from the east end of Dunehaven.",
+         done="Tamsin's compass... and it points straight at the summit, as I feared. Sit, warm up. We have"
+              " a mountain to climb.",
+         xp=4000, embers=2400, items=[("hot_cocoa", 6)]),
+    dict(id="story_23_fluff", title="Tracks in the Snow", giver="Halden", kind=COLLECT, target="snow_fluff", count=15,
+         level=51, requires="story_22_north", story=True,
+         offer="The Snowbuns used to sleep all winter. Now they hop about at night with glowing ears. Bring me"
+               " fifteen tufts of their fluff, and I'll see what they have been rolling in.",
+         progress="Fifteen Snow Fluff, from the Snowbuns on the Powder Slopes.",
+         done="Gold dust in the fluff. They have been playing in the river of light as it flows uphill. Uphill!",
+         xp=4500, embers=2600, items=[("berry_cordial", 6)]),
+    dict(id="story_24_wisps", title="Lights in the Pines", giver="Halden", kind=SLAY, target="frostwisp", count=20,
+         level=53, requires="story_23_fluff", story=True,
+         offer="The Frostwisps carry the light through the pines like lanterns on a string. Calm twenty of them"
+               " before the whole forest forgets what dark is.",
+         progress="Twenty Frostwisps, in Pinewood Hollow and the Ice Caves (through the crack by the Frozen Falls).",
+         done="The pines are dark and quiet again. Listen to that. Proper winter silence.",
+         xp=5000, embers=2900, items=[("scroll_gloves_60", 1)]),
+    dict(id="story_25_horns", title="A Key of Ice", giver="Halden", kind=COLLECT, target="ice_horn_shard", count=15,
+         level=55, requires="story_24_wisps", story=True,
+         offer="The path over Blizzard Ridge is sealed with ice that only Icehorn horn can cut. Fifteen shards"
+               " and I'll carve you a key.",
+         progress="Fifteen Ice Horn Shards, from the Icehorns at the Frozen Falls and in the Ice Caves.",
+         done="There. A key of horn and ice. The ridge will open for you. What waits beyond, I can't say.",
+         xp=5500, embers=3200, items=[("hot_cocoa", 6), ("scroll_hat_60", 1)]),
+    dict(id="story_26_summit", title="The Tower that Drinks the Sky", giver="Halden", kind=SLAY, target="icehorn",
+         count=25, level=57, requires="story_25_horns", story=True,
+         offer="The Icehorns guard the last climb as if someone pays them to. Clear the way over the ridge and up to"
+               " the Cold Summit, and look at that tower with your own eyes.",
+         progress="Twenty-five Icehorns, on Blizzard Ridge and the Cold Summit.",
+         done="You saw it. A tower of black glass, drinking light out of the sky and sending it up, above the"
+              " clouds, to somewhere none of us has been. That is where our thief lives, child. Rest now. When"
+              " the way up is found, you will be the one to take it.",
+         xp=6000, embers=3600, items=[("frostpeak_tiara", 1)]),
     # ---- Townspeople's quests
     dict(id="tali_quiet_shoals", title="Quiet the Shoals", giver="Tali", kind=SLAY, target="hush", count=8, level=1,
          offer="The Hush have crept all over the Rope Shoals. Could you clear out eight of them? Then the kite-runners can"
@@ -357,6 +396,32 @@ QUESTS = [
          progress="Twenty Cactlings, in the Red Canyon and the Buried Temple.",
          done="A day saved on every trip! The merchants made a collection. It's a bracer full of spines, sorry.",
          xp=3000, embers=1800, items=[("spineguard_bracers", 1)]),
+    dict(id="pip_snowbuns", title="Bunny Trouble", giver="Pip", kind=SLAY, target="snowbun", count=15, level=50,
+         offer="The Snowbuns keep nibbling the post bags! I'm the courier, it's my job, it's my bags. Fifteen, please?",
+         progress="Fifteen Snowbuns, on the Powder Slopes east of town.",
+         done="The post goes through! Mostly un-nibbled! Here, a hat my gran knitted. She knits a lot of hats.",
+         xp=3800, embers=2300, items=[("knit_beanie", 1), ("hot_cocoa", 5)]),
+    dict(id="marit_crystals", title="Crystal Ornaments", giver="Marit", kind=COLLECT, target="frost_crystal", count=12,
+         level=52,
+         offer="Frost Crystals make the prettiest window ornaments, and they never melt. Twelve and I'll decorate the"
+               " whole street.",
+         progress="Twelve Frost Crystals, from the Frostwisps in Pinewood Hollow.",
+         done="Look at them sparkle! The street will be the brightest on the mountain. Cordial's on me.",
+         xp=4300, embers=2500, items=[("berry_cordial", 8)]),
+    dict(id="marit_fluff", title="Warm Yarn", giver="Marit", kind=COLLECT, target="snow_fluff", count=20, level=54,
+         requires="marit_crystals",
+         offer="Snowbun fluff spins into the warmest yarn there is. Twenty tufts and I'll knit mittens for the"
+               " whole village.",
+         progress="Twenty Snow Fluff, from the Snowbuns.",
+         done="So soft! Everyone gets mittens. You get the first pair, of course.",
+         xp=4800, embers=2800, items=[("woolly_mittens", 1), ("scroll_weapon_60", 1)]),
+    dict(id="pip_ridge", title="The Long Way Round", giver="Pip", kind=SLAY, target="icehorn", count=20, level=56,
+         requires="pip_snowbuns",
+         offer="I have a parcel for someone past Blizzard Ridge, and the Icehorns won't let me through. Twenty of them"
+               " and I can deliver it. Probably. If I don't freeze.",
+         progress="Twenty Icehorns, at the Frozen Falls and on Blizzard Ridge.",
+         done="Delivered! Frozen, but delivered. The town chipped in for these, they're very fancy.",
+         xp=5300, embers=3100, items=[("ramhorn_gauntlets", 1)]),
 ]
 
 

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_23_fluff"
+title = "Tracks in the Snow"
+giver = "Halden"
+kind = 1
+target = &"snow_fluff"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 51
+requires = &"story_22_north"
+story = true
+offer_text = "The Snowbuns used to sleep all winter. Now they hop about at night with glowing ears. Bring me fifteen tufts of their fluff, and I'll see what they have been rolling in."
+progress_text = "Fifteen Snow Fluff, from the Snowbuns on the Powder Slopes."
+done_text = "Gold dust in the fluff. They have been playing in the river of light as it flows uphill. Uphill!"
+reward_xp = 4500
+reward_embers = 2600
+reward_items = Array[StringName]([&"berry_cordial"])
+reward_counts = Array[int]([6])

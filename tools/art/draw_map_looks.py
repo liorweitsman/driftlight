@@ -605,6 +605,101 @@ def dust_wall() -> Image.Image:
     return to_image(p, 1.0)
 
 
+def snow_cabins() -> Image.Image:
+    """Little log cabins half buried in snow on the far slopes, smoke curling from their chimneys."""
+    p = blank()
+    rng = np.random.default_rng(101)
+    for x in (260, 720, 1180, 1640):
+        g = H - 90 + float(rng.uniform(-30, 20))
+        body = p.poly([(x - 46, g), (x + 46, g), (x + 46, g - 44), (x - 46, g - 44)])
+        p.fill(body, c("7a5236"))
+        roof = p.poly([(x - 60, g - 40), (x, g - 86), (x + 60, g - 40)])
+        p.fill(roof, c("f4faff"))
+        p.fill(p.poly([(x - 60, g - 40), (x + 60, g - 40), (x + 52, g - 34), (x - 52, g - 34)]), c("c8dcf0"))
+        win = p.poly([(x - 10, g - 30), (x + 10, g - 30), (x + 10, g - 12), (x - 10, g - 12)])
+        p.glow(win, c("ffc870", 0.8), 10)
+        p.fill(win, c("ffe0a0"))
+        p.fill(p.poly([(x + 22, g - 70), (x + 34, g - 70), (x + 34, g - 92), (x + 22, g - 92)]), c("5a3a2a"))
+        for k in range(5):  # smoke
+            p.fill(p.blur_mask(p.ellipse(x + 30 + k * 10, g - 104 - k * 22, 10 + k * 3, 8 + k * 2), 4), c("ffffff", 0.45 - k * 0.07))
+        p.fill(p.ellipse(x, g + 4, 110, 18), c("f4faff"))
+    return to_image(p, 0.9)
+
+
+def aurora_curtains() -> Image.Image:
+    """Green and violet curtains of northern light rippling over the pines."""
+    p = blank()
+    for k, (col, y0, amp) in enumerate(((c("7affc0"), 90, 40), (c("b090ff"), 140, 50), (c("8af0ff"), 60, 30))):
+        pts = []
+        for i in range(41):
+            x = i / 40 * W * 2
+            pts.append((x, y0 + math.sin(i * 0.5 + k) * amp))
+        for i in range(40):
+            (x0, y0a), (x1, y1a) = pts[i], pts[i + 1]
+            band = p.poly([(x0, y0a), (x1, y1a), (x1, y1a + 160), (x0, y0a + 160)])
+            p.fill(p.blur_mask(band, 10), p.linear((0, y0a), (0, y0a + 160), col[:3] + (0.45,), col[:3] + (0.0,)))
+    return to_image(p, 0.6)
+
+
+def ice_arches() -> Image.Image:
+    """Great arches of blue ice, glowing from inside, rising out of the snow."""
+    p = blank()
+    for x in (420, 1380):
+        g = H - 30
+        outer = p.tapered(bezier((x - 240, g), (x - 220, g - 360), (x + 220, g - 360), (x + 240, g), 30), 70, 50)
+        p.glow(outer, c("bff4ff", 0.5), 16)
+        p.fill(outer, p.linear((0, g - 300), (0, g), c("e8fbff"), c("6ab0e0")))
+        p.fill(p.tapered(bezier((x - 216, g - 30), (x - 196, g - 320), (x + 196, g - 320), (x + 216, g - 30), 30), 8, 6), c("ffffff", 0.7))
+        for dx in (-140, 0, 140):
+            sp = p.poly([(x + dx - 30, g), (x + dx, g - 180 - abs(dx) * 0.4), (x + dx + 30, g)])
+            p.fill(sp, p.linear((0, g - 200), (0, g), c("d8f4ff"), c("5a98d0")))
+    return to_image(p, 0.85)
+
+
+def snow_wall() -> Image.Image:
+    """A white wall of driving snow sweeping across the mountains."""
+    p = blank()
+    rng = np.random.default_rng(103)
+    wall = np.zeros((p.H, p.W), np.float32)
+    for _ in range(40):
+        x, y = float(rng.uniform(-100, W * 2 + 100)), float(rng.uniform(H * 0.3, H * 0.9))
+        r = float(rng.uniform(80, 160))
+        for off in (-W * 2, 0, W * 2):
+            wall = np.maximum(wall, p.ellipse(x + off, y, r * 1.4, r))
+    p.fill(p.blur_mask(wall, 18), p.linear((0, H * 0.3), (0, H), c("f4f8ff", 0.7), c("b8c8e0", 0.9)))
+    return to_image(p, 1.0)
+
+
+def light_spire() -> Image.Image:
+    """A dark tower on a far peak, pulling a thin river of stolen light up into the sky."""
+    p = blank()
+    for x in (520, 1480):
+        g = H - 60
+        peak = p.poly([(x - 260, g + 40), (x, g - 180), (x + 260, g + 40)])
+        p.fill(peak, p.linear((0, g - 180), (0, g + 40), c("e8f0ff"), c("6a7aa8")))
+        tower = p.poly([(x - 18, g - 170), (x + 18, g - 170), (x + 10, g - 330), (x, g - 350), (x - 10, g - 330)])
+        p.fill(tower, c("2a2440"))
+        beam = p.tapered([(x, g - 350), (x + 20, 0)], 6, 22)
+        p.glow(beam, c("ffd890", 0.7), 18)
+        p.fill(beam, c("fff4c8", 0.85))
+        p.glow(p.ellipse(x, g - 320, 8, 8), c("ffe0a0", 0.9), 14)
+    return to_image(p, 0.85)
+
+
+def frozen_falls() -> Image.Image:
+    """A tall waterfall frozen solid in mid-fall, blue-white columns down a cliff."""
+    p = blank()
+    for x in (460, 1420):
+        cliff = p.poly(smooth_closed([(x - 220, H), (x - 200, H - 380), (x - 80, H - 420), (x + 90, H - 410), (x + 210, H - 360), (x + 230, H)], 8, 0.6))
+        p.fill(cliff, p.linear((x - 220, 0), (x + 230, 0), c("8a9ac0"), c("4a5a80")))
+        for k in range(7):
+            dx = -90 + k * 30
+            col = p.tapered([(x + dx, H - 400), (x + dx + (k % 2) * 6, H - 40)], 18, 24)
+            p.fill(col, p.linear((0, H - 400), (0, H), c("f4fcff"), c("8ac8f0")))
+        p.fill(p.ellipse(x, H - 30, 180, 30), c("f4faff"))
+    return to_image(p, 0.9)
+
+
 LOOKS = {
     # ---- Rope Shoals: the starting islands, each map a different hour and weather
     "shoals_dawn": dict(
@@ -792,6 +887,35 @@ LOOKS = {
         base="sandsea", sky=lambda: sky([(0, c("0a0a2a")), (0.6, c("1e2a5a")), (1, c("4a4a7a"))], stars=220, star_depth=0.8,
                                          body=dict(x=640, y=110, r=34, color=c("f4f4ff"), halo=c("b0c0ff"), kind="moon"), seed=96),
         landmark=(rune_obelisks, "far"), grade={"*": "7a88b8", "fog": "a8b8f0"}),
+    # ---- Frostpeak: the snowy peaks, from bright powder mornings to blizzards and the summit
+    "frost_town": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("1a2a5a")), (0.5, c("5a6aa8")), (0.85, c("e8a8b8")), (1, c("ffd8c0"))],
+                                          glow=(320, 420, 460, c("ffd0b0", 0.7)), stars=60, star_depth=0.35,
+                                          body=dict(x=320, y=420, r=40, color=c("fff0d8"), halo=c("ffb8a0")), seed=111),
+        landmark=(lanterns, "near"), grade={"*": "f0e4f0", "fog": "ffe0e0"}),
+    "frost_slopes": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("2a6ad8")), (0.6, c("8ac8f8")), (1, c("eaf8ff"))], glow=(680, 80, 420, c("ffffff", 0.7)),
+                                            body=dict(x=680, y=80, r=30, color=c("fffffa"), halo=c("eaf8ff")),
+                                            wisps=(10, c("ffffff", 0.6)), seed=112),
+        landmark=(snow_cabins, "far"), grade={"*": "f4faff"}),
+    "frost_pines": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("06102a")), (0.6, c("12305a")), (1, c("2a5a7a"))], stars=180, star_depth=0.7,
+                                           body=dict(x=780, y=100, r=26, color=c("f4f8ff"), halo=c("a0c8ff"), kind="moon"), seed=113),
+        landmark=(aurora_curtains, "far"), grade={"*": "8aa8c8", "fog": "a0d0e0"}),
+    "frost_caves": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("1a3a6a")), (0.6, c("4a8ac0")), (1, c("b8e8ff"))], wisps=(8, c("d8f4ff", 0.4)), seed=114),
+        landmark=(ice_arches, "far"), grade={"*": "c8e0f8", "fog": "d8f4ff"}),
+    "frost_blizzard": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("6a7a90")), (0.6, c("a8b8c8")), (1, c("e0e8f0"))], wisps=(24, c("ffffff", 0.5)), seed=115),
+        landmark=(snow_wall, "far"), grade={"*": "c8d0dc", "far_clouds": "b0b8c8", "fog": "f0f4ff"}),
+    "frost_falls": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("3a5ab0")), (0.6, c("a8c8f0")), (1, c("f4f0ff"))], glow=(220, 380, 420, c("fff4e0", 0.6)),
+                                           body=dict(x=220, y=380, r=28, color=c("fffbf0"), halo=c("ffe8d0")), seed=116),
+        landmark=(frozen_falls, "far"), grade={"*": "eef4ff"}),
+    "frost_summit": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("1a1030")), (0.5, c("4a3a7a")), (0.85, c("c87aa0")), (1, c("f0b0a0"))],
+                                           stars=90, star_depth=0.5, wisps=(10, c("e0d0f0", 0.4)), seed=117),
+        landmark=(light_spire, "far"), grade={"*": "b8a8d0", "fog": "e0c8e8"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

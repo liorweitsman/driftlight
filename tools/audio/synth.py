@@ -183,6 +183,18 @@ def frame_drum(strength: float = 1.0, slap: bool = False) -> np.ndarray:
     return np.sin(phase) * np.exp(-t * 7) * 0.55 * strength
 
 
+def jingle(strength: float = 1.0) -> np.ndarray:
+    """A shake of little sleigh bells: a cluster of bright, slightly out-of-tune metallic pings."""
+    t = time_axis(0.6)
+    out = np.zeros_like(t)
+    for k, f in enumerate((2950, 3420, 3780, 4310, 5120)):
+        start = int(SR * 0.006 * k)
+        tone = np.sin(2 * np.pi * f * t[: len(t) - start]) * np.exp(-t[: len(t) - start] * (9 + k))
+        out[start:] += tone * (0.3 - k * 0.03)
+    out += fft_filter(RNG.standard_normal(len(t)), 6000, 12000) * np.exp(-t * 40) * 0.08
+    return out * 0.35 * strength
+
+
 def kick(strength: float = 1.0) -> np.ndarray:
     t = time_axis(0.45)
     freq = 45 + 85 * np.exp(-t * 30)

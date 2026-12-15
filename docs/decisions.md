@@ -280,3 +280,7 @@ the continent before it and the one after.
 Aligned weather particles (`align=True`) turn their Y axis along the way they move, so the sprite
 must be drawn upright, like the raindrop. The first sand streak was drawn lying down and blew
 sideways while standing on end.
+Frostpeak takes the top left of the world map. The Windward Isles' label moved down into the gap
+above its islands to make room. The story now runs Windlight → Prism Hollow → Mossbell →
+Coralcove → Dunehaven → Hollowfrost, each elder sending you on with a parcel. It ends at the Cold
+Summit's tower, which points up toward Cloudfloor, the next continent.

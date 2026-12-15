@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+import numpy as np
+
 from draw_characters import INK, OUTLINE, part
 from paint import Paint, bezier, mix, rgb, smooth_closed
 
@@ -257,6 +259,65 @@ def tide_pearl() -> Paint:
     pearl = p.ellipse(50, 50, 20, 20)
     p.glow(pearl, rgb("a0f0ff", 0.6), 8)
     part(p, pearl, rgb("c8f4ff"), rgb("5aa8c8"), rgb("ffffff"), ink=1.3, sd=(4, 4), hd=(-4, -4))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def snow_fluff() -> Paint:
+    """A soft white tuft of Snowbun fluff."""
+    p = Paint(S, S)
+    fluff = sum(p.ellipse(50 + dx, 54 + dy, r, r * 0.9) for dx, dy, r in
+                ((0, 0, 24), (-18, 6, 16), (18, 6, 16), (-8, -16, 15), (10, -14, 15), (0, 16, 16))).clip(0, 1)
+    part(p, fluff, rgb("ffffff"), rgb("b8cce0"), rgb("ffffff"), ink=1.3, sd=(4, 4), hd=(-2, -2))
+    p.fill(p.ellipse(40, 44, 6, 4), rgb("8ad0f8", 0.5))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def ice_horn_shard() -> Paint:
+    """A clear, curled chip of Icehorn horn."""
+    p = Paint(S, S)
+    horn = p.tapered(bezier((22, 80), (24, 30), (74, 14), (78, 48), 20), 16, 5)
+    p.glow(horn, rgb("bff4ff", 0.6), 6)
+    part(p, horn, rgb("d8f8ff"), rgb("6ab8e0"), rgb("ffffff"), ink=1.4, sd=(3, 3), hd=(-2, -2))
+    for k in range(4):
+        p.fill(p.tapered([(26 + k * 10, 66 - k * 12), (34 + k * 10, 70 - k * 12)], 1.6, 1.6) * horn, rgb("6ab8e0"), 0.6)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def frost_crystal() -> Paint:
+    """A perfect six-pointed ice crystal."""
+    p = Paint(S, S)
+    arms = np.zeros((p.H, p.W), np.float32)
+    for k in range(6):
+        a = k * math.pi / 3
+        arms = np.maximum(arms, p.tapered([(50, 50), (50 + math.cos(a) * 36, 50 + math.sin(a) * 36)], 9, 3))
+        for f in (0.5, 0.75):
+            bx, by = 50 + math.cos(a) * 36 * f, 50 + math.sin(a) * 36 * f
+            for d in (-1, 1):
+                b = a + d * 0.9
+                arms = np.maximum(arms, p.tapered([(bx, by), (bx + math.cos(b) * 10, by + math.sin(b) * 10)], 4, 1.5))
+    p.glow(arms, rgb("bff4ff", 0.6), 8)
+    part(p, arms, rgb("eafcff"), rgb("6ab8e0"), rgb("ffffff"), ink=1.2, sd=(2, 2))
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
+def compass() -> Paint:
+    """Tamsin's star compass: a brass compass whose needle points at stolen light."""
+    p = Paint(S, S)
+    case = p.ellipse(50, 54, 34, 34)
+    part(p, case, rgb("e8b840"), rgb("9a6a18"), rgb("fff0a0"), ink=1.4, sd=(4, 4), hd=(-3, -3))
+    face = p.ellipse(50, 54, 26, 26)
+    p.fill(face, p.linear((0, 28), (0, 80), rgb("2a3a7a"), rgb("1a2450")))
+    for x, y in ((40, 44), (60, 64), (58, 40), (36, 62), (50, 34)):
+        p.fill(p.ellipse(x, y, 1.6, 1.6), rgb("ffffff"))
+    needle = p.poly([(50, 32), (55, 54), (50, 76), (45, 54)])
+    p.glow(needle * p.poly([(0, 0), (100, 0), (100, 54), (0, 54)]), rgb("ffe080", 0.8), 6)
+    p.fill(needle * p.poly([(0, 0), (100, 0), (100, 54), (0, 54)]), rgb("ffd060"))
+    p.fill(needle * p.poly([(0, 54), (100, 54), (100, 100), (0, 100)]), rgb("c8d0e0"))
+    part(p, p.ellipse(50, 18, 6, 5), rgb("e8b840"), rgb("9a6a18"), ink=1.0)
     p.outline(OUTLINE, 2.4)
     return p
 
@@ -682,6 +743,27 @@ ITEMS = {
     "dunewalker_boots": lambda: boots(rgb("c8a070"), rgb("7a5a3a"), rgb("4a3020")),
     "heatwave_striders": lambda: boots(rgb("f08a3a"), rgb("a8481a"), rgb("3a2a1a"), wing=rgb("fff0c0")),
     "sandsea_crown": lambda: cap(rgb("f8d060"), rgb("c08a20"), rgb("3ac0b0"), feather=rgb("ff7ab0")),
+    "icicle_blade": lambda: sword(rgb("f4feff"), rgb("8ac8f0"), rgb("bff4ff"), rgb("3a4a6a")),
+    "glacier_cleaver": lambda: sword(rgb("d8f4ff"), rgb("4a8ac0"), rgb("e8f0ff"), rgb("2a3a5a"), length=68, width=17),
+    "frostfeather_quill": lambda: brush(rgb("f4f8ff"), rgb("a8c8e8"), rgb("e0f8ff", 0.9)),
+    "aurora_scribe": lambda: brush(rgb("3a2a6a"), rgb("7affc0"), rgb("b090ff", 0.95)),
+    "pinebough_bow": lambda: bow(rgb("8a6a48"), rgb("5a4028"), rgb("fff4e0"), rgb("3f8a5a")),
+    "northwind_bow": lambda: bow(rgb("c8e8ff"), rgb("5a90c8"), rgb("ffffff"), rgb("2a4a8a")),
+    "knit_beanie": lambda: cap(rgb("d84a4a"), rgb("902a2a"), rgb("ffffff"), feather=rgb("ffffff")),
+    "snowflake_circlet": lambda: cap(rgb("e8f0ff"), rgb("a8b8d8"), rgb("8ad0f8"), feather=rgb("bff4ff")),
+    "fur_parka": lambda: coat(rgb("4a7ab0"), rgb("2a4a78"), rgb("ffffff"), long=True),
+    "icehorn_plate": lambda: coat(rgb("c8e8ff"), rgb("6a9ac8"), rgb("f4f8ff"), buttons=rgb("8ad0f8")),
+    "woolly_mittens": lambda: gloves(rgb("d84a4a"), rgb("902a2a"), rgb("ffffff")),
+    "ramhorn_gauntlets": lambda: gloves(rgb("6a7a90"), rgb("3a4a5a"), rgb("bff4ff")),
+    "snowshoe_boots": lambda: boots(rgb("8a6a4a"), rgb("5a4028"), rgb("e8e0d0")),
+    "glidewind_skates": lambda: boots(rgb("f4f8ff"), rgb("a8b8d8"), rgb("8ad0f8"), wing=rgb("bff4ff")),
+    "frostpeak_tiara": lambda: cap(rgb("e8f8ff"), rgb("8ab8e0"), rgb("b090ff"), feather=rgb("ffffff")),
+    "snow_fluff": snow_fluff,
+    "ice_horn_shard": ice_horn_shard,
+    "frost_crystal": frost_crystal,
+    "star_compass": compass,
+    "hot_cocoa": lambda: flask(rgb("7a4a2a"), rgb("4a2a1a"), rgb("c8906a"), rgb("ffffff")),
+    "berry_cordial": lambda: flask(rgb("d83a5a"), rgb("901a3a"), rgb("ff9ab0"), rgb("3f8a5a")),
     "scarab_shell": scarab_shell,
     "cactus_flower": cactus_flower,
     "ray_scale": ray_scale,

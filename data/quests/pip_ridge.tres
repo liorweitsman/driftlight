@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pip_ridge"
+title = "The Long Way Round"
+giver = "Pip"
+kind = 0
+target = &"icehorn"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 56
+requires = &"pip_snowbuns"
+story = false
+offer_text = "I have a parcel for someone past Blizzard Ridge, and the Icehorns won't let me through. Twenty of them and I can deliver it. Probably. If I don't freeze."
+progress_text = "Twenty Icehorns, at the Frozen Falls and on Blizzard Ridge."
+done_text = "Delivered! Frozen, but delivered. The town chipped in for these, they're very fancy."
+reward_xp = 5300
+reward_embers = 3100
+reward_items = Array[StringName]([&"ramhorn_gauntlets"])
+reward_counts = Array[int]([1])

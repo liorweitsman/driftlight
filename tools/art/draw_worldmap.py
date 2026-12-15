@@ -146,6 +146,19 @@ def main() -> None:
     tower = p.poly([(716, 148), (716, 124), (724, 124), (724, 148)])
     p.fill(tower, rgb("ecd0a4"))
     p.ink(tower, OUTLINE, 1.0, 0.7)
+    # Frostpeak: snowy islands topped with white peaks and dark pines, top left
+    for cx, cy, rx, d, s in ((250, 100, 100, 66, 61), (420, 76, 42, 32, 62), (96, 128, 40, 30, 63)):
+        island(p, cx, cy, rx, d, rgb("f4f8ff"), rgb("b8c8e0"), rgb("8a9ab8"), rgb("3a4460"), s)
+        for k in range(max(1, int(rx // 22))):  # little pines
+            x = cx - rx * 0.7 + k * 22 + rng.uniform(-3, 3)
+            pine = p.poly([(x - 6, cy - 1), (x, cy - 20), (x + 6, cy - 1)])
+            p.fill(pine, rgb("2f6a54"))
+            p.fill(p.poly([(x - 3, cy - 12), (x, cy - 20), (x + 3, cy - 12)]), rgb("ffffff"))
+    peak = p.poly([(196, 98), (236, 32), (262, 64), (280, 44), (318, 98)])  # the summit and the thief's tower
+    p.fill(peak, p.linear((0, 32), (0, 98), rgb("ffffff"), rgb("a8b8d8")))
+    p.ink(peak, OUTLINE, 1.2, 0.7)
+    p.fill(p.poly([(233, 36), (239, 36), (237, 10)]), rgb("2a2440"))
+    p.glow(p.ellipse(237, 10, 3, 3), rgb("ffe0a0"), 8, 0.9)
     for _ in range(26):  # the cloud sea along the bottom
         cloud(p, rng.uniform(-100, W + 100), rng.uniform(H * 0.82, H * 1.02), rng.uniform(240, 420), rgb("fff0f0"), 0.55)
     for _ in range(10):  # wisps drifting over the islands

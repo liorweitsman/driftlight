@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/woolly_mittens.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"woolly_mittens"
+display_name = "Woolly Mittens"
+description = "Fat red mittens with a string between them so you never lose one."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 4
+required_level = 51
+jobs = Array[StringName]([])
+upgrade_slots = 5
+attack = 10
+defense = 5
+price = 220
+buy_price = 1100

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"marit_fluff"
+title = "Warm Yarn"
+giver = "Marit"
+kind = 1
+target = &"snow_fluff"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 54
+requires = &"marit_crystals"
+story = false
+offer_text = "Snowbun fluff spins into the warmest yarn there is. Twenty tufts and I'll knit mittens for the whole village."
+progress_text = "Twenty Snow Fluff, from the Snowbuns."
+done_text = "So soft! Everyone gets mittens. You get the first pair, of course."
+reward_xp = 4800
+reward_embers = 2800
+reward_items = Array[StringName]([&"woolly_mittens", &"scroll_weapon_60"])
+reward_counts = Array[int]([1, 1])

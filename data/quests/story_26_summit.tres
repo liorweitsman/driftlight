@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_26_summit"
+title = "The Tower that Drinks the Sky"
+giver = "Halden"
+kind = 0
+target = &"icehorn"
+count = 25
+parcel = &""
+turn_in = ""
+min_level = 57
+requires = &"story_25_horns"
+story = true
+offer_text = "The Icehorns guard the last climb as if someone pays them to. Clear the way over the ridge and up to the Cold Summit, and look at that tower with your own eyes."
+progress_text = "Twenty-five Icehorns, on Blizzard Ridge and the Cold Summit."
+done_text = "You saw it. A tower of black glass, drinking light out of the sky and sending it up, above the clouds, to somewhere none of us has been. That is where our thief lives, child. Rest now. When the way up is found, you will be the one to take it."
+reward_xp = 6000
+reward_embers = 3600
+reward_items = Array[StringName]([&"frostpeak_tiara"])
+reward_counts = Array[int]([1])

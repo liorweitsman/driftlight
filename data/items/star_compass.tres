@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/star_compass.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"star_compass"
+display_name = "Star Compass"
+description = "Tamsin's brass compass. Its needle points at stolen light. For Halden, in Hollowfrost. (Quest item.)"
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 1
+price = 0

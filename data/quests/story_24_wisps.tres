@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_24_wisps"
+title = "Lights in the Pines"
+giver = "Halden"
+kind = 0
+target = &"frostwisp"
+count = 20
+parcel = &""
+turn_in = ""
+min_level = 53
+requires = &"story_23_fluff"
+story = true
+offer_text = "The Frostwisps carry the light through the pines like lanterns on a string. Calm twenty of them before the whole forest forgets what dark is."
+progress_text = "Twenty Frostwisps, in Pinewood Hollow and the Ice Caves (through the crack by the Frozen Falls)."
+done_text = "The pines are dark and quiet again. Listen to that. Proper winter silence."
+reward_xp = 5000
+reward_embers = 2900
+reward_items = Array[StringName]([&"scroll_gloves_60"])
+reward_counts = Array[int]([1])

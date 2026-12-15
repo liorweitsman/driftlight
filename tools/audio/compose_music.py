@@ -735,7 +735,84 @@ def sand_night() -> None:
     sc.render("sand_night", 1.6, -21.0, extra=s.wind_bed(sc.seconds, 150, 900, (2, 3)) * 0.4)
 
 
+# --- Frostpeak: "Powder Morning" — D major, 100 bpm. Bright and crisp: bells and plucks over a
+# walking bass, sleigh-bell jingles, a flute tune that skips like boots in fresh snow. -------------
+def frostpeak() -> None:
+    sc = Score(100, 4, 16)
+    prog = ["D", "G", "Bm", "A", "D", "G", "Em", "A"]
+    voicings = {"D": [50, 54, 57, 62], "G": [50, 55, 59, 62], "Bm": [50, 54, 59, 62], "A": [49, 52, 57, 61],
+                "Em": [52, 55, 59, 64]}
+    roots = {"D": 38, "G": 43, "Bm": 47, "A": 45, "Em": 40}
+    full = prog * 2
+    sc.chords(full, voicings, voice=lambda n, d: s.pad(n, d, bright=5.0, detune=0.08), gain=0.2, wet=0.55)
+    for bar, name in enumerate(full):
+        v = voicings[name]
+        for k in range(4):
+            sc.mix.add(s.bass(roots[name] + (0, 7, 12, 7)[k], 0.8 * sc.beat), sc.t(bar, k), gain=0.45, wet=0.12)
+        for k, note in enumerate((v[1], v[2], v[3], v[2] + 12, v[3], v[2], v[1] + 12, v[3])):
+            sc.mix.add(s.pluck(note + 12, 0.25, tone=1.1), sc.t(bar, k * 0.5), pan=-0.35, gain=0.18, wet=0.35)
+        for beat in (0.5, 1.5, 2.5, 3.5):
+            sc.mix.add(s.jingle(0.5), sc.t(bar, beat), pan=0.45, gain=0.5, wet=0.35)
+        sc.mix.add(s.kick(0.4), sc.t(bar, 0), gain=0.45, wet=0.15)
+        sc.mix.add(s.snare(0.25), sc.t(bar, 2), gain=0.3, wet=0.35)
+    melody = [(0, 0, 1, 74), (0, 1, 0.5, 76), (0, 1.5, 1.5, 78), (0, 3, 1, 81), (1, 0, 2, 79), (1, 2, 2, 74),
+              (2, 0, 1, 78), (2, 1, 0.5, 79), (2, 1.5, 1.5, 81), (2, 3, 1, 78), (3, 0, 4, 76),
+              (4, 0, 1, 74), (4, 1, 0.5, 76), (4, 1.5, 1.5, 78), (4, 3, 1, 81), (5, 0, 2, 83), (5, 2, 2, 79),
+              (6, 0, 1, 78), (6, 1, 1, 76), (6, 2, 2, 79), (7, 0, 4, 74)]
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.06, vibrato=0.2), gain=0.55, wet=0.4)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=3.5, index=1.2), gain=0.35, wet=0.5, transpose=12, bar_offset=8)
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.06, vibrato=0.2), gain=0.45, wet=0.4, bar_offset=8)
+    sc.render("frostpeak", 1.3, extra=s.wind_bed(sc.seconds, 500, 3000, (3, 7)) * 0.2)
+
+
+# --- Hollowfrost: "Fireside" — F major, 76 bpm, a slow waltz. Warm music-box bells, plucked strings
+# and a soft pad, like a lit cabin while snow falls outside. --------------------------------------
+def hollowfrost() -> None:
+    sc = Score(76, 3, 16)
+    prog = ["F", "Dm", "Bb", "C", "F", "Am", "Bb", "C"]
+    voicings = {"F": [53, 57, 60, 65], "Dm": [50, 57, 62, 65], "Bb": [50, 53, 58, 62], "C": [52, 55, 60, 64],
+                "Am": [52, 57, 60, 64]}
+    roots = {"F": 41, "Dm": 38, "Bb": 46, "C": 36, "Am": 45}
+    full = prog * 2
+    sc.chords(full, voicings, voice=lambda n, d: s.pad(n, d, bright=3.0, detune=0.1), gain=0.3, wet=0.6)
+    for bar, name in enumerate(full):
+        v = voicings[name]
+        sc.mix.add(s.bass(roots[name], 1.6 * sc.beat), sc.t(bar, 0), gain=0.5, wet=0.2)
+        for beat in (1, 2):
+            for j, note in enumerate(v[1:]):
+                sc.mix.add(s.pluck(note + 12, 0.4, tone=0.8), sc.t(bar, beat + j * 0.02), pan=-0.3 + j * 0.3, gain=0.13, wet=0.4)
+    melody = [(0, 0, 2, 77), (0, 2, 1, 76), (1, 0, 3, 74), (2, 0, 1, 74), (2, 1, 1, 76), (2, 2, 1, 77), (3, 0, 3, 79),
+              (4, 0, 2, 81), (4, 2, 1, 79), (5, 0, 3, 76), (6, 0, 1, 74), (6, 1, 1, 72), (6, 2, 1, 70), (7, 0, 3, 72)]
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=4.0, index=0.9), gain=0.5, wet=0.55)
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.08, vibrato=0.25), gain=0.45, wet=0.5, bar_offset=8)
+    sc.melody(melody, lambda n, d: s.bell(n, d, ratio=4.0, index=0.9), gain=0.3, wet=0.6, bar_offset=8, transpose=12)
+    sc.render("hollowfrost", 1.4, -21.0, extra=s.wind_bed(sc.seconds, 200, 1200, (2, 4)) * 0.3)
+
+
+# --- Frostpeak summit: "The Cold Light" — B minor, 70 bpm. Low drones, a slow heavy pulse and
+# icy bells: the thief's tower is near. ------------------------------------------------------------
+def frost_summit() -> None:
+    sc = Score(70, 4, 16)
+    prog = ["Bm", "G", "Em", "F#"]
+    voicings = {"Bm": [35, 47, 54, 59, 62], "G": [31, 43, 55, 59, 62], "Em": [28, 40, 55, 59, 64], "F#": [30, 42, 54, 58, 61]}
+    sc.chords(prog * 2, voicings, voice=lambda n, d: s.pad(n, d, bright=2.5, detune=0.2), bars_each=2, gain=0.55, wet=0.7)
+    for bar in range(16):
+        sc.mix.add(s.kick(0.6), sc.t(bar, 0), gain=0.5, wet=0.4)
+        sc.mix.add(s.kick(0.35), sc.t(bar, 2.5), gain=0.4, wet=0.4)
+        v = voicings[prog[(bar // 2) % 4]]
+        for k, note in enumerate((v[2], v[3], v[4], v[3])):
+            sc.mix.add(s.bell(note + 12, 1.0, ratio=3.5, index=1.6), sc.t(bar, k), pan=-0.5 + k * 0.33, gain=0.1, wet=0.7)
+    melody = [(0, 0, 3, 71), (0, 3, 1, 73), (1, 0, 4, 74), (2, 0, 2, 76), (2, 2, 2, 74), (3, 0, 4, 73),
+              (4, 0, 3, 71), (4, 3, 1, 69), (5, 0, 4, 67), (6, 0, 2, 66), (6, 2, 2, 69), (7, 0, 4, 71)]
+    sc.melody(melody, lambda n, d: s.lead(n, d), gain=0.35, wet=0.6, bar_offset=4)
+    sc.melody(melody, lambda n, d: s.flute(n, d, breath=0.12, vibrato=0.3), gain=0.45, wet=0.7, bar_offset=8, transpose=-12)
+    sc.render("frost_summit", 1.7, -21.0, extra=s.wind_bed(sc.seconds, 300, 2500, (2, 5)) * 0.45)
+
+
 TRACKS = {
+    "frostpeak": frostpeak,
+    "hollowfrost": hollowfrost,
+    "frost_summit": frost_summit,
     "sandsea": sandsea,
     "dunehaven": dunehaven,
     "sand_night": sand_night,

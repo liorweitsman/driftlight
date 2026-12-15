@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/glacier_cleaver.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glacier_cleaver"
+display_name = "Glacier Cleaver"
+description = "Hewn from the heart of a glacier. Heavy, cold and very, very patient."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 1
+required_level = 56
+jobs = Array[StringName]([&"blade"])
+upgrade_slots = 8
+attack = 162
+might = 10
+vitality = 5
+price = 640
+buy_price = 3200

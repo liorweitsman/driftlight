@@ -7,7 +7,7 @@ extends RefCounted
 
 const CONTINENTS: Array[Dictionary] = [
 	{
-		"id": &"windward", "name": "Windward Isles", "levels": "1-12", "label_at": Vector2(250, 150),
+		"id": &"windward", "name": "Windward Isles", "levels": "1-12", "label_at": Vector2(330, 215),
 		"maps": [
 			{"path": "res://scenes/levels/windward_isles/windlight.tscn", "name": "Windlight", "town": true,
 				"at": Vector2(330, 300), "levels": "Town"},
@@ -107,6 +107,25 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(752, 156), "levels": "45-48"},
 			{"path": "res://scenes/levels/sandsea/sand_05_starfall_ruins.tscn", "name": "Starfall Ruins",
 				"at": Vector2(772, 88), "levels": "47-50"},
+		],
+	},
+	{
+		"id": &"frostpeak", "name": "Frostpeak", "levels": "50-60", "label_at": Vector2(420, 24),
+		"maps": [
+			{"path": "res://scenes/levels/frostpeak/hollowfrost.tscn", "name": "Hollowfrost", "town": true,
+				"at": Vector2(170, 92), "levels": "Town"},
+			{"path": "res://scenes/levels/frostpeak/frost_01_powder_slopes.tscn", "name": "Powder Slopes",
+				"at": Vector2(330, 96), "levels": "50-52"},
+			{"path": "res://scenes/levels/frostpeak/frost_02_pinewood_hollow.tscn", "name": "Pinewood Hollow",
+				"at": Vector2(414, 70), "levels": "51-54"},
+			{"path": "res://scenes/levels/frostpeak/frost_03_frozen_falls.tscn", "name": "Frozen Falls",
+				"at": Vector2(96, 122), "levels": "53-56"},
+			{"path": "res://scenes/levels/frostpeak/frost_04_ice_caves.tscn", "name": "Ice Caves",
+				"at": Vector2(110, 140), "levels": "55-58"},
+			{"path": "res://scenes/levels/frostpeak/frost_05_blizzard_ridge.tscn", "name": "Blizzard Ridge",
+				"at": Vector2(280, 64), "levels": "56-59"},
+			{"path": "res://scenes/levels/frostpeak/frost_06_cold_summit.tscn", "name": "Cold Summit",
+				"at": Vector2(237, 40), "levels": "58-60"},
 		],
 	},
 	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "60+", "label_at": Vector2(1060, 640), "maps": []},

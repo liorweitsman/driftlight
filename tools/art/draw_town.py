@@ -39,7 +39,8 @@ ROOFS = {"teal": (rgb("3f9aa0"), rgb("23646e"), rgb("7fd0cc")), "rust": (rgb("c8
          "moss": (rgb("5aa840"), rgb("2f7a34"), rgb("b8e870")), "bark": (rgb("8a6040"), rgb("553820"), rgb("b88a60")),
          "thatch": (rgb("e8c060"), rgb("b08830"), rgb("fff0a0")), "coral": (rgb("f08a7a"), rgb("b0504a"), rgb("ffc0b0")),
          "aqua": (rgb("4ac8c8"), rgb("1a8890"), rgb("a8f8f0")),
-         "terracotta": (rgb("d8784a"), rgb("9a4a2a"), rgb("f8a878")), "dome": (rgb("3aa8b0"), rgb("1a6a78"), rgb("90e8e0"))}
+         "terracotta": (rgb("d8784a"), rgb("9a4a2a"), rgb("f8a878")), "dome": (rgb("3aa8b0"), rgb("1a6a78"), rgb("90e8e0")),
+         "snowroof": (rgb("f4f8ff"), rgb("b8c8e0"), rgb("ffffff")), "pinegreen": (rgb("3f7a5a"), rgb("24503a"), rgb("6aa880"))}
 WINDLIGHT = {"PLASTER": PLASTER, "PLASTER_SH": PLASTER_SH, "PLASTER_HI": PLASTER_HI, "TIMBER": TIMBER,
              "TIMBER_SH": TIMBER_SH, "TIMBER_HI": TIMBER_HI, "STONE": STONE, "STONE_SH": STONE_SH, "STONE_HI": STONE_HI,
              "GLASS_LIT": GLASS_LIT, "GLASS_EDGE": GLASS_EDGE}
@@ -65,6 +66,12 @@ SAND = {"HALL_WALL": (rgb("f0d8b0"), rgb("c8a878"), rgb("fff0d8")), "AWNING": rg
         "PLASTER": rgb("ecd0a4"), "PLASTER_SH": rgb("c0a070"), "PLASTER_HI": rgb("fff0d0"),
         "TIMBER": rgb("8a5a3a"), "TIMBER_SH": rgb("5a3622"), "TIMBER_HI": rgb("b98058"),
         "STONE": rgb("d8b888"), "STONE_SH": rgb("a8885a"), "STONE_HI": rgb("f8e0b8"),
+        "GLASS_LIT": rgb("ffd98a"), "GLASS_EDGE": rgb("e09a3a")}
+
+SNOW = {"HALL_WALL": (rgb("8a5a3a"), rgb("5a3622"), rgb("b98058")), "AWNING": rgb("c83a3a"),
+        "PLASTER": rgb("f0e4d0"), "PLASTER_SH": rgb("c8b8a0"), "PLASTER_HI": rgb("fffaf0"),
+        "TIMBER": rgb("6a4228"), "TIMBER_SH": rgb("40261a"), "TIMBER_HI": rgb("9a6a48"),
+        "STONE": rgb("a8b0c0"), "STONE_SH": rgb("707a90"), "STONE_HI": rgb("d8e0f0"),
         "GLASS_LIT": rgb("ffd98a"), "GLASS_EDGE": rgb("e09a3a")}
 
 
@@ -578,7 +585,86 @@ def brass_lantern() -> Paint:
     return p
 
 
+def _snowcap(p: Paint, pts: list, depth: float = 14) -> None:
+    """A thick lip of snow along a roof edge, with a few icicles hanging under it."""
+    cap = p.tapered(pts, depth, depth)
+    part(p, cap, rgb("ffffff"), rgb("c8d8ec"), ink=1.1, sd=(0, 3))
+    for k, (x, y) in enumerate(pts[1:-1:2]):
+        ice = p.poly([(x - 4, y + depth / 2), (x + 4, y + depth / 2), (x, y + depth / 2 + 14 + (k % 3) * 6)])
+        p.fill(ice, rgb("d8f4ff"))
+        p.ink(ice, OUTLINE, 0.8, 0.6)
+
+
+def chalet() -> Paint:
+    """A Hollowfrost chalet: a steep A-frame of dark logs, a deep snow roof, a round window and a
+    stone chimney with smoke."""
+    p = Paint(360, 400)
+    chim = p.poly(rounded_rect(236, 60, 276, 200, (4, 4, 0, 0)))
+    part(p, chim, SNOW["STONE"], SNOW["STONE_SH"], SNOW["STONE_HI"], sd=(4, 0))
+    for k in range(4):
+        p.fill(p.blur_mask(p.ellipse(256 + k * 8, 40 - k * 14, 12 + k * 3, 9 + k * 2), 3), rgb("ffffff", 0.5 - k * 0.1))
+    body = p.poly([(50, 398), (50, 230), (180, 110), (310, 230), (310, 398)])
+    part(p, body, SNOW["TIMBER"], SNOW["TIMBER_SH"], SNOW["TIMBER_HI"], sd=(6, 0))
+    for y in range(240, 398, 22):  # logs
+        p.fill(p.tapered([(52, y), (308, y)], 2, 2) * body, SNOW["TIMBER_SH"], 0.7)
+    win = p.ellipse(180, 200, 26, 26)
+    part(p, win, SNOW["TIMBER_SH"], SNOW["TIMBER_SH"], ink=1.0)
+    p.fill(p.ellipse(180, 200, 20, 20), p.linear((0, 180), (0, 220), rgb("ffe8a0"), rgb("e09a3a")))
+    p.fill(p.tapered([(160, 200), (200, 200)], 2, 2), SNOW["TIMBER_SH"])
+    p.fill(p.tapered([(180, 180), (180, 220)], 2, 2), SNOW["TIMBER_SH"])
+    door(p, 150, 210, 300, 398)
+    for x in (88, 272):
+        w = p.poly(rounded_rect(x - 22, 280, x + 22, 330, (3, 3, 3, 3)))
+        part(p, w, SNOW["TIMBER_SH"], SNOW["TIMBER_SH"], ink=1.0)
+        p.fill(p.poly(rounded_rect(x - 17, 285, x + 17, 325, (2, 2, 2, 2))), p.linear((0, 285), (0, 325), rgb("ffe8a0"), rgb("e09a3a")))
+    roof = p.poly([(10, 262), (180, 80), (350, 262), (322, 268), (180, 118), (38, 268)])
+    part(p, roof, rgb("f4f8ff"), rgb("b8c8e0"), rgb("ffffff"), sd=(0, 4))
+    _snowcap(p, [(10 + k * 17, 262 - k * 18.2) for k in range(11)], 12)
+    _snowcap(p, [(180 + k * 17, 80 + k * 18.2) for k in range(11)], 12)
+    p.fill(p.ellipse(180, 396, 170, 12), rgb("ffffff"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def fire_pit() -> Paint:
+    """A ring of stones round a crackling campfire, logs to sit on, snow pushed back around it."""
+    p = Paint(240, 140)
+    p.fill(p.ellipse(120, 126, 116, 14), rgb("ffffff"))
+    for d in (-1, 1):
+        log = p.poly(rounded_rect(120 + d * 90 - 30, 108, 120 + d * 90 + 30, 128, (8, 8, 8, 8)))
+        part(p, log, SNOW["TIMBER"], SNOW["TIMBER_SH"], SNOW["TIMBER_HI"], ink=1.0)
+    flame = p.poly(smooth_closed([(120, 30), (140, 70), (146, 100), (120, 112), (94, 100), (100, 70)], 8, 0.8))
+    p.glow(flame, rgb("ffb040", 0.7), 28)
+    p.fill(flame, p.linear((120, 30), (120, 112), rgb("fff4b0"), rgb("ff5a2a")))
+    inner = p.poly(smooth_closed([(120, 64), (132, 90), (120, 108), (108, 90)], 6, 0.8))
+    p.fill(inner, rgb("fff8d0"))
+    for k in range(7):
+        x = 70 + k * 17
+        stone = p.ellipse(x, 116, 11, 8)
+        part(p, stone, SNOW["STONE"], SNOW["STONE_SH"], SNOW["STONE_HI"], ink=1.0)
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
+def frost_lamp() -> Paint:
+    """A tall iron lamp post with a snow cap and a warm glass lantern."""
+    p = Paint(100, 260)
+    pole = p.poly([(46, 258), (54, 258), (54, 70), (46, 70)])
+    part(p, pole, rgb("3a3a4a"), rgb("1e1e2a"), ink=1.0)
+    box = p.poly(rounded_rect(30, 30, 70, 76, (4, 4, 4, 4)))
+    p.glow(box, rgb("ffc870", 0.7), 22)
+    part(p, box, rgb("3a3a4a"), rgb("1e1e2a"), ink=1.0)
+    p.fill(p.poly(rounded_rect(35, 35, 65, 71, (2, 2, 2, 2))), p.linear((0, 35), (0, 71), rgb("fff0c0"), rgb("f0a040")))
+    snow = p.ellipse(50, 28, 26, 8)
+    part(p, snow, rgb("ffffff"), rgb("c8d8ec"), ink=1.0)
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
 PIECES = {
+    "chalet": chalet, "fire_pit": fire_pit, "frost_lamp": frost_lamp,
+    "snow_cottage": themed(SNOW, lambda: cottage("snowroof")), "snow_hall": themed(SNOW, lambda: hall("pinegreen")),
+    "snow_shop": themed(SNOW, shop),
     "sand_house": themed(SAND, dome_house), "sand_cottage": themed(SAND, lambda: cottage("terracotta")),
     "sand_hall": themed(SAND, lambda: hall("dome")), "sand_shop": themed(SAND, shop),
     "windcatcher": windcatcher, "market_tent": market_tent, "brass_lantern": brass_lantern,

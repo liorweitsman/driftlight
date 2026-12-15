@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/snowshoe_boots.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"snowshoe_boots"
+display_name = "Snowshoe Boots"
+description = "Wide woven soles strapped to fur boots. You'll walk on top of the deepest drift."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 5
+required_level = 50
+jobs = Array[StringName]([])
+upgrade_slots = 5
+defense = 7
+speed = 8
+price = 220
+buy_price = 1100

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/knit_beanie.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"knit_beanie"
+display_name = "Knit Beanie"
+description = "A thick striped beanie with a big pompom. Knitted with love and a bit of stubbornness."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 0
+slot = 2
+required_level = 50
+jobs = Array[StringName]([])
+upgrade_slots = 5
+defense = 11
+max_hp = 60
+price = 80
+buy_price = 400

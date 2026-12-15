@@ -172,5 +172,12 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         night of falling stars. Date palms and cacti, three creatures (Scarabite, Cactling, Duneray),
         15 pieces of gear, 2 drinks, 3 music tracks (oud and frame drum, two new synth voices), story
         quests 17-21 and 4 side quests
-  - [ ] The snowy peaks (Frostpeak, levels 50-60): tiles, scenery, backdrop and weather are drawn;
-        maps, town, creatures, gear, music and quests next
+  - [x] Frostpeak (levels 50-60), a snowy continent reached by a second ferry from Dunehaven:
+        Hollowfrost, a mountain village (log chalets, a fire pit, snowy cottages, lamp posts, shop,
+        mirror), and six field maps (Powder Slopes, Pinewood Hollow under the aurora, Frozen Falls,
+        Ice Caves, Blizzard Ridge, Cold Summit) with cabins, a frozen waterfall, ice arches, a
+        blizzard and the thief's tower. Snowy pines, three creatures (Snowbun, Icehorn, Frostwisp),
+        15 pieces of gear, 2 drinks, 3 music tracks (sleigh bells, a fireside waltz, a cold summit
+        theme), story quests 22-26 and 4 side quests
+  - [ ] Next for the story: the way up from the Cold Summit to the thief above the clouds (Cloudfloor,
+        60+) and a boss at the tower

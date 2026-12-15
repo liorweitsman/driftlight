@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/hot_cocoa.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hot_cocoa"
+display_name = "Hot Cocoa"
+description = "A mug of thick hot cocoa from Hollowfrost, with a marshmallow. Restores 450 HP."
+kind = 1
+icon = ExtResource("2_icon")
+max_stack = 20
+heal_hp = 450
+buy_price = 240
+price = 80

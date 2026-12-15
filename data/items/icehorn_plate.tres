@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/icehorn_plate.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"icehorn_plate"
+display_name = "Icehorn Plate"
+description = "Armour of pale blue ice plates over thick fleece. Cold outside, cosy inside."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 2
+slot = 3
+required_level = 55
+jobs = Array[StringName]([])
+upgrade_slots = 8
+defense = 33
+vitality = 7
+max_hp = 115
+price = 660
+buy_price = 3300

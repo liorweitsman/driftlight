@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pip_snowbuns"
+title = "Bunny Trouble"
+giver = "Pip"
+kind = 0
+target = &"snowbun"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 50
+requires = &""
+story = false
+offer_text = "The Snowbuns keep nibbling the post bags! I'm the courier, it's my job, it's my bags. Fifteen, please?"
+progress_text = "Fifteen Snowbuns, on the Powder Slopes east of town."
+done_text = "The post goes through! Mostly un-nibbled! Here, a hat my gran knitted. She knits a lot of hats."
+reward_xp = 3800
+reward_embers = 2300
+reward_items = Array[StringName]([&"knit_beanie", &"hot_cocoa"])
+reward_counts = Array[int]([1, 5])

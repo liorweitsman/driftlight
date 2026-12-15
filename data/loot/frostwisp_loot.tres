@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LootTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/loot_table.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+item_ids = Array[StringName]([&"frost_crystal", &"berry_cordial", &"hot_cocoa", &"snowflake_circlet", &"aurora_scribe", &"frostfeather_quill", &"pinebough_bow", &"knit_beanie", &"glidewind_skates", &"northwind_bow", &"woolly_mittens", &"frostpeak_tiara", &"scroll_weapon_100", &"scroll_hat_100", &"scroll_coat_100", &"scroll_gloves_100", &"scroll_shoes_100", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10"])
+chances = Array[float]([0.6, 0.1, 0.06, 0.006, 0.006, 0.012, 0.012, 0.015, 0.002, 0.006, 0.012, 0.0005, 0.012, 0.012, 0.012, 0.012, 0.012, 0.006, 0.006, 0.006, 0.006, 0.006, 0.0008, 0.0008, 0.0008, 0.0008, 0.0008])
+max_counts = Array[int]([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])

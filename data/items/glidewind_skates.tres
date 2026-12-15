@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/glidewind_skates.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glidewind_skates"
+display_name = "Glidewind Skates"
+description = "Light boots with blades of ice. On the frozen lakes they barely touch the ground."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 3
+slot = 5
+required_level = 56
+jobs = Array[StringName]([])
+upgrade_slots = 6
+defense = 12
+speed = 15
+finesse = 6
+price = 980
+buy_price = 4900

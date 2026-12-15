@@ -19,6 +19,9 @@ ETC_ITEMS = [
     ("jelly_drop", "Jelly Drop", "A wobbly drop of Jellybloom jelly that glows softly in the dark.", 22),
     ("scarab_shell", "Scarab Shell", "A shiny golden wing case from a Scarabite. Jewellers love these.", 30),
     ("cactus_flower", "Cactus Flower", "A bright pink flower from a Cactling's head. It never wilts.", 32),
+    ("snow_fluff", "Snow Fluff", "A soft tuft from a Snowbun. It never melts, even by the fire.", 40),
+    ("ice_horn_shard", "Ice Horn Shard", "A clear chip of Icehorn horn, cold enough to keep a drink chilled all day.", 46),
+    ("frost_crystal", "Frost Crystal", "A perfect six-pointed crystal left behind by a Frostwisp.", 43),
     ("ray_scale", "Ray Scale", "A smooth sandy scale from a Duneray. It is always warm.", 31),
 ]
 # id, name, description, heal_hp, heal_mp, sell price
@@ -27,6 +30,8 @@ POTIONS = [
     ("mango_nectar", "Mango Nectar", "Thick golden mango juice with a pinch of sea salt. Restores 130 MP.", 0, 130, 50),
     ("date_cake", "Date Cake", "A sticky cake of pressed dates and honey from Dunehaven. Restores 320 HP.", 320, 0, 60),
     ("mint_tea", "Mint Tea", "Sweet hot mint tea, poured from high up. Restores 190 MP.", 0, 190, 70),
+    ("hot_cocoa", "Hot Cocoa", "A mug of thick hot cocoa from Hollowfrost, with a marshmallow. Restores 450 HP.", 450, 0, 80),
+    ("berry_cordial", "Snowberry Cordial", "Warm cordial of red snowberries and spice. Restores 260 MP.", 0, 260, 90),
 ]
 SCROLL_DROPS = [(f"scroll_{slot}_{rate}", chance, 1) for rate, chance in ((100, 0.012), (60, 0.006), (10, 0.0008))
                 for slot in ("weapon", "hat", "coat", "gloves", "shoes")]
@@ -55,6 +60,18 @@ LOOT = {
                 ("starchart_quill", 0.006, 1), ("reedpen_staff", 0.012, 1), ("caravan_bow", 0.012, 1),
                 ("linen_wrap", 0.015, 1), ("heatwave_striders", 0.002, 1), ("mirage_bow", 0.006, 1),
                 ("sandcloth_gloves", 0.012, 1), ("sandsea_crown", 0.0005, 1)],
+    "snowbun": [("snow_fluff", 0.6, 2), ("hot_cocoa", 0.1, 1), ("berry_cordial", 0.05, 1), ("knit_beanie", 0.015, 1),
+                ("fur_parka", 0.012, 1), ("snowshoe_boots", 0.012, 1), ("icicle_blade", 0.012, 1),
+                ("frostfeather_quill", 0.012, 1), ("pinebough_bow", 0.012, 1), ("woolly_mittens", 0.012, 1),
+                ("icehorn_plate", 0.005, 1), ("frostpeak_tiara", 0.0005, 1)],
+    "icehorn": [("ice_horn_shard", 0.6, 2), ("hot_cocoa", 0.12, 1), ("berry_cordial", 0.06, 1), ("glacier_cleaver", 0.008, 1),
+                ("aurora_scribe", 0.006, 1), ("northwind_bow", 0.006, 1), ("ramhorn_gauntlets", 0.003, 1),
+                ("icehorn_plate", 0.006, 1), ("woolly_mittens", 0.012, 1), ("snowshoe_boots", 0.012, 1),
+                ("frostpeak_tiara", 0.0008, 1)],
+    "frostwisp": [("frost_crystal", 0.6, 2), ("berry_cordial", 0.1, 1), ("hot_cocoa", 0.06, 1), ("snowflake_circlet", 0.006, 1),
+                  ("aurora_scribe", 0.006, 1), ("frostfeather_quill", 0.012, 1), ("pinebough_bow", 0.012, 1),
+                  ("knit_beanie", 0.015, 1), ("glidewind_skates", 0.002, 1), ("northwind_bow", 0.006, 1),
+                  ("woolly_mittens", 0.012, 1), ("frostpeak_tiara", 0.0005, 1)],
 }
 
 

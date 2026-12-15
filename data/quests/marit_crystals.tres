@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"marit_crystals"
+title = "Crystal Ornaments"
+giver = "Marit"
+kind = 1
+target = &"frost_crystal"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 52
+requires = &""
+story = false
+offer_text = "Frost Crystals make the prettiest window ornaments, and they never melt. Twelve and I'll decorate the whole street."
+progress_text = "Twelve Frost Crystals, from the Frostwisps in Pinewood Hollow."
+done_text = "Look at them sparkle! The street will be the brightest on the mountain. Cordial's on me."
+reward_xp = 4300
+reward_embers = 2500
+reward_items = Array[StringName]([&"berry_cordial"])
+reward_counts = Array[int]([8])

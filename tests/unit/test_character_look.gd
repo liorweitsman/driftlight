@@ -9,6 +9,7 @@ const TOWNS: Array[String] = [
 	"res://scenes/levels/deepwood/mossbell.tscn",
 	"res://scenes/levels/sunfall/coralcove.tscn",
 	"res://scenes/levels/sandsea/dunehaven.tscn",
+	"res://scenes/levels/frostpeak/hollowfrost.tscn",
 ]
 
 var state: Node
