@@ -67,6 +67,8 @@ func test_hush_takes_a_few_strikes() -> void:
 	var hush: Hush = HUSH_SCENE.instantiate()
 	hush.ember_drop = 0
 	hush.xp_reward = 0
+	# No loot: a random drop would be spawned under this test and never freed (leaks at exit).
+	hush.loot = null
 	add_child_autofree(hush)
 	for i: int in 2:
 		hush.health.take_damage(15)
