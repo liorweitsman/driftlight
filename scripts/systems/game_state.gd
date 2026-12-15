@@ -125,6 +125,8 @@ var equipped_extra: Dictionary[int, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
 ## Quests taken: id -> {"state": QUEST_ACTIVE or QUEST_DONE, "kills": int}.
 var quests: Dictionary = {}
+## How many times each boss has been defeated (boss kind id -> count).
+var bosses_defeated: Dictionary = {}
 
 const QUEST_NONE: int = 0
 const QUEST_ACTIVE: int = 1
@@ -590,6 +592,7 @@ func add_xp(amount: int) -> int:
 
 func reset() -> void:
 	quests.clear()
+	bosses_defeated.clear()
 	quests_changed.emit()
 	level = 1
 	xp = 0
@@ -661,6 +664,7 @@ func to_dict() -> Dictionary:
 		"equipped_extra": _equipped_extra_to_dict(),
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 		"quests": _quests_to_dict(),
+		"bosses": bosses_defeated.duplicate(),
 	}
 
 
@@ -731,6 +735,10 @@ func from_dict(data: Dictionary) -> void:
 		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):
 			quick_slots[i] = StringName(str(saved_slots[i]))
 		quick_slots_changed.emit()
+	var saved_bosses: Variant = data.get("bosses")
+	if saved_bosses is Dictionary:
+		for boss_id: Variant in saved_bosses:
+			bosses_defeated[StringName(str(boss_id))] = maxi(0, int(saved_bosses[boss_id]))
 	var saved_quests: Variant = data.get("quests")
 	if saved_quests is Dictionary:
 		for quest_id: Variant in saved_quests:
@@ -784,6 +792,18 @@ func quest_progress(quest: QuestData) -> int:
 
 func quest_ready(quest: QuestData) -> bool:
 	return quest_state(quest.id) == QUEST_ACTIVE and quest_progress(quest) >= quest.count
+
+
+## Remembers that a boss was defeated (it also counts for hunting quests through record_kill).
+func record_boss(boss_id: StringName) -> void:
+	if boss_id == &"":
+		return
+	bosses_defeated[boss_id] = int(bosses_defeated.get(boss_id, 0)) + 1
+	quests_changed.emit()
+
+
+func has_defeated(boss_id: StringName) -> bool:
+	return int(bosses_defeated.get(boss_id, 0)) > 0
 
 
 ## Counts a defeated creature for every active hunt that wants it.

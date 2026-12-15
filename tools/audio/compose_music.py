@@ -288,6 +288,41 @@ def boss_anchor_warden() -> None:
     sc.render("boss_anchor_warden", 0.8, -17.0)
 
 
+# --- Boss: "Prism Warden" — E minor, 140 bpm. Glass bells over a pounding bass: the Wood turned hostile. --
+
+def boss_prism_warden() -> None:
+    sc = Score(140, 4, 16)
+    prog = ["Em", "Em", "C", "D", "Em", "Em", "Am", "B"] * 2
+    voicings = {"Em": [52, 59, 64, 67], "C": [48, 55, 60, 64], "D": [50, 57, 62, 66], "Am": [45, 57, 60, 64],
+                "B": [47, 54, 59, 63]}
+    roots = {"Em": 40, "C": 36, "D": 38, "Am": 33, "B": 35}
+    riff = [0, 0, 7, 0, 12, 0, 10, 7]
+    for bar, name in enumerate(prog):
+        for i, off in enumerate(riff):
+            sc.mix.add(s.bass(roots[name] + off, 0.42 * sc.beat), sc.t(bar, i * 0.5), gain=0.8, wet=0.05)
+        for beat in (0, 0.75, 2, 2.5):
+            sc.mix.add(s.kick(1.0 if beat in (0, 2) else 0.6), sc.t(bar, beat), wet=0.05)
+        for beat in (1, 3):
+            sc.mix.add(s.snare(1.0), sc.t(bar, beat), wet=0.3)
+        for i in range(8):
+            sc.mix.add(s.shaker(1.1 if i % 2 else 0.6), sc.t(bar, i * 0.5), pan=-0.3, wet=0.1)
+        tones = voicings[name][1:] + [n + 12 for n in voicings[name][1:]]
+        for i in range(16):  # glassy sixteenth-note arpeggio
+            note = tones[[0, 2, 4, 5, 3, 1, 2, 4][i % 8] % len(tones)] + 12
+            sc.mix.add(s.bell(note, 0.3, ratio=3.5, index=1.8), sc.t(bar, i * 0.25),
+                       pan=np.sin(i * 0.9) * 0.7, gain=0.28 if i % 4 else 0.4, wet=0.45)
+    theme = [
+        (0, 0, 1.5, 76), (0, 1.5, 0.5, 74), (0, 2, 2, 71), (1, 0, 1, 72), (1, 1, 1, 74), (1, 2, 2, 76),
+        (2, 0, 1.5, 79), (2, 1.5, 0.5, 78), (2, 2, 2, 76), (3, 0, 3, 78), (3, 3, 1, 74),
+        (4, 0, 1.5, 76), (4, 1.5, 0.5, 79), (4, 2, 2, 83), (5, 0, 1, 81), (5, 1, 1, 79), (5, 2, 2, 78),
+        (6, 0, 1.5, 76), (6, 1.5, 0.5, 72), (6, 2, 2, 69), (7, 0, 2, 71), (7, 2, 2, 75),
+    ]
+    sc.melody(theme, s.lead, gain=0.8, wet=0.35)
+    sc.melody(theme, s.lead, gain=0.65, wet=0.35, bar_offset=8)
+    sc.melody(theme, lambda n, d: s.bell(n, d, ratio=2.0, index=1.2), gain=0.4, wet=0.5, bar_offset=8, transpose=12, pan=0.4)
+    sc.render("boss_prism_warden", 1.0, -17.0)
+
+
 TRACKS = {
     "rope_shoals": rope_shoals,
     "windlight": windlight,
@@ -297,6 +332,7 @@ TRACKS = {
     "under_clouds": under_clouds,
     "silent_tower": silent_tower,
     "boss_anchor_warden": boss_anchor_warden,
+    "boss_prism_warden": boss_prism_warden,
 }
 
 if __name__ == "__main__":

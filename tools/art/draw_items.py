@@ -104,6 +104,22 @@ def wisp_bead() -> Paint:
     return p
 
 
+def warden_core() -> Paint:
+    """The Prism Warden's heart: a glowing orb of aurora light in a cage of violet crystal."""
+    p = Paint(S, S)
+    orb = p.ellipse(48, 52, 24, 26)
+    p.glow(orb, rgb("8ff0c8", 0.9), 10)
+    p.fill(orb, p.radial(44, 46, 28, rgb("ffffff"), rgb("4ab890")))
+    p.fill(p.ellipse(42, 44, 8, 12), rgb("e0b8ff"), 0.6)
+    p.ink(orb, INK, 1.4)
+    for x0, lean in ((28, -6), (48, 0), (68, 6)):
+        spire = p.poly([(x0 - 6, 40), (x0 + lean, 10), (x0 + 6, 40)])
+        p.fill(spire, p.linear((x0 - 6, 10), (x0 + 6, 40), rgb("f4feff"), rgb("8a7cc0")))
+        p.ink(spire, INK, 1.2)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
 def glass_shard() -> Paint:
     """A broken shard of glowing crystal, sharp edges catching the light."""
     p = Paint(S, S)
@@ -165,6 +181,25 @@ def parcel() -> Paint:
     p.fill(p.line_mask([(34, 40), (34, 76)], 2.6), rgb("b98352"))
     p.fill(p.line_mask([(66, 40), (66, 76)], 2.6), rgb("9a6a3a"))
     p.fill(p.ellipse(50, 34, 6, 4), rgb("d8a06a"))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def crown() -> Paint:
+    """The Wardenglass Crown: a band of violet glass topped with crystal spires and a green gem."""
+    p = Paint(S, S)
+    for k, (x, h, col) in enumerate(((22, 30, rgb("a8e4f4")), (36, 42, rgb("c8b8f4")), (50, 52, rgb("a8f0dc")),
+                                     (64, 42, rgb("c8b8f4")), (78, 30, rgb("a8e4f4")))):
+        spire = p.poly([(x - 8, 62), (x, 62 - h), (x + 8, 62)])
+        p.glow(spire, col[:3] + (0.6,), 4)
+        p.fill(spire, p.linear((x - 8, 62 - h), (x + 8, 62), rgb("f4feff"), col))
+        p.ink(spire, INK, 1.2)
+    band = p.poly(smooth_closed([(12, 58), (84, 58), (86, 78), (48, 84), (10, 78)], 6))
+    part(p, band, rgb("6a5ca8"), rgb("3a3070"), rgb("b8acf0"), ink=1.4, sd=(2, 2))
+    gem = p.ellipse(48, 70, 8, 7)
+    p.glow(gem, rgb("8ff0c8", 0.9), 5)
+    p.fill(gem, rgb("bfffe8"))
+    p.ink(gem, INK, 1.0)
     p.outline(OUTLINE, 2.4)
     return p
 
@@ -392,6 +427,10 @@ GEAR = {
     "prism_mail": lambda: coat(rgb("8a7cc0"), rgb("4e4488"), rgb("a8e4f4"), buttons=rgb("bff4ff")),
     "crystal_gauntlets": lambda: gloves(rgb("9fe0f0"), rgb("5aa8c8"), rgb("a88ad8")),
     "glassstep_boots": lambda: boots(rgb("a88ad8"), rgb("6a4ea0"), rgb("d8d0ec")),
+    "wardenglass_crown": lambda: crown(),
+    "warden_edge": lambda: sword(rgb("e8fbff"), rgb("6ab8e0"), rgb("6a5ca8"), rgb("2a2450"), length=68, width=16),
+    "aurora_quill": lambda: brush(rgb("6a5ca8"), rgb("6ad8a8"), rgb("8ff0c8", 0.95)),
+    "heartglass_bow": lambda: bow(rgb("b8acf0"), rgb("6a5ca8"), rgb("8ff0c8"), rgb("ff9ad8")),
 }
 
 
@@ -407,6 +446,7 @@ ITEMS = {
     "tali_letter": letter,
     "bram_parcel": parcel,
     "prism_dust": dust_heap,
+    "warden_core": warden_core,
     **GEAR,
     **SCROLLS,
 }

@@ -26,6 +26,8 @@ ENEMY_SCENES = {
 # Height above the ground where each kind of enemy is placed (px).
 ENEMY_LIFT = {"hush": 6, "gustling": 40, "shardling": 6, "prism_moth": 40}
 FLOATERS = {"gustling", "prism_moth"}
+# Bosses: placed in their own "Boss" node (not "Enemies"), so they don't come back on a timer.
+BOSS_SCENES = {"prism_warden": "res://scenes/enemies/prism_warden.tscn"}
 
 
 @dataclass
@@ -54,6 +56,8 @@ class FieldMap:
     buildings: list = field(default_factory=list)  # (texture name, x_px, y_px of its centre)
     npcs: list = field(default_factory=list)       # (name, sprite id, x_px, y_px, role, lines, goods)
     music: str | None = None                       # this map's own music (default: the region's)
+    bosses: list = field(default_factory=list)     # (kind, x_px, y_px of its feet)
+    lighthouses: list = field(default_factory=list)  # (x_px, y_px of the ground)
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -160,6 +164,16 @@ class FieldMap:
         y = self.surface_y(x_px, from_row, not on_planks)
         self.npcs.append((name, sprite, x_px, y, role, lines, list(goods)))
 
+    def boss(self, kind: str, x_tile: int, from_row: int = 0) -> None:
+        """A boss standing on the surface under x_tile. It wakes when the player comes near."""
+        x = x_tile * T + T // 2
+        self.bosses.append((kind, x, self.surface_y(x, from_row)))
+
+    def lighthouse(self, x_tile: int, from_row: int = 0) -> None:
+        """A lighthouse to rest at (heals, and you come back here after falling in battle)."""
+        x = x_tile * T + T // 2
+        self.lighthouses.append((x, self.surface_y(x, from_row, True)))
+
     def player_start(self, x_tile: int, from_row: int = 0) -> None:
         x = x_tile * T + T // 2
         self.start = (x, self.surface_y(x, from_row) - 10)
@@ -192,6 +206,9 @@ class FieldMap:
             ("PackedScene", "res://scenes/levels/props/rope.tscn", "rope"),
             ("PackedScene", "res://scenes/levels/props/portal.tscn", "portal"),
         ] + [("PackedScene", ENEMY_SCENES[k], f"enemy_{k}") for k in kinds]
+        ext += [("PackedScene", BOSS_SCENES[k], f"boss_{k}") for k in sorted({b[0] for b in self.bosses})]
+        if self.lighthouses:
+            ext.append(("PackedScene", "res://scenes/levels/props/lighthouse.tscn", "lighthouse"))
         if self.ferries:
             ext.append(("PackedScene", "res://scenes/levels/props/ferry.tscn", "ferry"))
         if self.npcs:
@@ -247,6 +264,16 @@ class FieldMap:
         for k, (kind, x, y, direction) in enumerate(self.enemies):
             out += [f'[node name="{kind.title()}{k}" parent="Enemies" instance=ExtResource("enemy_{kind}")]',
                     f"position = Vector2({x}, {y})", f"start_direction = {direction}", ""]
+        if self.lighthouses:
+            out += ['[node name="Props" type="Node2D" parent="."]', ""]
+            for k, (x, y) in enumerate(self.lighthouses):
+                out += [f'[node name="Lighthouse{k}" parent="Props" instance=ExtResource("lighthouse")]',
+                        f"position = Vector2({x}, {y})", ""]
+        if self.bosses:
+            out += ['[node name="Boss" type="Node2D" parent="."]', "z_index = 2", ""]
+            for kind, x, y in self.bosses:
+                out += [f'[node name="{kind.title().replace("_", "")}" parent="Boss" instance=ExtResource("boss_{kind}")]',
+                        f"position = Vector2({x}, {y})", ""]
         out += ['[node name="PlayerStart" type="Marker2D" parent="."]', f"position = Vector2{self.start}", ""]
         target = ROOT / self.path.replace("res://", "")
         target.parent.mkdir(parents=True, exist_ok=True)

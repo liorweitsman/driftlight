@@ -1,0 +1,17 @@
+{
+ "frame_size": [
+  64,
+  128
+ ],
+ "columns": 1,
+ "world_scale": 4,
+ "animations": {
+  "default": {
+   "frames": [
+    0
+   ],
+   "fps": 1,
+   "loop": false
+  }
+ }
+}

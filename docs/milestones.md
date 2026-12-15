@@ -120,3 +120,9 @@ continents, the second continent (the Glass Reach) with its own town and fields.
 
 ## Milestone 6: bosses, the wider world and polish
 The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, audio and art pass.
+- [x] First boss: the Prism Warden, a crystal giant in Aurora Heart (east end of Aurora Deep, level 20).
+      Three attacks with clear warnings: a leaping slam with shockwaves, a rain of falling shards
+      (each glints first) and a charge. It attacks faster below half health. Boss health bar at the
+      top, its own music, a lighthouse checkpoint before the fight. Always drops the Warden Core, and
+      may drop the Wardenglass Crown or a class weapon (Warden Edge, Aurora Quill, Heartglass Bow).
+      Its first defeat is saved; it fights again each time you re-enter the arena.

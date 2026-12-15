@@ -54,6 +54,8 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(1170, 154), "levels": "14-17"},
 			{"path": "res://scenes/levels/glass_reach/glass_06_aurora_deep.tscn", "name": "Aurora Deep",
 				"at": Vector2(1200, 292), "levels": "16-20"},
+			{"path": "res://scenes/levels/glass_reach/glass_07_aurora_heart.tscn", "name": "Aurora Heart (boss)",
+				"at": Vector2(1248, 318), "levels": "20"},
 		],
 	},
 	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "20-35", "label_at": Vector2(1060, 640), "maps": []},

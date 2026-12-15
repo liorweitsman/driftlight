@@ -68,6 +68,8 @@ addons/gut GUT 9.7.1 (do not edit)
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
   (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
+  Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
+  `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.
 - Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
   hunts count the enemy's `kind_id`). `tests/unit/test_quests.gd` checks every name they use.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept

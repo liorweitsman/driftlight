@@ -163,7 +163,148 @@ def prism_moth(phase: int, frames: int = 4) -> Paint:
     return p
 
 
+# ---------------------------------------------------------------- the Prism Warden (boss)
+WARDEN_GLASS, WARDEN_SH, WARDEN_HI = rgb("6a5ca8"), rgb("3a3070"), rgb("b8acf0")
+WARDEN_DARK = rgb("2a2450")
+WARDEN_SPIRES = (rgb("a8e4f4"), rgb("c8b8f4"), rgb("a8f0dc"))
+
+
+def _crystal(p: Paint, base: tuple, height: float, lean: float, width: float, color: tuple, glow: float = 0.55) -> None:
+    """One crystal spire: a long faceted point with a lit face and a shaded face."""
+    bx, by = base
+    tip = (bx + lean, by - height)
+    spire = p.poly([(bx - width, by), (bx - width * 0.7 + lean * 0.6, by - height * 0.62), tip,
+                    (bx + width * 0.7 + lean * 0.6, by - height * 0.62), (bx + width, by)])
+    p.glow(spire, color[:3] + (glow,), 6)
+    p.fill(spire, p.linear((bx - width, by - height), (bx + width, by), rgb("f4feff"), color))
+    p.fill(p.poly([(bx, by), (bx + lean * 0.6, by - height * 0.62), tip, (bx + width * 0.7 + lean * 0.6, by - height * 0.62),
+                   (bx + width, by)]), rgb("5c6ec8"), 0.45)
+    p.ink(spire, INK, 1.3)
+
+
+def prism_warden(pose: str, phase: int = 0, frames: int = 4) -> Paint:
+    """The Prism Warden: a hulking golem of smoky violet glass that guards the heart of the Glass
+    Wood. Crystal spires grow from its shoulders and back, its fists are crystal clubs, and an aurora
+    burns in its chest. Poses: "walk" (4 frames), "windup" (crouched, glowing), "leap" (arms up).
+    Faces right. Drawn at 4x on a 320x340 canvas, feet on y = 328."""
+    p = Paint(320, 340)
+    t = phase / frames * 2 * math.pi
+    s = math.sin(t)
+    ground = 328.0
+    crouch = 16.0 if pose == "windup" else 0.0
+    lift = -10.0 if pose == "leap" else 0.0
+    bob = abs(s) * 3.0 if pose == "walk" else 0.0
+    top = ground - 200 + crouch + lift - bob
+    # legs: short, thick pillars of dark glass
+    for k, (x, sh) in enumerate(((128, 0.35), (176, 0.0))):
+        step = (s if k else -s) * 10 if pose == "walk" else 0.0
+        leg_top = top + 140
+        leg = p.poly(smooth_closed([(x - 22 + step * 0.3, leg_top), (x + 22 + step * 0.3, leg_top),
+                                    (x + 26 + step, ground - 14), (x + 30 + step, ground),
+                                    (x - 26 + step, ground), (x - 22 + step, ground - 14)], 6))
+        part(p, leg, mix(WARDEN_DARK, rgb("000000"), sh), mix(WARDEN_DARK, rgb("000000"), 0.4), WARDEN_SH,
+             ink=1.4, sd=(3, 3))
+    # back arm (behind the body)
+    arm_up = pose == "leap"
+    arm_swing = -s * 14 if pose == "walk" else 0.0
+
+    def arm(shoulder: tuple, dx: float, shade: float) -> None:
+        if arm_up:
+            elbow, fist = (shoulder[0] + dx * 0.3, shoulder[1] - 50), (shoulder[0] + dx * 0.6, shoulder[1] - 96)
+        elif pose == "windup":
+            elbow, fist = (shoulder[0] + dx + 10, shoulder[1] + 34), (shoulder[0] + dx + 30, shoulder[1] + 78)
+        else:
+            elbow, fist = (shoulder[0] + dx + arm_swing * 0.4, shoulder[1] + 52), (shoulder[0] + dx * 1.2 + arm_swing, shoulder[1] + 100)
+        limb = p.tapered([shoulder, elbow, fist], 30, 24)
+        part(p, limb, mix(WARDEN_GLASS, rgb("000000"), shade), WARDEN_SH, WARDEN_HI, ink=1.4, sd=(3, 3))
+        club = p.poly(smooth_closed([(fist[0] - 22, fist[1] - 14), (fist[0] + 18, fist[1] - 20), (fist[0] + 30, fist[1] + 6),
+                                     (fist[0] + 12, fist[1] + 30), (fist[0] - 20, fist[1] + 22)], 6))
+        p.glow(club, rgb("a8e4f4", 0.5), 6)
+        p.fill(club, p.linear((fist[0] - 20, fist[1] - 20), (fist[0] + 30, fist[1] + 30), rgb("e8fbff"),
+                              mix(rgb("6ab8e0"), rgb("000000"), shade)))
+        p.ink(club, INK, 1.3)
+
+    arm((112, top + 62), -22, 0.35)
+    # back spires
+    for k, (bx, h, lean) in enumerate(((112, 96, -26), (140, 120, -12), (168, 104, 4), (196, 80, 16))):
+        _crystal(p, (bx, top + 40 + abs(bx - 150) * 0.12), h + (12 if pose == "windup" else 0), lean, 16,
+                 WARDEN_SPIRES[k % 3], 0.75 if pose == "windup" else 0.5)
+    # body: a big rounded block of smoky glass, leaning forward
+    body = p.poly(smooth_closed([(96, top + 50), (128, top + 24), (196, top + 22), (232, top + 50), (238, top + 110),
+                                 (214, top + 148), (120, top + 150), (94, top + 112)], 12))
+    p.glow(body, rgb("b8acf0", 0.35), 6)
+    part(p, body, WARDEN_GLASS, WARDEN_SH, WARDEN_HI, ink=1.6, sd=(5, 6), hd=(-4, -4))
+    # facets on the body
+    for a, b in (((130, top + 40), (150, top + 90)), ((150, top + 90), (126, top + 136)), ((196, top + 38), (214, top + 96))):
+        p.fill(p.line_mask([a, b], 2.0), WARDEN_SH, 0.6)
+    # the aurora heart in its chest
+    core_r = 22 + (6 if pose == "windup" else 0)
+    core = p.ellipse(186, top + 88, core_r * 0.85, core_r)
+    p.glow(core, rgb("8ff0c8", 0.95), 16 if pose == "windup" else 10)
+    p.fill(core, p.radial(186, top + 84, core_r, rgb("ffffff"), rgb("6ad8a8")))
+    p.fill(p.ellipse(180, top + 80, 6, 9), rgb("e0b8ff"), 0.7)
+    p.ink(core, INK, 1.2)
+    # head: small, low between the shoulders, a heavy brow and two glowing eyes
+    head = p.poly(smooth_closed([(214, top + 22), (254, top + 18), (272, top + 38), (266, top + 62), (222, top + 64)], 8))
+    part(p, head, WARDEN_DARK, mix(WARDEN_DARK, rgb("000000"), 0.4), WARDEN_SH, ink=1.4, sd=(3, 3))
+    for ex in (242, 258):
+        if pose == "walk" and phase == frames - 1:
+            p.fill(p.tapered([(ex - 5, top + 38), (ex + 5, top + 38)], 2.4, 2.4), rgb("bff4ff"))
+            continue
+        eye = p.ellipse(ex, top + 38, 4.5, 5.5)
+        p.glow(eye, rgb("ff9ad8" if pose == "windup" else "8ff0ff", 0.95), 6)
+        p.fill(eye, rgb("ffffff"))
+    _crystal(p, (246, top + 22), 30, 12, 7, WARDEN_SPIRES[0])  # a horn of crystal
+    # front shoulder spire and front arm
+    _crystal(p, (196, top + 46), 48 + (10 if pose == "windup" else 0), 8, 12, WARDEN_SPIRES[2])
+    arm((214, top + 64), 18, 0.0)
+    p.outline(rgb("1c1a34"), 2.0)
+    return p
+
+
+def warden_shard() -> Paint:
+    """A falling crystal shard: a long point, tip down, trailing light. 64x128 (shown at 16x32)."""
+    p = Paint(64, 128)
+    shard = p.poly([(32, 124), (18, 60), (24, 18), (32, 6), (42, 20), (46, 60)])
+    p.glow(shard, rgb("a8e4f4", 0.8), 6)
+    p.fill(shard, p.linear((18, 10), (46, 124), rgb("f4feff"), rgb("8ab8f0")))
+    p.fill(p.poly([(32, 124), (32, 6), (42, 20), (46, 60)]), rgb("5c6ec8"), 0.45)
+    p.ink(shard, INK, 1.2)
+    p.outline(rgb("1c1a34"), 1.4)
+    return p
+
+
+def warden_glint() -> Paint:
+    """The warning glint where a shard will fall: a four-pointed star of light. 64x64."""
+    p = Paint(64, 64)
+    star = p.poly([(32, 2), (37, 27), (62, 32), (37, 37), (32, 62), (27, 37), (2, 32), (27, 27)])
+    p.glow(star, rgb("ffe8a8", 0.9), 8)
+    p.fill(star, p.radial(32, 32, 30, rgb("ffffff"), rgb("ffd04a")))
+    return p
+
+
+def warden_shockwave() -> Paint:
+    """A wave of crystal spikes bursting out of the ground, running right. 192x96 (48x24)."""
+    p = Paint(192, 96)
+    for k, (x, h) in enumerate(((150, 70), (118, 56), (88, 44), (58, 32), (30, 20))):
+        _crystal(p, (x, 92), h, 10 - k * 2, 14 - k, WARDEN_SPIRES[k % 3], 0.6)
+    return p
+
+
+def write_single(name: str, art: Paint) -> None:
+    write_sheet(name, [art.result()], 1, {"default": {"frames": [0], "fps": 1, "loop": False}})
+
+
 CREATURES = {
+    "prism_warden": lambda: write_sheet(
+        "prism_warden", [prism_warden("walk", i).result() for i in range(4)]
+        + [prism_warden("windup").result(), prism_warden("leap").result()], 3,
+        {"walk": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True},
+         "windup": {"frames": [4], "fps": 1, "loop": True},
+         "leap": {"frames": [5], "fps": 1, "loop": True}}),
+    "warden_shard": lambda: write_single("warden_shard", warden_shard()),
+    "warden_glint": lambda: write_single("warden_glint", warden_glint()),
+    "warden_shockwave": lambda: write_single("warden_shockwave", warden_shockwave()),
     "shardling": lambda: write_sheet("shardling", [shardling(i).result() for i in range(6)], 6,
                                      {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
     "prism_moth": lambda: write_sheet("prism_moth", [prism_moth(i).result() for i in range(4)], 4,

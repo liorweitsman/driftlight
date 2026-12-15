@@ -185,6 +185,16 @@ more but usually wastes the slot. Scrolls apply to the gear you're wearing (doub
 onto the Gear window); that keeps it to one simple action. Nothing is ever destroyed by a scroll.
 The rules are plain functions in `Upgrades` so they're easy to test and tune.
 
+## Bosses don't respawn in the room; their first defeat is saved (2026-12-15)
+A boss is an `Enemy` with a `Boss` script (`scripts/enemies/boss.gd`) that picks attacks on a timer.
+Rooms put bosses under a `Boss` node, not `Enemies`, so the room's respawn timer never brings them
+back while you are there; leaving and coming back starts a new fight, so its rare drops can be
+hunted, as in classic 2D MMOs. `GameState.bosses_defeated` (saved as "bosses") remembers each boss
+by `kind_id`, for quests and the story. Every attack has a warning (wind-up pose, glint on the
+ground) so the fight is about reading and dodging, as in classic 2D MMO boss fights.
+Why: a boss that respawns every 10 seconds would make the fight meaningless; a boss run per visit
+keeps the crown and weapons worth hunting without making them easy.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

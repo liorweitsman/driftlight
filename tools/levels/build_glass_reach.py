@@ -17,6 +17,7 @@ TOWN = DIR + "prism_hollow.tscn"
 GW1, GW2, GW3, GROVE, GLADE, DEEP = (DIR + n + ".tscn" for n in (
     "glass_01_glimmer_path", "glass_02_shard_hollow", "glass_03_crystal_stair", "glass_04_lantern_grove",
     "glass_05_moth_glade", "glass_06_aurora_deep"))
+HEART = DIR + "glass_07_aurora_heart.tscn"
 FERRY_LANDING = "res://scenes/levels/windlight_meadows/meadow_04_ferry_landing.tscn"
 REGION = Region(area_name="Glass Reach", music="res://assets/audio/music/glass_wood.ogg",
                 art_tiles="res://assets/tiles/glass_reach_art_tileset.tres",
@@ -187,7 +188,8 @@ def aurora_deep() -> FieldMap:
     m.rope(104, 15)
     m.plank(90, 100, 11)
     m.exit_left("west", GW3, "east")
-    for x, row in ((10, 0), (26, 0), (42, 0), (58, 0), (76, 0), (96, 0), (106, 0), (60, 17), (68, 17), (90, 15), (100, 15)):
+    m.exit_right("east", HEART, "west")
+    for x, row in ((10, 0), (26, 0), (42, 0), (58, 0), (76, 0), (96, 0), (60, 17), (68, 17), (90, 15), (100, 15)):
         m.enemy("shardling", x, row)
     for x, row in ((20, 16), (38, 15), (50, 14), (66, 8), (82, 14), (96, 6), (74, 10)):
         m.enemy("prism_moth", x, row)
@@ -195,6 +197,24 @@ def aurora_deep() -> FieldMap:
     return m
 
 
+def aurora_heart() -> FieldMap:
+    """The boss arena at the end of the Glass Wood: a wide hollow under the aurora where the Prism
+    Warden guards the Wood's heart. A lighthouse by the entrance to rest at (and return to). Two low
+    planks to jump to when crystal shockwaves run along the ground."""
+    m = FieldMap(HEART, "Aurora Heart", REGION, 64, 24)
+    m.music = "res://assets/audio/music/boss_prism_warden.ogg"
+    m.ground([(0, 20)])
+    m.plank(18, 26, 16)
+    m.plank(38, 46, 16)
+    m.plank(27, 37, 12)
+    m.exit_left("west", DEEP, "east")
+    m.lighthouse(5)
+    m.boss("prism_warden", 48)
+    m.player_start(3)
+    return m
+
+
 if __name__ == "__main__":
-    for build in (prism_hollow, glimmer_path, shard_hollow, crystal_stair, lantern_grove, moth_glade, aurora_deep):
+    for build in (prism_hollow, glimmer_path, shard_hollow, crystal_stair, lantern_grove, moth_glade, aurora_deep,
+                  aurora_heart):
         build().write()

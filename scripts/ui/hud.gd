@@ -24,6 +24,11 @@ extends CanvasLayer
 @export var menu_button_size: Vector2 = Vector2(150, 60)
 ## Gap between menu buttons (HUD layout pixels).
 @export var menu_button_gap: float = 8.0
+@export_group("Boss bar")
+## Where the boss's name and health bar sit (HUD layout pixels, 1920x1080).
+@export var boss_bar_rect: Rect2 = Rect2(560, 110, 800, 76)
+## Colour of the boss's health.
+@export var boss_bar_color: Color = Color(0.86, 0.3, 0.55)
 @export_group("")
 
 ## The menu buttons: window to open (or &"pause"), label, action whose key is shown.
@@ -349,6 +354,65 @@ func close_dialogue_with(npc: Npc) -> void:
 func bind_player(player: Player) -> void:
 	player.health.changed.connect(_on_health_changed)
 	_on_health_changed(player.health.current, player.health.max_health)
+
+
+var _boss_bar: Control
+var _boss_fill: ProgressBar
+var _boss_name: Label
+var _boss_health: Health
+
+
+## Shows a boss's name and health bar across the top of the screen until hide_boss().
+func show_boss(boss_name: String, boss_health: Health) -> void:
+	if _boss_bar == null:
+		_build_boss_bar()
+	if _boss_health != null and _boss_health.changed.is_connected(_on_boss_health):
+		_boss_health.changed.disconnect(_on_boss_health)
+	_boss_health = boss_health
+	_boss_name.text = boss_name
+	boss_health.changed.connect(_on_boss_health)
+	_on_boss_health(boss_health.current, boss_health.max_health)
+	_boss_bar.visible = true
+	boss_health.tree_exiting.connect(hide_boss, CONNECT_ONE_SHOT)
+
+
+func hide_boss() -> void:
+	if _boss_bar != null:
+		_boss_bar.visible = false
+
+
+func _on_boss_health(current: int, maximum: int) -> void:
+	_boss_fill.max_value = maximum
+	_boss_fill.value = current
+
+
+func _build_boss_bar() -> void:
+	_boss_bar = Control.new()
+	_boss_bar.name = "BossBar"
+	_boss_bar.position = Vector2(boss_bar_rect.position)
+	_boss_bar.size = boss_bar_rect.size
+	_boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Root.add_child(_boss_bar)
+	_boss_name = GameWindow.make_label("", 30, GameWindow.GOLD, 8)
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_name.size = Vector2(boss_bar_rect.size.x, 40)
+	_boss_bar.add_child(_boss_name)
+	_boss_fill = ProgressBar.new()
+	_boss_fill.show_percentage = false
+	_boss_fill.position = Vector2(0, 44)
+	_boss_fill.size = Vector2(boss_bar_rect.size.x, boss_bar_rect.size.y - 44)
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.08, 0.06, 0.14, 0.85)
+	back.border_color = GameWindow.GOLD
+	back.set_border_width_all(3)
+	back.set_corner_radius_all(10)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = boss_bar_color
+	fill.set_corner_radius_all(8)
+	fill.set_expand_margin_all(-3)
+	_boss_fill.add_theme_stylebox_override("background", back)
+	_boss_fill.add_theme_stylebox_override("fill", fill)
+	_boss_bar.add_child(_boss_fill)
 
 
 func show_message(text: String, seconds: float = 2.0) -> void:

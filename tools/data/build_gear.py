@@ -62,6 +62,16 @@ GEAR = [
      "Heavy, cold and clear. Your punches leave little rainbows."),
     ("glassstep_boots", "Glassstep Boots", SHOES, UNCOMMON, 12, [], {"defense": 2, "speed": 4}, 40,
      "Light lilac boots with crystal heels. They click on the glass paths of the Wood."),
+    # Dropped only by the Prism Warden, the boss of the Glass Wood
+    ("wardenglass_crown", "Wardenglass Crown", HAT, LEGENDARY, 18, [],
+     {"defense": 6, "might": 3, "finesse": 3, "focus": 3, "vitality": 3, "max_hp": 40}, 800,
+     "Grown from the spires on the Prism Warden's back. It hums when danger is near."),
+    ("warden_edge", "Warden's Edge", WEAPON, EPIC, 20, ["blade"], {"attack": 58, "might": 5}, 400,
+     "A great blade cut from the Warden's crystal fist. It never chips."),
+    ("aurora_quill", "Aurora Quill", WEAPON, EPIC, 20, ["ink"], {"attack": 54, "focus": 5}, 400,
+     "A brush whose bristles are threads of aurora light. Its ink shifts from green to violet."),
+    ("heartglass_bow", "Heartglass Bow", WEAPON, EPIC, 20, ["wind"], {"attack": 54, "finesse": 5}, 400,
+     "Strung with a strand of the Warden's core. Its arrows glow like falling stars."),
 ]
 
 

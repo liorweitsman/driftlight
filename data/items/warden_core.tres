@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/warden_core.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"warden_core"
+display_name = "Warden's Aurora Core"
+description = "The glowing heart of the Prism Warden. Green and violet light still swirls inside it. Proof that you beat the guardian of the Glass Wood."
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 20
+rarity = 3
+price = 500
