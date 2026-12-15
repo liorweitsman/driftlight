@@ -139,6 +139,16 @@ def blink_face(p: Paint, eyes: list, ink: tuple) -> Paint:
     return p
 
 
+def ko_face(p: Paint, eyes: list, ink: tuple) -> Paint:
+    """The creature knocked out: each eye becomes a little X."""
+    _cover_eyes(p, eyes)
+    for x, y, rx, ry, _side in eyes:
+        r = max(rx, ry * 0.75) * 0.95
+        p.fill(p.tapered([(x - r, y - r), (x + r, y + r)], 1.9, 1.9), ink)
+        p.fill(p.tapered([(x - r, y + r), (x + r, y - r)], 1.9, 1.9), ink)
+    return p
+
+
 def angry_face(p: Paint, eyes: list, ink: tuple) -> Paint:
     """The creature about to attack: thick brows slanting down toward its nose over each eye."""
     for x, y, rx, ry, side in eyes:
@@ -617,13 +627,6 @@ def ember(frame: int) -> Paint:
 
 if __name__ == "__main__":
     # Pell himself is drawn by draw_pell.py (in layers, from these poses, colours and weapons).
-    RICH = True  # the Hush is a creature: richer shading
-    hush_eyes = [(79, 48, 3.4, 5.2, "L"), (91, 48, 3.4, 5.2, "R")]
-    faces = [hurt_face(hush(0), hush_eyes, rgb("1a1230")), blink_face(hush(0), hush_eyes, rgb("8fe6ff")),
-             angry_face(hush(0), hush_eyes, rgb("8fe6ff"))]
-    write_sheet("hush", [hush(i).result() for i in range(6)] + [f.result() for f in faces], 9,
-                {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True},
-                 "hurt": {"frames": [6], "fps": 1, "loop": True}, "blink": {"frames": [7], "fps": 1, "loop": True},
-                 "attack": {"frames": [8], "fps": 1, "loop": True}})
+    # The Hush (a creature) is written by draw_enemies.py, with its faces and poses.
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=13 format=3]
+[gd_resource type="SpriteFrames" load_steps=19 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/scarabite/scarabite.png" id="1_sheet"]
 
@@ -46,5 +46,29 @@ region = Rect2(1224, 0, 136, 100)
 atlas = ExtResource("1_sheet")
 region = Rect2(1360, 0, 136, 100)
 
+[sub_resource type="AtlasTexture" id="frame_11"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1496, 0, 136, 100)
+
+[sub_resource type="AtlasTexture" id="frame_12"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1632, 0, 136, 100)
+
+[sub_resource type="AtlasTexture" id="frame_13"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1768, 0, 136, 100)
+
+[sub_resource type="AtlasTexture" id="frame_14"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1904, 0, 136, 100)
+
+[sub_resource type="AtlasTexture" id="frame_15"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2040, 0, 136, 100)
+
+[sub_resource type="AtlasTexture" id="frame_16"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2176, 0, 136, 100)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 11.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}, {"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"hidden", "speed": 2.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_9")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_10")}], "loop": true, "name": &"attack", "speed": 1.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 11.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}, {"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"hidden", "speed": 2.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_9")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_10")}], "loop": true, "name": &"attack", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_11")}, {"duration": 1.0, "texture": SubResource("frame_12")}], "loop": false, "name": &"strike", "speed": 7.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_13")}, {"duration": 1.0, "texture": SubResource("frame_14")}, {"duration": 1.0, "texture": SubResource("frame_15")}, {"duration": 1.0, "texture": SubResource("frame_16")}], "loop": false, "name": &"die", "speed": 8.0}]

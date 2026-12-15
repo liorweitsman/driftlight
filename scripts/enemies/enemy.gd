@@ -202,8 +202,8 @@ func _play_defeat() -> void:
 			if sprite.sprite_frames.has_animation(anim):
 				sprite.play(anim)
 				break
-		if not sprite.sprite_frames.has_animation(&"die"):
-			sprite.speed_scale = 0.0
+		# "die" is drawn as a few frames (hurt, then knocked out and tipping over); "hurt" is one frame.
+		sprite.speed_scale = 1.0 if sprite.sprite_frames.has_animation(&"die") else 0.0
 	_spawn_puff()
 	var facing: float = signf(_visual.scale.x) if not is_zero_approx(_visual.scale.x) else 1.0
 	var size: Vector2 = Vector2(absf(_visual.scale.x), absf(_visual.scale.y))

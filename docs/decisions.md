@@ -351,3 +351,11 @@ creatures appear bigger and sharper, closer to how classic 2D MMOs frame them; a
 so it stays sharp. Every region's backdrop got a `Foreground` layer (`tools/art/draw_foreground.py`):
 dark, blurred near silhouettes fixed to the bottom of the screen and sliding past at 1.3x the camera,
 scaled back by the zoom in `World._fit_foreground`. Setting `camera_zoom` back to 1 restores the old view.
+
+## Attack and defeat poses (2026-12-15)
+Lior asked for real poses rather than face swaps, drawn by us (no artist or asset packs). Every creature
+sheet now carries a crouched wind-up (`attack`), a two-frame lunge with speed arcs (`strike`) and a
+four-frame defeat (`die`: hurt, then knocked out with X eyes, tipping over with dizzy stars). They are
+made in `draw_enemies.write_sheet` from each creature's drawing with `posed()` (stretch, lean, tilt
+about the feet) plus `ko_face`, so any new creature gets them by adding its eyes to `HURT_FACES`.
+The Hush sheet moved from draw_characters.py to draw_enemies.py for this.

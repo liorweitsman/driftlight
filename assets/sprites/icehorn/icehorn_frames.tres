@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=11 format=3]
+[gd_resource type="SpriteFrames" load_steps=17 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/icehorn/icehorn.png" id="1_sheet"]
 
@@ -38,5 +38,29 @@ region = Rect2(1008, 0, 144, 116)
 atlas = ExtResource("1_sheet")
 region = Rect2(1152, 0, 144, 116)
 
+[sub_resource type="AtlasTexture" id="frame_9"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1296, 0, 144, 116)
+
+[sub_resource type="AtlasTexture" id="frame_10"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1440, 0, 144, 116)
+
+[sub_resource type="AtlasTexture" id="frame_11"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1584, 0, 144, 116)
+
+[sub_resource type="AtlasTexture" id="frame_12"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1728, 0, 144, 116)
+
+[sub_resource type="AtlasTexture" id="frame_13"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1872, 0, 144, 116)
+
+[sub_resource type="AtlasTexture" id="frame_14"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2016, 0, 144, 116)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 9.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}], "loop": true, "name": &"attack", "speed": 1.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 9.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}], "loop": true, "name": &"attack", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_9")}, {"duration": 1.0, "texture": SubResource("frame_10")}], "loop": false, "name": &"strike", "speed": 7.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_11")}, {"duration": 1.0, "texture": SubResource("frame_12")}, {"duration": 1.0, "texture": SubResource("frame_13")}, {"duration": 1.0, "texture": SubResource("frame_14")}], "loop": false, "name": &"die", "speed": 8.0}]

@@ -3,7 +3,7 @@
   128,
   88
  ],
- "columns": 9,
+ "columns": 15,
  "world_scale": 4,
  "animations": {
   "crawl": {
@@ -38,6 +38,24 @@
    ],
    "fps": 1,
    "loop": true
+  },
+  "strike": {
+   "frames": [
+    9,
+    10
+   ],
+   "fps": 7,
+   "loop": false
+  },
+  "die": {
+   "frames": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "fps": 8,
+   "loop": false
   }
  }
 }

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=9 format=3]
+[gd_resource type="SpriteFrames" load_steps=15 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/tufthop/tufthop.png" id="1_sheet"]
 
@@ -30,5 +30,29 @@ region = Rect2(600, 0, 120, 128)
 atlas = ExtResource("1_sheet")
 region = Rect2(720, 0, 120, 128)
 
+[sub_resource type="AtlasTexture" id="frame_7"]
+atlas = ExtResource("1_sheet")
+region = Rect2(840, 0, 120, 128)
+
+[sub_resource type="AtlasTexture" id="frame_8"]
+atlas = ExtResource("1_sheet")
+region = Rect2(960, 0, 120, 128)
+
+[sub_resource type="AtlasTexture" id="frame_9"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1080, 0, 120, 128)
+
+[sub_resource type="AtlasTexture" id="frame_10"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1200, 0, 120, 128)
+
+[sub_resource type="AtlasTexture" id="frame_11"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1320, 0, 120, 128)
+
+[sub_resource type="AtlasTexture" id="frame_12"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1440, 0, 120, 128)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}], "loop": true, "name": &"crawl", "speed": 6.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_4")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"attack", "speed": 1.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}], "loop": true, "name": &"crawl", "speed": 6.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_4")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"attack", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_7")}, {"duration": 1.0, "texture": SubResource("frame_8")}], "loop": false, "name": &"strike", "speed": 7.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_9")}, {"duration": 1.0, "texture": SubResource("frame_10")}, {"duration": 1.0, "texture": SubResource("frame_11")}, {"duration": 1.0, "texture": SubResource("frame_12")}], "loop": false, "name": &"die", "speed": 8.0}]

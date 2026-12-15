@@ -28,7 +28,8 @@ import sys
 import numpy as np
 
 import draw_characters
-from draw_characters import angry_face, blink_face, hurt_face, part
+from draw_characters import angry_face, blink_face, hurt_face, hush, ko_face, part
+from PIL import Image, ImageDraw, ImageFilter
 from paint import Paint, bezier, mix, rgb, smooth_closed
 from paint import write_sheet as _write_sheet
 
@@ -890,6 +891,7 @@ def defeat_puff(phase: int, frames: int = 6) -> Paint:
 # Where each creature's eyes are in its first frame (x, y, rx, ry, side), the frame its hurt face is
 # drawn on, and the ink for the squeezed-shut eyes. Side-view creatures have one eye ("L").
 HURT_FACES = {
+    "hush": (lambda: hush(0), [(79, 48, 3.4, 5.2, "L"), (91, 48, 3.4, 5.2, "R")], rgb("8fe6ff")),
     "gustling": (lambda: gustling(0), [(66, 52, 4.6, 6.4, "L"), (80, 52, 4.6, 6.4, "R")], rgb("2a3a6a")),
     "shardling": (lambda: shardling(0), [(96, 57, 3, 4, "L"), (105, 57, 3, 4, "R")], rgb("1a2040")),
     "prism_moth": (lambda: prism_moth(0), [(84, 57, 2.6, 3.4, "L"), (90, 57, 2.6, 3.4, "R")], rgb("3a3460")),
@@ -910,22 +912,102 @@ HURT_FACES = {
 }
 
 
+def posed(img: Image.Image, sx: float = 1.0, sy: float = 1.0, shear: float = 0.0, dx: float = 0.0,
+          tilt: float = 0.0, fit: float = 0.92) -> Image.Image:
+    """A new pose made from a drawn frame, keeping its feet on the ground line (the bottom middle):
+    stretched by (sx, sy), its top leaning forward by `shear` (a fraction of the height, + = toward
+    where it faces), slid `dx` (fraction of the width) and tipped back by `tilt` degrees. `fit`
+    shrinks it a little so the pose stays inside the frame."""
+    w, h = img.size
+    pre = img.convert("RGBa")
+    ax, ay = w / 2, h * 0.97  # the anchor: feet
+    out = pre
+    if tilt:
+        out = out.rotate(tilt, resample=Image.Resampling.BICUBIC, center=(ax, ay))
+    kx, ky = sx * fit, sy * fit
+    # output (u, v) -> input (x, y): x = ax + (u - ax - dx*w + shear*(ay - v)) / kx ; y = ay + (v - ay) / ky
+    a = 1 / kx
+    b = shear / kx
+    c = ax - (ax + dx * w) / kx - shear * ay / kx
+    d, e, f = 0.0, 1 / ky, ay - ay / ky
+    out = out.transform((w, h), Image.Transform.AFFINE, (a, b, c, d, e, f), resample=Image.Resampling.BICUBIC)
+    return out.convert("RGBA")
+
+
+def swoosh(img: Image.Image, colour: tuple = (255, 255, 255)) -> Image.Image:
+    """Speed arcs in front of a creature lunging forward (to the right, where the art faces)."""
+    w, h = img.size
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    box = img.getbbox() or (0, 0, w, h)
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    half = min((box[2] - box[0]) / 2, w - 2 - cx)
+    for k, r in enumerate((0.78, 0.98)):
+        rr = half * r
+        d.arc((cx - rr, cy - rr, cx + rr, cy + rr), -55, 55, fill=colour + (200 - k * 70,), width=max(2, int(h * 0.035)))
+    layer = layer.filter(ImageFilter.GaussianBlur(h * 0.006))
+    out = img.copy()
+    out.alpha_composite(layer)
+    return out
+
+
+def stars(img: Image.Image, phase: int) -> Image.Image:
+    """Little dizzy stars circling above a knocked-out creature."""
+    w, h = img.size
+    out = img.copy()
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    box = img.getbbox() or (0, 0, w, h)
+    cx, cy = (box[0] + box[2]) / 2, max(box[1] - h * 0.02, h * 0.1)
+    rx, ry, size = (box[2] - box[0]) * 0.3, h * 0.05, h * 0.055
+    for k in range(3):
+        a = phase * 1.1 + k * 2 * math.pi / 3
+        x, y = cx + math.cos(a) * rx, cy + math.sin(a) * ry
+        pts = []
+        for j in range(10):
+            r = size if j % 2 == 0 else size * 0.42
+            ang = -math.pi / 2 + j * math.pi / 5
+            pts.append((x + math.cos(ang) * r, y + math.sin(ang) * r))
+        d.polygon(pts, fill=(255, 226, 92, 255), outline=(120, 70, 20, 255))
+    out.alpha_composite(layer)
+    return out
+
+
 def write_sheet(name: str, frames: list, columns: int, animations: dict) -> None:
-    """Writes a creature's sheet with three faces added on its first frame: hurt (eyes squeezed
-    shut), blink (eyes closed) and attack (angry brows)."""
+    """Writes a creature's sheet with its extra poses, all made from its first frame:
+    hurt (eyes squeezed shut), blink (eyes closed), attack (angry, crouched back to wind up),
+    strike (stretched forward in a lunge, with speed arcs, then easing back) and die (hurt, then
+    knocked out with X eyes, tipping over with stars circling)."""
     if name in HURT_FACES:
         draw, eyes, ink = HURT_FACES[name]
         n = len(frames)
-        frames = frames + [hurt_face(draw(), eyes, ink).result(), blink_face(draw(), eyes, ink).result(),
-                           angry_face(draw(), eyes, ink).result()]
+        hurt = hurt_face(draw(), eyes, ink).result()
+        angry = angry_face(draw(), eyes, ink).result()
+        ko = ko_face(draw(), eyes, ink).result()
+        extra = [
+            hurt,                                                    # n     hurt
+            blink_face(draw(), eyes, ink).result(),                  # n + 1 blink
+            posed(angry, 1.1, 0.88, shear=-0.12, dx=-0.03),          # n + 2 attack: wind-up
+            swoosh(posed(angry, 1.14, 0.94, shear=0.18, dx=0.05)),   # n + 3 strike
+            posed(angry, 1.04, 0.98, shear=0.06, dx=0.02),           # n + 4 strike: easing back
+            posed(hurt, 1.1, 0.9),                                   # n + 5 die
+            stars(posed(ko, 1.0, 0.95, tilt=10, fit=0.86), 0),                 # n + 6
+            stars(posed(ko, 1.05, 0.82, tilt=18, fit=0.84), 1),                # n + 7
+            stars(posed(ko, 1.1, 0.68, tilt=24, fit=0.82), 2),                 # n + 8
+        ]
+        frames = frames + extra
         animations = {**animations, "hurt": {"frames": [n], "fps": 1, "loop": True},
                       "blink": {"frames": [n + 1], "fps": 1, "loop": True},
-                      "attack": {"frames": [n + 2], "fps": 1, "loop": True}}
+                      "attack": {"frames": [n + 2], "fps": 1, "loop": True},
+                      "strike": {"frames": [n + 3, n + 4], "fps": 7, "loop": False},
+                      "die": {"frames": [n + 5, n + 6, n + 7, n + 8], "fps": 8, "loop": False}}
         columns = len(frames)
     _write_sheet(name, frames, columns, animations)
 
 
 CREATURES = {
+    "hush": lambda: write_sheet("hush", [hush(i).result() for i in range(6)], 6,
+                                {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
     "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
     "thornback": lambda: write_sheet("thornback", [thornback(i).result() for i in range(6)], 6,

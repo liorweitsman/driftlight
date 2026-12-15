@@ -172,6 +172,7 @@ func _do_dart(delta: float) -> void:
 					velocity = offset.normalized() * dart_speed
 				_dart = 2
 				_dart_timer = dart_time
+				_play_body(&"strike")
 		2:
 			if _dart_timer <= 0.0:
 				_end_dart()

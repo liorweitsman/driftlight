@@ -236,6 +236,7 @@ func _do_lunge(delta: float) -> void:
 			if _lunge_timer <= 0.0:
 				_lunge = 2
 				velocity = Vector2(direction * lunge_speed, -lunge_lift)
+				_play_body(&"strike")
 				_lunge_timer = 0.15
 		2:
 			if is_on_floor() and _lunge_timer <= 0.0:
@@ -276,6 +277,7 @@ func _charge() -> void:
 			if _timer <= 0.0:
 				_phase = 2
 				_timer = charge_time
+				_play_body(&"strike")
 		2:
 			velocity.x = direction * charge_speed
 			if _timer <= 0.0:
