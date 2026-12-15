@@ -72,6 +72,17 @@ func count_of(item_id: StringName) -> int:
 	return total
 
 
+## Every different item you carry, in tab and slot order.
+func item_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for kind: int in _tabs:
+		for entry: Dictionary in _tabs[kind]:
+			var id: StringName = entry.get("id", &"")
+			if id != &"" and not id in ids:
+				ids.append(id)
+	return ids
+
+
 ## The slot at `index` of a tab (an empty Dictionary when it's free).
 func slot(kind: int, index: int) -> Dictionary:
 	return _tabs[kind][index]

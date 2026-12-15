@@ -28,7 +28,8 @@ static func controls_text() -> String:
 	return "\n".join([
 		"Move: %s / %s   Jump: %s (hold to jump higher)" % [k.call(&"move_left"), k.call(&"move_right"), k.call(&"jump")],
 		"Strike: %s (hold %s / %s to aim)   Pick up: %s" % [k.call(&"attack"), k.call(&"move_up"), k.call(&"move_down"), k.call(&"pickup")],
-		"Glide: hold %s while falling (once found)   Rest at a lighthouse: %s" % [k.call(&"jump"), k.call(&"move_up")],
+		"Glide: hold %s while falling (once found)   Rest at a lighthouse / use a portal: %s   Talk: %s" % [
+			k.call(&"jump"), k.call(&"move_up"), k.call(&"interact")],
 		"Inventory: %s   Character: %s   Skills: %s   Key bindings: %s" % [
 			k.call(&"inventory"), k.call(&"stats_window"), k.call(&"skills_window"), k.call(&"keys_window")],
 		"Quick slots (potions and skills): %s %s %s %s %s %s" % [

@@ -23,6 +23,8 @@ const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
 const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tscn")
 const SKILLS_SCENE: PackedScene = preload("res://scenes/ui/skills_window.tscn")
 const CLASS_SCENE: PackedScene = preload("res://scenes/ui/class_window.tscn")
+const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_window.tscn")
+const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
 const QUICK_SLOT_STEP: float = 92.0
@@ -32,6 +34,8 @@ var stats_window: StatsWindow
 var keys_window: KeyBindingsWindow
 var skills_window: SkillsWindow
 var class_window: ClassWindow
+var dialogue_window: DialogueWindow
+var shop_window: ShopWindow
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 var _buff_row := HBoxContainer.new()
@@ -83,13 +87,25 @@ func _ready() -> void:
 	$Root.add_child(skills_window)
 	class_window = CLASS_SCENE.instantiate()
 	$Root.add_child(class_window)
-	skills_window.choose_class_requested.connect(class_window.open)
+	dialogue_window = DIALOGUE_SCENE.instantiate()
+	$Root.add_child(dialogue_window)
+	shop_window = SHOP_SCENE.instantiate()
+	$Root.add_child(shop_window)
+	dialogue_window.shop_requested.connect(func(npc: Npc) -> void:
+		dialogue_window.close()
+		shop_window.open_shop(npc.display_name, npc.shop_items))
+	dialogue_window.class_requested.connect(func() -> void:
+		dialogue_window.close()
+		class_window.open())
+	dialogue_window.skills_requested.connect(func() -> void:
+		dialogue_window.close()
+		skills_window.open())
 	GameState.job_changed.connect(func(job: StringName) -> void:
 		if job != Jobs.WANDERER:
 			class_window.close())
-	GameState.leveled_up.connect(func(_level: int) -> void:
-		if GameState.can_choose_job() and not class_window.visible:
-			class_window.open())
+	GameState.leveled_up.connect(func(level: int) -> void:
+		if level == Jobs.ADVANCE_LEVEL and GameState.job == Jobs.WANDERER:
+			show_message.call_deferred("You can choose a class now! Visit Corran in Windlight.", 4.0))
 	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
@@ -106,10 +122,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		keys_window.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("skills_window"):
-		if GameState.can_choose_job():
-			class_window.toggle()
-		else:
-			skills_window.toggle()
+		skills_window.toggle()
 		get_viewport().set_input_as_handled()
 
 
@@ -204,6 +217,20 @@ func log_pickup(item: ItemData, count: int) -> void:
 	fade.tween_interval(pickup_log_time)
 	fade.tween_property(line, "modulate:a", 0.0, 0.5)
 	fade.tween_callback(line.queue_free)
+
+
+## Opens the dialogue box for a townsperson (called by Npc).
+func open_dialogue(npc: Npc) -> void:
+	if dialogue_window.visible and dialogue_window.npc == npc:
+		return
+	dialogue_window.talk_to(npc)
+
+
+## Closes the dialogue box and their shop when you walk away from them.
+func close_dialogue_with(npc: Npc) -> void:
+	if dialogue_window.npc == npc:
+		dialogue_window.close()
+		shop_window.close()
 
 
 func bind_player(player: Player) -> void:

@@ -59,6 +59,9 @@ addons/gut GUT 9.7.1 (do not edit)
 - Each room is a scene under `scenes/levels/<region>/` with the `Room` script on its root, a
   `Tiles` TileMapLayer (the room's size comes from its painted tiles), and `RoomExit` doorways that
   name the room and doorway they lead to. `tests/unit/test_rooms.gd` checks every link.
+- Towns are rooms too (`scenes/levels/windward_isles/windlight.tscn`), built from a text layout by
+  `tools/levels/build_windlight.py` (change the script and re-run it). Townspeople are `Npc`
+  scenes (`scenes/towns/npc.tscn`: talk, shop or trainer); `Portal`s are doorways you enter with Up.
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

@@ -233,7 +233,7 @@ What that means in practice:
 - **Fields:** enemies respawn a few seconds after they're defeated, so you can train in a map;
   defeated enemies drop embers (money) and items on the ground, which you pick up (Z by default).
 - **Progression:** EXP and levels; each level gives **5 ability points** for Might, Finesse,
-  Focus and Vitality (a stats window, S) and, once you have a class, **3 skill points** (a skills
+  Focus and Vitality (a Character window, C) and, once you have a class, **3 skill points** (a skills
   window, K). Everyone starts as a **Wanderer**; at level 10 you choose **Blade**, **Ink** or
   **Wind** from a trainer in town. Each class has its own skills that cost MP, put on hotkeys.
 - **Inventory (I):** tabs for **Equip**, **Use** (potions, scrolls) and **Etc** (materials and

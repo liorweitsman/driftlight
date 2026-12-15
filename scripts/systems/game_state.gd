@@ -178,6 +178,15 @@ func _tick_buffs(delta: float) -> void:
 		stats_changed.emit()
 
 
+## Pays embers (at a shop). Returns false, paying nothing, if you don't have enough.
+func spend_embers(amount: int) -> bool:
+	if amount < 0 or amount > embers:
+		return false
+	embers -= amount
+	embers_changed.emit(embers)
+	return true
+
+
 func add_embers(amount: int) -> void:
 	if amount <= 0:
 		return

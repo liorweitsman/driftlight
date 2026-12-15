@@ -4,6 +4,8 @@ All of Driftlight's art is original, drawn by these Python scripts (Pillow + num
 images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
 
     python3 tools/art/draw_characters.py   # Pell, the Hush, slash, embers
+    python3 tools/art/draw_npcs.py         # townspeople (Mira, Corran, Tali)
+    python3 tools/art/draw_town.py         # houses, shop, hall, lamps, signpost, portal
     python3 tools/art/draw_props.py        # lighthouse, shrine, relic, Anchor Lighthouse, glow, cloud sea, spikes
     python3 tools/art/make_spriteframes.py # sheets + JSON -> Godot SpriteFrames (.tres)
     python3 tools/art/draw_tiles.py        # Rope Shoals ground tiles + art TileSet

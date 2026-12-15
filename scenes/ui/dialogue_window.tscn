@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_window.gd" id="1_script"]
+
+[node name="DialogueWindow" type="NinePatchRect"]
+offset_left = 410.0
+offset_top = 560.0
+offset_right = 1510.0
+offset_bottom = 870.0
+script = ExtResource("1_script")

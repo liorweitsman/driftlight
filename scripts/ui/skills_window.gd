@@ -2,9 +2,7 @@ class_name SkillsWindow
 extends GameWindow
 ## Your class's skills (K): each with its icon, rank, what it does at this rank, and a "+" to spend
 ## a skill point. Drag an icon onto a quick slot to put the skill on a key. Before level 10 it
-## tells you when you can choose a class; at level 10 it offers the class choice.
-
-signal choose_class_requested
+## tells you where to choose a class (Corran, the trainer in Windlight).
 
 const PLUS: Texture2D = preload("res://assets/ui/plus.png")
 const PANEL: Texture2D = preload("res://assets/ui/panel.png")
@@ -13,7 +11,6 @@ const ROW_HEIGHT: float = 150.0
 var _header: Label
 var _points: Label
 var _rows := Control.new()
-var _choose: Button
 
 
 func _ready() -> void:
@@ -33,11 +30,6 @@ func _ready() -> void:
 		Color(0.7, 0.72, 0.85), 0)
 	hint.position = Vector2(28, size.y - 70)
 	add_child(hint)
-	_choose = make_button("Choose your class")
-	_choose.position = Vector2(size.x / 2.0 - 170, 300)
-	_choose.size = Vector2(340, 72)
-	_choose.pressed.connect(func() -> void: choose_class_requested.emit())
-	add_child(_choose)
 	GameState.skills_changed.connect(_refresh)
 	GameState.job_changed.connect(func(_job: StringName) -> void: _refresh())
 	GameState.leveled_up.connect(func(_level: int) -> void: _refresh())
@@ -51,12 +43,10 @@ func _refresh() -> void:
 		child.queue_free()
 	var skills: Array[StringName] = Jobs.skills_of(GameState.job)
 	if skills.is_empty():
-		_header.text = "You are a Wanderer.\nAt level %d you choose a class: Blade, Ink or Wind,\neach with its own skills." % Jobs.ADVANCE_LEVEL
+		_header.text = "You are a Wanderer.\nAt level %d, visit Corran the trainer in Windlight\nto choose a class: Blade, Ink or Wind." % Jobs.ADVANCE_LEVEL
 		_header.size.y = 120
-		_choose.visible = GameState.can_choose_job()
 	else:
 		_header.text = "%s - %s" % [Jobs.name_of(GameState.job), Jobs.INFO[GameState.job]["role"]]
-		_choose.visible = false
 		for i: int in skills.size():
 			_rows.add_child(_make_row(SkillData.find(skills[i]), i * ROW_HEIGHT))
 	_refresh_points()

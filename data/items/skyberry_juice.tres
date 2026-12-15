@@ -12,4 +12,5 @@ kind = 1
 icon = ExtResource("2_icon")
 max_stack = 20
 heal_mp = 20
+buy_price = 24
 price = 8

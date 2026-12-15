@@ -29,6 +29,8 @@ static var _cache: Dictionary[StringName, ItemData] = {}
 @export_group("Trade")
 ## Embers a shop pays for one (shops will sell for more).
 @export var price: int = 1
+## Embers a shop asks for one (0 = shops don't sell it).
+@export var buy_price: int = 0
 
 
 ## The item with this id, or null if there is no such file.

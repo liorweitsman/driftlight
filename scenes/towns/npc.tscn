@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/towns/npc.gd" id="1_npc"]
+[ext_resource type="FontVariation" path="res://assets/ui/bold_font.tres" id="2_bold"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_talk"]
+size = Vector2(40, 40)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.07, 0.08, 0.18, 0.72)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="Npc" type="Area2D"]
+z_index = 2
+collision_layer = 32
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_npc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_talk")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -18.5)
+scale = Vector2(0.25, 0.25)
+
+[node name="NameTag" type="Label" parent="."]
+offset_left = -10.0
+offset_top = 2.0
+offset_right = 10.0
+offset_bottom = 9.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 5
+theme_override_styles/normal = SubResource("StyleBoxFlat_tag")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = -30.0
+offset_top = -54.0
+offset_right = 30.0
+offset_bottom = -42.0
+theme_override_colors/font_outline_color = Color(0.06, 0.05, 0.08, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "E: Talk"
+horizontal_alignment = 1

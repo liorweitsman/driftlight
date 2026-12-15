@@ -1,0 +1,225 @@
+"""Draws Windlight's townspeople in the same chibi style as Pell: big heads, clean dark outlines,
+soft cel shading. Each has a short idle loop (a breath and a blink). They face right; the game
+flips them to face the player.
+
+  mira    the shopkeeper: headscarf, rolled sleeves, apron with a pocket of vials
+  corran  the class trainer: an old windkeeper, bald with a long white beard, cloak and staff
+  tali    the guide: a young kite-runner with twin braids, a cap and a satchel
+
+Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
+Run:  python3 tools/art/draw_npcs.py [names...]
+"""
+from __future__ import annotations
+
+import sys
+
+import numpy as np
+
+from draw_characters import INK, OUTLINE, along, part
+from paint import Paint, bezier, mix, rgb, smooth_closed, write_sheet
+
+FW, FH = 128, 160
+SKIN, SKIN_SH, SKIN_HI, BLUSH = rgb("ffe3cc"), rgb("f2b896"), rgb("fff4ea"), rgb("ff8f7e", 0.5)
+EYE_DK, EYE_HI = rgb("2a1c34"), rgb("ffffff")
+
+NPCS = {
+    "mira": {
+        "skin": (rgb("f6d2b0"), rgb("dca07a"), rgb("fff0e0")),
+        "hair": (rgb("5a3a2a"), rgb("38221a"), rgb("8a5e44")),
+        "iris": (rgb("4a6a2a"), rgb("9ad05a")),
+        "top": (rgb("f0e4cc"), rgb("c8b494"), rgb("fff8ea")),
+        "lower": (rgb("b8564a"), rgb("7d3330"), rgb("e48272")),
+        "apron": (rgb("fbf3e1"), rgb("d8c9a8")),
+        "scarf": (rgb("2f8f95"), rgb("1f5f6b"), rgb("5cc4bd")),
+        "style": "scarf",
+    },
+    "corran": {
+        "skin": (rgb("f0c8a4"), rgb("c99470"), rgb("fbe4cc")),
+        "hair": (rgb("eef0f4"), rgb("b8bcc8"), rgb("ffffff")),
+        "iris": (rgb("3a4a7a"), rgb("8aa8e0")),
+        "top": (rgb("4f5a8a"), rgb("2f365a"), rgb("7a86b8")),
+        "lower": (rgb("3a3f6e"), rgb("252a4c"), rgb("5a628e")),
+        "cloak": (rgb("c4592c"), rgb("8a3220"), rgb("f39a5a")),
+        "style": "elder",
+    },
+    "tali": {
+        "skin": (rgb("e8b48c"), rgb("c08460"), rgb("f8d4b4")),
+        "hair": (rgb("2a2a3a"), rgb("15151f"), rgb("55557a")),
+        "iris": (rgb("6a3a1a"), rgb("e0a050")),
+        "top": (rgb("f4cf62"), rgb("b98a2c"), rgb("fff0b0")),
+        "lower": (rgb("39406e"), rgb("252a4c"), rgb("5a628e")),
+        "cap": (rgb("5cc48a"), rgb("1f7a4a"), rgb("a8f0c0")),
+        "style": "braids",
+    },
+}
+
+
+def eye(p: Paint, ex: float, ey: float, scale: float, iris: tuple, closed: bool) -> None:
+    if closed:
+        p.fill(p.tapered(bezier((ex - 4.5 * scale, ey + 1), (ex - 2, ey + 3.6), (ex + 2, ey + 3.6), (ex + 4.5 * scale, ey + 1), 10),
+                         1.6, 1.0), EYE_DK)
+        return
+    white = p.ellipse(ex, ey + 0.5, 4.4 * scale, 6.0)
+    p.fill(white, rgb("ffffff"))
+    p.fill(p.ellipse(ex + 0.6 * scale, ey + 1.2, 3.4 * scale, 5.0) * white, p.linear((0, ey - 4), (0, ey + 6), iris[0], iris[1]))
+    p.fill(p.ellipse(ex + 0.6 * scale, ey + 0.4, 1.8 * scale, 2.8) * white, EYE_DK)
+    p.fill(p.ellipse(ex + 1.7 * scale, ey - 1.5, 1.3, 1.7), EYE_HI)
+    p.ink(white, EYE_DK, 0.6)
+    p.fill(p.tapered(bezier((ex - 5 * scale, ey - 3), (ex - 2, ey - 7), (ex + 3, ey - 7), (ex + 5.4 * scale, ey - 3.4), 12), 1.8, 2.6),
+           EYE_DK)
+
+
+def villager(name: str, phase: int) -> Paint:
+    """One frame: phase 0-3 is a slow breath; phase 3 blinks."""
+    c = NPCS[name]
+    style = c["style"]
+    p = Paint(FW, FH)
+    bob = [0.0, 0.6, 1.0, 0.6][phase]
+    hip = (62.0, 122.0)
+    sy = 98.0 + bob * 0.5
+    hx, hy = 64.0, 63.0 + bob
+    skin, skin_sh, skin_hi = c["skin"]
+    hair, hair_sh, hair_hi = c["hair"]
+    top, top_sh, top_hi = c["top"]
+    lower, lower_sh, lower_hi = c["lower"]
+
+    # --- behind: cloak (Corran), braids (Tali)
+    if style == "elder":
+        cloak = p.poly(smooth_closed([(hx - 16, sy - 6), (hx + 14, sy - 6), (hx + 20, hip[1] + 20), (hx - 26, hip[1] + 22)], 8, 0.8))
+        part(p, cloak, *c["cloak"], sd=(2.5, 2.5))
+    if style == "braids":
+        for dx, k in ((-20, 0), (-12, 1)):
+            pts = bezier((hx + dx, hy + 4), (hx + dx - 6, hy + 18), (hx + dx - 4, hy + 30), (hx + dx - 8, hy + 40 + k * 2), 14)
+            braid = p.tapered(pts, 8, 5)
+            part(p, braid, hair, hair_sh, hair_hi, sd=(1.2, 1.2))
+            for t in (0.35, 0.6, 0.85):
+                q = pts[int(t * (len(pts) - 1))]
+                p.fill(p.tapered([(q[0] - 3, q[1] - 1), (q[0] + 3, q[1] + 1)], 1.2, 1.2) * braid, hair_sh)
+            tie = p.ellipse(pts[-1][0], pts[-1][1] - 2, 3.4, 2.4)
+            part(p, tie, *c["cap"], ink=0.9, sd=(0.8, 0.8))
+
+    # --- legs and shoes (short, under a long garment)
+    for lx in (hip[0] - 6, hip[0] + 6):
+        leg_m = p.tapered([(lx, hip[1]), (lx, 148)], 8.5, 8)
+        part(p, leg_m, lower_sh, mix(lower_sh, rgb("000000"), 0.3), ink=1.0)
+        shoe = p.poly(smooth_closed([(lx - 6, 146), (lx + 6, 145), (lx + 10, 150), (lx + 9, 154), (lx - 6, 154)], 6, 0.6))
+        part(p, shoe, rgb("7a4a30"), rgb("54301f"), rgb("a8704a"), sd=(1, 1.4))
+
+    # --- body: a tunic or robe flaring into a skirt
+    if style == "elder":
+        robe = p.poly(smooth_closed([(hip[0] - 12, sy - 4), (hip[0] + 13, sy - 4), (hip[0] + 18, hip[1] + 22),
+                                     (hip[0] - 18, hip[1] + 22)], 8, 0.7))
+        part(p, robe, top, top_sh, top_hi, sd=(3, 1.5))
+        sash = p.poly([(hip[0] - 15, hip[1] - 4), (hip[0] + 16, hip[1] - 5), (hip[0] + 16.5, hip[1] + 1), (hip[0] - 15, hip[1] + 2)]) * robe
+        part(p, sash, *c["cloak"], ink=0.9, sd=(0, 1.2))
+        p.fill(p.tapered([(hip[0] + 4, sy), (hip[0] + 5, hip[1] + 20)], 1.6, 1.6) * robe, rgb("f4cf62"))
+    else:
+        tunic = p.poly(smooth_closed([(hip[0] - 11, sy - 4), (hip[0] + 12, sy - 4), (hip[0] + 15, hip[1] - 2),
+                                      (hip[0] + 19, hip[1] + 14), (hip[0] - 18, hip[1] + 14), (hip[0] - 14, hip[1] - 2)], 8, 0.7))
+        part(p, tunic, top, top_sh, top_hi, sd=(3, 1.5))
+        skirt = p.poly([(hip[0] - 18, hip[1] + 2), (hip[0] + 19, hip[1] + 2), (hip[0] + 20, hip[1] + 15), (hip[0] - 19, hip[1] + 15)]) * tunic
+        part(p, skirt, lower, lower_sh, lower_hi, ink=1.0, sd=(2, 1))
+        if "apron" in c:
+            apron = p.poly(smooth_closed([(hip[0] - 6, sy + 6), (hip[0] + 13, sy + 6), (hip[0] + 15, hip[1] + 15),
+                                          (hip[0] - 8, hip[1] + 15)], 6, 0.5))
+            part(p, apron, *c["apron"], ink=1.0, sd=(2, 1))
+            pocket = p.poly([(hip[0] - 2, hip[1] - 2), (hip[0] + 10, hip[1] - 2), (hip[0] + 10, hip[1] + 7), (hip[0] - 2, hip[1] + 7)])
+            part(p, pocket, *c["apron"], ink=0.9, sd=(1, 1))
+            for vx, col in ((hip[0] + 1.5, rgb("ff6a6a")), (hip[0] + 6.5, rgb("6ab0ff"))):
+                vial = p.poly(smooth_closed([(vx - 1.8, hip[1] - 7), (vx + 1.8, hip[1] - 7), (vx + 2.2, hip[1] - 1), (vx - 2.2, hip[1] - 1)], 4, 0.4))
+                part(p, vial, col, mix(col, rgb("000000"), 0.35), rgb("ffffff"), ink=0.8, sd=(0.8, 0.8))
+        if style == "braids":
+            strap = p.tapered([(hip[0] - 10, sy - 4), (hip[0] + 14, hip[1] - 2)], 3.6, 3.6)
+            part(p, strap, rgb("7a4a30"), rgb("54301f"), ink=0.9, sd=(0.6, 0.6))
+            bag = p.poly(smooth_closed([(hip[0] + 8, hip[1] - 8), (hip[0] + 22, hip[1] - 8), (hip[0] + 22, hip[1] + 6),
+                                        (hip[0] + 8, hip[1] + 6)], 5, 0.5))
+            part(p, bag, rgb("a8704a"), rgb("6a4228"), rgb("d8a070"), sd=(1.6, 1.6))
+            p.fill(p.tapered([(hip[0] + 8, hip[1] - 3), (hip[0] + 22, hip[1] - 3)], 1.4, 1.4), rgb("54301f"))
+
+    # --- arms: hands clasped in front (or holding a staff)
+    for ax, back in ((hip[0] - 9, True), (hip[0] + 9, False)):
+        sleeve = p.tapered([(ax, sy + 2), (ax + (6 if not back else 4), sy + 20)], 8, 7)
+        part(p, sleeve, top_sh if back else top, mix(top_sh, rgb("000000"), 0.2) if back else top_sh, ink=1.0, sd=(1.4, 1.4))
+        hand = p.ellipse(ax + (6 if not back else 4), sy + 23, 4.2, 4.2)
+        part(p, hand, skin, skin_sh, skin_hi, ink=1.0, sd=(1, 1))
+    # --- head
+    face = p.poly(smooth_closed([(hx - 18, hy - 10), (hx - 6, hy - 22), (hx + 14, hy - 20), (hx + 27, hy - 4), (hx + 26, hy + 12),
+                                 (hx + 16, hy + 24), (hx + 6, hy + 27), (hx - 6, hy + 23), (hx - 16, hy + 12)], 10))
+    if style == "scarf":
+        bun = p.ellipse(hx - 20, hy - 18, 10, 9)
+        part(p, bun, hair, hair_sh, hair_hi, sd=(1.6, 1.6))
+    part(p, face, skin, skin_sh, skin_hi, sd=(-2.4, 2.2), hd=(2, -1.5))
+    ear = p.ellipse(hx - 10, hy + 6, 4.4, 6.2, 10)
+    part(p, ear, skin, skin_sh, ink=1.0, sd=(1.2, 1.2))
+
+    if style == "scarf":
+        hairm = p.poly(smooth_closed([(hx - 24, hy + 14), (hx - 28, hy - 6), (hx - 18, hy - 22), (hx + 2, hy - 26), (hx + 22, hy - 20),
+                                      (hx + 29, hy - 4), (hx + 22, hy - 6), (hx + 12, hy - 2), (hx + 2, hy - 6), (hx - 10, hy + 2),
+                                      (hx - 16, hy + 14)], 6, 0.5))
+        part(p, hairm, hair, hair_sh, hair_hi, ink=1.1, sd=(1.4, 2.4), hd=(-1.4, -1.8))
+        scarf_m = p.poly(smooth_closed([(hx - 26, hy - 8), (hx - 18, hy - 30), (hx + 6, hy - 38), (hx + 26, hy - 26),
+                                        (hx + 30, hy - 12), (hx + 16, hy - 18), (hx - 4, hy - 20), (hx - 20, hy - 6)], 8, 0.6))
+        part(p, scarf_m, *c["scarf"], sd=(1.6, 2.4))
+        for k in range(3):
+            p.fill(p.ellipse(hx - 8 + k * 11, hy - 27 + abs(k - 1) * 2, 2.0, 2.0) * scarf_m, rgb("f4cf62"))
+        knot = p.tapered(bezier((hx - 24, hy - 12), (hx - 32, hy - 10), (hx - 36, hy - 2), (hx - 38, hy + 6), 8), 6, 3)
+        part(p, knot, *c["scarf"], ink=1.0, sd=(1, 1))
+    elif style == "elder":
+        crown = p.poly(smooth_closed([(hx - 18, hy - 8), (hx - 10, hy - 22), (hx + 8, hy - 24), (hx + 24, hy - 12), (hx + 26, hy - 6),
+                                      (hx - 16, hy - 6)], 8, 0.6)) * face
+        p.fill(crown, skin_hi, 0.6)
+        for side in ((hx - 18, hy - 4, hx - 26, hy + 10), (hx + 24, hy - 4, hx + 28, hy + 6)):
+            tuft = p.tapered(bezier((side[0], side[1]), (side[0] - 4, side[1] + 4), (side[2], side[3] - 4), (side[2], side[3]), 8), 7, 2)
+            part(p, tuft, hair, hair_sh, hair_hi, ink=1.0, sd=(1, 1))
+        brows = [(hx + 3, hy - 2), (hx + 18, hy - 2)]
+        for bx, by in brows:
+            p.fill(p.tapered([(bx - 5, by), (bx + 5, by + 1)], 3.2, 2.4), hair)
+            p.ink(p.tapered([(bx - 5, by), (bx + 5, by + 1)], 3.2, 2.4), INK, 0.6)
+    elif style == "braids":
+        hairm = p.poly(smooth_closed([(hx - 24, hy + 14), (hx - 28, hy - 6), (hx - 18, hy - 22), (hx + 2, hy - 26), (hx + 22, hy - 20),
+                                      (hx + 30, hy - 2), (hx + 24, hy - 6), (hx + 20, hy + 2), (hx + 14, hy - 6), (hx + 6, hy),
+                                      (hx, hy - 8), (hx - 8, hy + 2), (hx - 14, hy + 14)], 6, 0.5))
+        part(p, hairm, hair, hair_sh, hair_hi, ink=1.1, sd=(1.4, 2.4), hd=(-1.4, -1.8))
+        cap = p.poly(smooth_closed([(hx - 22, hy - 12), (hx - 14, hy - 30), (hx + 6, hy - 36), (hx + 24, hy - 26), (hx + 28, hy - 14),
+                                    (hx - 20, hy - 10)], 8, 0.6))
+        part(p, cap, *c["cap"], sd=(1.6, 2.4))
+        brim = p.poly(smooth_closed([(hx + 12, hy - 16), (hx + 38, hy - 14), (hx + 40, hy - 9), (hx + 14, hy - 10)], 6, 0.5))
+        part(p, brim, c["cap"][1], mix(c["cap"][1], rgb("000000"), 0.3), ink=1.0, sd=(0.8, 1.2))
+        kite = p.poly([(hx - 2, hy - 30), (hx + 3, hy - 26), (hx - 2, hy - 18), (hx - 7, hy - 26)]) * cap
+        part(p, kite, rgb("ffb238"), rgb("d97a1c"), ink=0.8, sd=(0.6, 0.6))
+
+    closed = phase == 3
+    for ex, scale in ((hx + 3, 0.84), (hx + 18, 1.0)):
+        eye(p, ex, hy + 7 + (2 if style == "elder" else 0), scale * (0.85 if style == "elder" else 1.0), c["iris"], closed)
+    p.fill(p.ellipse(hx + 1, hy + 15, 3.4, 2.0), BLUSH)
+    p.fill(p.ellipse(hx + 21, hy + 15, 3.0, 1.8), BLUSH)
+    if style == "elder":
+        beard = p.poly(smooth_closed([(hx - 4, hy + 12), (hx + 8, hy + 18), (hx + 26, hy + 10), (hx + 22, hy + 30),
+                                      (hx + 12, hy + 46), (hx + 4, hy + 32), (hx - 6, hy + 24)], 8, 0.6))
+        part(p, beard, hair, hair_sh, hair_hi, ink=1.1, sd=(1.4, 2.4))
+        for k in range(3):
+            p.fill(p.tapered(bezier((hx + 4 + k * 6, hy + 20), (hx + 5 + k * 6, hy + 28), (hx + 8 + k * 4, hy + 34),
+                                    (hx + 10 + k * 2, hy + 40), 8), 1.2, 0.4) * beard, hair_sh)
+        stache = p.tapered(bezier((hx + 4, hy + 18), (hx + 10, hy + 14), (hx + 18, hy + 14), (hx + 25, hy + 19), 10), 3, 3)
+        part(p, stache, hair, hair_sh, ink=0.9, sd=(0.6, 1))
+    else:
+        p.fill(p.tapered(bezier((hx + 9, hy + 18), (hx + 11, hy + 20.5), (hx + 14, hy + 20.5), (hx + 16, hy + 17.6), 8), 1.1, 0.9),
+               rgb("7a3a3a"))
+    if style == "elder":
+        sx = hip[0] + 24
+        staff = p.tapered([(sx, sy - 34), (sx + 2, 152)], 4.2, 3.6)
+        part(p, staff, rgb("a8704a"), rgb("6a4228"), rgb("d8a070"), ink=1.0, sd=(1, 0))
+        gem = p.poly(smooth_closed([(sx - 1, sy - 44), (sx + 6, sy - 34), (sx - 1, sy - 24), (sx - 8, sy - 34)], 5, 0.4))
+        p.glow(gem, rgb("9ff0ff", 0.8), 4)
+        part(p, gem, rgb("7fe0f0"), rgb("2f8f95"), rgb("ffffff"), ink=1.0, sd=(1.4, 1.4))
+        p.fill(p.ellipse(sx + 1, sy + 21, 4.6, 4.6), skin)
+        p.ink(p.ellipse(sx + 1, sy + 21, 4.6, 4.6), INK, 1.0)
+    p.outline(OUTLINE, 2.2)
+    return p
+
+
+if __name__ == "__main__":
+    names = [n for n in sys.argv[1:] if n in NPCS] or list(NPCS)
+    for name in names:
+        frames = [villager(name, k).result() for k in range(4)]
+        write_sheet(f"npc_{name}", frames, 4, {"idle": {"frames": [0, 1, 2, 1, 0, 0, 1, 2, 1, 3], "fps": 4, "loop": True}})

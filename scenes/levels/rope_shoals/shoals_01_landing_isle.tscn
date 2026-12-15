@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/rope_shoals_backdrop.tscn" id="9_backdrop"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
 [ext_resource type="Resource" path="res://assets/sprites/decor/rope_shoals_decor.tres" id="13_decor"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/portal.tscn" id="14_portal"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_x7gfd"]
 size = Vector2(16, 48)
@@ -41,6 +42,13 @@ arrival_offset = Vector2(-40, 14)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=362995405]
 shape = SubResource("RectangleShape2D_x7gfd")
+
+[node name="Portal_town" parent="Exits" instance=ExtResource("14_portal")]
+position = Vector2(36, 224)
+exit_id = &"town"
+target_room = "res://scenes/levels/windward_isles/windlight.tscn"
+target_exit = &"shoals"
+destination_name = "Windlight"
 
 [node name="Props" type="Node2D" parent="." unique_id=298303756]
 z_index = 1
