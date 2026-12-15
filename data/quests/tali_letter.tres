@@ -14,6 +14,7 @@ parcel = &"tali_letter"
 turn_in = "Mira"
 min_level = 1
 requires = &""
+story = false
 offer_text = "Would you take this letter to Mira at the shop? I'd go, but I promised to watch the kites."
 progress_text = "Mira's shop is just down the road."
 done_text = "A letter from Tali? She still writes with a kite stamp. Thank you, dear, here's something for the walk."

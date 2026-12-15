@@ -25,6 +25,8 @@ const FOLDER: String = "res://data/quests/"
 @export var min_level: int = 1
 ## A quest that must be finished first (empty = none).
 @export var requires: StringName = &""
+## Part of the main story: offered before other quests, marked in blue, listed first in the log.
+@export var story: bool = false
 @export_multiline var offer_text: String = ""
 @export_multiline var progress_text: String = ""
 @export_multiline var done_text: String = ""
@@ -61,6 +63,23 @@ static func all() -> Array[QuestData]:
 				if quest != null:
 					_all.append(quest)
 	return _all
+
+
+## The title as shown in windows and messages, e.g. "[Story] The Dimming Lights".
+func shown_title() -> String:
+	return "[Story] " + title if story else title
+
+
+## Every quest, story quests first (each group in file-name order).
+static func in_offer_order() -> Array[QuestData]:
+	var out: Array[QuestData] = []
+	for quest: QuestData in all():
+		if quest.story:
+			out.append(quest)
+	for quest: QuestData in all():
+		if not quest.story:
+			out.append(quest)
+	return out
 
 
 ## The person you hand it in to.

@@ -14,6 +14,7 @@ parcel = &""
 turn_in = ""
 min_level = 12
 requires = &"oren_lamp_crystals"
+story = false
 offer_text = "Too many Shardlings now. They've started climbing the Crystal Stair and chewing the lamp posts. Thin them out? Fifteen should do it."
 progress_text = "The Shardlings swarm the Shard Hollow and the Crystal Stair."
 done_text = "The paths are safe again. You're a true lamplighter now. Take these, you've earned them."

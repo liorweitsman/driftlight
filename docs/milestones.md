@@ -119,7 +119,11 @@ continents, the second continent (the Glass Reach) with its own town and fields.
       one in. Quest log window (Q). Rewards: EXP, embers and items. Saved with the game.
 - [x] 10 quests (`tools/data/build_quests.py`): Tali, Mira, Corran in Windlight; Oren, Vessa, Bram in
       Prism Hollow; some unlock at a level or after an earlier quest
-- [ ] Story quests and quests in the field (talking to creatures, finding things)
+- [x] Main story, "The Fading Lights" (6 quests, blue "!" marks, listed first): the sky's lighthouses
+      are dimming. Starts with Tali at level 1, goes from Corran over the Cloud Sea to Oren, and ends
+      by defeating the Prism Warden and bringing its core home to Corran (level 18-20).
+- [x] 21 quests in all: 5 more side quests (Tali, Mira, Corran, Bram, Vessa) with gear and scroll rewards
+- [ ] Quests in the field (talking to creatures, finding things)
 
 ## Milestone 6: bosses, the wider world and polish
 The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, audio and art pass.

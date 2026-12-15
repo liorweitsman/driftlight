@@ -145,6 +145,40 @@ func test_townsperson_offers_then_waits() -> void:
 	GameState.reset()
 
 
+func test_story_quests_form_one_chain_and_come_first() -> void:
+	var story: Array[QuestData] = []
+	for quest: QuestData in QuestData.in_offer_order():
+		if quest.story:
+			story.append(quest)
+		else:
+			break  # every story quest is listed before any other quest
+	assert_gte(story.size(), 6)
+	for k: int in range(1, story.size()):
+		assert_eq(story[k].requires, story[k - 1].id, "%s follows %s" % [story[k].id, story[k - 1].id])
+	assert_string_starts_with(story[0].shown_title(), "[Story] ")
+	assert_eq(QuestData.find(&"tali_letter").shown_title(), QuestData.find(&"tali_letter").title)
+
+
+func test_townsperson_offers_the_story_first_with_a_blue_mark() -> void:
+	GameState.reset()
+	# Tali has both a story quest and side quests at level 1
+	var town: Node = (load(TOWNS[0]) as PackedScene).instantiate()
+	add_child_autofree(town)
+	var tali: Npc = null
+	for npc: Npc in _npcs(town):
+		if npc.display_name == "Tali":
+			tali = npc
+	assert_true(tali.quest_to_offer().story)
+	assert_eq(tali._quest_mark.get_theme_color("font_color"), tali.story_mark_color)
+	GameState.reset()
+
+
+func test_defeating_the_warden_counts_for_the_story() -> void:
+	state.quests[&"story_5_warden"] = {"state": state.QUEST_ACTIVE, "kills": 0}
+	state.record_kill(&"prism_warden")
+	assert_true(state.quest_ready(QuestData.find(&"story_5_warden")))
+
+
 func _npcs(root: Node) -> Array[Npc]:
 	var out: Array[Npc] = []
 	for node: Node in root.find_children("*", "", true, false):
@@ -166,7 +200,8 @@ func _townspeople() -> Array[String]:
 func _enemy_kinds() -> Array[StringName]:
 	var kinds: Array[StringName] = []
 	for path: String in ["res://scenes/enemies/hush.tscn", "res://scenes/enemies/gustling.tscn",
-			"res://scenes/enemies/shardling.tscn", "res://scenes/enemies/prism_moth.tscn"]:
+			"res://scenes/enemies/shardling.tscn", "res://scenes/enemies/prism_moth.tscn",
+			"res://scenes/enemies/prism_warden.tscn"]:
 		var enemy: Enemy = (load(path) as PackedScene).instantiate() as Enemy
 		kinds.append(enemy.kind_id)
 		enemy.free()

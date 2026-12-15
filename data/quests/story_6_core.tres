@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_6_core"
+title = "The Warden's Heart"
+giver = "Oren"
+kind = 1
+target = &"warden_core"
+count = 1
+parcel = &""
+turn_in = "Corran"
+min_level = 18
+requires = &"story_5_warden"
+story = true
+offer_text = "The Warden left its core behind. It still glows with all the light it swallowed. Corran will know what to do with it. Take it to him on the Windward Isles."
+progress_text = "Bring a Warden Core to Corran in Windlight."
+done_text = "So much light in so small a stone. The isles' lighthouse is burning bright again, thanks to you. But the Hush did not drink this light for themselves... someone taught them. We will speak of it again."
+reward_xp = 300
+reward_embers = 400
+reward_items = Array[StringName]([&"scroll_weapon_60", &"glow_tonic"])
+reward_counts = Array[int]([2, 5])

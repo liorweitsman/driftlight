@@ -31,6 +31,10 @@ var _quest_mark := Label.new()
 @export var quest_mark_bob: float = 1.5
 ## Speed of the bob (radians per second; 4.0 is one bob every ~1.6 s).
 @export var quest_mark_bob_speed: float = 4.0
+## Colour of the mark for an ordinary quest.
+@export var quest_mark_color: Color = Color(1.0, 0.86, 0.3)
+## Colour of the mark when the quest is part of the main story.
+@export var story_mark_color: Color = Color(0.56, 0.83, 1.0)
 @export_group("")
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
@@ -100,9 +104,9 @@ func portrait() -> Texture2D:
 
 # ---------------------------------------------------------------- quests
 
-## The first quest they can give you right now, or null.
+## The first quest they can give you right now (story quests first), or null.
 func quest_to_offer() -> QuestData:
-	for quest: QuestData in QuestData.all():
+	for quest: QuestData in QuestData.in_offer_order():
 		if quest.giver == display_name and GameState.can_take_quest(quest):
 			return quest
 	return null
@@ -110,7 +114,7 @@ func quest_to_offer() -> QuestData:
 
 ## The first quest you can hand in to them right now, or null.
 func quest_to_complete() -> QuestData:
-	for quest: QuestData in QuestData.all():
+	for quest: QuestData in QuestData.in_offer_order():
 		if quest.turn_in_name() == display_name and GameState.quest_ready(quest):
 			return quest
 	return null
@@ -126,10 +130,10 @@ func quests_in_progress() -> Array[QuestData]:
 	return out
 
 
-## A gold "!" above their head when they have a quest for you, a "?" when you can hand one in.
+## A "!" above their head when they have a quest for you, a "?" when you can hand one in
+## (gold for ordinary quests, blue for the story).
 func _build_quest_mark() -> void:
 	_quest_mark.add_theme_font_size_override("font_size", 16)
-	_quest_mark.add_theme_color_override("font_color", Color(1.0, 0.86, 0.3))
 	_quest_mark.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.02))
 	_quest_mark.add_theme_constant_override("outline_size", 4)
 	_quest_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -144,12 +148,15 @@ func _on_progress_changed(_value: Variant = null) -> void:
 
 
 func _refresh_quest_mark() -> void:
-	if quest_to_complete() != null:
-		_quest_mark.text = "?"
-	elif quest_to_offer() != null:
+	var quest: QuestData = quest_to_complete()
+	_quest_mark.text = "?"
+	if quest == null:
+		quest = quest_to_offer()
 		_quest_mark.text = "!"
-	else:
+	if quest == null:
 		_quest_mark.text = ""
+		return
+	_quest_mark.add_theme_color_override("font_color", story_mark_color if quest.story else quest_mark_color)
 
 
 func _process(_delta: float) -> void:

@@ -458,6 +458,7 @@ ITEMS = {
     "crystal_dew": lambda: flask(rgb("8a5ae2"), rgb("4a2a9a"), rgb("d8c0ff"), rgb("6ad8c8")),
     "glass_shard": glass_shard,
     "tali_letter": letter,
+    "corran_letter": letter,
     "bram_parcel": parcel,
     "prism_dust": dust_heap,
     "warden_core": warden_core,

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_2_hush_dust"
+title = "What the Hush Leave"
+giver = "Corran"
+kind = 1
+target = &"hush_dust"
+count = 8
+parcel = &""
+turn_in = ""
+min_level = 5
+requires = &"story_1_dim_lights"
+story = true
+offer_text = "Tali told me. When a Hush fades, it leaves a grey dust that hums. If they truly drink light, the dust will remember it. Bring me eight pouches and I will listen to them."
+progress_text = "Eight pouches of Hush Dust. Every Hush on the isles carries some."
+done_text = "Listen... it hums with a lighthouse's song, but not ours. This light came from far over the Cloud Sea. Something there is calling the light away."
+reward_xp = 60
+reward_embers = 60
+reward_items = Array[StringName]([&"skyberry_juice"])
+reward_counts = Array[int]([3])

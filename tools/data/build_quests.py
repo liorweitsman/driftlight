@@ -15,10 +15,61 @@ SLAY, COLLECT, DELIVER = 0, 1, 2
 # parcel id, name, description (icons are drawn by tools/art/draw_items.py)
 PARCELS = [
     ("tali_letter", "Tali's Letter", "A folded letter sealed with a kite stamp, addressed to Mira."),
+    ("corran_letter", "Corran's Letter", "Sealed with grey wax and tied with kite-string. For Oren, the lamplighter of Prism Hollow."),
     ("bram_parcel", "Bram's Parcel", "A heavy little box wrapped in sailcloth. It clinks. For Mira, in Windlight."),
 ]
 
 QUESTS = [
+    # ---- Main story: "The Fading Lights" (blue marks). Lighthouses across the sky are dimming.
+    dict(id="story_1_dim_lights", title="The Dim Lights", giver="Tali", kind=SLAY, target="hush", count=6, level=1,
+         story=True,
+         offer="Have you noticed? The lighthouse on the Shoals burns lower every night. And wherever it's darkest, the"
+               " Hush gather. Drive off six of them near the light, and I'll tell Corran what we saw.",
+         progress="Six Hush, out on the Rope Shoals near the lighthouse.",
+         done="The flame steadied when they scattered! The Hush feed on light, I'm sure of it. Corran will want to"
+              " hear this. He's on the hill.",
+         xp=25, embers=30, items=[("kelp_tonic", 3)]),
+    dict(id="story_2_hush_dust", title="What the Hush Leave", giver="Corran", kind=COLLECT, target="hush_dust",
+         count=8, level=5, requires="story_1_dim_lights", story=True,
+         offer="Tali told me. When a Hush fades, it leaves a grey dust that hums. If they truly drink light, the dust"
+               " will remember it. Bring me eight pouches and I will listen to them.",
+         progress="Eight pouches of Hush Dust. Every Hush on the isles carries some.",
+         done="Listen... it hums with a lighthouse's song, but not ours. This light came from far over the Cloud Sea."
+              " Something there is calling the light away.",
+         xp=60, embers=60, items=[("skyberry_juice", 3)]),
+    dict(id="story_3_over_the_sea", title="Letter to the Lamplighter", giver="Corran", kind=DELIVER,
+         parcel="corran_letter", turn_in="Oren", level=10, requires="story_2_hush_dust", story=True,
+         offer="There is an old friend in the Glass Reach: Oren, who keeps the lamps of Prism Hollow. If the light is"
+               " flowing anywhere, he will have seen it. Take him this letter. Bram's ferry waits at the far dock.",
+         progress="Oren keeps the lamps in Prism Hollow, across the Cloud Sea. Take the ferry from the Windward Isles.",
+         done="Corran's hand, after all these years! ...So it's the same on the isles. Our lamps fade too, and every"
+              " night the aurora over the Wood grows brighter. Brighter, and closer to the ground.",
+         xp=90, embers=80),
+    dict(id="story_4_lens", title="A Lens for the Deep", giver="Oren", kind=COLLECT, target="glass_shard", count=12,
+         level=13, requires="story_3_over_the_sea", story=True,
+         offer="I want to see where the light goes. With twelve clear Glass Shards I can grind a lens strong enough to"
+               " look into Aurora Deep. The Shardlings grow the best ones.",
+         progress="Twelve Glass Shards from the Shardlings, for the lens.",
+         done="Look through it. There, past Aurora Deep: a heart of crystal, drinking the aurora down. And something"
+              " huge sleeping around it. A warden.",
+         xp=150, embers=150, items=[("glow_tonic", 3), ("scroll_weapon_60", 1)]),
+    dict(id="story_5_warden", title="The Warden of the Heart", giver="Oren", kind=SLAY, target="prism_warden", count=1,
+         level=18, requires="story_4_lens", story=True,
+         offer="The Prism Warden guards the Aurora Heart, east past Aurora Deep. While it stands, every light in the"
+               " sky drains into that crystal. Rest at the lighthouse before the arena. And watch the ground: it"
+               " glints before the shards fall.",
+         progress="The Prism Warden waits in the Aurora Heart, east of Aurora Deep. Watch for its leap and its charge.",
+         done="The aurora is settling back into the sky, and my lamps... they're bright again! You did it.",
+         xp=380, embers=500, items=[("crystal_dew", 5), ("scroll_coat_60", 1)]),
+    dict(id="story_6_core", title="The Warden's Heart", giver="Oren", kind=COLLECT, target="warden_core", count=1,
+         turn_in="Corran", level=18, requires="story_5_warden", story=True,
+         offer="The Warden left its core behind. It still glows with all the light it swallowed. Corran will know what"
+               " to do with it. Take it to him on the Windward Isles.",
+         progress="Bring a Warden Core to Corran in Windlight.",
+         done="So much light in so small a stone. The isles' lighthouse is burning bright again, thanks to you. But"
+              " the Hush did not drink this light for themselves... someone taught them. We will speak of it again.",
+         xp=300, embers=400, items=[("scroll_weapon_60", 2), ("glow_tonic", 5)]),
+    # ---- Townspeople's quests
     dict(id="tali_quiet_shoals", title="Quiet the Shoals", giver="Tali", kind=SLAY, target="hush", count=8, level=1,
          offer="The Hush have crept all over the Rope Shoals. Could you clear out eight of them? Then the kite-runners can"
                " practise again.",
@@ -84,6 +135,36 @@ QUESTS = [
          progress="They come from the Lantern Grove and the Moth Glade.",
          done="Quiet at last. Take these tonics, and come back for more whenever you like.",
          xp=450, embers=250, items=[("glow_tonic", 5)]),
+    dict(id="tali_kites", title="Kites in the Meadow", giver="Tali", kind=SLAY, target="gustling", count=6, level=4,
+         requires="tali_quiet_shoals",
+         offer="The kite-runners want to fly in the Meadows now, but the Gustlings keep snatching the kites. Chase off"
+               " six for us?",
+         progress="Six Gustlings, in Windlight Meadows east of town.",
+         done="Look at them climb! Thank you! The runners made you this, it's a little crooked.",
+         xp=40, embers=50, items=[("gull_bandana", 1)]),
+    dict(id="mira_dust", title="Grey Tonic", giver="Mira", kind=COLLECT, target="hush_dust", count=10, level=8,
+         requires="mira_wisps",
+         offer="Corran says Hush Dust remembers light. I wonder if it could make a tonic glow... Ten pouches, dear?",
+         progress="Ten pouches of Hush Dust from the Hush.",
+         done="It glows! Just a little, but it glows. Here, some proper tonic while I work out the rest.",
+         xp=80, embers=100, items=[("kelp_tonic", 5), ("skyberry_juice", 5)]),
+    dict(id="corran_test", title="A Teacher's Test", giver="Corran", kind=SLAY, target="hush", count=25, level=9,
+         requires="corran_gusts",
+         offer="Before you choose your path, show me patience. Twenty-five Hush, without hurry and without rest.",
+         progress="Twenty-five Hush. Patience.",
+         done="Good. Strength grows from many small steps. This scroll will strengthen the weapon you choose.",
+         xp=110, embers=120, items=[("scroll_weapon_100", 2)]),
+    dict(id="bram_sails", title="Wind for the Sails", giver="Bram", kind=COLLECT, target="gust_wisp", count=8, level=10,
+         offer="The ferry's sails go slack halfway over. A few Gust Wisps tied to the mast would fix that. Eight?",
+         progress="Eight Gust Wisps, from the Gustlings on the Windward Isles.",
+         done="Feel that? She's pulling already! Here, for your trouble. And the next crossing's smoother.",
+         xp=100, embers=120, items=[("scroll_shoes_60", 1)]),
+    dict(id="vessa_silk", title="Moth-Silk Commission", giver="Vessa", kind=COLLECT, target="prism_dust", count=15,
+         level=16, requires="vessa_moths",
+         offer="A traveller ordered a full coat of moth silk. I need fifteen pinches of Prism Dust to dye it.",
+         progress="Fifteen pinches of Prism Dust from the Prism Moths.",
+         done="It turned out beautiful. The traveller won't miss a pair of boots from the scraps, I think.",
+         xp=260, embers=300, items=[("aurora_striders", 1)]),
 ]
 
 
@@ -99,7 +180,7 @@ def quest_tres(q: dict) -> str:
         "[resource]", 'script = ExtResource("1_script")', f'id = &"{q["id"]}"', f'title = "{esc(q["title"])}"',
         f'giver = "{q["giver"]}"', f"kind = {q['kind']}", f'target = &"{q.get("target", "")}"', f"count = {q.get('count', 1)}",
         f'parcel = &"{q.get("parcel", "")}"', f'turn_in = "{q.get("turn_in", "")}"', f"min_level = {q['level']}",
-        f'requires = &"{q.get("requires", "")}"', f'offer_text = "{esc(q["offer"])}"',
+        f'requires = &"{q.get("requires", "")}"', f"story = {'true' if q.get('story') else 'false'}", f'offer_text = "{esc(q["offer"])}"',
         f'progress_text = "{esc(q["progress"])}"', f'done_text = "{esc(q["done"])}"',
         f"reward_xp = {q['xp']}", f"reward_embers = {q['embers']}",
         "reward_items = Array[StringName]([%s])" % ", ".join(f'&"{i}"' for i, _ in items),

@@ -14,6 +14,7 @@ parcel = &""
 turn_in = ""
 min_level = 10
 requires = &""
+story = false
 offer_text = "Three lamps went dark last night. Shardlings grow the right kind of crystal on their backs. Could you bring me ten Glass Shards?"
 progress_text = "Ten Glass Shards. The Shardlings on the Glimmer Path drop them."
 done_text = "These will glow for a year! Prism Hollow thanks you. Take some Glow Tonic, it's what I drink on long nights."

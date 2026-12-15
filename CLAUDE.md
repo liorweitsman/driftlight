@@ -71,7 +71,8 @@ addons/gut GUT 9.7.1 (do not edit)
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.
 - Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
-  hunts count the enemy's `kind_id`). `tests/unit/test_quests.gd` checks every name they use.
+  hunts count the enemy's `kind_id`; `story=True` puts a quest in the main story chain, each step
+  requiring the last). `tests/unit/test_quests.gd` checks every name they use.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
   with `GameState.give_item` so gear gets rolled. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in

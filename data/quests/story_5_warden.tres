@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_5_warden"
+title = "The Warden of the Heart"
+giver = "Oren"
+kind = 0
+target = &"prism_warden"
+count = 1
+parcel = &""
+turn_in = ""
+min_level = 18
+requires = &"story_4_lens"
+story = true
+offer_text = "The Prism Warden guards the Aurora Heart, east past Aurora Deep. While it stands, every light in the sky drains into that crystal. Rest at the lighthouse before the arena. And watch the ground: it glints before the shards fall."
+progress_text = "The Prism Warden waits in the Aurora Heart, east of Aurora Deep. Watch for its leap and its charge."
+done_text = "The aurora is settling back into the sky, and my lamps... they're bright again! You did it."
+reward_xp = 380
+reward_embers = 500
+reward_items = Array[StringName]([&"crystal_dew", &"scroll_coat_60"])
+reward_counts = Array[int]([5, 1])

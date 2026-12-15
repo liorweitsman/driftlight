@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_3_over_the_sea"
+title = "Letter to the Lamplighter"
+giver = "Corran"
+kind = 2
+target = &""
+count = 1
+parcel = &"corran_letter"
+turn_in = "Oren"
+min_level = 10
+requires = &"story_2_hush_dust"
+story = true
+offer_text = "There is an old friend in the Glass Reach: Oren, who keeps the lamps of Prism Hollow. If the light is flowing anywhere, he will have seen it. Take him this letter. Bram's ferry waits at the far dock."
+progress_text = "Oren keeps the lamps in Prism Hollow, across the Cloud Sea. Take the ferry from the Windward Isles."
+done_text = "Corran's hand, after all these years! ...So it's the same on the isles. Our lamps fade too, and every night the aurora over the Wood grows brighter. Brighter, and closer to the ground."
+reward_xp = 90
+reward_embers = 80
+reward_items = Array[StringName]([])
+reward_counts = Array[int]([])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"vessa_silk"
+title = "Moth-Silk Commission"
+giver = "Vessa"
+kind = 1
+target = &"prism_dust"
+count = 15
+parcel = &""
+turn_in = ""
+min_level = 16
+requires = &"vessa_moths"
+story = false
+offer_text = "A traveller ordered a full coat of moth silk. I need fifteen pinches of Prism Dust to dye it."
+progress_text = "Fifteen pinches of Prism Dust from the Prism Moths."
+done_text = "It turned out beautiful. The traveller won't miss a pair of boots from the scraps, I think."
+reward_xp = 260
+reward_embers = 300
+reward_items = Array[StringName]([&"aurora_striders"])
+reward_counts = Array[int]([1])

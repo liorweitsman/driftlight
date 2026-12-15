@@ -14,6 +14,7 @@ parcel = &""
 turn_in = ""
 min_level = 6
 requires = &"mira_thread"
+story = false
 offer_text = "I've an idea for a new tonic: a breath of wind in every bottle. Bring me six Gust Wisps from the Gustlings?"
 progress_text = "Six Gust Wisps, dear. The Gustlings in the Meadows have them."
 done_text = "Oh, they're tugging at the jar! Perfect. Here, a few tonics to keep you on your feet."

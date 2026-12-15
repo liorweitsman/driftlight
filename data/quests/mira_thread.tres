@@ -14,6 +14,7 @@ parcel = &""
 turn_in = ""
 min_level = 2
 requires = &""
+story = false
 offer_text = "My tonic bags keep tearing. The Hush drop frayed kite thread. Could you bring me five pieces?"
 progress_text = "Five pieces of frayed thread, dear. The Hush on the Shoals carry it."
 done_text = "Lovely, that's plenty for mending. Take some Skyberry Juice for your trouble."

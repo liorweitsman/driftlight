@@ -14,6 +14,7 @@ parcel = &""
 turn_in = ""
 min_level = 11
 requires = &""
+story = false
 offer_text = "My glass furnace needs Prism Dust to make colours. The moths shed it. Eight pinches, please?"
 progress_text = "Prism Moths, out in the Glass Wood. Their wings shed the dust."
 done_text = "Look at that sparkle! I'll make something beautiful. Here, I sewed this hood from moth silk."

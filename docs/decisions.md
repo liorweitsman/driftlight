@@ -195,6 +195,13 @@ ground) so the fight is about reading and dodging, as in classic 2D MMO boss fig
 Why: a boss that respawns every 10 seconds would make the fight meaningless; a boss run per visit
 keeps the crown and weapons worth hunting without making them easy.
 
+## Story quests are ordinary quests with a flag (2026-12-15)
+The main story is a chain of `QuestData` rows with `story=True`, each requiring the one before. Story
+quests are offered before side quests, get a blue mark instead of gold, show "[Story]" in their title
+and come first in the quest log. Why: no new systems to learn or save; the chain reuses hunts,
+collections and deliveries (the last step hunts the Prism Warden), and a player always knows where
+the story continues.
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

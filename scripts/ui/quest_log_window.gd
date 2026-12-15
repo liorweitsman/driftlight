@@ -38,22 +38,22 @@ func refresh() -> void:
 static func describe() -> String:
 	var active: Array[String] = []
 	var finished: Array[String] = []
-	for quest: QuestData in QuestData.all():
+	for quest: QuestData in QuestData.in_offer_order():
 		match GameState.quest_state(quest.id):
 			GameState.QUEST_ACTIVE:
 				var is_ready: bool = GameState.quest_ready(quest)
-				var line: String = "[b][color=#ffdb73]%s[/color][/b]  (from %s)\n   %s" % [
-					quest.title, quest.giver, quest.progress_line(GameState.quest_progress(quest))]
+				var line: String = "[b][color=#%s]%s[/color][/b]  (from %s)\n   %s" % [
+					"8fd4ff" if quest.story else "ffdb73", quest.shown_title(), quest.giver, quest.progress_line(GameState.quest_progress(quest))]
 				if is_ready:
 					line += "\n   [color=#9cf59c]Done! Go see %s.[/color]" % quest.turn_in_name()
 				else:
 					line += "\n   [color=#b8bdd8]Then see %s.[/color]" % quest.turn_in_name()
 				active.append(line)
 			GameState.QUEST_DONE:
-				finished.append(quest.title)
+				finished.append(quest.shown_title())
 	var out: String = "[b]In progress[/b]\n"
 	if active.is_empty():
-		out += "[color=#b8bdd8]No quests yet. Look for a gold ! above a townsperson's head.[/color]\n"
+		out += "[color=#b8bdd8]No quests yet. Look for a ! above a townsperson's head (blue = story).[/color]\n"
 	else:
 		out += "\n".join(active) + "\n"
 	if not finished.is_empty():

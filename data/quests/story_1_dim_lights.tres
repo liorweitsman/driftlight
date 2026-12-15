@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_1_dim_lights"
+title = "The Dim Lights"
+giver = "Tali"
+kind = 0
+target = &"hush"
+count = 6
+parcel = &""
+turn_in = ""
+min_level = 1
+requires = &""
+story = true
+offer_text = "Have you noticed? The lighthouse on the Shoals burns lower every night. And wherever it's darkest, the Hush gather. Drive off six of them near the light, and I'll tell Corran what we saw."
+progress_text = "Six Hush, out on the Rope Shoals near the lighthouse."
+done_text = "The flame steadied when they scattered! The Hush feed on light, I'm sure of it. Corran will want to hear this. He's on the hill."
+reward_xp = 25
+reward_embers = 30
+reward_items = Array[StringName]([&"kelp_tonic"])
+reward_counts = Array[int]([3])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tali_kites"
+title = "Kites in the Meadow"
+giver = "Tali"
+kind = 0
+target = &"gustling"
+count = 6
+parcel = &""
+turn_in = ""
+min_level = 4
+requires = &"tali_quiet_shoals"
+story = false
+offer_text = "The kite-runners want to fly in the Meadows now, but the Gustlings keep snatching the kites. Chase off six for us?"
+progress_text = "Six Gustlings, in Windlight Meadows east of town."
+done_text = "Look at them climb! Thank you! The runners made you this, it's a little crooked."
+reward_xp = 40
+reward_embers = 50
+reward_items = Array[StringName]([&"gull_bandana"])
+reward_counts = Array[int]([1])

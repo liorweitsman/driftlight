@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mira_dust"
+title = "Grey Tonic"
+giver = "Mira"
+kind = 1
+target = &"hush_dust"
+count = 10
+parcel = &""
+turn_in = ""
+min_level = 8
+requires = &"mira_wisps"
+story = false
+offer_text = "Corran says Hush Dust remembers light. I wonder if it could make a tonic glow... Ten pouches, dear?"
+progress_text = "Ten pouches of Hush Dust from the Hush."
+done_text = "It glows! Just a little, but it glows. Here, some proper tonic while I work out the rest."
+reward_xp = 80
+reward_embers = 100
+reward_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice"])
+reward_counts = Array[int]([5, 5])

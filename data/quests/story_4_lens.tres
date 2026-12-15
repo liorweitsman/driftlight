@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"story_4_lens"
+title = "A Lens for the Deep"
+giver = "Oren"
+kind = 1
+target = &"glass_shard"
+count = 12
+parcel = &""
+turn_in = ""
+min_level = 13
+requires = &"story_3_over_the_sea"
+story = true
+offer_text = "I want to see where the light goes. With twelve clear Glass Shards I can grind a lens strong enough to look into Aurora Deep. The Shardlings grow the best ones."
+progress_text = "Twelve Glass Shards from the Shardlings, for the lens."
+done_text = "Look through it. There, past Aurora Deep: a heart of crystal, drinking the aurora down. And something huge sleeping around it. A warden."
+reward_xp = 150
+reward_embers = 150
+reward_items = Array[StringName]([&"glow_tonic", &"scroll_weapon_60"])
+reward_counts = Array[int]([3, 1])

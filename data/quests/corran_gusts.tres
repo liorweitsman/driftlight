@@ -14,6 +14,7 @@ parcel = &""
 turn_in = ""
 min_level = 5
 requires = &""
+story = false
 offer_text = "The Gustlings in the Meadows grow restless and knock the kites from the sky. Calm ten of them, and learn something of the wind while you do."
 progress_text = "The Gustlings drift east of town, in Windlight Meadows."
 done_text = "Well done. The wind remembers kindness and firmness both. These gloves served me once."

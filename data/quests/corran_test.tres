@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"corran_test"
+title = "A Teacher's Test"
+giver = "Corran"
+kind = 0
+target = &"hush"
+count = 25
+parcel = &""
+turn_in = ""
+min_level = 9
+requires = &"corran_gusts"
+story = false
+offer_text = "Before you choose your path, show me patience. Twenty-five Hush, without hurry and without rest."
+progress_text = "Twenty-five Hush. Patience."
+done_text = "Good. Strength grows from many small steps. This scroll will strengthen the weapon you choose."
+reward_xp = 110
+reward_embers = 120
+reward_items = Array[StringName]([&"scroll_weapon_100"])
+reward_counts = Array[int]([2])
