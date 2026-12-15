@@ -17,6 +17,8 @@ extends Node2D
 @export var art_tile_set: TileSet
 ## Scenery scattered along the platforms when the room loads (bushes, grass, vines).
 @export var decor: DecorSet
+## Plant the decor set's big trees (towns turn this off to keep their buildings clear).
+@export var plant_trees: bool = true
 
 @export_group("Enemies")
 ## Seconds after an enemy is defeated before a fresh one appears where it started.
@@ -164,6 +166,8 @@ func _scatter_decor(used: Rect2i) -> void:
 	add_child(holder)
 	move_child(holder, tiles.get_index() + 2)
 	var size: Vector2 = Vector2(tiles.tile_set.tile_size)
+	if plant_trees and not decor.trees.is_empty():
+		_plant_trees(used, size)
 	for cell: Vector2i in tiles.get_used_cells():
 		if is_plank(tiles.get_cell_atlas_coords(cell)):
 			continue
@@ -179,6 +183,40 @@ func _scatter_decor(used: Rect2i) -> void:
 				var tex: Texture2D = decor.hanging[cell_hash(cell, 4) % decor.hanging.size()]
 				var x: float = (cell.x + 0.5) * size.x + _jitter(cell)
 				_add_piece(holder, tex, Vector2(x, (cell.y + 1) * size.y - 1.0), false, cell)
+
+
+## Big trees go in their own layer behind the ground, on open ground with room above them,
+## at least tree_spacing tiles apart (left to right, so a room always gets the same trees).
+func _plant_trees(used: Rect2i, size: Vector2) -> void:
+	var holder := Node2D.new()
+	holder.name = "Trees"
+	add_child(holder)
+	move_child(holder, tiles.get_index())
+	var cells: Array[Vector2i] = tiles.get_used_cells()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var last_x: Dictionary[int, int] = {}  # surface row -> column of the last tree there
+	for cell: Vector2i in cells:
+		if is_plank(tiles.get_cell_atlas_coords(cell)) or cell.x <= used.position.x + 1 or cell.x >= used.end.x - 2:
+			continue
+		if not _open_above(cell, decor.tree_clearance, used):
+			continue
+		var band: int = cell.y / 4
+		if last_x.has(band) and cell.x - last_x[band] < decor.tree_spacing:
+			continue
+		if (cell_hash(cell, 7) % 1000) / 1000.0 >= decor.tree_chance:
+			continue
+		last_x[band] = cell.x
+		var tex: Texture2D = decor.trees[cell_hash(cell, 8) % decor.trees.size()]
+		var x: float = (cell.x + 0.5) * size.x + _jitter(cell)
+		_add_piece(holder, tex, Vector2(x, cell.y * size.y + decor.tree_sink), true, cell)
+
+
+func _open_above(cell: Vector2i, rows: int, used: Rect2i) -> bool:
+	for k: int in range(1, rows + 1):
+		var above: Vector2i = cell + Vector2i(0, -k)
+		if not used.has_point(above) or tiles.get_cell_source_id(above) != -1:
+			return false
+	return true
 
 
 func _jitter(cell: Vector2i) -> float:

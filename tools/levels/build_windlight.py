@@ -113,7 +113,7 @@ def main() -> None:
     out += ["", '[sub_resource type="RectangleShape2D" id="exit_shape"]', "size = Vector2(16, 48)"]
     out += ["", "[node name=\"Windlight\" type=\"Node2D\"]", 'script = ExtResource("room")',
             'art_tile_set = ExtResource("art")', 'decor = ExtResource("decor")', 'room_title = "Windlight"',
-            'area_name = "Windward Isles"', 'music = ExtResource("music")', "",
+            'area_name = "Windward Isles"', 'music = ExtResource("music")', "plant_trees = false", "",
             '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', "",
             '[node name="Weather" parent="." instance=ExtResource("weather")]', 'style = ExtResource("weather_style")', "",
             '[node name="Buildings" type="Node2D" parent="."]', "z_index = -1", ""]

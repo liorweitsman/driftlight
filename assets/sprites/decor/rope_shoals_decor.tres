@@ -11,8 +11,15 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/decor/tuft_b.png" id="9_tuft_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/decor/vine_long.png" id="10_vine_long"]
 [ext_resource type="Texture2D" path="res://assets/sprites/decor/vine_short.png" id="11_vine_short"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tree_round.png" id="t_tree_round"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tree_round_b.png" id="t_tree_round_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tree_tall.png" id="t_tree_tall"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/tree_round.png" id="t_tree_round"]
 
 [resource]
 script = ExtResource("1_script")
 ground = Array[Texture2D]([ExtResource("4_bush_small"), ExtResource("2_bush_big"), ExtResource("3_bush_plain"), ExtResource("4_bush_small"), ExtResource("8_tuft_a"), ExtResource("9_tuft_b"), ExtResource("8_tuft_a"), ExtResource("5_fern"), ExtResource("7_rock"), ExtResource("6_kite_post")])
 hanging = Array[Texture2D]([ExtResource("11_vine_short"), ExtResource("10_vine_long"), ExtResource("11_vine_short")])
+trees = Array[Texture2D]([ExtResource("t_tree_round"), ExtResource("t_tree_round_b"), ExtResource("t_tree_tall"), ExtResource("t_tree_round")])
+tree_chance = 0.3
+tree_spacing = 8

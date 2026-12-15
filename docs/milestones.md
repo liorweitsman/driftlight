@@ -150,4 +150,6 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
       long), 9 hair colours, 6 skin tones, 7 eye colours. Chosen in a "Your look" window when a new
       game starts, changed later at the mirror in Windlight or Prism Hollow; saved (old saves keep the
       first Pell's copper hair and teal eyes)
-- [ ] Biomes: Deepwood forest (and more trees on existing maps), tropical coast, desert, snowy peaks
+- [ ] Biomes: Deepwood forest, tropical coast, desert, snowy peaks
+  - [x] Big trees on every field map (round, tall, and glass-leaved in the Glass Reach), planted behind
+        the ground and spaced apart; towns stay clear

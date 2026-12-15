@@ -11,8 +11,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_tuft.png" id="9_glass_tuft"]
 [ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_vine.png" id="10_glass_vine"]
 [ext_resource type="Texture2D" path="res://assets/sprites/decor/prism_post.png" id="11_prism_post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_tree.png" id="t_glass_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/decor/glass_tree_round.png" id="t_glass_tree_round"]
 
 [resource]
 script = ExtResource("1_script")
 ground = Array[Texture2D]([ExtResource("7_glass_bush_small"), ExtResource("6_glass_bush_big"), ExtResource("5_crystal_small"), ExtResource("9_glass_tuft"), ExtResource("9_glass_tuft"), ExtResource("8_glass_fern"), ExtResource("5_crystal_small"), ExtResource("2_crystal_big"), ExtResource("7_glass_bush_small"), ExtResource("11_prism_post")])
 hanging = Array[Texture2D]([ExtResource("4_crystal_drip_short"), ExtResource("10_glass_vine"), ExtResource("3_crystal_drip_long"), ExtResource("10_glass_vine")])
+trees = Array[Texture2D]([ExtResource("t_glass_tree"), ExtResource("t_glass_tree_round")])
+tree_chance = 0.25
+tree_spacing = 9

@@ -68,6 +68,7 @@ class FieldMap:
     look: str | None = None        # this map's own backdrop (tools/art/draw_map_looks.py), e.g. "shoals_dawn"
     weather: str | None = None     # falling or floating particles (tools/art/draw_weather.py), e.g. "petals"
     tint: str | None = None        # light colour over the whole map (hex), e.g. "a8b8e8" for moonlight
+    trees: bool = True             # plant the region's big trees (towns turn this off)
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -236,7 +237,7 @@ class FieldMap:
         name = Path(self.path).stem.title().replace("_", "")
         out += [f'[node name="{name}" type="Node2D"]', 'script = ExtResource("room")', 'art_tile_set = ExtResource("art")',
                 'decor = ExtResource("decor")', f'room_title = "{self.title}"', f'area_name = "{self.region.area_name}"',
-                'music = ExtResource("music")', "",
+                'music = ExtResource("music")'] + ([] if self.trees else ["plant_trees = false"]) + ["",
                 '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', ""]
         if self.weather:
             out += ['[node name="Weather" parent="." instance=ExtResource("weather")]', 'style = ExtResource("weather_style")', ""]

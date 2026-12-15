@@ -35,3 +35,19 @@ func test_weather_follows_its_style() -> void:
 	assert_true(weather.particles.emitting)
 	assert_eq(weather.particles.amount, weather.style.amount)
 	assert_eq(weather.z_index, weather.front_z, "rain falls in front of the world")
+
+
+func _trees_in(path: String) -> int:
+	var room: Room = (load(path) as PackedScene).instantiate() as Room
+	add_child(room)
+	var trees: Node = room.get_node_or_null("Trees")
+	var count: int = trees.get_child_count() if trees != null else 0
+	room.free()
+	return count
+
+
+func test_field_maps_grow_trees_and_towns_stay_clear() -> void:
+	assert_gt(_trees_in("res://scenes/levels/windlight_meadows/meadow_01_meadow_path.tscn"), 2, "a meadow has trees")
+	assert_gt(_trees_in("res://scenes/levels/glass_reach/glass_01_glimmer_path.tscn"), 1, "the Glass Wood has trees")
+	assert_eq(_trees_in("res://scenes/levels/windward_isles/windlight.tscn"), 0, "Windlight keeps its buildings clear")
+	assert_eq(_trees_in("res://scenes/levels/glass_reach/prism_hollow.tscn"), 0, "Prism Hollow too")

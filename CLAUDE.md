@@ -67,7 +67,8 @@ addons/gut GUT 9.7.1 (do not edit)
   Each map has its own look: `m.look` (sky, landmark and colours: `tools/art/draw_map_looks.py`),
   `m.weather` (particles: `tools/art/draw_weather.py`, the `Weather` scene), `m.tint` (light colour) and
   `m.music` (a track from `tools/audio/compose_music.py`).
-  The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`.
+  The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`. Scenery comes from the region's
+  `DecorSet` (`assets/sprites/decor/*_decor.tres`): ground pieces, hanging pieces and big `trees` (`m.trees = False` in towns).
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks (Hush, Shardling), `Floater` flies
   (Gustling, Prism Moth). A new creature is usually a new scene with the same script and its own art,

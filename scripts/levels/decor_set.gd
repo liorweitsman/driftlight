@@ -17,3 +17,14 @@ extends Resource
 @export var sink: float = 3.0
 ## Scale the pictures are shown at (they are drawn at 4x).
 @export var art_scale: float = 0.25
+@export_group("Trees")
+## Big trees planted behind the ground (their roots sink into it), spaced apart.
+@export var trees: Array[Texture2D] = []
+## Chance (0 to 1) that an open ground cell with room above gets a tree (when far enough from the last).
+@export var tree_chance: float = 0.25
+## Fewest tiles between two trees.
+@export var tree_spacing: int = 7
+## Open tiles needed above the ground for a tree to fit.
+@export var tree_clearance: int = 5
+## How deep tree roots sink into the ground (world units).
+@export var tree_sink: float = 5.0

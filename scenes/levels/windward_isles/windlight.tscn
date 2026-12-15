@@ -32,6 +32,7 @@ decor = ExtResource("decor")
 room_title = "Windlight"
 area_name = "Windward Isles"
 music = ExtResource("music")
+plant_trees = false
 
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 

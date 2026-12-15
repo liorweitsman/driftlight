@@ -6,6 +6,9 @@ vines hang from the top edge.
 Glass Reach scenery (names starting glass_) uses the same shapes with blue-green glass leaves, plus
 crystal clusters, a prism lantern post and hanging crystal drips.
 
+Trees (names containing tree_) are big pieces that Room plants behind the ground, spaced apart:
+round leafy trees, tall slim ones, and glass-leaved ones for the Glass Reach.
+
 Writes assets/sprites/decor/<name>.png.  Run:  python3 tools/art/draw_decor.py [names...]
 """
 from __future__ import annotations
@@ -219,7 +222,63 @@ def vine(length: int, seed: int) -> Paint:
     return p
 
 
+BARK, BARK_SH, BARK_HI = rgb("8a5e44"), rgb("553828"), rgb("b88866")
+
+
+def tree(w: int, h: int, seed: int, shape: str = "round", bark: tuple = None) -> Paint:
+    """A full tree standing on the bottom edge: a curving trunk with roots and a few branches,
+    and a crown of overlapping leaf clumps ("round": wide and bushy, "tall": slim and layered)."""
+    b, b_sh, b_hi = bark or (BARK, BARK_SH, BARK_HI)
+    p = Paint(w, h)
+    rng = np.random.default_rng(seed)
+    cx, ground = w / 2, h - 2
+    lean = float(rng.uniform(-0.06, 0.06)) * w
+    crown_y = h * (0.36 if shape == "round" else 0.42)
+    top = (cx + lean, crown_y)
+    trunk_w = w * 0.13
+    trunk = p.tapered(bezier((cx, ground + 2), (cx - lean * 0.2, ground - h * 0.25), (cx + lean * 0.6, crown_y + h * 0.2),
+                             top, 18), trunk_w, trunk_w * 0.55)
+    roots = np.maximum.reduce([p.tapered(bezier((cx, ground - 14), (cx + d * trunk_w * 0.6, ground - 6),
+                                                (cx + d * trunk_w * 1.1, ground - 2), (cx + d * trunk_w * 1.5, ground + 1), 8),
+                                         trunk_w * 0.45, 3) for d in (-1, 1)])
+    branches = []
+    for d in (-1, 1):
+        y0 = crown_y + h * float(rng.uniform(0.06, 0.14))
+        branches.append(p.tapered(bezier((cx + lean * 0.5, y0), (cx + lean * 0.5 + d * w * 0.12, y0 - h * 0.04),
+                                         (cx + d * w * 0.2, y0 - h * 0.08), (cx + d * w * 0.26, y0 - h * 0.12), 10),
+                                  trunk_w * 0.45, trunk_w * 0.2))
+    wood = np.maximum.reduce([trunk, roots] + branches)
+    p.fill(wood, p.linear((cx - trunk_w, 0), (cx + trunk_w, 0), b_hi, b))
+    p.shade_edge(wood, 4, 1, b_sh, 0.9)
+    for k in range(5):  # bark lines
+        y = ground - h * float(rng.uniform(0.05, 0.4))
+        p.fill(p.tapered([(cx - trunk_w * 0.2 + k % 2 * 3, y), (cx + trunk_w * 0.1, y - h * 0.06)], 1.6, 0.6) * trunk, b_sh, 0.8)
+    p.fill(p.ellipse(cx + trunk_w * 0.1, ground - h * 0.2, trunk_w * 0.18, trunk_w * 0.24) * trunk, b_sh)  # a knot
+    if shape == "round":
+        spots = [(-0.22, 0.04, 0.2), (0.22, 0.03, 0.2), (0, 0.06, 0.24), (-0.16, -0.12, 0.22), (0.16, -0.13, 0.22),
+                 (-0.27, -0.08, 0.15), (0.27, -0.09, 0.15), (0, -0.24, 0.2), (0, -0.06, 0.22)]
+        mass = p.ellipse(top[0], top[1] - h * 0.06, w * 0.4, h * 0.2)
+    else:
+        spots = [(-0.2, 0.1, 0.17), (0.2, 0.1, 0.17), (0, 0.12, 0.2), (-0.15, -0.03, 0.16), (0.15, -0.04, 0.16),
+                 (0, -0.06, 0.19), (-0.09, -0.17, 0.14), (0.09, -0.18, 0.14), (0, -0.27, 0.13), (0, -0.35, 0.09)]
+        mass = p.poly(smooth_closed([(top[0], top[1] - h * 0.4), (top[0] + w * 0.4, top[1] + h * 0.1),
+                                     (top[0] + w * 0.3, top[1] + h * 0.17), (top[0] - w * 0.3, top[1] + h * 0.17),
+                                     (top[0] - w * 0.4, top[1] + h * 0.1)], 8, 0.8))
+    p.fill(mass, LEAF_SH)
+    p.shade_edge(mass, 4, 4, LEAF_DK, 0.8, soft=2)
+    for i in sorted(range(len(spots)), key=lambda i: spots[i][1]):  # top clumps first, lower ones overlap them
+        dx, dy, r = spots[i]
+        leaf_clump(p, top[0] + dx * w, top[1] + dy * h + r * w * 0.3, r * w, r * w * 0.8, seed * 7 + i)
+    p.outline(OUTLINE, 1.6)
+    return p
+
+
 PIECES = {
+    "tree_round": lambda: tree(240, 360, 31, "round"),
+    "tree_round_b": lambda: tree(260, 330, 32, "round"),
+    "tree_tall": lambda: tree(200, 420, 33, "tall"),
+    "glass_tree": themed(GLASS, lambda: tree(230, 380, 34, "tall", (rgb("e8f0ff"), rgb("8a9ac8"), rgb("ffffff")))),
+    "glass_tree_round": themed(GLASS, lambda: tree(250, 340, 35, "round", (rgb("e0e8fa"), rgb("8090c0"), rgb("ffffff")))),
     "bush_small": lambda: bush(88, 56, 1, 2),
     "bush_big": lambda: bush(128, 76, 2, 4),
     "bush_plain": lambda: bush(104, 62, 3, 0),

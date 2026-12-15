@@ -28,6 +28,7 @@ REGION = Region(area_name="Glass Reach", music="res://assets/audio/music/glass_w
 def prism_hollow() -> FieldMap:
     m = FieldMap(TOWN, "Prism Hollow", REGION, 104, 20)
     m.look, m.weather, m.tint = "prism_town", "motes", None
+    m.trees = False
     m.music = "res://assets/audio/music/prism_hollow.ogg"
     m.ground([(0, 17), (14, 16), (60, 15), (66, 14), (92, 15)])
     m.plank(2, 17, 14)  # the ferry pier

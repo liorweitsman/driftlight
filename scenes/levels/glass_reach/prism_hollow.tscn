@@ -34,6 +34,7 @@ decor = ExtResource("decor")
 room_title = "Prism Hollow"
 area_name = "Glass Reach"
 music = ExtResource("music")
+plant_trees = false
 
 [node name="Backdrop" parent="." instance=ExtResource("backdrop")]
 
