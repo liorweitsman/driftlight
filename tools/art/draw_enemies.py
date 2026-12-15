@@ -27,9 +27,12 @@ import sys
 
 import numpy as np
 
+import draw_characters
 from draw_characters import angry_face, blink_face, hurt_face, part
 from paint import Paint, bezier, mix, rgb, smooth_closed
 from paint import write_sheet as _write_sheet
+
+draw_characters.RICH = True  # creatures get the richer four-tone shading
 
 INK = rgb("2a2a48")
 

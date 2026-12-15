@@ -37,12 +37,53 @@ def part(p: Paint, mask, base, shade=None, hi=None, ink: float = 1.1, sd: tuple 
     """Fills one piece of a character: base colour, a cel-shaded band on the lower right,
     a light band on the upper left, then its own line art."""
     p.fill(mask, base)
+    if RICH:
+        _rich_part(p, mask, base, shade, hi, ink, sd, hd)
+        return
     if shade is not None:
         p.shade_edge(mask, sd[0], sd[1], shade)
     if hi is not None:
         p.shade_edge(mask, hd[0], hd[1], hi, 0.85)
     if ink:
         p.ink(mask, INK, ink)
+
+
+# Richer shading (used for creatures: draw_enemies sets RICH = True). Instead of one flat shade band
+# and black lines, each piece gets four tones (a soft mid-tone, the cel shade, a deep core along the
+# shadow edge, a soft highlight plus a bright gloss), a thin rim light inside the shadow edge, and
+# line art in a dark version of its own colour.
+RICH = False
+WHITE = (1.0, 1.0, 1.0, 1.0)
+
+
+def _band(p: Paint, mask, dx: float, dy: float, inset: float = 0.0):
+    """The strip of `mask` along its edge toward (dx, dy), starting `inset` in from the edge."""
+    def moved(ox: float, oy: float):
+        return p.shift(mask, -int(round(ox * p.ss)), -int(round(oy * p.ss)))
+    n = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / n, dy / n
+    inner = moved(ux * inset, uy * inset) if inset > 0 else mask
+    return np.clip(np.minimum(mask, inner) - moved(ux * inset + dx, uy * inset + dy), 0, 1)
+
+
+def _rich_part(p: Paint, mask, base, shade, hi, ink, sd, hd) -> None:
+    if shade is not None:
+        p.fill(p.blur_mask(_band(p, mask, sd[0] * 4.0 + 1.5, sd[1] * 4.0 + 1.5), 3.0) * mask, mix(base, shade, 0.6), 0.85)
+        p.shade_edge(mask, sd[0], sd[1], shade)
+        deep = mix(shade, INK, 0.38)
+        p.fill(p.blur_mask(_band(p, mask, sd[0] * 0.5 + 0.3, sd[1] * 0.5 + 0.3, ink * 0.9 if ink else 0.0), 0.35) * mask,
+               deep, 0.9)
+        rim_inset = (ink if ink else 0.0) + 0.25
+        rim = _band(p, mask, 0.75, 0.75, rim_inset)
+        p.fill(rim, mix(hi if hi is not None else base, WHITE, 0.35), 0.5)
+    if hi is not None:
+        p.fill(p.blur_mask(_band(p, mask, hd[0] * 3.5 - 1.0, hd[1] * 3.5 - 1.0), 2.4) * mask, mix(base, hi, 0.7), 0.7)
+        p.shade_edge(mask, hd[0], hd[1], hi, 0.85)
+        gloss = p.blur_mask(_band(p, mask, hd[0] * 0.8 - 0.4, hd[1] * 0.8 - 0.4, 1.4 + (ink or 0.0)), 0.6) * mask
+        p.fill(gloss, mix(hi, WHITE, 0.7), 0.85)
+    if ink:
+        line = mix(shade if shade is not None else base, INK, 0.55)
+        p.ink(mask, line[:3] + (1.0,), ink)
 
 
 def hurt_face(p: Paint, eyes: list, ink: tuple, sweat: bool = True) -> Paint:
@@ -576,6 +617,7 @@ def ember(frame: int) -> Paint:
 
 if __name__ == "__main__":
     # Pell himself is drawn by draw_pell.py (in layers, from these poses, colours and weapons).
+    RICH = True  # the Hush is a creature: richer shading
     hush_eyes = [(79, 48, 3.4, 5.2, "L"), (91, 48, 3.4, 5.2, "R")]
     faces = [hurt_face(hush(0), hush_eyes, rgb("1a1230")), blink_face(hush(0), hush_eyes, rgb("8fe6ff")),
              angry_face(hush(0), hush_eyes, rgb("8fe6ff"))]

@@ -205,3 +205,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         Sporepuff floats like a balloon. Sunfall: Nutling rolls, Snapclaw scuttles sideways,
         Jellybloom swims in pulses. Sandsea: Scarabite lies buried in the sand, Cactling waddles,
         Duneray dives at you. Frostpeak: Snowbun hops, Icehorn charges, Frostwisp circles and spins
+  - [x] Livelier creatures (2026-12-15, Lior compared them with classic 2D MMO monsters: "why do ours
+        look cheap and simple?"), in four steps: (1) a defeat animation for every creature (white
+        flash, pop up, tilt, fall, fade, with a puff of smoke) and damage numbers; (2) a hurt face, a
+        squash on each hit; (3) life: blinking, breathing while standing, walkers that stop to look
+        about, an angry face and tremble before a lunge or charge, fliers that puff up and dart at
+        you; (4) richer shading on all 18 creatures (four tones, gloss, rim light, coloured lines)

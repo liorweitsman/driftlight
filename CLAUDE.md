@@ -78,7 +78,10 @@ addons/gut GUT 9.7.1 (do not edit)
   passive (`GameState.bonus(&"glide")`).
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
   SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
-  region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures). A new creature is usually a new scene with the same script and its own art,
+  region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures).
+  Each creature sheet needs `hurt`, `blink` and `attack` face frames: add its eyes to `HURT_FACES` in
+  `draw_enemies.py` (creatures are drawn with `part()`'s RICH shading). `Enemy` plays them, the defeat
+  animation and the life touches (blink, breathe; exports in the Life and Defeat groups). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.

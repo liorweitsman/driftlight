@@ -331,3 +331,15 @@ something under the ground; `Hurtbox` now skips its overlap check while switched
 creatures fill out the regions that had only two: the Tufthop (Windward) and the Geodite (Glass
 Reach), each with its own drop (Tuft Down, Geode Chip). They take over some Hush and Shardling
 spots on the maps.
+
+## Livelier creatures (2026-12-15)
+Lior felt the monsters looked cheap next to classic 2D MMO monsters. The gap was mostly life, not
+shapes: they had no reaction to hits, vanished on death and never changed face. So every creature
+sheet now carries three extra one-frame faces (`hurt`, `blink`, `attack`), made from the walk frame by
+`hurt_face`/`blink_face`/`angry_face` in `draw_characters.py` using each creature's eye positions
+(`HURT_FACES` in `draw_enemies.py`), rather than drawing new poses by hand. `Enemy` plays them
+(`_show_hurt_face`, `_tick_life`, `_play_body`), and its defeat is a tween on the Visual node plus a
+`defeat_puff` sprite, so new creatures get all of it for free. Attacks are short wind-ups (angry
+face, tremble) before a lunge or dart, so players can read them and step away; all timings are
+exports. Shading: `part()` has a `RICH` mode (four tones, gloss, rim light, lines in a dark version of
+the piece's own colour) turned on for creatures only, so Pell and the townspeople are unchanged.
