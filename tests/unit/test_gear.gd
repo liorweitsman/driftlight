@@ -160,9 +160,15 @@ func test_every_area_drops_gear_for_every_slot() -> void:
 func test_gear_bought_in_a_shop_is_rolled_and_costs_more_than_it_sells_for() -> void:
 	var cap: ItemData = ItemData.find(&"sailcloth_cap")
 	assert_gt(cap.buy_price, cap.price)
-	state.embers = cap.buy_price
-	assert_true(Shop.buy(state, cap, 1))
+	const BOUGHT: int = 8
+	state.embers = cap.buy_price * BOUGHT
+	var rolled: int = 0
+	for k: int in BOUGHT:
+		assert_true(Shop.buy(state, cap, 1))
 	assert_eq(state.embers, 0)
-	var slot: Dictionary = state.inventory.slot(ItemData.Kind.EQUIP, 0)
-	assert_eq(slot.get("id"), &"sailcloth_cap")
-	assert_true(slot.has("bonus"), "a bought piece has its own roll")
+	for k: int in BOUGHT:
+		var slot: Dictionary = state.inventory.slot(ItemData.Kind.EQUIP, k)
+		assert_eq(slot.get("id"), &"sailcloth_cap", "each bought piece is its own slot")
+		rolled += 1 if slot.has("bonus") else 0
+	# A roll can land exactly on the base values (then nothing is stored); eight in a row almost never do.
+	assert_gt(rolled, 0, "bought pieces are rolled")
