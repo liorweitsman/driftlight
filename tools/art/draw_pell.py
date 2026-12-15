@@ -55,12 +55,13 @@ def palette(region_override: dict | None = None) -> None:
 
 palette()
 
-# Proportions (px in the 128x160 frame): a smaller head and longer limbs than the first Pell.
-HIP_Y, SHOULDER_Y = 108.0, 74.0
-HEAD_SCALE = 0.68          # the head is painted at full size and scaled down by this
-HEAD_X, HEAD_Y = 63.0, 50.0  # where the head's centre lands in the frame
-THIGH, SHIN = 20.0, 19.0
-UPPER_ARM, FOREARM = 15.0, 14.0
+# Proportions (px in the 128x160 frame): chibi, like classic 2D MMO heroes: a big head with big
+# eyes on a small body (the head is about two fifths of the height), feet on the same line as before.
+HIP_Y, SHOULDER_Y = 114.0, 86.0
+HEAD_SCALE = 0.86          # the head is painted at full size and scaled down by this
+HEAD_X, HEAD_Y = 63.0, 56.0  # where the head's centre lands in the frame
+THIGH, SHIN = 17.0, 16.5
+UPPER_ARM, FOREARM = 12.5, 11.5
 HB = 80.0, 92.0            # head centre on its own, larger canvas
 
 
@@ -103,6 +104,10 @@ def leg(p: Paint, root: tuple, angle: float, bend: float, tilt: float, back: boo
     part(p, cuff, mix(dc.LEATHER_HI, dc.LEATHER_SH, dim + 0.15), dc.LEATHER_SH, ink=1.0)
     sole = p.ellipse((foot[0] + toe[0]) / 2 + 1, (foot[1] + toe[1]) / 2 + 5.0, 8.2, 1.6, tilt)
     p.fill(sole * (boot > 0.5), rgb("2c1a12"))
+    strap = p.tapered([along(knee, foot, 0.78), along(knee, foot, 0.86)], 10.6, 10.4) * (boot > 0.5)
+    p.fill(strap, mix(dc.LEATHER_SH, rgb("1d120c"), dim + 0.2))  # a strap across the boot with a little buckle
+    bx, by = along(knee, foot, 0.82)
+    p.fill(p.ellipse(bx + 3, by, 1.6, 1.6), mix(dc.TRIM, dc.TRIM_SH, dim + 0.2))
 
 
 # ---------------------------------------------------------------- layer 1: body
@@ -146,6 +151,15 @@ def body(pose: dict) -> Paint:
     part(p, shirt, dc.SHIRT, dc.SHIRT_SH, ink=0.8, sd=(1.5, 0))
     lapel = p.tapered([(cx + 2, sy - 3), (cx + 3.5, sy + 10), (cx + 6, hip[1] - 4)], 1.6, 1.0) * coat
     p.fill(lapel, dc.TRIM)
+    for fx, top in ((cx - 6, sy + 12), (cx - 1, sy + 16)):  # cloth folds where the coat gathers at the waist
+        p.fill(p.tapered(bezier((fx, top), (fx + 1, top + 6), (fx - 1, hip[1] - 2), (fx + 1, hip[1] + 8), 10), 1.4, 0.4) * coat,
+               dc.COAT_SH, 0.8)
+    hem = p.tapered(bezier((cx - 13, hip[1] + 8), (cx - 6, hip[1] + 12), (cx + 6, hip[1] + 12), (cx + 15, hip[1] + 8), 16), 2.6, 2.6) * coat
+    p.fill(hem, dc.TRIM)  # a gold band along the coat's hem
+    p.shade_edge(hem, 0, 1, dc.TRIM_SH)
+    for by in (sy + 3, sy + 11):  # brass buttons beside the lapel
+        btn = p.ellipse(cx + 8.6, by, 1.9, 1.9)
+        part(p, btn, dc.TRIM, dc.TRIM_SH, rgb("fff3c0"), ink=0.6, sd=(0.6, 0.6), hd=(-0.5, -0.5))
     p.ink(coat, INK, 1.1)
     belt = p.poly([(cx - 12, hip[1] - 2), (cx + 14, hip[1] - 3), (cx + 14.5, hip[1] + 3), (cx - 12, hip[1] + 4)]) * coat
     part(p, belt, dc.LEATHER, dc.LEATHER_SH, dc.LEATHER_HI, ink=0.9, sd=(0, 1.4), hd=(0, -1))
@@ -217,8 +231,10 @@ def head_big(pose: dict, style: str) -> Paint:
                          ((hx + 14, hy - 18), (hx + 18, hy - 10), (hx + 20, hy - 4), (hx + 21, hy + 2)),
                          ((hx + 4, hy - 22), (hx + 6, hy - 14), (hx + 6, hy - 8), (hx + 5, hy - 4))):
         p.fill(p.tapered(bezier(a, b, c, d, 10), 1.8, 0.4) * hair, P["hair_sh"], 0.9)
-    shine = p.tapered(bezier((hx - 14, hy - 22), (hx - 4, hy - 30), (hx + 10, hy - 30), (hx + 20, hy - 22), 14), 2.0, 4.0)
-    p.fill(shine * hair, P["hair_hi"], 0.95)
+    halo = p.tapered(bezier((hx - 22, hy - 16), (hx - 10, hy - 31), (hx + 10, hy - 31), (hx + 24, hy - 18), 18), 2.4, 4.2)
+    p.fill(p.blur_mask(halo, 0.5) * hair, P["hair_hi"], 0.95)  # the halo of shine around the crown
+    for dx in (-12, -2, 9):  # bright dashes on the halo
+        p.fill(p.ellipse(hx + dx, hy - 27 - abs(dx) * 0.15, 3.0, 1.4, -dx * 2) * hair, P["hair_hi"])
     if style == "neat":  # a side-swept fringe with a clear parting
         swoop = p.tapered(bezier((hx - 4, hy - 32), (hx + 10, hy - 26), (hx + 22, hy - 14), (hx + 28, hy + 4), 16), 13, 2)
         part(p, swoop, P["hair"], P["hair_sh"], P["hair_hi"], ink=1.2, sd=(1.2, 2.0), hd=(-1.2, -1.6))
@@ -237,30 +253,42 @@ def head_big(pose: dict, style: str) -> Paint:
         part(p, ear, P["skin"], P["skin_sh"], ink=1.0, sd=(1.2, 1.2))
         p.fill(p.ellipse(hx - 10, hy + 6.5, 1.5, 2.8, 10), P["skin_sh"])
     eyes, mood = pose.get("eyes", "open"), pose.get("mouth", "calm")
-    for ex, scale in ((hx + 4, 0.82), (hx + 19, 1.0)):  # smaller, more natural eyes than the first Pell
-        ey = hy + 7
+    for ex, scale in ((hx + 3, 0.86), (hx + 19, 1.0)):  # big, glossy eyes (the near one a little larger)
+        ey = hy + 6
+        far = ex < hx + 10
         if eyes == "closed":
-            p.fill(p.tapered(bezier((ex - 4 * scale, ey + 1), (ex - 2, ey + 3.4), (ex + 2, ey + 3.4), (ex + 4 * scale, ey + 1), 10),
-                             1.6, 1.0), dc.EYE_DK)
+            p.fill(p.tapered(bezier((ex - 5 * scale, ey + 1), (ex - 2, ey + 4.4), (ex + 2, ey + 4.4), (ex + 5 * scale, ey + 1), 10),
+                             2.0, 1.2), dc.EYE_DK)
         elif eyes == "hurt":
-            p.fill(p.tapered([(ex - 3.6 * scale, ey - 3), (ex + 3 * scale, ey), (ex - 3.6 * scale, ey + 3)], 1.8, 1.6), dc.EYE_DK)
+            p.fill(p.tapered([(ex - 4.4 * scale, ey - 4), (ex + 3.6 * scale, ey), (ex - 4.4 * scale, ey + 4)], 2.2, 1.8), dc.EYE_DK)
         else:
-            white = p.ellipse(ex, ey + 0.8, 4.2 * scale, 5.0)
+            white = p.poly(smooth_closed([(ex - 5.4 * scale, ey - 4.5), (ex + 0.5, ey - 7.2), (ex + 5.6 * scale, ey - 4.8),
+                                          (ex + 5.2 * scale, ey + 4.6), (ex, ey + 7.6), (ex - 4.8 * scale, ey + 4.4)], 8, 0.7))
             p.fill(white, rgb("ffffff"))
-            iris = p.ellipse(ex + 0.6 * scale, ey + 1.2, 3.2 * scale, 4.4) * white
-            p.fill(iris, p.linear((0, ey - 3), (0, ey + 5), P["iris_top"], P["iris_bot"]))
-            p.fill(p.ellipse(ex + 0.6 * scale, ey + 0.6, 1.6 * scale, 2.4) * white, dc.EYE_DK)
-            p.fill(p.ellipse(ex + 1.6 * scale, ey - 1.0, 1.2, 1.5), dc.EYE_HI)
-            p.ink(white, dc.EYE_DK, 0.6)
-            lid = p.tapered(bezier((ex - 4.8 * scale, ey - 2.4), (ex - 2, ey - 5.6), (ex + 3, ey - 5.6), (ex + 5 * scale, ey - 2.8), 12),
-                            1.8, 2.6)
+            p.shade_edge(white, 0, 2.2, rgb("dfe4f0"))  # the lid's shadow on the white
+            iris = p.ellipse(ex + 0.6 * scale, ey + 1.0, 4.4 * scale, 6.4) * white
+            p.fill(iris, p.linear((0, ey - 5), (0, ey + 7), P["iris_top"], P["iris_bot"]))
+            p.shade_edge(iris, 0, 2.6, P["iris_top"], 0.7)  # darker under the lid
+            p.fill(p.ellipse(ex + 0.6 * scale, ey + 4.2, 2.6 * scale, 1.6) * iris, P["iris_bot"], 0.9)  # a glow low in the iris
+            p.fill(p.ellipse(ex + 0.6 * scale, ey + 0.8, 2.0 * scale, 3.2) * white, dc.EYE_DK)
+            p.fill(p.ellipse(ex + 2.0 * scale, ey - 2.0, 1.8 * scale, 2.2), dc.EYE_HI)  # two catch-lights
+            p.fill(p.ellipse(ex - 1.6 * scale, ey + 3.6, 0.9 * scale, 1.0), dc.EYE_HI, 0.85)
+            p.ink(white, dc.EYE_DK, 0.5)
+            # the upper lash line: thick, sweeping out to a little flick at the outer corner
+            outer = -1 if far else 1
+            lid = p.tapered(bezier((ex - 6.0 * scale, ey - 3.6), (ex - 2.6, ey - 8.4), (ex + 3.2, ey - 8.6), (ex + 6.2 * scale, ey - 4.4), 14),
+                            2.0, 3.0)
             p.fill(lid, dc.EYE_DK)
+            fx = ex + 6.2 * scale if outer > 0 else ex - 6.0 * scale
+            p.fill(p.tapered([(fx - outer * 1.2, ey - 4.6), (fx + outer * 2.4, ey - 6.6)], 1.8, 0.6), dc.EYE_DK)
+            p.fill(p.tapered([(ex - 2.6 * scale, ey + 7.4), (ex + 2.8 * scale, ey + 7.2)], 0.6, 0.9), dc.EYE_DK, 0.6)
         tilt = {"shout": 2.2}.get(mood, 0.0) * (1 if ex > hx + 10 else -1)
         if eyes == "hurt":
             tilt = -2.5 * (1 if ex > hx + 10 else -1)
-        p.fill(p.tapered([(ex - 4 * scale, hy - 2 - tilt * 0.5), (ex + 4 * scale, hy - 2.5 + tilt * 0.5)], 2.0, 1.2), P["hair_dk"])
-    p.fill(p.ellipse(hx + 2, hy + 16, 3.2, 1.8), dc.BLUSH)
-    p.fill(p.ellipse(hx + 22, hy + 16, 2.8, 1.6), dc.BLUSH)
+        p.fill(p.tapered(bezier((ex - 4.6 * scale, hy - 5 - tilt * 0.5), (ex - 1, hy - 6.6), (ex + 2, hy - 6.6),
+                                (ex + 4.6 * scale, hy - 5.4 + tilt * 0.5), 10), 1.4, 1.0), P["hair_dk"])
+    p.fill(p.blur_mask(p.ellipse(hx + 1, hy + 17, 4.4, 2.4), 1.0), dc.BLUSH)
+    p.fill(p.blur_mask(p.ellipse(hx + 23, hy + 17, 3.8, 2.2), 1.0), dc.BLUSH)
     p.fill(p.tapered([(hx + 25, hy + 8), (hx + 27.5, hy + 13), (hx + 25, hy + 14)], 1.0, 0.8), P["skin_sh"])  # nose
     if mood == "shout":
         mouth = p.poly(smooth_closed([(hx + 11, hy + 19), (hx + 18, hy + 18.5), (hx + 16.5, hy + 23), (hx + 12.5, hy + 23)], 6, 0.6))

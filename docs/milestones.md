@@ -211,3 +211,7 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         squash on each hit; (3) life: blinking, breathing while standing, walkers that stop to look
         about, an angry face and tremble before a lunge or charge, fliers that puff up and dart at
         you; (4) richer shading on all 18 creatures (four tones, gloss, rim light, coloured lines)
+  - [x] Art pass for Lior's "top tier" ask (2026-12-15): a near foreground layer per region, a closer
+        camera (1.3x), four-tone shading on icons, Pell and townspeople, attack and defeat poses for
+        every creature, and Pell redrawn chibi with big expressive eyes and more outfit detail
+  - [ ] Next for art: redraw a few favourite creatures one by one with separately drawn poses

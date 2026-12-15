@@ -359,3 +359,11 @@ four-frame defeat (`die`: hurt, then knocked out with X eyes, tipping over with 
 made in `draw_enemies.write_sheet` from each creature's drawing with `posed()` (stretch, lean, tilt
 about the feet) plus `ko_face`, so any new creature gets them by adding its eyes to `HURT_FACES`.
 The Hush sheet moved from draw_characters.py to draw_enemies.py for this.
+
+## Pell redrawn chibi (2026-12-15)
+Lior chose to redraw Pell next. The "taller, more human" Pell 2.0 had a small head with tiny eyes, which
+read as stiff next to classic 2D MMO heroes, and the art style calls for chibi proportions. Pell now has
+a head about two fifths of the height (`HEAD_SCALE` 0.86) on a shorter body (shorter legs and arms),
+big glossy eyes (iris gradient, two catch-lights, a sweeping lash line), soft blush, a halo of shine
+on the hair, and more outfit detail: brass buttons, a gold hem, cloth folds and boot straps. Hair, skin
+and eye tinting is unchanged: the new parts use the same palette entries, so the masks still work.
