@@ -298,12 +298,12 @@ func _build_pickup_log() -> void:
 
 
 ## Adds a line like "+2 Frayed Kite-String" above the quick slots.
-func log_pickup(item: ItemData, count: int) -> void:
+func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_END
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var color: Color = item.rarity_color() if item.is_gear() else Color(1, 0.95, 0.8)
-	var label: Label = GameWindow.make_label("+%d %s" % [count, item.display_name], 24, color, 8)
+	var label: Label = GameWindow.make_label("+%d %s" % [count, item.shown_name(bonus)], 24, color, 8)
 	line.add_child(label)
 	var icon := TextureRect.new()
 	icon.texture = item.icon
@@ -319,7 +319,7 @@ func log_pickup(item: ItemData, count: int) -> void:
 	fade.tween_property(line, "modulate:a", 0.0, 0.5)
 	fade.tween_callback(line.queue_free)
 	if item.rarity >= ItemData.Rarity.RARE:
-		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[item.rarity], item.display_name], 2.5)
+		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[item.rarity], item.shown_name(bonus)], 2.5)
 
 
 ## Opens the dialogue box for a townsperson (called by Npc).

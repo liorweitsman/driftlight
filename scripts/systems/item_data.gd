@@ -100,9 +100,15 @@ func rarity_color() -> Color:
 	return RARITY_COLORS[rarity]
 
 
-## The value of one gear bonus (a name from BONUS_FIELDS).
-func gear_value(field: StringName) -> int:
-	return int(get(field))
+## The value of one gear bonus (a name from BONUS_FIELDS), plus this piece's roll if given.
+func gear_value(field: StringName, bonus: Dictionary = {}) -> int:
+	return int(get(field)) + int(bonus.get(field, 0))
+
+
+## The name with the roll's quality word in front ("Superb Prism Edge"), if it has one.
+func shown_name(bonus: Dictionary = {}) -> String:
+	var quality: String = GearRolls.get_default().quality_name(self, bonus) if is_gear() else ""
+	return display_name if quality == "" else "%s %s" % [quality, display_name]
 
 
 ## Empty when you can wear it; otherwise why not ("Needs level 10", "Blade only").
@@ -116,15 +122,20 @@ static func wear_problem(item: ItemData, at_level: int, job: StringName) -> Stri
 	return ""
 
 
-## Text for the item's details: rarity, slot, bonuses and requirements, then the description.
-func details_text() -> String:
+## Text for the item's details: rarity, slot, bonuses (with this piece's roll, the change from
+## the usual value in brackets) and requirements, then the description.
+func details_text(bonus: Dictionary = {}) -> String:
 	if not is_gear():
 		return description
 	var parts: Array[String] = []
 	for entry: Array in BONUS_FIELDS:
-		var value: int = gear_value(entry[0])
+		var value: int = gear_value(entry[0], bonus)
+		var change: int = int(bonus.get(entry[0], 0))
 		if value != 0:
-			parts.append(("%s %d" if entry[0] == &"attack" or entry[0] == &"defense" else "%s +%d") % [entry[1], value])
+			var line: String = ("%s %d" if entry[0] == &"attack" or entry[0] == &"defense" else "%s +%d") % [entry[1], value]
+			if change != 0:
+				line += " (%+d)" % change
+			parts.append(line)
 	var needs: String = "Lv %d" % required_level
 	if not jobs.is_empty():
 		needs += ", " + " / ".join(jobs.map(func(j: StringName) -> String: return Jobs.name_of(j)))

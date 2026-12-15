@@ -83,7 +83,7 @@ func _build_info() -> void:
 	box.add_child(_info_name)
 	_info_text = make_label("", 21, SOFT, 0)
 	_info_text.position = Vector2(124, 50)
-	_info_text.size = Vector2(404, 140)
+	_info_text.size = Vector2(404, 138)
 	_info_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_info_text)
 	var ember := TextureRect.new()
@@ -118,9 +118,10 @@ func _refresh() -> void:
 		slot.set_selected(slot.index == _selected)
 	var item: ItemData = ItemData.find(_slots[_selected].item_id()) if _selected >= 0 else null
 	_info_icon.texture = item.icon if item != null else null
-	_info_name.text = item.display_name if item != null else ""
+	var bonus: Dictionary = GameState.inventory.bonus_at(current_kind, _selected) if item != null else {}
+	_info_name.text = item.shown_name(bonus) if item != null else ""
 	_info_name.add_theme_color_override("font_color", item.rarity_color() if item != null and item.is_gear() else GOLD)
-	_info_text.text = item.details_text() if item != null else "Select an item to see what it does."
+	set_fitted_text(_info_text, item.details_text(bonus) if item != null else "Select an item to see what it does.", [21, 19, 17, 15], 138.0)
 
 
 func _on_slot_selected(slot: ItemSlot) -> void:
@@ -131,7 +132,7 @@ func _on_slot_selected(slot: ItemSlot) -> void:
 func _on_slot_activated(slot: ItemSlot) -> void:
 	var item: ItemData = ItemData.find(slot.item_id())
 	if item != null and item.is_gear():
-		var problem: String = GameState.equip(item.id)
+		var problem: String = GameState.equip(item.id, slot.index)
 		if problem != "":
 			get_tree().call_group("hud", "show_message", problem, 1.5)
 		else:

@@ -54,16 +54,25 @@ func _refresh() -> void:
 		if item != null:
 			_buy_list.add_child(_row(item, "%d embers" % item.buy_price, [
 				["Buy 1", func() -> void: _buy(item, 1)], ["Buy 10", func() -> void: _buy(item, 10)]]))
+	# Gear is listed piece by piece (each has its own roll), everything else by kind.
+	for index: int in Inventory.SLOTS:
+		var content: Dictionary = GameState.inventory.slot(ItemData.Kind.EQUIP, index)
+		var gear: ItemData = ItemData.find(content.get("id", &""))
+		if gear == null or gear.price <= 0:
+			continue
+		var at: int = index
+		_sell_list.add_child(_row(gear, "%d embers" % gear.price, [
+			["Sell", func() -> void: _sell_piece(at)]], content.get("bonus", {})))
 	for item_id: StringName in GameState.inventory.item_ids():
 		var item: ItemData = ItemData.find(item_id)
-		if item == null or item.price <= 0:
+		if item == null or item.price <= 0 or item.kind == ItemData.Kind.EQUIP:
 			continue
 		var have: int = GameState.inventory.count_of(item_id)
 		_sell_list.add_child(_row(item, "x%d   %d each" % [have, item.price], [
 			["Sell 1", func() -> void: _sell(item, 1)], ["Sell all", func() -> void: _sell(item, have)]]))
 
 
-func _row(item: ItemData, detail: String, actions: Array) -> Control:
+func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}) -> Control:
 	var row := NinePatchRect.new()
 	row.texture = PANEL
 	row.patch_margin_left = 20
@@ -76,9 +85,9 @@ func _row(item: ItemData, detail: String, actions: Array) -> Control:
 	icon.position = Vector2(12, 10)
 	icon.size = Vector2(64, 64)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.tooltip_text = item.description
+	icon.tooltip_text = item.details_text(bonus)
 	row.add_child(icon)
-	var name_label: Label = make_label(item.display_name, 22, Color.WHITE, 5)
+	var name_label: Label = make_label(item.shown_name(bonus), 22, item.rarity_color() if item.is_gear() else Color.WHITE, 5)
 	name_label.position = Vector2(88, 10)
 	row.add_child(name_label)
 	var detail_label: Label = make_label(detail, 19, Color(1.0, 0.8, 0.5), 0)
@@ -101,6 +110,11 @@ func _buy(item: ItemData, count: int) -> void:
 	else:
 		get_tree().call_group("hud", "show_message",
 			"Not enough embers." if GameState.embers < item.buy_price * count else "Your bag is full.", 1.5)
+
+
+func _sell_piece(index: int) -> void:
+	if Shop.sell_at(GameState, ItemData.Kind.EQUIP, index):
+		Audio.play_sfx(&"ember", -6.0)
 
 
 func _sell(item: ItemData, count: int) -> void:

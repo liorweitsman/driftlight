@@ -113,12 +113,12 @@ func _refresh() -> void:
 		_rings[slot].visible = slot == _selected
 	var chosen: ItemData = ItemData.find(GameState.equipped.get(_selected, &""))
 	if chosen != null:
-		_info_name.text = chosen.display_name
+		_info_name.text = chosen.shown_name(GameState.worn_bonus(_selected))
 		_info_name.add_theme_color_override("font_color", chosen.rarity_color())
-		_info_text.text = chosen.details_text()
+		set_fitted_text(_info_text, chosen.details_text(GameState.worn_bonus(_selected)), [20, 18, 16, 15], 134.0)
 	else:
 		_info_name.text = ""
-		_info_text.text = "Double-click gear in your inventory (or drag it here) to wear it. Double-click a slot here to take it off."
+		set_fitted_text(_info_text, "Double-click gear in your inventory (or drag it here) to wear it. Double-click a slot here to take it off.", [20, 18, 16, 15], 134.0)
 	var damage: Vector2i = GameState.damage_range()
 	_totals.text = "Attack %d    Damage %d-%d    Defense %d%%" % [
 		GameState.attack_power(), damage.x, damage.y, int(round(GameState.defense() * 100.0))]
@@ -145,7 +145,7 @@ func _can_drop_on_slot(_at: Vector2, data: Variant, slot: int) -> bool:
 
 
 func _drop_on_slot(_at: Vector2, data: Variant, slot: int) -> void:
-	var problem: String = GameState.equip(data["item_id"])
+	var problem: String = GameState.equip(data["item_id"], int(data.get("index", -1)))
 	if problem != "":
 		get_tree().call_group("hud", "show_message", problem, 1.5)
 	else:

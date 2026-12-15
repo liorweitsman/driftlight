@@ -101,7 +101,11 @@ continents, the second continent (the Glass Reach) with its own town and fields.
 - [x] Rarity (Common, Uncommon, Rare, Epic, Legendary): coloured names and frames, glowing drops,
       a pillar of light and a chime for rare finds; rarer gear drops far less often
 - [x] Gear data from one table (`tools/data/build_gear.py`): 12 pieces for the Windward Isles, 9 for the Glass Reach
-- [ ] Random bonus rolls on gear, more gear per region
+- [x] Random bonus rolls on gear: every piece you find, buy or earn rolls its bonuses a little up or
+      down, and may gain an extra stat line (likelier on rarer gear). Its name says how good the roll
+      is: Chipped, Fine, Superb or (rarely) Flawless. Rolls are saved, shown in tooltips, and each
+      piece sells on its own. Tuning in `data/gear_rolls.tres`.
+- [ ] More gear per region
 - [x] Quests from townspeople: hunt (slay N creatures), collect (bring N items) and deliver (carry a
       parcel to someone). A gold "!" over a townsperson means a quest for you, "?" means you can hand
       one in. Quest log window (Q). Rewards: EXP, embers and items. Saved with the game.

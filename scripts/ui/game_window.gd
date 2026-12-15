@@ -73,6 +73,19 @@ func _gui_input(event: InputEvent) -> void:
 		move_to_front()
 
 
+## Sets a wrapping label's text, shrinking its font (largest first from `font_sizes`) until it fits
+## in `max_height` (window pixels).
+static func set_fitted_text(label: Label, text: String, font_sizes: Array[int], max_height: float) -> void:
+	label.text = text
+	var font: Font = label.get_theme_font(&"font")
+	for font_size: int in font_sizes:
+		label.add_theme_font_size_override("font_size", font_size)
+		var needed: Vector2 = font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, font_size,
+			-1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND)
+		if needed.y <= max_height:
+			return
+
+
 ## A label in the windows' style. `outline` is the dark outline size (0 for none).
 static func make_label(text: String, font_size: int, color: Color = SOFT, outline: int = 5) -> Label:
 	var label := Label.new()

@@ -167,6 +167,15 @@ they're taken when you hand in) and deliver (you get a parcel item, the receiver
 show a gold "!" or "?" instead of a separate quest board, so quests stay part of the town. Rewards are
 about one level's worth of EXP at the quest's level, so quests speed up levelling without replacing hunting.
 
+## Gear rolls are stored with each piece, not as new items (2026-12-15)
+A rolled piece is the same `ItemData` plus a small "bonus" Dictionary of changes ({attack: +2}) kept
+in its inventory slot, in `GameState.equipped_bonus` while worn, and in the save. That keeps one
+data file per item, keeps old saves working (pieces without a roll are ordinary), and lets the
+tooltip show the change next to each number. Each bonus moves up to 20% either way (at least 1
+point), uniformly, so better and worse copies are equally common; a quality word in the name makes
+a good roll easy to spot. Rolls happen when gear enters the bag (drops, quests, shops); starting
+gear is plain. Tuning lives in `data/gear_rolls.tres` (`GearRolls`).
+
 ## Open decision for Lior: art at commercial quality
 Rope Shoals now has self-drawn smooth 2D art (animated chibi Pell and the Hush, edge-aware tiles,
 a six-layer painted backdrop, props with glowing lamps), and the other areas will get the same. It's original

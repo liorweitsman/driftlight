@@ -117,6 +117,10 @@ var _autosave_left: float = 0.0
 var inventory: Inventory = Inventory.new()
 ## Gear worn: ItemData.Slot -> item id.
 var equipped: Dictionary[int, StringName] = {}
+## The roll of each worn piece of gear that has one (slot -> GearRolls roll).
+var equipped_bonus: Dictionary[int, Dictionary] = {}
+## Rolls gear bonuses (and anything else random that should be saved with the item).
+var _rng := RandomNumberGenerator.new()
 ## Quests taken: id -> {"state": QUEST_ACTIVE or QUEST_DONE, "kills": int}.
 var quests: Dictionary = {}
 
@@ -287,32 +291,69 @@ func gear_total(field: StringName) -> int:
 	for worn_slot: int in equipped:
 		var item: ItemData = ItemData.find(equipped[worn_slot])
 		if item != null and not (field == &"attack" and worn_slot == ItemData.Slot.WEAPON):
-			total += item.gear_value(field)
+			total += item.gear_value(field, equipped_bonus.get(worn_slot, {}))
 	return total
+
+
+## The roll of the gear worn in `slot` (empty if none).
+func worn_bonus(slot: int) -> Dictionary:
+	return equipped_bonus.get(slot, {})
+
+
+## A fresh bonus roll for a piece of gear (empty for other items).
+func roll_gear(item: ItemData) -> Dictionary:
+	return GearRolls.get_default().roll(item, _rng)
+
+
+## Puts items in the bag, rolling bonuses for each piece of gear. Returns how many didn't fit.
+func give_item(item: ItemData, count: int = 1) -> int:
+	if item == null or not item.is_gear():
+		return inventory.add(item, count)
+	var left: int = count
+	while left > 0:
+		if inventory.add(item, 1, roll_gear(item)) > 0:
+			break
+		left -= 1
+	return left
 
 
 ## Attack of the weapon in hand plus attack from other gear.
 func attack_power() -> int:
 	var weapon: ItemData = ItemData.find(equipped.get(ItemData.Slot.WEAPON, &""))
-	return (weapon.attack if weapon != null else weapon_attack) + gear_total(&"attack")
+	var weapon_power: int = weapon.gear_value(&"attack", worn_bonus(ItemData.Slot.WEAPON)) if weapon != null else weapon_attack
+	return weapon_power + gear_total(&"attack")
 
 
-## Puts on gear from the inventory; what was in that slot goes back to the inventory.
-## Returns "" on success, or why it can't be worn.
-func equip(item_id: StringName) -> String:
+## Puts on gear from the inventory (the piece in Equip slot `index`, or the first one with this id);
+## what was worn there goes back to the inventory. Returns "" on success, or why it can't be worn.
+func equip(item_id: StringName, index: int = -1) -> String:
 	var item: ItemData = ItemData.find(item_id)
 	var problem: String = ItemData.wear_problem(item, level, job)
 	if problem != "":
 		return problem
-	if inventory.count_of(item_id) <= 0:
+	if index < 0:
+		for i: int in Inventory.SLOTS:
+			if inventory.slot(ItemData.Kind.EQUIP, i).get("id", &"") == item_id:
+				index = i
+				break
+	if index < 0 or index >= Inventory.SLOTS or inventory.slot(ItemData.Kind.EQUIP, index).get("id", &"") != item_id:
 		return "You don't have that."
-	inventory.remove(item_id, 1)
+	var taken: Dictionary = inventory.take(ItemData.Kind.EQUIP, index)
 	var old: StringName = equipped.get(item.slot, &"")
+	var old_bonus: Dictionary = worn_bonus(item.slot)
 	equipped[item.slot] = item_id
+	_set_worn_bonus(item.slot, taken.get("bonus", {}))
 	if old != &"":
-		inventory.add(ItemData.find(old), 1)
+		inventory.add(ItemData.find(old), 1, old_bonus)
 	_gear_changed()
 	return ""
+
+
+func _set_worn_bonus(slot: int, bonus: Dictionary) -> void:
+	if bonus.is_empty():
+		equipped_bonus.erase(slot)
+	else:
+		equipped_bonus[slot] = bonus
 
 
 ## Takes off the gear in `slot` into the inventory. Returns false if the Equip tab is full.
@@ -320,9 +361,10 @@ func unequip(slot: int) -> bool:
 	var item: ItemData = ItemData.find(equipped.get(slot, &""))
 	if item == null:
 		return false
-	if inventory.add(item, 1) > 0:
+	if inventory.add(item, 1, worn_bonus(slot)) > 0:
 		return false
 	equipped.erase(slot)
+	equipped_bonus.erase(slot)
 	_gear_changed()
 	return true
 
@@ -515,6 +557,7 @@ func reset() -> void:
 	skill_ranks.clear()
 	buffs.clear()
 	equipped.clear()
+	equipped_bonus.clear()
 	equipment_changed.emit()
 	stats_changed.emit()
 	job_changed.emit(job)
@@ -568,6 +611,7 @@ func to_dict() -> Dictionary:
 		"lost_embers_position": [lost_embers_position.x, lost_embers_position.y],
 		"inventory": inventory.to_dict(),
 		"equipped": _equipped_to_dict(),
+		"equipped_bonus": _equipped_bonus_to_dict(),
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 		"quests": _quests_to_dict(),
 	}
@@ -622,6 +666,12 @@ func from_dict(data: Dictionary) -> void:
 			var item: ItemData = ItemData.find(StringName(str(saved_gear[slot_name])))
 			if at > 0 and item != null and item.slot == at:
 				equipped[at] = item.id
+		var saved_rolls: Variant = data.get("equipped_bonus")
+		if saved_rolls is Dictionary:
+			for slot_name: Variant in saved_rolls:
+				var at: int = ItemData.SLOT_NAMES.find(str(slot_name))
+				if equipped.has(at):
+					_set_worn_bonus(at, GearRolls.clean(saved_rolls[slot_name]))
 		_gear_changed()
 	var saved_slots: Variant = data.get("quick_slots")
 	if saved_slots is Array:
@@ -713,11 +763,18 @@ func complete_quest(quest_id: StringName) -> bool:
 	for i: int in quest.reward_items.size():
 		var item: ItemData = ItemData.find(quest.reward_items[i])
 		if item != null:
-			inventory.add(item, quest.reward_counts[i] if i < quest.reward_counts.size() else 1)
+			give_item(item, quest.reward_counts[i] if i < quest.reward_counts.size() else 1)
 	add_embers(quest.reward_embers)
 	quests_changed.emit()
 	add_xp(quest.reward_xp)
 	return true
+
+
+func _equipped_bonus_to_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for worn_slot: int in equipped_bonus:
+		out[ItemData.SLOT_NAMES[worn_slot]] = GearRolls.to_save(equipped_bonus[worn_slot])
+	return out
 
 
 func _equipped_to_dict() -> Dictionary:

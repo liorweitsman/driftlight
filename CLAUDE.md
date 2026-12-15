@@ -70,6 +70,9 @@ addons/gut GUT 9.7.1 (do not edit)
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
 - Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
   hunts count the enemy's `kind_id`). `tests/unit/test_quests.gd` checks every name they use.
+- Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
+  as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
+  with `GameState.give_item` so gear gets rolled.
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

@@ -119,11 +119,12 @@ func can_be_picked_by(body: Node2D) -> bool:
 
 ## Puts the item into the inventory. Returns false if there was no room for any of it.
 func pick_up() -> bool:
-	var left: int = GameState.inventory.add(item, count)
+	var bonus: Dictionary = GameState.roll_gear(item)
+	var left: int = GameState.inventory.add(item, count, bonus) if not bonus.is_empty() else GameState.give_item(item, count)
 	if left == count:
 		get_tree().call_group("hud", "show_message", "Your %s tab is full." % ItemData.kind_name(item.kind), 1.5)
 		return false
-	get_tree().call_group("hud", "log_pickup", item, count - left)
+	get_tree().call_group("hud", "log_pickup", item, count - left, bonus)
 	Audio.play_sfx(&"rare_find" if item.rarity >= ItemData.Rarity.RARE else &"pickup", -4.0)
 	if left > 0:
 		count = left
