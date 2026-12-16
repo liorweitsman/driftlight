@@ -101,39 +101,53 @@ func _grid(room: Node) -> Grid:
 
 ## Every stand you can get to from `start`.
 func _reachable(grid: Grid, ropes: Array, start: Vector2i) -> Dictionary:
-	var stands: Array[Vector2i] = []
-	for c: Vector2i in grid.cells:
-		if grid.is_stand(c):
-			stands.append(c)
+	var stands: Array[Vector2i] = _stands(grid)
 	var seen: Dictionary = {start: true}
 	var queue: Array[Vector2i] = [start]
 	while not queue.is_empty():
 		var s: Vector2i = queue.pop_back()
-		var next: Array[Vector2i] = []
-		for dx: int in [-1, 1]:  # walk, or walk off an edge and fall
-			var side := Vector2i(s.x + dx, s.y)
-			if grid.at(side + Vector2i(0, -1)) != 1 and grid.at(side + Vector2i(0, -2)) != 1:
-				next.append(grid.land(Vector2i(side.x, s.y)))
-		next.append(grid.land(Vector2i(s.x, s.y + 1)) if grid.at(s) == 2 else Vector2i(-999, -999))  # drop through a plank
-		for t: Vector2i in stands:  # jumps
-			var carry: float = carry_px(float(s.y - t.y) * T)
-			if carry < 0.0 or (absi(t.x - s.x) - 1) * T - BODY_WIDTH > carry:
-				continue
-			if t.y < s.y and not _head_clear(grid, s, s.y - t.y):
-				continue
-			next.append(t)
-		for rope: Array in ropes:  # touch a rope from here, then climb to its top or bottom
-			var col: int = rope[0]
-			var reach_top: float = s.y * T - _rise_px - 20.0
-			if absi(col - s.x) * T > carry_px(0.0) + T or rope[2] * T < reach_top or rope[1] * T > s.y * T:
-				continue
-			next.append(grid.land(Vector2i(col, rope[1])))
-			next.append(grid.land(Vector2i(col, rope[2])))
-		for n: Vector2i in next:
-			if n.x != -999 and not seen.has(n):
+		for n: Vector2i in _moves(grid, ropes, stands, s):
+			if not seen.has(n):
 				seen[n] = true
 				queue.append(n)
 	return seen
+
+
+func _stands(grid: Grid) -> Array[Vector2i]:
+	var stands: Array[Vector2i] = []
+	for c: Vector2i in grid.cells:
+		if grid.is_stand(c):
+			stands.append(c)
+	return stands
+
+
+## The stands you can get to in one move from stand `s`: walk, fall, drop through, jump or climb.
+func _moves(grid: Grid, ropes: Array, stands: Array[Vector2i], s: Vector2i) -> Array[Vector2i]:
+	var next: Array[Vector2i] = []
+	for dx: int in [-1, 1]:  # walk, or walk off an edge and fall
+		var side := Vector2i(s.x + dx, s.y)
+		if grid.at(side + Vector2i(0, -1)) != 1 and grid.at(side + Vector2i(0, -2)) != 1:
+			next.append(grid.land(Vector2i(side.x, s.y)))
+	next.append(grid.land(Vector2i(s.x, s.y + 1)) if grid.at(s) == 2 else Vector2i(-999, -999))  # drop through a plank
+	for t: Vector2i in stands:  # jumps
+		var carry: float = carry_px(float(s.y - t.y) * T)
+		if carry < 0.0 or (absi(t.x - s.x) - 1) * T - BODY_WIDTH > carry:
+			continue
+		if t.y < s.y and not _head_clear(grid, s, s.y - t.y):
+			continue
+		next.append(t)
+	for rope: Array in ropes:  # touch a rope from here, then climb to its top or bottom
+		var col: int = rope[0]
+		var reach_top: float = s.y * T - _rise_px - 20.0
+		if absi(col - s.x) * T > carry_px(0.0) + T or rope[2] * T < reach_top or rope[1] * T > s.y * T:
+			continue
+		next.append(grid.land(Vector2i(col, rope[1])))
+		next.append(grid.land(Vector2i(col, rope[2])))
+	var out: Array[Vector2i] = []
+	for n: Vector2i in next:
+		if n.x != -999:
+			out.append(n)
+	return out
 
 
 func _head_clear(grid: Grid, s: Vector2i, rows: int) -> bool:
@@ -199,3 +213,46 @@ func test_every_doorway_can_be_reached_on_foot() -> void:
 					path.get_file(), from.exit_id, to.exit_id, target])
 		room.free()
 	assert_gt(checked, 100, "checked the doorways of every room")
+
+
+func test_nowhere_you_can_reach_is_a_trap() -> void:
+	# From every place you can get to, some doorway can still be reached: no pit too deep to climb
+	# out of, no ledge you can drop onto but never leave (a softlock in a room without pits).
+	for path: String in _room_paths():
+		var room: Node = (load(path) as PackedScene).instantiate()
+		var grid: Grid = _grid(room)
+		var ropes: Array = _ropes(room)
+		var stands: Array[Vector2i] = _stands(grid)
+		var back: Dictionary = {}  # stand -> stands that can move onto it
+		for s: Vector2i in stands:
+			for n: Vector2i in _moves(grid, ropes, stands, s):
+				if not back.has(n):
+					back[n] = []
+				back[n].append(s)
+		var exits: Array[Vector2] = []
+		var arrivals: Array[Vector2i] = []
+		for node: Node in room.find_children("*", "Area2D", true, false):
+			if node is RoomExit:
+				exits.append(_pos(node, room))
+				arrivals.append(_stand_under(grid, _pos(node, room) + (node as RoomExit).arrival_offset))
+		var escape: Dictionary = {}  # stands from which a doorway can be reached
+		var queue: Array[Vector2i] = []
+		for s: Vector2i in stands:
+			if _can_reach({s: true}, exits[0]) or exits.any(func(e: Vector2) -> bool: return _can_reach({s: true}, e)):
+				escape[s] = true
+				queue.append(s)
+		while not queue.is_empty():
+			var t: Vector2i = queue.pop_back()
+			for s: Vector2i in back.get(t, []):
+				if not escape.has(s):
+					escape[s] = true
+					queue.append(s)
+		var traps: Array[Vector2i] = []
+		for start: Vector2i in arrivals:
+			if start.x == -999:
+				continue
+			for s: Vector2i in _reachable(grid, ropes, start):
+				if not escape.has(s) and not s in traps:
+					traps.append(s)
+		assert_eq(traps.size(), 0, "%s: once here you can't get out (tiles): %s" % [path.get_file(), traps.slice(0, 6)])
+		room.free()

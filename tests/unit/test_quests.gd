@@ -216,3 +216,27 @@ func _enemy_kinds() -> Array[StringName]:
 		kinds.append(enemy.kind_id)
 		enemy.free()
 	return kinds
+
+
+func test_every_quest_can_be_finished_in_order() -> void:
+	# Plays the whole quest list: take what can be taken, meet its goal, hand it in, until nothing
+	# changes. Every quest must end up done (no chain waits on a quest that can never finish).
+	state.level = 60
+	state.job = &"blade"
+	var changed: bool = true
+	while changed:
+		changed = false
+		for quest: QuestData in QuestData.all():
+			if not state.accept_quest(quest.id):
+				continue
+			match quest.kind:
+				QuestData.Kind.SLAY:
+					for i: int in quest.count:
+						state.record_kill(quest.target)
+				QuestData.Kind.COLLECT:
+					state.inventory.add(ItemData.find(quest.target), quest.count)
+			assert_true(state.complete_quest(quest.id), "%s could not be handed in" % quest.id)
+			state.level = 60  # rewards may level the hero up; keep every quest open
+			changed = true
+	for quest: QuestData in QuestData.all():
+		assert_eq(state.quest_state(quest.id), state.QUEST_DONE, "%s can never be finished" % quest.id)
