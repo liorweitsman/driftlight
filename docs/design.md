@@ -242,6 +242,32 @@ What that means in practice:
   the choice is saved.
 - **Look:** every window shares one original UI skin (dark navy panels with gold trim, like the HUD).
 
+### Addendum 3 (Lior, 2026-12-16): characters and job advancements
+**Character creation (built):** the game opens on a character-select screen with **4 slots**, each its own save.
+A new character gets a **name**, a **class** (Warrior, Archer, Thief or Mage; class skill points start at level 10)
+and a **look**: head shape (hood and mask), windsock, clothing colour, windsock colour, mask colour ("skin") and eyes.
+
+**2nd and 3rd job advancement (planned, not built yet).** In the spirit of classic 2D MMOs, each class later
+branches into two paths with new skills, a new outfit detail and a stronger way to move. The names, skills and
+looks are our own. Proposed (to be confirmed with Lior):
+
+| Class | 2nd advancement (level 30), choose one | 3rd advancement (level 60) |
+| --- | --- | --- |
+| Warrior | **Bulwark**: a lantern shield, guard and counter-strikes | **Beacon Guard**: a shield that flares light, pulls enemies in |
+| | **Stormcleaver**: a two-handed blade, wide wind-driven sweeps | **Tempest Edge**: cleaves that leave lingering gusts |
+| Archer | **Kiteweaver**: kites that fly beside you and shoot | **Kite Sovereign**: a flock of kites, a longer glide |
+| | **Farsight**: charged long shots that pierce | **Horizon Eye**: shots from off-screen, marks weak spots |
+| Thief | **Dusk Runner**: chained steps, speed and bleeding cuts | **Galeshade**: vanishes in a gust and strikes from behind |
+| | **Fanblade**: thrown blades that return like boomerangs | **Thousand Edges**: a storm of circling knives |
+| Mage | **Inkwright**: draws ink creatures that fight for you | **Living Script**: bigger drawn allies that combine |
+| | **Glyphcaster**: glyphs on the ground that burst | **Sigil Sage**: chains glyphs into great seals |
+
+Each advancement is a short quest from the class trainer (Corran) and a trial map; it adds 3 to 4 skills and a
+mark on the hero's art (a new arm/weapon layer per path). The first class's skills stay.
+
+בעברית: מסך יצירת דמות עם 4 משבצות שמירה כבר קיים (שם, מקצוע ומראה). בהמשך, לא עכשיו: התקדמות מקצוע שנייה
+(רמה 30) ושלישית (רמה 60), שבהן כל מקצוע מתפצל לשני מסלולים עם מיומנויות, מראה ותנועה חדשים, בשמות ובעיצוב משלנו.
+
 Out of scope remains: online play, procedurally generated worlds, complex crafting, voice acting.
 
 The roadmap that delivers this is in `docs/milestones.md`.

@@ -105,7 +105,7 @@ var slot: int = 1
 var character_name: String = "Pell"
 ## Your class (see Jobs).
 var job: StringName = Jobs.WANDERER
-## Pell's appearance: {"style", "hair", "skin", "eyes"} (see Looks).
+## The hero's appearance: {"head", "style", "cloth", "hair", "skin", "eyes"} (see Looks).
 var look: Dictionary = Looks.default_look()
 ## False until the player has chosen a look (a new game opens the look window first).
 var look_chosen: bool = false

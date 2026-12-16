@@ -388,3 +388,19 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   body) and its colour, the mask colour and the eye colour. The tint shader and the save keys did not change.
 - **Thief weapons:** Thieves wear the Warrior's swords for now; their own daggers are a later step.
 
+## 2026-12-16: Character slots and creation
+- **What:** a start screen (`scenes/ui/start_screen.tscn`, the new main scene) with 4 slots, each a file
+  `user://save_slot_N.json`; `GameState.slot` says which one `save_game`/`load_game` use. Creating a character
+  picks a name (plain ASCII, 14 letters), a class and a look, saves it and enters the world. The old
+  `user://save.json` moves into slot 1 once. The pause menu's "Characters" saves and goes back.
+- **Class at creation:** you start as that class, but class skill points begin at level 10, the same as a
+  Wanderer who chooses then, so early balance does not change. Wanderers still exist for old saves.
+- **Look:** the hero is now four layers: windsock tail, body (per class), **head** (per head shape: hood and
+  mask) and arm (per class, now also the eyes and helm). Clothing colour is a fourth tint channel stored in
+  the mask sheet's alpha (cloth = 1 - alpha), so the cloth on every sheet is drawn in neutral grey and coloured
+  by `pell_tint.gdshader`. The mask textures import with `fix_alpha_border` off (`enable_mipmaps.py` sets it),
+  or Godot would change their colours where the alpha is clear.
+- **Why:** Lior asked for creation with clothing, head shape, skin colour and class, and 4 saved characters.
+  A shared `LookPicker` keeps the mirror and creation the same.
+- **Later:** 2nd and 3rd job advancements are planned in `docs/design.md` (Addendum 3) and Milestone 7.
+

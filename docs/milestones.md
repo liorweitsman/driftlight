@@ -214,6 +214,11 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
   - [x] Art pass for Lior's "top tier" ask (2026-12-15): a near foreground layer per region, a closer
         camera (1.3x), four-tone shading on icons, Pell and townspeople, attack and defeat poses for
         every creature, and Pell redrawn chibi with big expressive eyes and more outfit detail
+  - [x] Character select and creation (2026-12-16, Lior's request): the game opens on a start screen with
+        4 character slots (Play, Delete, Create). A new character gets a name, a class (Warrior, Archer,
+        Thief, Mage; skill points from level 10) and a look: 4 head shapes (hood and mask), 4 windsocks,
+        10 clothing colours (the class's own first), windsock, mask and eye colours. The mirror uses the
+        same editor; the pause menu has a "Characters" button; the old save becomes slot 1
   - [x] The hero as four vector classes (2026-12-16, Lior picked the cloaked, masked hero with a kite of
         light from the art samples): Pell is now drawn as vector art (SVG bezier paths, cel shading,
         rigged and rendered at 4x) in a look per class: Warrior (plate and broad sword), Archer (leaf
@@ -225,3 +230,12 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         now chooses the hood's windsock tail and its colour, the mask and the eyes
   - [ ] Thief daggers as their own weapon line (for now Thieves use Warrior swords)
   - [ ] Next for art: redraw a few favourite creatures one by one with separately drawn poses
+
+## Milestone 7: job advancements (planned, Lior 2026-12-16: "for later, not now")
+Each class branches twice, in our own words and designs (see the table in `docs/design.md`, Addendum 3).
+- [ ] 2nd advancement at level 30: choose one of two paths per class (Warrior: Bulwark or Stormcleaver;
+      Archer: Kiteweaver or Farsight; Thief: Dusk Runner or Fanblade; Mage: Inkwright or Glyphcaster),
+      a trainer quest and trial map, 3-4 new skills and a new arm/weapon art layer per path
+- [ ] 3rd advancement at level 60: Beacon Guard, Tempest Edge, Kite Sovereign, Horizon Eye, Galeshade,
+      Thousand Edges, Living Script, Sigil Sage; a stronger movement skill for each
+- [ ] Save: a `path` beside `job` (old saves have none); the skills window gets a tab per advancement

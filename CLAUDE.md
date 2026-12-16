@@ -101,14 +101,18 @@ addons/gut GUT 9.7.1 (do not edit)
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
 - The hero (still named Pell) is a cloaked, masked figure with a kite of light, drawn as vector art: SVG bezier
   paths with cel shading, rigged per frame and rendered at 4x by Chromium (`tools/art/draw_hero.py`; its
-  `preview` mode shows every class and frame). Three layers: `hero_body_<class>`, `hero_tail_<style>` (the
-  hood's windsock, drawn behind the body) and `hero_arm_<class>` (front arm and weapon). `PellLook`
-  (`scripts/components/pell_look.gd`, a child of the player's sprite) stacks them and tints windsock, mask and
-  eyes (the shader's hair, skin and eye channels; the save keys are unchanged) with
-  `assets/shaders/pell_tint.gdshader` using each sheet's `_mask.png`. Styles and colours are in `Looks`; the
-  chosen look is `GameState.look` (LookWindow, mirrors in towns are `Npc`s with role MIRROR).
-- `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
-  checkpoint, dropped embers; it saves to `user://save.json`.
+  `preview` mode shows every class and frame). Four layers: `hero_tail_<style>` (the hood's windsock, behind),
+  `hero_body_<class>`, `hero_head_<shape>` (hood and mask) and `hero_arm_<class>` (front arm, weapon, eyes, helm).
+  `PellLook` (`scripts/components/pell_look.gd`, a child of the player's sprite) stacks them and tints windsock,
+  mask, eyes (the shader's hair, skin and eye channels in the `_mask.png` RGB) and clothing (the mask's alpha:
+  cloth is drawn grey; mask imports need `fix_alpha_border` off, which `enable_mipmaps.py` sets) with
+  `assets/shaders/pell_tint.gdshader`. Heads, styles and colours are in `Looks`; the chosen look is
+  `GameState.look`, edited with `LookPicker` (in the mirror's LookWindow and at character creation).
+- The game opens on `scenes/ui/start_screen.tscn` (main scene): 4 character slots (`GameState.SLOT_COUNT`, files
+  `GameState.slot_path(n)`; `GameState.slot` is the one being played) and character creation (name, class, look).
+  The pause menu's "Characters" returns there. Run `world.tscn` directly to test a room with the current slot.
+- `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: name, class, embers, abilities,
+  checkpoint, dropped embers; it saves to the current slot's file (`user://save_slot_N.json`).
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.
 - HUD messages from anywhere: `get_tree().call_group("hud", "show_message", text, seconds)`.
 - Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).
