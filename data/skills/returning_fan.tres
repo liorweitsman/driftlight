@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/returning_fan.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/skills/dagger_shot.png" id="3_shot"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"returning_fan"
+display_name = "Wheeling Fan"
+description = "Throw two curved blades that cut through the first two enemies in their way."
+job = &"thief"
+icon = ExtResource("2_icon")
+kind = 1
+mp_cost = 13
+mp_cost_per_rank = 0.8
+cooldown = 0.55
+damage_percent = 135
+damage_per_rank = 10
+projectile_count = 2
+pierce = 2
+projectile_speed = 380
+projectile_range = 220
+projectile_texture = ExtResource("3_shot")
+cast_sound = &"arrow"
+effect_color = Color(1.0, 0.72, 0.85, 1)

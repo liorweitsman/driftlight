@@ -84,6 +84,9 @@ addons/gut GUT 9.7.1 (do not edit)
   brushes, and paired daggers (Thief, one matching each bow). A class's strike effect is `Jobs.attack_effect`
   (sword "slash", Thief "stab"); per-class attack poses are `ATTACKS` in `draw_hero.py`, which may only change
   arm, leg, cape and kite keys (`CLASS_POSE_KEYS`).
+  2nd job: at level 30, after Corran's trial quest (`Jobs.PATH_TRIAL`), each class picks one of two paths
+  (`Jobs.PATHS`, saved as `GameState.job_path`), each adding 3 skills (`tools/data/build_path_skills.py`, icons
+  `tools/art/draw_path_skills.py`). Skill points go only to `Jobs.learnable(job, path)`.
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
   SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
   region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures).

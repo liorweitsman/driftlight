@@ -246,9 +246,10 @@ func _update_items(delta: float) -> void:
 				_pickup_cooldown_left = pickup_repeat_time
 				break
 	if Input.is_action_just_pressed("dash"):
-		var move_skill: StringName = Jobs.dash_skill(GameState.job)
-		if move_skill != &"":
-			skills.cast(move_skill)
+		for move_skill: StringName in Jobs.dash_skills(GameState.job, GameState.job_path):
+			if GameState.skill_rank(move_skill) > 0:
+				skills.cast(move_skill)
+				break
 	for i: int in GameState.QUICK_SLOT_COUNT:
 		var action: StringName = StringName("quick_%d" % (i + 1))
 		var id: StringName = GameState.quick_slots[i]

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/lantern_bash.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"lantern_bash"
+display_name = "Lantern Bash"
+description = "Slam your lantern shield into the enemies in front of you."
+job = &"blade"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 12
+mp_cost_per_rank = 0.8
+cooldown = 0.6
+damage_percent = 210
+damage_per_rank = 14
+reach = 24
+area_size = Vector2(56, 40)
+cast_sound = &"cleave"
+effect_color = Color(1.0, 0.88, 0.6, 1)

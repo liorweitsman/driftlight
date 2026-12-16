@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/kite_snare.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/skills/kite_arrow_shot.png" id="3_shot"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kite_snare"
+display_name = "Kite Snare"
+description = "An arrow trailing kite-string that flies on through up to three enemies."
+job = &"wind"
+icon = ExtResource("2_icon")
+kind = 1
+mp_cost = 12
+mp_cost_per_rank = 0.8
+cooldown = 0.55
+damage_percent = 170
+damage_per_rank = 12
+pierce = 3
+projectile_speed = 400
+projectile_range = 260
+projectile_texture = ExtResource("3_shot")
+cast_sound = &"arrow"
+effect_color = Color(0.7, 1.0, 0.75, 1)

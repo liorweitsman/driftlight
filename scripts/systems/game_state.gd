@@ -105,6 +105,8 @@ var slot: int = 1
 var character_name: String = "Pell"
 ## Your class (see Jobs).
 var job: StringName = Jobs.WANDERER
+## Your 2nd-job path (see Jobs.PATHS), chosen at Jobs.PATH_LEVEL; empty until then.
+var job_path: StringName = &""
 ## The hero's appearance: {"head", "style", "cloth", "hair", "skin", "eyes"} (see Looks).
 var look: Dictionary = Looks.default_look()
 ## False until the player has chosen a look (a new game opens the look window first).
@@ -533,6 +535,24 @@ func can_choose_job() -> bool:
 	return job == Jobs.WANDERER and level >= Jobs.ADVANCE_LEVEL
 
 
+## True once a classed hero at Jobs.PATH_LEVEL has finished Corran's trial and has no path yet.
+func can_choose_path() -> bool:
+	return job != Jobs.WANDERER and job_path == &"" and level >= Jobs.PATH_LEVEL \
+		and quest_state(Jobs.PATH_TRIAL) == QUEST_DONE
+
+
+## Takes one of your class's two paths (the 2nd job). Its skills join your class's; you keep every point spent.
+func choose_path(new_path: StringName) -> bool:
+	if not can_choose_path() or not Jobs.path_belongs(job, new_path):
+		return false
+	job_path = new_path
+	job_changed.emit(job)
+	skills_changed.emit()
+	stats_changed.emit()
+	request_save()
+	return true
+
+
 ## Becomes a Warrior (blade), Archer (wind), Thief or Mage (ink). You get skill points for this level and any levels past it.
 func choose_job(new_job: StringName) -> bool:
 	if not can_choose_job() or not new_job in Jobs.choosable():
@@ -561,7 +581,7 @@ func skill_rank(skill_id: StringName) -> int:
 ## Spends a skill point on one of your class's skills. Returns false if you can't.
 func add_skill_point(skill_id: StringName) -> bool:
 	var skill: SkillData = SkillData.find(skill_id)
-	if skill == null or skill_points <= 0 or not skill_id in Jobs.skills_of(job):
+	if skill == null or skill_points <= 0 or not skill_id in Jobs.learnable(job, job_path):
 		return false
 	if skill_rank(skill_id) >= skill.max_rank:
 		return false
@@ -694,6 +714,7 @@ func reset() -> void:
 		stats[stat_name] = starting_stat
 	ability_points = 0
 	job = Jobs.WANDERER
+	job_path = &""
 	character_name = "Pell"
 	look = Looks.default_look()
 	look_chosen = false
@@ -743,6 +764,7 @@ func to_dict() -> Dictionary:
 		"ability_points": ability_points,
 		"name": character_name,
 		"job": String(job),
+		"path": String(job_path),
 		"look": look.duplicate(),
 		"look_chosen": look_chosen,
 		"skill_points": skill_points,
@@ -780,6 +802,8 @@ func from_dict(data: Dictionary) -> void:
 	ability_points = int(data.get("ability_points", 0))
 	var saved_job: StringName = StringName(str(data.get("job", Jobs.WANDERER)))
 	job = saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER
+	var saved_path: StringName = StringName(str(data.get("path", "")))
+	job_path = saved_path if Jobs.path_belongs(job, saved_path) else &""
 	character_name = clean_name(str(data.get("name", "Pell")))
 	# Saves from before looks existed keep the first Pell's look and don't ask again.
 	look = Looks.sanitize(data.get("look"))
@@ -874,7 +898,8 @@ func quest_state(quest_id: StringName) -> int:
 ## True if `quest` can be taken now: not taken yet, level high enough, earlier quest finished.
 func can_take_quest(quest: QuestData) -> bool:
 	return quest_state(quest.id) == QUEST_NONE and level >= quest.min_level \
-		and (quest.requires == &"" or quest_state(quest.requires) == QUEST_DONE)
+		and (quest.requires == &"" or quest_state(quest.requires) == QUEST_DONE) \
+		and (not quest.needs_class or job != Jobs.WANDERER)
 
 
 ## Takes a quest; a delivery puts the parcel in your bag. Returns false if it can't be taken.
@@ -1005,7 +1030,9 @@ func slot_summary(slot_number: int, path: String = "") -> Dictionary:
 	if not parsed is Dictionary:
 		return {}
 	var saved_job: StringName = StringName(str(parsed.get("job", Jobs.WANDERER)))
+	var saved_path: StringName = StringName(str(parsed.get("path", "")))
 	return {
+		"path": saved_path if Jobs.path_belongs(saved_job, saved_path) else &"",
 		"name": clean_name(str(parsed.get("name", "Pell"))),
 		"job": saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER,
 		"level": maxi(1, int(parsed.get("level", 1))),

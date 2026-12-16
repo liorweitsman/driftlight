@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/runic_focus.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"runic_focus"
+display_name = "Runic Focus"
+description = "Runes circle your staff: more damage and critical hits for a while."
+job = &"ink"
+icon = ExtResource("2_icon")
+kind = 3
+mp_cost = 16
+mp_cost_per_rank = 1.0
+cooldown = 1.0
+bonus_stat = &"damage"
+bonus_base = 10
+bonus_per_rank = 1.0
+bonus_stat_2 = &"crit"
+bonus_2_base = 4
+bonus_2_per_rank = 0.5
+buff_duration = 150
+cast_sound = &"ability"
+effect_color = Color(0.7, 0.55, 1.0, 1)

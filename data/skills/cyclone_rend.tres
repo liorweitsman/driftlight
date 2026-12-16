@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/cyclone_rend.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cyclone_rend"
+display_name = "Cyclone Rend"
+description = "Spin like a squall: four cuts hit every enemy all around you."
+job = &"blade"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 22
+mp_cost_per_rank = 1.2
+cooldown = 1.2
+damage_percent = 110
+damage_per_rank = 8
+hit_count = 4
+reach = 0
+area_size = Vector2(120, 60)
+cast_sound = &"cleave"
+effect_color = Color(1.0, 0.88, 0.6, 1)

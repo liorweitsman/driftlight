@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/chain_sigil.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"chain_sigil"
+display_name = "Chain Sigil"
+description = "Linked sigils burst one after another: four hits on the enemies ahead."
+job = &"ink"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 20
+mp_cost_per_rank = 1.1
+cooldown = 1.0
+damage_percent = 105
+damage_per_rank = 8
+hit_count = 4
+reach = 40
+area_size = Vector2(96, 40)
+cast_sound = &"cleave"
+effect_color = Color(0.7, 0.55, 1.0, 1)

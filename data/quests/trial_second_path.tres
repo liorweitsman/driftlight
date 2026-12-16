@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"trial_second_path"
+title = "The Second Path"
+giver = "Corran"
+kind = 0
+target = &"snapclaw"
+count = 30
+parcel = &""
+turn_in = ""
+min_level = 30
+requires = &""
+story = false
+needs_class = true
+offer_text = "You have grown past what I can teach in this town. Every class splits in two from here, and the choice must be earned. Go to the Sunfall Isles and defeat thirty Snapclaws. Then come and choose."
+progress_text = "Thirty Snapclaws on the Sunfall Isles, then back to Corran."
+done_text = "Thirty! Your hands are steady now. Sit, and I will show you the two paths your class can walk. Choose with care: a path is for good."
+reward_xp = 1500
+reward_embers = 800
+reward_items = Array[StringName]([&"scroll_weapon_60"])
+reward_counts = Array[int]([2])

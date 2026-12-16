@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/nightcut_flurry.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"nightcut_flurry"
+display_name = "Nightcut Flurry"
+description = "Five lightning-quick cuts at the enemies in front of you."
+job = &"thief"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 18
+mp_cost_per_rank = 1.0
+cooldown = 0.8
+damage_percent = 85
+damage_per_rank = 6
+hit_count = 5
+reach = 22
+area_size = Vector2(52, 34)
+cast_sound = &"cleave"
+effect_color = Color(1.0, 0.72, 0.85, 1)

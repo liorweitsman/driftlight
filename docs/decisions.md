@@ -458,3 +458,20 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   the panel has 1-6 buttons that put the skill on that quick slot; tapping again takes it off.
 - **Phones:** the touch Menu button moved to the top-left corner (the place name moves right to make room),
   because windows keep their close buttons in the top-right corner, where it used to sit.
+
+## 2026-12-16: The 2nd job (two paths per class)
+- **Names from the design:** the eight paths in `docs/design.md` (Addendum 3) are `Jobs.PATHS`, two per class.
+  Each adds three skills (`tools/data/build_path_skills.py`, icons `tools/art/draw_path_skills.py`); the
+  class's own skills and the points in them stay.
+- **How you get it:** at level 30 Corran offers "The Second Path" (30 Snapclaws, Sunfall Isles; only for heroes
+  with a class: `QuestData.needs_class`). Once it's handed in he shows "Choose your path", which opens the path
+  window (two cards, then "are you sure?", because a path is for good). The HUD reminds you at level 30.
+- **Save:** `GameState.job_path` is saved as "path" beside "job". Old saves have none, and a path that doesn't
+  belong to the class is dropped on load. (The field isn't called `path` because GameState already uses that
+  word for file paths.)
+- **Skills window:** a "2nd job" tab, locked with a note naming both paths until you choose. Points go only into
+  your class's and your path's skills (`Jobs.learnable`).
+- **Movement:** Dusk Runner's Dusk Step is a blink that the Dash key uses once it has a rank (`Jobs.dash_skills`).
+- **Kept simple for now:** the skills use the kinds the game already has (strike, shot, buff, passive, blink), so
+  the kites, boomerang blades, ink creatures and waiting glyphs of the design are, for now, shots and strikes that
+  hit at once. Per-path weapon art and a trial map are still to do (see `docs/milestones.md`).

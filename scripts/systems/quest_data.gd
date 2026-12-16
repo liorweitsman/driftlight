@@ -25,6 +25,8 @@ const FOLDER: String = "res://data/quests/"
 @export var min_level: int = 1
 ## A quest that must be finished first (empty = none).
 @export var requires: StringName = &""
+## Only a hero with a class (not a Wanderer) can take it, e.g. the 2nd-job trial.
+@export var needs_class: bool = false
 ## Part of the main story: offered before other quests, marked in blue, listed first in the log.
 @export var story: bool = false
 @export_multiline var offer_text: String = ""

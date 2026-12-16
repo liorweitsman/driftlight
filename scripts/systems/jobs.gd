@@ -11,6 +11,39 @@ const WANDERER: StringName = &"wanderer"
 const THIEF: StringName = &"thief"
 ## Level at which you choose a class.
 const ADVANCE_LEVEL: int = 10
+## Level at which a class chooses one of its two paths (the 2nd job), after Corran's trial.
+const PATH_LEVEL: int = 30
+## The trainer's quest that opens the path choice.
+const PATH_TRIAL: StringName = &"trial_second_path"
+
+## The 2nd-job paths: two per class. Each adds three skills; the class's own skills stay.
+## (Skill files come from tools/data/build_path_skills.py.)
+const PATHS: Dictionary = {
+	&"bulwark": {"job": &"blade", "name": "Bulwark", "role": "Shield and guard",
+		"skills": [&"lantern_bash", &"guardlight", &"bulwark_stance"],
+		"blurb": "A lantern shield. Heavy bashes, a guard that turns blows aside, and a stance that never gives ground."},
+	&"stormcleaver": {"job": &"blade", "name": "Stormcleaver", "role": "Wide sweeps",
+		"skills": [&"gale_sweep", &"cyclone_rend", &"squall_edge"],
+		"blurb": "A two-handed blade driven by the wind. Huge sweeps and a spinning cut that hits everything around you."},
+	&"kiteweaver": {"job": &"wind", "name": "Kiteweaver", "role": "Many arrows",
+		"skills": [&"kite_volley", &"kite_snare", &"sky_tether"],
+		"blurb": "Kites carry your arrows. Volleys of three, arrows that fly through a line of foes, and a longer glide."},
+	&"farsight": {"job": &"wind", "name": "Farsight", "role": "Long shots",
+		"skills": [&"longshot", &"hawk_eye", &"steady_aim"],
+		"blurb": "One heavy arrow from very far away. Piercing long shots and an eye for weak spots: many critical hits."},
+	&"dusk_runner": {"job": &"thief", "name": "Dusk Runner", "role": "Speed and cuts",
+		"skills": [&"dusk_step", &"nightcut_flurry", &"shadow_pace"],
+		"blurb": "Never where they strike. A blink step on the Dash key, a flurry of five cuts, and always-quicker feet."},
+	&"fanblade": {"job": &"thief", "name": "Fanblade", "role": "Thrown blades",
+		"skills": [&"returning_fan", &"bladestorm_toss", &"keen_edges"],
+		"blurb": "Everything sharp is thrown. Wheeling blades that cut through foes, a storm of knives, and keener edges."},
+	&"inkwright": {"job": &"ink", "name": "Inkwright", "role": "Drawn creatures",
+		"skills": [&"ink_wisp", &"inkbeast_roar", &"living_ink"],
+		"blurb": "Your ink comes alive. Wisps that drift through foes, a drawn beast's roar all around you, and living ink."},
+	&"glyphcaster": {"job": &"ink", "name": "Glyphcaster", "role": "Bursting glyphs",
+		"skills": [&"burst_glyph", &"chain_sigil", &"runic_focus"],
+		"blurb": "Glyphs that burst under your foes. One big burst, chains of sigils, and runes that sharpen every spell."},
+}
 
 const INFO: Dictionary = {
 	&"wanderer": {"name": "Wanderer", "role": "", "main_stat": &"might", "skills": [],
@@ -33,10 +66,22 @@ const INFO: Dictionary = {
 ## The skill the Dash key uses for each class: Warrior's Rush and Mage's Ink Step. (Archers glide by
 ## holding Jump while falling and Thieves jump again in the air, so they need no key of their own.)
 const DASH_SKILLS: Dictionary[StringName, StringName] = {&"blade": &"rushing_edge", &"ink": &"ink_step"}
+## Paths that bring a movement skill of their own for the Dash key (used once it has a rank).
+const PATH_DASH_SKILLS: Dictionary[StringName, StringName] = {&"dusk_runner": &"dusk_step"}
 
 
 static func dash_skill(job: StringName) -> StringName:
 	return DASH_SKILLS.get(job, &"")
+
+
+## The Dash key's skills in order of preference: the path's (if any), then the class's.
+static func dash_skills(job: StringName, path: StringName = &"") -> Array[StringName]:
+	var out: Array[StringName] = []
+	if PATH_DASH_SKILLS.has(path):
+		out.append(PATH_DASH_SKILLS[path])
+	if DASH_SKILLS.has(job):
+		out.append(DASH_SKILLS[job])
+	return out
 
 
 ## The effect a class's basic strike shows (animations of slash_frames.tres): the Thief's paired
@@ -66,12 +111,58 @@ static func main_stat(job: StringName) -> StringName:
 	return INFO.get(job, INFO[WANDERER])["main_stat"]
 
 
-## The skills window's tabs for a class: [[tab title, Array[StringName] of skill ids], ...].
-static func skill_tabs(job: StringName) -> Array[Array]:
+## The skills window's tabs for a class: [[tab title, Array[StringName] of skill ids, note], ...].
+## A class without a path gets a locked 2nd-job tab (no skills) whose note names its two paths.
+static func skill_tabs(job: StringName, path: StringName = &"") -> Array[Array]:
 	var tabs: Array[Array] = []
-	if not skills_of(job).is_empty():
-		tabs.append(["1st job: " + name_of(job), skills_of(job)])
+	if skills_of(job).is_empty():
+		return tabs
+	tabs.append(["1st job: " + name_of(job), skills_of(job), ""])
+	if path_belongs(job, path):
+		tabs.append(["2nd job: " + path_name(path), skills_of_path(path), ""])
+	else:
+		var names: PackedStringArray = PackedStringArray(paths_of(job).map(
+				func(p: StringName) -> String: return path_name(p)))
+		tabs.append(["2nd job (Lv %d)" % PATH_LEVEL, [] as Array[StringName],
+			"At level %d, finish Corran's trial in Windlight to choose a path: %s." % [PATH_LEVEL, " or ".join(names)]])
 	return tabs
+
+
+## The two paths a class can choose at PATH_LEVEL.
+static func paths_of(job: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for path: StringName in PATHS:
+		if PATHS[path]["job"] == job:
+			out.append(path)
+	return out
+
+
+static func path_belongs(job: StringName, path: StringName) -> bool:
+	return PATHS.has(path) and PATHS[path]["job"] == job
+
+
+static func path_name(path: StringName) -> String:
+	return PATHS[path]["name"] if PATHS.has(path) else ""
+
+
+static func skills_of_path(path: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if PATHS.has(path):
+		out.assign(PATHS[path]["skills"])
+	return out
+
+
+## Every skill a character of this class and path may put points into.
+static func learnable(job: StringName, path: StringName = &"") -> Array[StringName]:
+	var out: Array[StringName] = skills_of(job)
+	if path_belongs(job, path):
+		out.append_array(skills_of_path(path))
+	return out
+
+
+## The name shown for a character: the path's name once chosen, else the class's.
+static func title_of(job: StringName, path: StringName = &"") -> String:
+	return path_name(path) if path_belongs(job, path) else name_of(job)
 
 
 static func skills_of(job: StringName) -> Array[StringName]:

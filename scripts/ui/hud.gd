@@ -45,6 +45,7 @@ const STATS_SCENE: PackedScene = preload("res://scenes/ui/stats_window.tscn")
 const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tscn")
 const SKILLS_SCENE: PackedScene = preload("res://scenes/ui/skills_window.tscn")
 const CLASS_SCENE: PackedScene = preload("res://scenes/ui/class_window.tscn")
+const PATH_SCENE: PackedScene = preload("res://scenes/ui/path_window.tscn")
 const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_window.tscn")
 const EQUIPMENT_SCENE: PackedScene = preload("res://scenes/ui/equipment_window.tscn")
 const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.tscn")
@@ -61,6 +62,7 @@ var stats_window: StatsWindow
 var keys_window: KeyBindingsWindow
 var skills_window: SkillsWindow
 var class_window: ClassWindow
+var path_window: PathWindow
 var dialogue_window: DialogueWindow
 var equipment_window: EquipmentWindow
 var world_map_window: WorldMapWindow
@@ -95,8 +97,8 @@ var _title_tween: Tween = null
 func _ready() -> void:
 	add_to_group("hud")
 	($Root/Name as Label).text = GameState.character_name if GameState.character_name != "" else player_name
-	($Root/Class as Label).text = Jobs.name_of(GameState.job)
-	GameState.job_changed.connect(func(job: StringName) -> void: ($Root/Class as Label).text = Jobs.name_of(job))
+	($Root/Class as Label).text = Jobs.title_of(GameState.job, GameState.job_path)
+	GameState.job_changed.connect(func(job: StringName) -> void: ($Root/Class as Label).text = Jobs.title_of(job, GameState.job_path))
 	($Root/Slot1/Key as Label).text = key_name(&"attack")
 	($Root/Slot2/Key as Label).text = key_name(&"jump")
 	GameState.embers_changed.connect(_on_embers_changed)
@@ -125,6 +127,8 @@ func _ready() -> void:
 	$Root.add_child(skills_window)
 	class_window = CLASS_SCENE.instantiate()
 	$Root.add_child(class_window)
+	path_window = PATH_SCENE.instantiate()
+	$Root.add_child(path_window)
 	dialogue_window = DIALOGUE_SCENE.instantiate()
 	$Root.add_child(dialogue_window)
 	shop_window = SHOP_SCENE.instantiate()
@@ -143,6 +147,9 @@ func _ready() -> void:
 	dialogue_window.class_requested.connect(func() -> void:
 		dialogue_window.close()
 		class_window.open())
+	dialogue_window.path_requested.connect(func() -> void:
+		dialogue_window.close()
+		path_window.open())
 	dialogue_window.skills_requested.connect(func() -> void:
 		dialogue_window.close()
 		skills_window.open())
@@ -151,7 +158,9 @@ func _ready() -> void:
 			class_window.close())
 	GameState.leveled_up.connect(func(level: int) -> void:
 		if level == Jobs.ADVANCE_LEVEL and GameState.job == Jobs.WANDERER:
-			show_message.call_deferred("You can choose a class now! Visit Corran in Windlight.", 4.0))
+			show_message.call_deferred("You can choose a class now! Visit Corran in Windlight.", 4.0)
+		elif level == Jobs.PATH_LEVEL and GameState.job != Jobs.WANDERER and GameState.job_path == &"":
+			show_message.call_deferred("Corran in Windlight has a trial for you: pass it to choose your 2nd job.", 4.0))
 	_build_menu_bar()
 	_build_star_slot()
 	_build_touch_controls()
@@ -278,7 +287,7 @@ func _build_touch_controls() -> void:
 
 func _all_windows() -> Array[GameWindow]:
 	return [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
-			class_window, dialogue_window, shop_window, quest_log_window, look_window]
+			class_window, path_window, dialogue_window, shop_window, quest_log_window, look_window]
 
 
 func any_window_open() -> bool:

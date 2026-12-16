@@ -247,7 +247,7 @@ What that means in practice:
 A new character gets a **name**, a **class** (Warrior, Archer, Thief or Mage; class skill points start at level 10)
 and a **look**: head shape (hood and mask), windsock, clothing colour, windsock colour, mask colour ("skin") and eyes.
 
-**2nd and 3rd job advancement (planned, not built yet).** In the spirit of classic 2D MMOs, each class later
+**2nd and 3rd job advancement (2nd built 2026-12-16: paths, skills, trial quest, save; 3rd planned).** In the spirit of classic 2D MMOs, each class later
 branches into two paths with new skills, a new outfit detail and a stronger way to move. The names, skills and
 looks are our own. Proposed (to be confirmed with Lior):
 

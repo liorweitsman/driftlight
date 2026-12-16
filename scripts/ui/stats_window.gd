@@ -247,7 +247,9 @@ func _refresh() -> void:
 		return
 	_name_label.text = GameState.character_name
 	var role: String = Jobs.INFO.get(GameState.job, {}).get("role", "")
-	_class_label.text = Jobs.name_of(GameState.job) + ("  -  " + role if role != "" else "")
+	if Jobs.path_belongs(GameState.job, GameState.job_path):  # "Bulwark  -  Warrior, Shield and guard"
+		role = Jobs.name_of(GameState.job) + ", " + Jobs.PATHS[GameState.job_path]["role"]
+	_class_label.text = Jobs.title_of(GameState.job, GameState.job_path) + ("  -  " + role if role != "" else "")
 	_level_label.text = str(GameState.level)
 	var needed: int = GameState.xp_to_next(GameState.level)
 	_xp_bar.max_value = maxi(1, needed)

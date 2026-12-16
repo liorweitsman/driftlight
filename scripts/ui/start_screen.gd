@@ -106,7 +106,7 @@ func _make_card(slot_number: int, summary: Dictionary) -> Control:
 		name_label.size = Vector2(CARD_SIZE.x, 46)
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(name_label)
-		var info: Label = GameWindow.make_label("Level %d %s" % [summary["level"], Jobs.name_of(summary["job"])], 24)
+		var info: Label = GameWindow.make_label("Level %d %s" % [summary["level"], Jobs.title_of(summary["job"], summary["path"])], 24)
 		info.position = Vector2(0, 476)
 		info.size = Vector2(CARD_SIZE.x, 36)
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

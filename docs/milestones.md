@@ -244,11 +244,18 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         big buttons for every window; map pins can be tapped
   - [ ] Next for art: redraw a few favourite creatures one by one with separately drawn poses
 
-## Milestone 7: job advancements (planned, Lior 2026-12-16: "for later, not now")
+## Milestone 7: job advancements (2nd job built 2026-12-16 at Lior's request)
 Each class branches twice, in our own words and designs (see the table in `docs/design.md`, Addendum 3).
-- [ ] 2nd advancement at level 30: choose one of two paths per class (Warrior: Bulwark or Stormcleaver;
-      Archer: Kiteweaver or Farsight; Thief: Dusk Runner or Fanblade; Mage: Inkwright or Glyphcaster),
-      a trainer quest and trial map, 3-4 new skills and a new arm/weapon art layer per path
+- [x] 2nd advancement at level 30: choose one of two paths per class (Warrior: Bulwark or Stormcleaver;
+      Archer: Kiteweaver or Farsight; Thief: Dusk Runner or Fanblade; Mage: Inkwright or Glyphcaster).
+      Corran's trial quest "The Second Path" (30 Snapclaws on the Sunfall Isles), then a path window with
+      two cards and a confirm step; 3 new skills per path (24 skills, each with its own icon)
+- [x] Save: `path` beside `job` (old saves have none; a path that doesn't fit the class is dropped); the
+      skills window has a 2nd-job tab (locked until the path is chosen); the HUD, character sheet and
+      character slots show the path's name
+- [ ] 2nd job, still to do: a trial map of its own (the trial is a hunt for now), a new arm/weapon art layer
+      per path, kites that fly beside a Kiteweaver, blades that come back like boomerangs for a Fanblade,
+      drawn creatures that stay and fight for an Inkwright, glyphs that wait on the ground for a Glyphcaster
+      (for now these are shots and strikes that hit at once), and bleeding cuts for a Dusk Runner
 - [ ] 3rd advancement at level 60: Beacon Guard, Tempest Edge, Kite Sovereign, Horizon Eye, Galeshade,
       Thousand Edges, Living Script, Sigil Sage; a stronger movement skill for each
-- [ ] Save: a `path` beside `job` (old saves have none); the skills window gets a tab per advancement

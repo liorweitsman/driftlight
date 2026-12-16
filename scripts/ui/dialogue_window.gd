@@ -5,6 +5,7 @@ extends GameWindow
 
 signal shop_requested(npc: Npc)
 signal class_requested
+signal path_requested
 signal skills_requested
 ## The player wants to change their look (a mirror).
 signal look_requested
@@ -68,6 +69,9 @@ func talk_to(who: Npc) -> void:
 			elif GameState.job == Jobs.WANDERER:
 				_say(_text.text + "\n(Come back at level %d to choose a class.)" % Jobs.ADVANCE_LEVEL)
 			else:
+				if GameState.can_choose_path():
+					_say("You passed my trial. Two paths open before you now. Choose one.")
+					_add_button("Choose your path", func() -> void: path_requested.emit())
 				_add_button("My skills", func() -> void: skills_requested.emit())
 	_add_button("Goodbye", close)
 	open()
@@ -93,7 +97,7 @@ func _hand_in(quest: QuestData) -> void:
 	get_tree().call_group("hud", "show_message", "Quest complete: %s" % quest.shown_title(), 3.0)
 	_say("%s\nReward: %s" % [quest.done_text, quest.rewards_text()])
 	_clear_buttons()
-	if npc.quest_to_complete() != null or npc.quest_to_offer() != null:
+	if npc.quest_to_complete() != null or npc.quest_to_offer() != null or GameState.can_choose_path():
 		_add_button("More", func() -> void: talk_to(npc))
 	_add_button("Goodbye", close)
 

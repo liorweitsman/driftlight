@@ -4,7 +4,8 @@ extends GameWindow
 ## name, rank pips and a big "+" to spend a skill point). Tap or hover a card to see it in the
 ## detail panel: what it does now and at the next rank, its MP and cooldown, and buttons to put it
 ## on a quick slot (1-6), which works on a phone where dragging is awkward. You can still drag an
-## icon onto a quick slot. Before level 10 it says where to choose a class.
+## icon onto a quick slot. Before level 10 it says where to choose a class; a locked 2nd-job tab
+## says how to choose a path (Jobs.skill_tabs).
 
 const PLUS: Texture2D = preload("res://assets/ui/plus.png")
 const TAB_ON: Texture2D = preload("res://assets/ui/tab_on.png")
@@ -127,7 +128,7 @@ func _refresh() -> void:
 	for child: Node in _tab_row.get_children() + _cards.get_children():
 		child.get_parent().remove_child(child)  # now, so the new cards keep their names
 		child.queue_free()
-	var tabs: Array[Array] = Jobs.skill_tabs(GameState.job)
+	var tabs: Array[Array] = Jobs.skill_tabs(GameState.job, GameState.job_path)
 	_wanderer.visible = tabs.is_empty()
 	_cards.visible = not tabs.is_empty()
 	get_node("Detail").visible = not tabs.is_empty()
@@ -140,12 +141,18 @@ func _refresh() -> void:
 	for i: int in tabs.size():
 		_tab_row.add_child(_make_tab(i, tabs[i][0]))
 	var skills: Array = tabs[_tab][1]
+	_points.text = "Skill points: %d" % GameState.skill_points
+	if skills.is_empty():  # a locked advancement: say how to open it
+		_cards.visible = false
+		get_node("Detail").visible = false
+		_wanderer.visible = true
+		_wanderer.text = tabs[_tab][2]
+		return
 	if selected == &"" or not selected in skills:
 		selected = skills[0]
 	for i: int in skills.size():
 		var at := Vector2((i % 2) * (card_size.x + card_gap), (i / 2) * (card_size.y + card_gap))
 		_cards.add_child(_make_card(SkillData.find(skills[i]), at))
-	_points.text = "Skill points: %d" % GameState.skill_points
 	if GameState.level < Jobs.ADVANCE_LEVEL:
 		_points.text = "Points from Lv %d" % Jobs.ADVANCE_LEVEL
 	_refresh_detail()

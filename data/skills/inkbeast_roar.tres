@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/inkbeast_roar.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"inkbeast_roar"
+display_name = "Inkbeast Roar"
+description = "A drawn beast roars out of your page: three blasts hit every enemy around you."
+job = &"ink"
+icon = ExtResource("2_icon")
+kind = 0
+mp_cost = 22
+mp_cost_per_rank = 1.2
+cooldown = 1.1
+damage_percent = 135
+damage_per_rank = 9
+hit_count = 3
+reach = 0
+area_size = Vector2(112, 60)
+cast_sound = &"cleave"
+effect_color = Color(0.7, 0.55, 1.0, 1)

@@ -313,6 +313,15 @@ QUESTS = [
          progress="Twenty-five Hush. Patience.",
          done="Good. Strength grows from many small steps. This scroll will strengthen the weapon you choose.",
          xp=110, embers=120, items=[("scroll_weapon_100", 2)]),
+    # The 2nd-job trial (Jobs.PATH_TRIAL): finishing it lets Corran open the path choice (needs a class).
+    dict(id="trial_second_path", title="The Second Path", giver="Corran", kind=SLAY, target="snapclaw", count=30,
+         level=30, needs_class=True,
+         offer="You have grown past what I can teach in this town. Every class splits in two from here, and the"
+               " choice must be earned. Go to the Sunfall Isles and defeat thirty Snapclaws. Then come and choose.",
+         progress="Thirty Snapclaws on the Sunfall Isles, then back to Corran.",
+         done="Thirty! Your hands are steady now. Sit, and I will show you the two paths your class can walk."
+              " Choose with care: a path is for good.",
+         xp=1500, embers=800, items=[("scroll_weapon_60", 2)]),
     dict(id="bram_sails", title="Wind for the Sails", giver="Bram", kind=COLLECT, target="gust_wisp", count=8, level=10,
          offer="The ferry's sails go slack halfway over. A few Gust Wisps tied to the mast would fix that. Eight?",
          progress="Eight Gust Wisps, from the Gustlings on the Windward Isles.",
@@ -437,7 +446,8 @@ def quest_tres(q: dict) -> str:
         "[resource]", 'script = ExtResource("1_script")', f'id = &"{q["id"]}"', f'title = "{esc(q["title"])}"',
         f'giver = "{q["giver"]}"', f"kind = {q['kind']}", f'target = &"{q.get("target", "")}"', f"count = {q.get('count', 1)}",
         f'parcel = &"{q.get("parcel", "")}"', f'turn_in = "{q.get("turn_in", "")}"', f"min_level = {q['level']}",
-        f'requires = &"{q.get("requires", "")}"', f"story = {'true' if q.get('story') else 'false'}", f'offer_text = "{esc(q["offer"])}"',
+        f'requires = &"{q.get("requires", "")}"', f"story = {'true' if q.get('story') else 'false'}",
+        *(["needs_class = true"] if q.get("needs_class") else []), f'offer_text = "{esc(q["offer"])}"',
         f'progress_text = "{esc(q["progress"])}"', f'done_text = "{esc(q["done"])}"',
         f"reward_xp = {q['xp']}", f"reward_embers = {q['embers']}",
         "reward_items = Array[StringName]([%s])" % ", ".join(f'&"{i}"' for i, _ in items),
