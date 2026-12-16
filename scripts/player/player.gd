@@ -76,6 +76,8 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export_group("Hurt")
 ## Seconds the player can't steer after being hit.
 @export var hurt_stun_time: float = 0.2
+## Seconds after a hit during which a doorway won't take you through: a knock-back stops at the door.
+@export var doorway_guard_time: float = 0.6
 ## Seconds of invincibility after being hit (blinking).
 @export var hurt_invincibility_time: float = 1.0
 ## Blinks per second while invincible.
@@ -132,6 +134,7 @@ var _attack_active_left: float = 0.0
 var _attack_cooldown_left: float = 0.0
 var _attack_direction: AttackDirection = AttackDirection.FORWARD
 var _stun_left: float = 0.0
+var _doorway_guard_left: float = 0.0
 var _safe_position: Vector2 = Vector2.ZERO
 var _grounded_time: float = 0.0
 var _is_dead: bool = false
@@ -190,6 +193,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	_stun_left = tick_timer(_stun_left, delta)
+	_doorway_guard_left = tick_timer(_doorway_guard_left, delta)
 	_cast_left = tick_timer(_cast_left, delta)
 	_update_regen(delta)
 	if _rush_left > 0.0:
@@ -524,9 +528,15 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	if health.is_dead():
 		return
 	_stun_left = hurt_stun_time
+	_doorway_guard_left = doorway_guard_time
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift)
 	if hitbox.is_hazard:
 		return_to_safe_ground()
+
+
+## True for a moment after a hit: doorways don't take you through while you're being knocked back.
+func is_knocked_back() -> bool:
+	return _doorway_guard_left > 0.0
 
 
 func _on_died() -> void:
