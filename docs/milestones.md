@@ -214,6 +214,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
   - [x] Art pass for Lior's "top tier" ask (2026-12-15): a near foreground layer per region, a closer
         camera (1.3x), four-tone shading on icons, Pell and townspeople, attack and defeat poses for
         every creature, and Pell redrawn chibi with big expressive eyes and more outfit detail
+  - [x] The Thief's daggers (2026-12-16, Lior's request): 14 paired daggers from level 1 to 56, one to match
+        each bow, dropped and sold where it is, with their own icons; a dagger stab attack (wind-up at the hip,
+        lunge) with a two-streak thrust effect; swords are now Warrior gear (old Thief saves get theirs back in the bag)
   - [x] Character select and creation (2026-12-16, Lior's request): the game opens on a start screen with
         4 character slots (Play, Delete, Create). A new character gets a name, a class (Warrior, Archer,
         Thief, Mage; skill points from level 10) and a look: 4 head shapes (hood and mask), 4 windsocks,

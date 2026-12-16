@@ -3,7 +3,7 @@
   128,
   96
  ],
- "columns": 3,
+ "columns": 7,
  "world_scale": 4,
  "animations": {
   "slash": {
@@ -13,6 +13,16 @@
     2
    ],
    "fps": 24,
+   "loop": false
+  },
+  "stab": {
+   "frames": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "fps": 30,
    "loop": false
   }
  }

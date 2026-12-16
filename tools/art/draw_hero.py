@@ -632,7 +632,12 @@ ATTACKS = {
     "wind": {15: dict(armF=-4, armF_dx=-6), 16: dict(armF=-2, armF_dx=10), 17: dict(armF=-62, armF_dx=-8, armF_dy=-10),
              18: dict(armF=40, armF_dx=-6, armF_dy=-4)},
     "thief": {19: dict(armF=-96), 20: dict(armF=-96), 21: dict(armF=-120), 22: dict(armF=-120),
-              15: dict(armF=-140), 16: dict(armF=-70, armF_dx=6), 17: dict(armF=-170), 18: dict(armF=10, armF_dy=6)},
+              # Daggers: a crouched wind-up with the blade low at the hip, then a lunging stab with the off-hand
+              # dagger swung back; up and down strikes stab with the front dagger.
+              15: dict(armF=25, armB=-60, legB=-10, legF=8, cape=2),
+              16: dict(legB=24, legF=-20, armF=-92, armF_dx=16, armF_dy=-4, armB=60, cape=24, kite=(-10, -2)),
+              17: dict(armF=-150, armF_dx=20, armF_dy=-24, armB=40),
+              18: dict(armF=16, armF_dy=8, armB=-20)},
     "ink": {15: dict(armF=12, armF_dx=-6), 16: dict(armF=-28, armF_dx=10), 17: dict(armF=-8, armF_dy=-18),
             18: dict(armF=30, armF_dx=-4)},
 }
@@ -771,9 +776,16 @@ const {{ chromium }} = require('playwright'); const fs = require('fs');
     return [Image.open(out).convert("RGBA").resize((FW, FH), Image.LANCZOS) for _, out in jobs]
 
 
+# Pose keys a class may change: the head and tail layers are shared by every class and drawn with the
+# common poses, so anything that moves the torso or head (lean, bob, head, tail) must stay the same.
+CLASS_POSE_KEYS = {"armF", "armF_dx", "armF_dy", "armB", "legB", "legF", "cape", "cape_sy", "kite", "hide_weapon"}
+
+
 def poses_for(job: str) -> list:
     frames, _ = poses()
     out = []
+    for frame_overrides in ATTACKS.get(job, {}).values():
+        assert set(frame_overrides) <= CLASS_POSE_KEYS, f"{job}: {set(frame_overrides) - CLASS_POSE_KEYS}"
     for i, q in enumerate(frames):
         q = dict(q)
         q.update(ATTACKS.get(job, {}).get(i, {}))

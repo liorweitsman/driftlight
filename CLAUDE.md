@@ -80,7 +80,10 @@ addons/gut GUT 9.7.1 (do not edit)
   `ink` = Mage. Each has one movement skill: Warrior's Rushing Edge (DASH) and Mage's Ink Step (BLINK), both
   also on the `dash` key (`Jobs.dash_skill`); Archer's Kite Glide passive (`GameState.bonus(&"glide")`, hold
   Jump while falling); Thief's Air Step passive (`GameState.bonus(&"air_jump")`, Jump again in the air) plus
-  the Quickstep speed buff.
+  the Quickstep speed buff. Weapons per class (`tools/data/build_gear.py`): swords (Warrior, Wanderer), bows, ink
+  brushes, and paired daggers (Thief, one matching each bow). A class's strike effect is `Jobs.attack_effect`
+  (sword "slash", Thief "stab"); per-class attack poses are `ATTACKS` in `draw_hero.py`, which may only change
+  arm, leg, cape and kite keys (`CLASS_POSE_KEYS`).
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
   SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
   region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures).

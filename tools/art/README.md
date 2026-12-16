@@ -3,7 +3,7 @@
 All of Driftlight's art is original, drawn by these Python scripts (Pillow + numpy, no third-party
 images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
 
-    python3 tools/art/draw_characters.py   # the Hush, slash, embers (and Pell's poses)
+    python3 tools/art/draw_characters.py   # attack effects (sword slash, Thief stab), embers
     python3 tools/art/draw_hero.py         # the hero (vector SVG, rendered by Chromium): body per class, windsock tail per style, arm+weapon; plus tint masks (~30 s)
     python3 tools/art/draw_hero.py preview out.png   # every class and frame on one sheet, to check poses
     python3 tools/art/draw_npcs.py [names] # townspeople (Mira, Corran, Tali, Bram, Oren, Vessa)

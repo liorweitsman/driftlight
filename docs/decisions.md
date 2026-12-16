@@ -386,7 +386,7 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   movement alone (`test_reachability.gd`).
 - **Customisation:** hair, skin and eyes became the hood's windsock tail (four shapes, drawn behind the
   body) and its colour, the mask colour and the eye colour. The tint shader and the save keys did not change.
-- **Thief weapons:** Thieves wear the Warrior's swords for now; their own daggers are a later step.
+- **Thief weapons:** Thieves wore the Warrior's swords at first; they got their own daggers the same day (below).
 
 ## 2026-12-16: Character slots and creation
 - **What:** a start screen (`scenes/ui/start_screen.tscn`, the new main scene) with 4 slots, each a file
@@ -403,4 +403,18 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
 - **Why:** Lior asked for creation with clothing, head shape, skin colour and class, and 4 saved characters.
   A shared `LookPicker` keeps the mirror and creation the same.
 - **Later:** 2nd and 3rd job advancements are planned in `docs/design.md` (Addendum 3) and Milestone 7.
+
+## 2026-12-16: The Thief's daggers
+- **What:** a paired-dagger weapon line for Thieves only (14 pieces, `DAGGERS` in `tools/data/build_gear.py`),
+  one to match each bow at the same level, rarity and attack (Finesse, like bows), plus a level 1 and a level 6
+  pair to match the early swords and the Prism Warden's Heartshard Fangs. Each drops wherever its bow drops, at
+  the same chance, and the town shops that sell a bow sell its daggers (Windlight sells Driftwood Shivs).
+  Swords and greatswords are now Warrior (and Wanderer) gear only. A save whose Thief wears a sword gets it put
+  back in the bag on load (`GameState._remove_unwearable_gear`).
+- **Attack:** the Thief's strike is a crouched wind-up with the dagger at the hip and a lunging stab with the
+  off-hand dagger swung back (`ATTACKS["thief"]` in `draw_hero.py`), with a "stab" effect of two quick thrust
+  streaks instead of the sword's arc (`Jobs.attack_effect`, `slash_frames.tres`).
+- **Rule kept in the art script:** a class may only change arm, leg, cape and kite keys of a pose
+  (`CLASS_POSE_KEYS`), because the head and windsock layers are shared by every class.
+- **Icons:** `daggers()` in `draw_items.py` draws a crossed pair with the same blade code as `sword()`.
 

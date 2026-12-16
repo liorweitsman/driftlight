@@ -429,7 +429,7 @@ func _start_attack(direction: AttackDirection) -> void:
 	_slash.flip_v = direction != AttackDirection.FORWARD and facing < 0.0
 	_slash.flip_h = direction == AttackDirection.FORWARD and facing < 0.0
 	_slash.visible = true
-	_slash.play(&"slash")
+	_slash.play(Jobs.attack_effect(GameState.job))
 	_sprite.play(attack_animation(direction))
 	_sprite.frame = 0
 	attack_hitbox.active = true

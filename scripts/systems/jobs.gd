@@ -37,6 +37,15 @@ static func dash_skill(job: StringName) -> StringName:
 	return DASH_SKILLS.get(job, &"")
 
 
+## The effect a class's basic strike shows (animations of slash_frames.tres): the Thief's paired
+## daggers thrust ("stab"), everyone else swings ("slash").
+const ATTACK_EFFECTS: Dictionary[StringName, StringName] = {&"thief": &"stab"}
+
+
+static func attack_effect(job: StringName) -> StringName:
+	return ATTACK_EFFECTS.get(job, &"slash")
+
+
 static func choosable() -> Array[StringName]:
 	return [&"blade", &"wind", &"thief", &"ink"]
 

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=5 format=3]
+[gd_resource type="SpriteFrames" load_steps=9 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/slash/slash.png" id="1_sheet"]
 
@@ -14,5 +14,21 @@ region = Rect2(128, 0, 128, 96)
 atlas = ExtResource("1_sheet")
 region = Rect2(256, 0, 128, 96)
 
+[sub_resource type="AtlasTexture" id="frame_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(384, 0, 128, 96)
+
+[sub_resource type="AtlasTexture" id="frame_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(512, 0, 128, 96)
+
+[sub_resource type="AtlasTexture" id="frame_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(640, 0, 128, 96)
+
+[sub_resource type="AtlasTexture" id="frame_6"]
+atlas = ExtResource("1_sheet")
+region = Rect2(768, 0, 128, 96)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}], "loop": false, "name": &"slash", "speed": 24.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}], "loop": false, "name": &"slash", "speed": 24.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}, {"duration": 1.0, "texture": SubResource("frame_6")}], "loop": false, "name": &"stab", "speed": 30.0}]

@@ -613,6 +613,25 @@ def slash(frame: int) -> Paint:
     return p
 
 
+def stab(frame: int) -> Paint:
+    """The Thief's dagger thrust: two quick, thin streaks (one per dagger), sharp at the front, the
+    second a beat behind the first."""
+    p = Paint(128, 96)
+    for k, (y, delay) in enumerate(((42, 0), (56, 1))):
+        t = frame - delay
+        if t < 0:
+            continue
+        reach = [0.7, 1.0, 1.08][min(t, 2)]
+        fade = [1.0, 0.9, 0.4][min(t, 2)] * (0.85 if k else 1.0)
+        tip_x, tail_x = 26 + 92 * reach, 26 + 92 * reach - 70
+        streak = p.poly([(tail_x, y), (tip_x - 18, y - 4.5), (tip_x, y), (tip_x - 18, y + 4.5)])
+        p.glow(streak, rgb("bff6ff", 0.7 * fade), 3)
+        p.fill(streak, p.linear((tail_x, 0), (tip_x, 0), rgb("7fe0ff", 0.0), rgb("ffffff", 0.95 * fade)))
+        spark = p.poly([(tip_x - 6, y), (tip_x + 2, y - 7), (tip_x + 6, y), (tip_x + 2, y + 7)])
+        p.fill(spark, rgb("ffffff", 0.9 * fade))
+    return p
+
+
 def ember(frame: int) -> Paint:
     """A small floating ember: a warm gem with a soft glow that twinkles."""
     p = Paint(32, 32)
@@ -628,5 +647,8 @@ def ember(frame: int) -> Paint:
 if __name__ == "__main__":
     # The hero (the player) is drawn by draw_hero.py.
     # The Hush (a creature) is written by draw_enemies.py, with its faces and poses.
-    write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
+    # One sheet of attack effects: the sword's wide "slash" and the Thief's two-dagger "stab".
+    write_sheet("slash", [slash(i).result() for i in range(3)] + [stab(i).result() for i in range(4)], 7,
+                {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False},
+                 "stab": {"frames": [3, 4, 5, 6], "fps": 30, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})
