@@ -72,6 +72,8 @@ addons/gut GUT 9.7.1 (do not edit)
   The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`. Scenery comes from the region's
   `DecorSet` (`assets/sprites/decor/*_decor.tres`): ground pieces, hanging pieces and big `trees` (`m.trees = False` in towns).
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
+  **No bottomless pits:** every room's bottom row is solid ground (no gaps, no kill zones that send you
+  back); a long fall hurts instead (`Player.fall_damage`, Fall damage exports). `tests/unit/test_no_pits.gd` checks it.
   Every doorway must be reachable with the base run and jump (no glide, no speed bonus):
   `tests/unit/test_reachability.gd` checks it, and roomgen adds ropes to ledges higher than `JUMP_ROWS`.
 - Movement: base `run_speed`/`jump_speed` in `player.gd`. Speed and jump rise only through buffs or gear

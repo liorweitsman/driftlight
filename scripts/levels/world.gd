@@ -54,7 +54,8 @@ func _physics_process(delta: float) -> void:
 		GameState.location_room = current_room_path
 		GameState.location_position = player.safe_position()
 		GameState.saved_hp = player.health.current
-	# Safety net: if the player ever falls out of the room, put them back on solid ground.
+	# Last-resort safety net only: every room has ground all along its bottom (tests/unit/test_no_pits.gd),
+	# so this should never happen. If it ever does, put the player back on solid ground.
 	if current_room != null and not player.is_dead():
 		if player.global_position.y > current_room.get_bounds().end.y + fall_out_margin:
 			player.return_to_safe_ground()

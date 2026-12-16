@@ -274,3 +274,5 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] A quest road to the 2nd job: Corran (Lv 25) -> Rowan in the Deepwood (Lv 27) -> Corran's trial (Lv 30)
 - [ ] Next ideas: weekly challenges, titles to show under the name, an elite "champion" per region with
       a guaranteed rare drop, a bestiary page per creature (where it lives, what it drops)
+- [x] No bottomless pits (Lior, 2026-12-16): every map has ground along its bottom, the two cloud-sea pits got a
+      floor, and long falls deal damage instead (a test checks every room)

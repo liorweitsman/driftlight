@@ -495,3 +495,16 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   because achievement rewards would change the numbers they check.
 - **The 2nd-job road:** the trial now needs two short quests first (Corran, then Rowan), so the goal panel always
   has a next step between level 25 and 30.
+
+## 2026-12-16: No bottomless pits; falls hurt instead (Lior)
+- **Rule:** every map has solid ground all along its bottom row, so the player can never fall out of the world.
+  `tests/unit/test_no_pits.gd` checks every room in `WorldAtlas` and that no hazard sits at the bottom of a map
+  like a kill zone.
+- **What changed:** only two hand-made rooms had pits, Frayed Bridge and Severed Span, each with a "cloud sea"
+  hazard that sent you back. They now have a floor no more than 2 tiles below the ground beside the pit (the base
+  jump clears 2, so you can always climb out), and the cloud sea is a harmless cloud bank you wade through. The
+  spikes in Wind Hollow stay: they sit on solid ground and hurt, they aren't a pit.
+- **Fall damage:** a fall measures from the highest point since you last stood, climbed or glided. Up to 7 tiles
+  is free, then 4% of max HP per tile, at most 50%, and by default a fall can't take your last hit point
+  (`fall_can_kill`). Gliding and ropes reset the fall, so the Archer's glide also saves you from it.
+- The old "fell below the room" safety net in `World` stays as a last resort; it should never trigger now.

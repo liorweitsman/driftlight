@@ -81,6 +81,17 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## Blinks per second while invincible.
 @export var blink_rate: float = 12.0
 
+@export_group("Fall damage")
+## A fall shorter than this does no harm (px; 16 px = one tile). Every map has ground below, so
+## falling never leaves the world: a long fall hurts instead.
+@export var fall_safe_height: float = 112.0
+## Damage for each tile fallen past the safe height (percent of max HP).
+@export var fall_damage_per_tile: float = 4.0
+## Most a single fall can take (percent of max HP).
+@export var fall_damage_max: float = 50.0
+## Whether a fall can take your last hit point.
+@export var fall_can_kill: bool = false
+
 @export_group("Regeneration")
 ## Seconds between small HP and MP refills.
 @export var regen_interval: float = 5.0
@@ -135,6 +146,8 @@ var _rush_left: float = 0.0
 var _rush_speed: float = 0.0
 var _regen_left: float = 0.0
 var _air_jumps_left: int = 0
+## The highest point (smallest y) since the player last stood, climbed or glided.
+var _fall_top: float = INF
 ## Ropes the player is touching, and the one being climbed (null when not climbing).
 var _ropes: Array[Rope] = []
 var _climbing: Rope = null
@@ -206,6 +219,7 @@ func _physics_process(delta: float) -> void:
 	_update_items(delta)
 	var fall_speed: float = velocity.y
 	move_and_slide()
+	_track_fall()
 	_play_movement_sounds(fall_speed)
 	_track_safe_ground(delta)
 	_update_visuals()
@@ -527,6 +541,7 @@ func respawn(at_position: Vector2) -> void:
 	_is_dead = false
 	global_position = at_position
 	_safe_position = at_position
+	reset_fall()
 	velocity = Vector2.ZERO
 	health.restore_full()
 	hurtbox.make_invincible(hurt_invincibility_time)
@@ -536,6 +551,7 @@ func respawn(at_position: Vector2) -> void:
 ## Moves the player to the last solid ground they stood on (after spikes or a fall).
 func return_to_safe_ground() -> void:
 	global_position = _safe_position
+	_fall_top = global_position.y
 	velocity = Vector2.ZERO
 	camera.reset_smoothing()
 
@@ -549,6 +565,12 @@ func safe_position() -> Vector2:
 func set_safe_position(at_position: Vector2) -> void:
 	_safe_position = at_position
 	_grounded_time = 0.0
+	reset_fall()
+
+
+## Forgets where the current fall started (after a teleport, a blink or a new room).
+func reset_fall() -> void:
+	_fall_top = global_position.y
 
 
 func _play_movement_sounds(fall_speed: float) -> void:
@@ -559,6 +581,32 @@ func _play_movement_sounds(fall_speed: float) -> void:
 		Audio.play_sfx(&"glide", -6.0)
 	_was_on_floor = is_on_floor()
 	_was_gliding = gliding
+
+
+## Remembers where a fall started and hurts on landing after a long one.
+func _track_fall() -> void:
+	if not is_on_floor() and _climbing == null and not is_gliding():
+		_fall_top = minf(_fall_top, global_position.y)
+		return
+	if is_on_floor() and not _was_on_floor:
+		var hurt: int = fall_damage(global_position.y - _fall_top, health.max_health, fall_safe_height,
+			fall_damage_per_tile, fall_damage_max)
+		if not fall_can_kill:
+			hurt = mini(hurt, health.current - 1)
+		if hurt > 0:
+			health.take_damage(hurt)
+			DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), hurt, Color(0.9, 0.45, 1.0))
+			Audio.play_sfx(&"hurt")
+	_fall_top = global_position.y
+
+
+## Damage from a fall of `drop` px: nothing up to `safe` px, then `per_tile` percent of `max_hp`
+## for each 16 px tile past it, at most `most` percent.
+static func fall_damage(drop: float, max_hp: int, safe: float, per_tile: float, most: float) -> int:
+	if drop <= safe:
+		return 0
+	var percent: float = minf((drop - safe) / 16.0 * per_tile, most)
+	return ceili(max_hp * percent / 100.0)
 
 
 func _track_safe_ground(delta: float) -> void:
