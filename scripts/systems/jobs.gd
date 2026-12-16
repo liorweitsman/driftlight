@@ -56,8 +56,22 @@ static func name_of(job: StringName) -> String:
 	return INFO.get(job, INFO[WANDERER])["name"]
 
 
+## "Warriors", "Thieves"...
+static func plural_of(job: StringName) -> String:
+	var single: String = name_of(job)
+	return single.trim_suffix("f") + "ves" if single.ends_with("f") else single + "s"
+
+
 static func main_stat(job: StringName) -> StringName:
 	return INFO.get(job, INFO[WANDERER])["main_stat"]
+
+
+## The skills window's tabs for a class: [[tab title, Array[StringName] of skill ids], ...].
+static func skill_tabs(job: StringName) -> Array[Array]:
+	var tabs: Array[Array] = []
+	if not skills_of(job).is_empty():
+		tabs.append(["1st job: " + name_of(job), skills_of(job)])
+	return tabs
 
 
 static func skills_of(job: StringName) -> Array[StringName]:

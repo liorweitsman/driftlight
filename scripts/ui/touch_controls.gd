@@ -33,8 +33,8 @@ const BUTTON_SIZE: float = 160.0
 @export_group("Layout")
 ## Show the buttons even without a touch screen (for testing on a computer).
 @export var force_show: bool = false
-## Centre of the Menu button, in 1920x1080 layout pixels.
-@export var menu_button_centre: Vector2 = Vector2(1830, 90)
+## Centre of the Menu button, in 1920x1080 layout pixels. Top left: no window has its close button there.
+@export var menu_button_centre: Vector2 = Vector2(96, 96)
 ## Size of one button in the Menu grid, in layout pixels.
 @export var grid_button_size: Vector2 = Vector2(300, 150)
 ## Gap between the Menu grid's buttons, in layout pixels.

@@ -446,3 +446,15 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   every kind drops in bunches from creatures in its level range. Thunderwing Stars only drop on Frostpeak.
 - **Art:** `_star()` in `draw_items.py` draws the blades, hub and glow; the icon is a stack of three, and
   `<id>_thrown.png` is one star that spins in flight.
+
+## 2026-12-16: The character and skills windows, redone
+- **Honest point previews:** the old sheet said Might "raises the damage of every hit", but damage comes from the
+  class's main stat (Might, Finesse or Focus). Each stat row now says what the next point gives for *this*
+  character (`GameState.preview_stat_point` adds the point, measures, takes it back), and the main stat is marked.
+- **Spending is quick:** +1 and +5 buttons sized for a thumb (72 px in the 1920 layout), and "Auto" puts every
+  point into the main stat (`GameState.auto_assign`).
+- **Skills:** one tab per advancement (`Jobs.skill_tabs`, ready for the 2nd job), cards with rank pips and a big +,
+  and a detail panel with now / next rank. Hovering shows the same as a tooltip. Dragging is awkward on a phone, so
+  the panel has 1-6 buttons that put the skill on that quick slot; tapping again takes it off.
+- **Phones:** the touch Menu button moved to the top-left corner (the place name moves right to make room),
+  because windows keep their close buttons in the top-right corner, where it used to sit.

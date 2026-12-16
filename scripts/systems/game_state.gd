@@ -464,6 +464,30 @@ func add_stat_point(stat_name: StringName) -> bool:
 	return true
 
 
+## What one more point in a stat would change, without spending it: {"damage": Vector2i, "crit": float,
+## "max_hp": int, "max_mp": int} for now ("before") and with the point ("after").
+func preview_stat_point(stat_name: StringName) -> Dictionary:
+	var before: Dictionary = _stat_snapshot()
+	stats[stat_name] = base_stat(stat_name) + 1
+	var after: Dictionary = _stat_snapshot()
+	stats[stat_name] = base_stat(stat_name) - 1
+	return {"before": before, "after": after}
+
+
+func _stat_snapshot() -> Dictionary:
+	return {"damage": damage_range(), "crit": crit_chance(), "max_hp": max_hp(), "max_mp": max_mana()}
+
+
+## Spends every ability point on the class's main stat (the one that powers its damage). Returns
+## how many were spent.
+func auto_assign() -> int:
+	var spent: int = 0
+	var main: StringName = Jobs.main_stat(job)
+	while ability_points > 0 and add_stat_point(main):
+		spent += 1
+	return spent
+
+
 ## Lowest and highest damage of a normal hit with the current stats. Your class decides which
 ## stat powers it (Might for Wanderers and Warriors, Focus for Mages, Finesse for Archers and Thieves).
 ## `extra_attack` is added to the weapon's attack (a throwing star's).

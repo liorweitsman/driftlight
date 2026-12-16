@@ -22,6 +22,8 @@ extends CanvasLayer
 @export var menu_button_size: Vector2 = Vector2(150, 60)
 ## Gap between menu buttons (HUD layout pixels).
 @export var menu_button_gap: float = 8.0
+## How far the place name moves right on touch screens, to make room for the Menu button (layout px).
+@export var touch_menu_room: float = 170.0
 @export_group("Boss bar")
 ## Where the boss's name and health bar sit (HUD layout pixels, 1920x1080).
 @export var boss_bar_rect: Rect2 = Rect2(560, 110, 800, 76)
@@ -270,6 +272,8 @@ func _build_touch_controls() -> void:
 	add_child(touch_controls)  # after Root, so the Menu grid shows above open windows
 	touch_controls.menu_chosen.connect(open_from_menu)
 	_menu_bar.visible = not touch_controls.visible
+	if touch_controls.visible:  # make room for the Menu button in the top-left corner
+		($Root/Location as Control).position.x += touch_menu_room
 
 
 func _all_windows() -> Array[GameWindow]:
