@@ -287,3 +287,6 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] All equipment shows on the hero (Lior, 2026-12-16): weapon, hat, coat, gloves and shoes are drawn on the
       character from the same drawing as their icon, in every animation, for every class (2nd-job paths use their
       class's body) and on the character-slot, creation, mirror and equipment portraits. Pictures: `docs/worn_gear/`.
+- [x] Top gear looks pro (Lior, 2026-12-16): the higher a piece's level and rarity, the grander it is drawn - brass,
+      then silver, then gold piping on its shapes, set jewels and studs, an aura in its rarity colour, light rays on the
+      very top pieces, and sparkles in the icon and on the hero. Starter gear stays plain. Pictures: `docs/pro_gear/`.

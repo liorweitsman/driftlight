@@ -17,6 +17,11 @@ const SLOT_MOUNTS: Dictionary[int, Array] = {
 	ItemData.Slot.SHOES: [&"shoe_back", &"shoe_front"],
 }
 
+const SPARK_PATH: String = "res://assets/sprites/worn/_spark.png"
+## Sparkle colours by rarity (common, uncommon, rare, epic, legendary).
+const SPARK_COLORS: Array[Color] = [Color(1, 1, 1), Color(0.6, 1, 0.65), Color(0.55, 0.8, 1), Color(0.85, 0.62, 1),
+	Color(1, 0.84, 0.4)]
+
 static var _data: Dictionary = {}
 
 
@@ -35,6 +40,23 @@ static func has_piece(item_id: StringName) -> bool:
 
 static func texture(item_id: StringName) -> Texture2D:
 	return load(PIECE_PATH % item_id) as Texture2D
+
+
+## How grand a piece is: 0 humble .. 3 top (from its level and rarity; draw_gear.grandeur).
+static func tier(item_id: StringName) -> int:
+	return int(data().get("pieces", {}).get(String(item_id), {}).get("tier", 0))
+
+
+static func rarity(item_id: StringName) -> int:
+	return int(data().get("pieces", {}).get(String(item_id), {}).get("rarity", 0))
+
+
+## How many twinkles a worn piece sheds at once: grand pieces and every epic or legendary sparkle.
+static func sparkle_amount(item_id: StringName) -> int:
+	var grand: int = tier(item_id)
+	if grand < 2 and rarity(item_id) < 3:
+		return 0
+	return 2 + grand * 2
 
 
 ## True when a class holds the mount (only Thieves have a weapon in the back hand).

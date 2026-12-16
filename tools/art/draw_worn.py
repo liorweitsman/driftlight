@@ -48,6 +48,7 @@ GRIP = {"sword": 0.86, "greatsword": 0.85, "dagger": 0.84, "bow": 0.5, "pen": 0.
 # pieces whose drawing needs a nudge: id -> dict(grip=, flip=, dy= (design units), size= (x)).
 # Bows are mirrored by default so the string faces the body.
 TWEAKS: dict[str, dict] = {}
+GRAND_SIZE = 0.05           # each grandeur tier (draw_gear.grandeur) makes a worn piece this much bigger
 
 # ---------------------------------------------------------------- where they go, per class
 # Hand centres (design units, in the arm's own frame) and the shoulder each arm turns about.
@@ -107,9 +108,9 @@ def drawings(ids: list) -> list:
     for i in ids:
         if ROWS[i][2] == WEAPON:
             with upright():
-                svgs.append((G.svg_of(G.ICONS[i]), (side, side)))
+                svgs.append((G.svg_of(G.ICONS[i], effects=False), (side, side)))
         else:
-            svgs.append((G.svg_of(G.ICONS[i]), (side, side)))
+            svgs.append((G.svg_of(G.ICONS[i], effects=False), (side, side)))
     out = []
     for img in G.B.render(svgs, RENDER):
         alpha = img.getchannel("A")
@@ -141,7 +142,7 @@ def piece(item: str, img: Image.Image, solid: tuple) -> tuple:
     else:
         size = SHOE_WIDTH / sw
         anchor = ((solid[0] + solid[2]) / 2, solid[3])
-    size *= tw.get("size", 1.0)
+    size *= tw.get("size", 1.0) * (1.0 + GRAND_SIZE * G.tier_of(item))
     # store at 1 px per design unit
     w, h = max(1, round(img.width * size)), max(1, round(img.height * size))
     small = img.resize((w, h), Image.LANCZOS)
@@ -205,7 +206,12 @@ def write_all() -> None:
         tw = TWEAKS.get(item, {})
         bow = ROWS[item][2] == WEAPON and weapon_kind(ROWS[item]) == "bow"
         pieces[item] = {"slot": ROWS[item][2], "anchor": [round(anchor[0], 2), round(anchor[1] + tw.get("dy", 0), 2)],
-                        "flip": bool(tw.get("flip", bow))}
+                        "flip": bool(tw.get("flip", bow)), "tier": G.tier_of(item), "rarity": ROWS[item][3]}
+    spark = Image.new("RGBA", (32, 32), (0, 0, 0, 0))   # the twinkle grand pieces shed in play
+    from PIL import ImageDraw as D
+    d = D.Draw(spark)
+    d.polygon([(16, 0), (19, 13), (32, 16), (19, 19), (16, 32), (13, 19), (0, 16), (13, 13)], fill=(255, 255, 255, 255))
+    spark.save(OUT / "_spark.png")
     _, anims = H.poses()
     data = {"frame_size": [H.FW, H.FH], "design_scale": H.FW / H.W,
             "animations": {k: v["frames"] for k, v in anims.items()}, "classes": rig(), "pieces": pieces}

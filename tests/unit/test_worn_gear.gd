@@ -97,3 +97,32 @@ func test_old_saves_without_gear_still_have_portraits() -> void:
 	portrait.dress(summary["job"], summary["look"], summary["equipped"])
 	await wait_process_frames(2)
 	assert_true(portrait.get_child_count() > 0)
+
+
+func test_top_gear_is_drawn_grander_than_starter_gear() -> void:
+	for id: StringName in _gear_ids():
+		var item: ItemData = ItemData.find(id)
+		if item.required_level >= 50:
+			assert_gte(WornGear.tier(id), 2, "%s (Lv %d) looks like a top piece" % [id, item.required_level])
+		if item.required_level <= 10 and item.rarity <= ItemData.Rarity.UNCOMMON:
+			assert_eq(WornGear.tier(id), 0, "%s stays humble" % id)
+		if item.rarity >= ItemData.Rarity.EPIC or item.required_level >= 50:
+			assert_gt(WornGear.sparkle_amount(id), 0, "%s sparkles when worn" % id)
+	assert_gt(WornGear.sparkle_amount(&"frostpeak_tiara"), WornGear.sparkle_amount(&"knit_beanie"))
+	assert_eq(WornGear.sparkle_amount(&"driftwood_sword"), 0)
+
+
+func test_worn_top_pieces_sparkle() -> void:
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = load(Looks.body_path(&"ink"))
+	var dresser := PellLook.new()
+	dresser.follow_game_state = false
+	dresser.job = &"ink"
+	dresser.equipped = {ItemData.Slot.HAT: &"frostpeak_tiara", ItemData.Slot.WEAPON: &"reed_brush"}
+	sprite.add_child(dresser)
+	add_child_autofree(sprite)
+	await wait_process_frames(2)
+	var hat_sparkles: CPUParticles2D = sprite.get_node("WornHat").get_node_or_null(^"Sparkles")
+	assert_not_null(hat_sparkles)
+	assert_true(hat_sparkles != null and hat_sparkles.emitting)
+	assert_null(sprite.get_node("WornWeapon").get_node_or_null(^"Sparkles"), "a starter brush doesn't sparkle")

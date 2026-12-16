@@ -545,3 +545,11 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
 - **With nothing in a slot the class kit shows** (its own blade, bow, daggers, staff and helm), so new characters and
   the creation screen still look like their class. Gear keeps its own colours; only the hero's cloth is tinted.
 - **Old saves need nothing new**: the slot summary reads the saved `equipped` ids (unknown ids are skipped).
+
+## Grander gear for higher levels (2026-12-16)
+- **One grandeur score per piece: level + 8 per rarity step**, cut into four tiers (humble, brass, silver, gold). Level
+  counts most, so every Lv 50+ piece is at least silver, and an epic or legendary piece still stands out a tier early.
+- **Shared effects come from the tier** (piping inside the outline, aura, rays, sparkles), so every piece steps up the
+  same way; **the jewels and studs are written into each top piece's own drawing**, so each stays its own object.
+- **Worn pieces use the drawing without the backdrop** (no aura square behind a hat); on the hero, epic, legendary
+  and Lv 50+ pieces get a small particle sparkle instead, coloured by rarity (`PellLook` Sparkles exports).

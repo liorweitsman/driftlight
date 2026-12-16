@@ -110,7 +110,10 @@ addons/gut GUT 9.7.1 (do not edit)
   `tools/data/build_drops.py`; earlier ones are hand-written files in `data/items/` and `data/loot/`.
 - Equipment icons are vector art from `tools/art/draw_gear.py` (one function per item id; `sheets` writes the
   `docs/equips/` contact sheets). Each piece is its own object (often an everyday thing put to use: a fishing-rod bow,
-  barrel armour); no two may share a drawing (`test_gear.gd`). Rename an item by its display name only: saves hold ids,
+  barrel armour); no two may share a drawing (`test_gear.gd`). Grander gear looks grander: `grandeur(level, rarity)` (score = level + 8 per
+  rarity step) gives tier 0 humble, 1 brass trim, 2 silver trim + aura (every Lv 50+ piece), 3 gold trim + light rays; tier 2+
+  pieces also get set jewels and studs in their own function (`gilt`, `stud`, `jewel`), sparkles in the icon, and on the hero a
+  `Sparkles` particle child (`WornGear.sparkle_amount`, rarity colour); `draw_gear.py pro` writes `docs/pro_gear/icons.png`. Rename an item by its display name only: saves hold ids,
   and `SAVED_GEAR_IDS` in `test_gear.gd` lists every id that must keep loading. Worn gear is drawn on the hero:
   `tools/art/draw_worn.py` renders each piece from its icon's drawing (weapons upright) to `assets/sprites/worn/<id>.png`
   plus `pieces.json` (per class and frame, where each mount sits: hat, coat, gloves, shoes, weapon, Thief's back

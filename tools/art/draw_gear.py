@@ -39,6 +39,7 @@ INK = B.INK
 LINE = 2.4                  # outline
 FINE = 1.2                  # inner lines
 ANG = 0.0                   # the current tilt, so shading keeps its light from the upper left
+TIER = 0                    # grandeur of the piece being drawn (see grandeur()); higher tiers get trim on every shape
 
 
 # ---------------------------------------------------------------- colour
@@ -85,6 +86,77 @@ def pp(d: str, pl: dict, s: tuple = (5, 4), line: float = LINE, hi: float = 0.5,
     sx, sy = s
     B.part(d, pl, shift=(sx * math.cos(a) - sy * math.sin(a), sx * math.sin(a) + sy * math.cos(a)),
            line=line, rim=B.RIM if rim else None, hi=hi)
+    if TIER >= 1 and line >= 1.6:
+        trim(d, line)
+
+
+# ---------------------------------------------------------------- grandeur: top gear looks it
+
+TRIM_COLOURS = {1: "#c8945a", 2: "#e4eefa", 3: "#ffd45e"}      # brass piping, then silver, then gold
+TRIM_MIN_SIZE = {1: 14, 2: 7, 3: 7}    # fine pieces trim only their big shapes
+AURA_COLOURS = ["#ffffff", "#8af09a", "#7ab8ff", "#c89aff", "#ffcf5a"]   # by rarity
+
+
+def grandeur(level: int, rarity: int) -> int:
+    """0 humble, 1 fine, 2 grand (every level 50+ piece), 3 top. Level counts most; rarity adds 8 levels a step."""
+    score = level + 8 * rarity
+    return 0 if score < 30 else 1 if score < 50 else 2 if score < 64 else 3
+
+
+def _size(d: str) -> float:
+    nums = [float(v) for v in __import__("re").findall(r"-?\d+\.?\d*", d)]
+    xs, ys = nums[0::2], nums[1::2]
+    return min(max(xs) - min(xs), max(ys) - min(ys)) if xs and ys else 0.0
+
+
+def trim(d: str, line: float) -> None:
+    """A metal piping just inside a shape's outline (fine, grand and top pieces), on shapes big enough to carry it."""
+    tier = min(TIER, 3)
+    if _size(d) < TRIM_MIN_SIZE[tier]:
+        return
+    cid = B.S.uid("t")
+    B.S.defs.append(f'<clipPath id="{cid}"><path d="{d}"/></clipPath>')
+    colour = TRIM_COLOURS[tier]
+    put(f'<g clip-path="url(#{cid})"><path d="{d}" fill="none" stroke="{INK}" stroke-width="{line * 2.0 + 3.2:.1f}" '
+        f'stroke-linejoin="round" opacity=".55"/><path d="{d}" fill="none" stroke="{colour}" '
+        f'stroke-width="{line * 2.0 + 1.6:.1f}" stroke-linejoin="round"/></g>')
+    B.outline(d, line)
+
+
+def backdrop(tier: int, rarity: int) -> None:
+    """Behind a grand piece: an aura in its rarity colour; top pieces add a burst of light rays."""
+    colour = AURA_COLOURS[rarity]
+    if tier >= 3:
+        rays = []
+        for k in range(12):
+            a = math.radians(k * 30 + 15)
+            w = math.radians(5 if k % 2 else 3)
+            r = 62 if k % 2 else 52
+            rays.append(f"M 48,48 L {48 + r * math.cos(a - w):.1f},{48 + r * math.sin(a - w):.1f} "
+                        f"L {48 + r * math.cos(a + w):.1f},{48 + r * math.sin(a + w):.1f} Z")
+        gid = B.S.uid("ray")
+        B.S.defs.append(f'<radialGradient id="{gid}" cx="48" cy="48" r="62" gradientUnits="userSpaceOnUse">'
+                        f'<stop offset=".2" stop-color="{colour}" stop-opacity=".55"/>'
+                        f'<stop offset="1" stop-color="{colour}" stop-opacity="0"/></radialGradient>')
+        put(f'<path d="{" ".join(rays)}" fill="url(#{gid})"/>')
+    if tier >= 2:
+        glow(48, 48, 58 if tier >= 3 else 48, colour, 0.5 if tier >= 3 else 0.32)
+    elif rarity >= 3:
+        glow(48, 48, 42, colour, 0.22)      # a low-level epic or legendary still glows a little
+
+
+def sparkles(tier: int, rarity: int) -> None:
+    """Twinkles around a grand piece (more on top pieces)."""
+    if tier < 2 and rarity < 3:
+        return
+    spots = [(10, 14, 5), (86, 22, 4), (80, 86, 5.5), (14, 80, 3.5)]
+    if tier < 2:
+        spots = spots[::2]
+    if tier >= 3:
+        spots += [(48, -2, 4.5), (98, 56, 3.5), (-2, 48, 4), (60, 98, 3)]
+    for x, y, r in spots:
+        spark(x, y, r * 1.6, AURA_COLOURS[rarity])
+        spark(x, y, r, "#ffffff")
 
 
 def dl(d: str, color: str = INK, width: float = FINE, opacity: float = 1.0) -> None:
@@ -175,6 +247,31 @@ def pair(fn, a: float = -28, b: float = 28, scale: float = 0.74, gap: float = 10
         fn(1)
         if flip_second:
             put("</g>")
+
+
+# ---------------------------------------------------------------- ornament for grand and top pieces
+
+JEWELS = {"ice": ("#ffffff", "#5aa8e0"), "ruby": ("#ffd0d8", "#d8304a"), "emerald": ("#e8ffd8", "#3aa84a"),
+          "sapphire": ("#d8e8ff", "#3a5ad8"), "amethyst": ("#f0e0ff", "#9a4ad8"), "sun": ("#fff8d0", "#e89a20"),
+          "teal": ("#c8fff0", "#1a8a80"), "pearl": ("#ffffff", "#c8c0dc")}
+
+
+def gilt(d: str, w: float = 1.6, colour: str = "#ffd45e") -> None:
+    """A gold inlay line (on a dark edge so it reads on any colour)."""
+    dl(d, INK, w + 2.2)
+    dl(d, colour, w)
+
+
+def stud(x: float, y: float, r: float = 2.0) -> None:
+    """A gold rivet."""
+    dot(x, y, r, "#ffd45e", 0.9)
+    fl(circ(x - r * .3, y - r * .3, r * .35), "#fff8d8")
+
+
+def jewel(x: float, y: float, r: float, kind: str = "ice", halo: bool = True) -> None:
+    """A set gem; `halo` gives it a soft glow."""
+    core, edge = JEWELS[kind]
+    gem(x, y, r, core, edge, r * 2.4 if halo else 0)
 
 
 # ---------------------------------------------------------------- swords (Wanderer and Warrior)
@@ -282,6 +379,10 @@ def icicle_blade() -> None:
         pp(rr(40, 74, 56, 94, 5), tone("#2a3a5a"), (1, 1), line=1.6, hi=0)
         dot(41, 66, 1.6, STEEL["base"])
         dot(55, 66, 1.6, STEEL["base"])
+        for y in (16, 30, 44):
+            dl(f"M 40,{y} L 44,{y + 4} L 40,{y + 8}", "#5ab8f0", 1.2)
+        pp(rr(34, 60, 62, 64, 1.5), tone("#c8d8ec"), (1, 1), line=1.2)
+        jewel(48, 84, 4.2, "ice")
 
 
 # ---------------------------------------------------------------- greatswords (Warrior)
@@ -365,6 +466,10 @@ def tidebreaker() -> None:
         dl("M 38,20 C 36,40 36,60 38,78", "#ffffff", 1.6, 0.8)
         pp(poly([(52, 76), (66, 90), (54, 92)]), tone("#2a4a5a"), (2, 2), line=1.6)
         bands((48, 60), (48, 72), 18, 3, "#1a6a68", 1.2)
+        pp(rr(35, 54, 61, 59, 2), GOLD, (1, 1), line=1.4)
+        jewel(48, 30, 4, "teal")
+        gilt("M 40,4 C 37,30 37,60 39,76")
+        gilt("M 56,4 C 59,30 59,60 57,76")
 
 
 def sunforged_glaive() -> None:
@@ -378,6 +483,10 @@ def sunforged_glaive() -> None:
         pp(poly([(44, 30), (52, 30), (51, 38), (45, 38)]), tone("#8a5a3a"), (1, 1), line=1.6)
         stick([(48, 38), (48, 104)], 7, WOOD, s=(2, 2))
         bands((48, 90), (48, 104), 7, 3, "#d84a3a", 1.6)
+        gilt(rr(34, -8, 62, 26, 7), 1.2)
+        pp(spikes(48, 9, 5, 10, 8), GOLD, (1, 1), line=1.2)
+        jewel(48, 9, 3.6, "sun")
+        jewel(48, 104, 3, "ruby")
 
 
 def glacier_cleaver() -> None:
@@ -392,6 +501,13 @@ def glacier_cleaver() -> None:
         stick([(46, 56), (46, 100)], 10, tone("#e8e0d0"), s=(3, 2))
         for y in (64, 72, 80, 88, 96):
             dl(f"M 41,{y} C 44,{y + 3} 48,{y + 3} 51,{y}", "#a8a090", 1.0)
+        pp(rr(38, 56, 72, 62, 2), GOLD, (2, 2), line=1.4)
+        for y in (10, 24, 38):
+            gilt(f"M 46,{y} L 52,{y + 5} L 46,{y + 10}", 1.0)
+        jewel(61, 2, 3.4, "ice", False)
+        jewel(46, 104, 4, "sapphire")
+        stud(64, 20)
+        stud(64, 38)
 
 
 def warden_edge() -> None:
@@ -520,6 +636,9 @@ def squidink_quill() -> None:
         fl(circ(49.5, 47.5, 0.9), INK)
         pp(rr(38, 70, 58, 74, 1.5), GOLD, (1, 1), line=1.4)
         pp("M 56,74 L 60,74 L 60,94 C 60,96 57,96 57,94 Z", GOLD, (1, 1), line=1.4)
+        gilt("M 40,82 C 44,78 52,86 56,82", 1.2)
+        gilt("M 40,32 C 44,36 52,28 56,32", 1.2)
+        jewel(48, 92, 3.2, "amethyst")
 
 
 def reedpen_staff() -> None:
@@ -550,6 +669,9 @@ def starchart_quill() -> None:
         stick([(48, -6), (48, 0)], 4, STEEL, s=(1, 1), line=1.4)
         for x, y in ((24, 30), (74, 36), (64, 16)):
             spark(x, y, 3.6, "#fff0a0")
+        for x, y in ((37, 50), (59, 47)):
+            pp(rr(x - 4, y - 2, x + 4, y + 2, 1), GOLD, (1, 1), line=1.0)
+        jewel(48, 8, 3, "sapphire")
 
 
 def frostfeather_quill() -> None:
@@ -566,6 +688,10 @@ def frostfeather_quill() -> None:
             fl(ellipse(x, y, 2.6, 1.6, 30), "#a8b8d8", 0.8)
         pp("M 46,92 L 50,92 L 49,108 L 47,108 Z", tone("#e0f8ff"), (1, 1), line=1.4)
         spark(48, 110, 4, "#bff4ff")
+        pp(rr(44.5, 88, 51.5, 93, 1.5), GOLD, (1, 1), line=1.2)
+        jewel(48, 58, 3.6, "ice")
+        for x, y in ((38, 20), (58, 40)):
+            spark(x, y, 4, "#ffffff")
 
 
 def aurora_scribe() -> None:
@@ -580,6 +706,10 @@ def aurora_scribe() -> None:
         pp(rr(41, 44, 55, 76, 2), CREAM, (1, 1), line=1.2, hi=0.2)
         dl("M 44,52 C 46,48 50,56 52,50", "#3a2a6a", 1.2)
         dl("M 44,62 C 46,58 50,66 52,60", "#3a2a6a", 1.2)
+        pp(rr(38, 18, 58, 22, 1.5), GOLD, (1, 1), line=1.2)
+        pp(rr(38, 98, 58, 102, 1.5), GOLD, (1, 1), line=1.2)
+        jewel(48, 84, 3.2, "teal")
+        spark(48, 60, 5, "#fff6c0")
 
 
 def aurora_quill() -> None:
@@ -705,6 +835,9 @@ def trade_wind_bow() -> None:
         stick([(60, -4), (44, 16), (38, 48), (44, 80), (60, 100)], 6, TEAL, w1=6, s=(2, 2))
         pp(poly([(60, -4), (74, -2), (60, 4)]), tone("#ffb030"), (1, 1), line=1.2)
         stick([(38, 42), (38, 56)], 9, tone("#ffb030"), s=(2, 2))
+        pp(spikes(60, -4, 3, 7, 6), GOLD, (1, 1), line=1.2)
+        pp(spikes(60, 100, 3, 7, 6), GOLD, (1, 1), line=1.2)
+        jewel(52, 24, 3.4, "sun")
 
 
 def caravan_bow() -> None:
@@ -735,6 +868,9 @@ def mirage_bow() -> None:
         stick([(38, 42), (38, 56)], 9, TEAL, s=(2, 2))
         for y in (26, 48, 70):
             dl(f"M 20,{y} C 24,{y - 3} 26,{y + 3} 30,{y}", "#ffd890", 1.4, 0.8)
+        pp(spikes(60, -6, 3, 7, 6), GOLD, (1, 1), line=1.2)
+        pp(spikes(60, 102, 3, 7, 6), GOLD, (1, 1), line=1.2)
+        jewel(38, 49, 3.4, "sun")
 
 
 def pinebough_bow() -> None:
@@ -747,6 +883,10 @@ def pinebough_bow() -> None:
         pp(rr(32, 44, 46, 60, 3), RED, (2, 2))
         dl("M 32,52 L 46,52", INK, 1.0)
         pp(poly([(44, 12), (50, 16), (46, 20)]), tone("#3f8a5a"), (1, 1), line=1.0)
+        for y in (46, 58):
+            stud(34, y, 1.6)
+            stud(44, y, 1.6)
+        jewel(51, -4, 3, "ruby")
 
 
 def northwind_bow() -> None:
@@ -760,6 +900,10 @@ def northwind_bow() -> None:
         for y in (-2, 98):
             pp(spikes(66, y, 3, 8, 6), ICE, (1, 1), line=1.2)
         stick([(38, 42), (38, 56)], 10, tone("#2a4a8a"), s=(2, 2))
+        pp(spikes(38, 49, 4, 9, 8), GOLD, (1, 1), line=1.2)
+        jewel(38, 49, 3.6, "sapphire")
+        stud(46, 14, 2)
+        stud(46, 82, 2)
 
 
 def heartglass_bow() -> None:
@@ -875,6 +1019,9 @@ def undertow_fangs() -> None:
         dl("M 47,4 L 47,60", "#bfe0ff", 1.0, 0.8)
         put(f'<circle cx="46" cy="-4" r="6" fill="none" stroke="{INK}" stroke-width="5.5"/>'
             f'<circle cx="46" cy="-4" r="6" fill="none" stroke="#e8c46a" stroke-width="2.6"/>')
+        pp(rr(41, 14, 51, 20, 1.5), GOLD, (1, 1), line=1.2)
+        pp(rr(41, 30, 51, 36, 1.5), GOLD, (1, 1), line=1.2)
+        jewel(46, -4, 2.6, "sapphire", False)
     pair(one, -14, 14, 0.8, 14)
 
 
@@ -899,6 +1046,8 @@ def mirage_fangs() -> None:
         put(f'<ellipse cx="50" cy="78" rx="10" ry="13" fill="none" stroke="{INK}" stroke-width="7"/>'
             f'<ellipse cx="50" cy="78" rx="10" ry="13" fill="none" stroke="#f07a4a" stroke-width="3.6"/>')
         stick([(50, 60), (50, 66)], 6, tone("#f07a4a"), s=(1, 1), line=1.6)
+        gilt("M 48,4 L 50,50", 1.0)
+        jewel(50, 58, 3, "teal", False)
     pair(one, -24, 24, 0.82, 4)
 
 
@@ -912,6 +1061,9 @@ def icicle_shivs() -> None:
         pp(rr(x - 8, 4, x + 8, 26, 6), tone("#e8e0d0"), (2, 2))
         for y in (10, 16, 22):
             dl(f"M {x - 7},{y} C {x - 3},{y + 2} {x + 3},{y + 2} {x + 7},{y}", "#a8a090", 1.0)
+    for x in (36, 60):
+        pp(rr(x - 8.5, 23, x + 8.5, 27, 1.5), tone("#c8d8ec"), (1, 1), line=1.2)
+        jewel(x, 4, 3.4, "ice")
 
 
 def frostbite_fangs() -> None:
@@ -923,6 +1075,9 @@ def frostbite_fangs() -> None:
         dl("M 44,82 C 36,86 36,96 44,96", "#bff4ff", 2)
         for x, y in ((70, 16), (64, 12)):
             fl(circ(x, y, 1.6), "#ffffff")
+        pp(rr(42, -6, 54, 14, 2), GOLD, (1, 1), line=1.2)
+        jewel(48, 4, 2.6, "ice", False)
+        pp(rr(43, 88, 53, 94, 2), GOLD, (1, 1), line=1.2)
     pair(one, -30, 30, 0.78)
 
 
@@ -1062,6 +1217,8 @@ def eldergrove_circlet() -> None:
         x, y = 48 + math.cos(t) * 34, 54 + math.sin(t) * 14
         pp(ellipse(x, y + 2, 7, 3, math.degrees(t) + 120), tone("#d8b040"), (1, 1), line=1.2, hi=0.3)
     gem(48, 40, 5, "#e8ffd8", "#6ac84a", 10)
+    for x, y in ((20, 50), (76, 50), (34, 64), (62, 64)):
+        jewel(x, y, 2.4, "emerald", False)
 
 
 def straw_sunhat() -> None:
@@ -1089,6 +1246,8 @@ def hibiscus_crown() -> None:
         dl(f"M {x},{y} L {x + 3},{y - 5}", "#c02a4a", 1.0)
     for x, y, a in ((24, 62, 30), (40, 58, -20), (56, 58, 20), (72, 62, -30)):
         pp(ellipse(x, y, 6, 2.6, a), LEAF, (1, 1), line=1.0, hi=0.3)
+    for x, y in ((24, 68), (40, 70), (56, 70), (72, 68)):
+        jewel(x, y, 2, "pearl", False)
 
 
 def sunfall_diadem() -> None:
@@ -1109,6 +1268,9 @@ def sunfall_diadem() -> None:
     pp("M 10,52 C 30,46 66,46 86,52 L 84,62 C 66,56 30,56 12,62 Z", GOLD, (2, 2))
     for x in (22, 36, 60, 74):
         dl(f"M {x},55 C {x + 3},53 {x + 6},57 {x + 9},55", "#5ab8e8", 1.4)
+    for x in (22, 74):
+        jewel(x, 55, 3, "ruby", False)
+    jewel(48, 46, 3.4, "sun")
 
 
 def linen_wrap() -> None:
@@ -1135,6 +1297,10 @@ def scarab_circlet() -> None:
     pp(circ(48, 33, 6), GOLD, (1, 1), line=1.4)
     for x, y in ((44, 46), (52, 52), (45, 56)):
         fl(circ(x, y, 1.6), "#3ac0b0")
+    for x in (24, 72):
+        gilt(f"M {x},66 L {x},70", 1.0)
+        jewel(x, 72, 2.4, "teal", False)
+    jewel(48, 33, 2.4, "ruby", False)
 
 
 def sandsea_crown() -> None:
@@ -1154,6 +1320,10 @@ def sandsea_crown() -> None:
            tone("#6a3a1a"), (1, 1), line=1.0, hi=0)
     for x in (24, 48, 72):
         gem(x, 62, 3.2, "#c8fff0", "#1a8a80")
+    for x, top in ((30, 22), (66, 22)):
+        dl(f"M {x},{top + 4} L {x},{top - 8}", INK, 1.4)
+        pp(poly([(x, top - 8), (x + 10, top - 5), (x, top - 2)]), tone("#d84a4a"), (1, 1), line=1.0)
+    jewel(48, 10, 2.6, "sun", False)
 
 
 def knit_beanie() -> None:
@@ -1168,6 +1338,9 @@ def knit_beanie() -> None:
     for x in range(20, 80, 6):
         dl(f"M {x},62 L {x},74", "#902a2a", 1.0)
     pp(blob([(48, 6), (58, 10), (60, 20), (50, 26), (38, 22), (38, 12)]), SNOW, (2, 2))
+    gilt("M 16,62 L 80,62", 1.0)
+    pp(spikes(48, 68, 3, 7, 6), GOLD, (1, 1), line=1.2)
+    jewel(48, 68, 2.6, "ice", False)
 
 
 def snowflake_circlet() -> None:
@@ -1186,6 +1359,10 @@ def snowflake_circlet() -> None:
                 dl(f"M {bx:.1f},{by:.1f} L {bx + math.cos(b) * 8:.1f},{by + math.sin(b) * 8:.1f}", INK, 4)
                 dl(f"M {bx:.1f},{by:.1f} L {bx + math.cos(b) * 8:.1f},{by + math.sin(b) * 8:.1f}", "#e0f8ff", 2)
     gem(48, 36, 5, "#ffffff", "#5aa8e0", 8)
+    for x in (20, 76):
+        jewel(x, 64, 2.8, "ice", False)
+    for x in (30, 66):
+        jewel(x, 70, 2.2, "pearl", False)
 
 
 def frostpeak_tiara() -> None:
@@ -1199,6 +1376,10 @@ def frostpeak_tiara() -> None:
         fl(poly([(x - 3, y + 8), (x, y), (x + 3, y + 8)]), "#ffffff", 0.8)
     pp(rr(8, 58, 88, 68, 3), tone("#b090ff"), (2, 2))
     gem(48, 50, 5, "#ffffff", "#b090ff", 10)
+    for x in (16, 26, 36, 60, 70, 80):
+        jewel(x, 63, 1.8, "pearl", False)
+    for x in (24, 72):
+        jewel(x, 42, 2.4, "amethyst", False)
 
 
 def wardenglass_crown() -> None:
@@ -1210,6 +1391,10 @@ def wardenglass_crown() -> None:
         dl(f"M {x},{60 - h + 3} L {x},58", "#6ab8e0", 1.0)
     pp(rr(10, 58, 86, 72, 4), VIOLET, (3, 2))
     gem(48, 65, 4, "#ffd8f0", "#c24a90", 8)
+    gilt("M 12,60 L 84,60", 1.0)
+    gilt("M 12,70 L 84,70", 1.0)
+    for x in (22, 74):
+        jewel(x, 65, 3, "ice", False)
 
 
 def bellwright_helm() -> None:
@@ -1239,6 +1424,9 @@ def glowcap_antler_crown() -> None:
     pp(rr(18, 58, 78, 72, 5), tone("#664430"), (3, 2))
     for x in (28, 44, 60):
         pp(ellipse(x, 60, 6, 3, -20), tone("#4f9a40"), (1, 1), line=1.0, hi=0.3)
+    gilt("M 20,60 L 76,60", 1.0)
+    gilt("M 20,70 L 76,70", 1.0)
+    jewel(48, 65, 3.6, "teal")
 
 
 
@@ -1389,6 +1577,10 @@ def turtleshell_mail() -> None:
         pts = [(x + math.cos(math.radians(a)) * 9, y + math.sin(math.radians(a)) * 8) for a in range(0, 360, 60)]
         pp(poly(pts), tone("#e8d090"), (1, 1), line=1.2, hi=0.3)
     dl("M 14,46 C 30,50 66,50 82,46", "#3a5a34", 1.0, 0.6)
+    for k in range(12):
+        t = k * math.tau / 12
+        stud(48 + math.cos(t) * 31, 51 + math.sin(t) * 33, 1.8)
+    jewel(48, 54, 3.6, "teal")
 
 
 def nomad_robe() -> None:
@@ -1415,6 +1607,10 @@ def scarabshell_cuirass() -> None:
     for sx in (-1, 1):
         pp(ellipse(48 + sx * 28, 22, 12, 8, sx * 20), tone("#3ac0b0"), (2, 2))
     gem(48, 32, 4, "#c8fff0", "#1a8a80", 8)
+    gilt("M 26,30 C 34,26 42,28 48,32", 1.2)
+    gilt("M 70,30 C 62,26 54,28 48,32", 1.2)
+    jewel(48, 58, 3.2, "sun", False)
+    jewel(48, 76, 2.6, "teal", False)
 
 
 def fur_parka() -> None:
@@ -1428,6 +1624,10 @@ def fur_parka() -> None:
     for x0, y0 in ((12, 74), (84, 74), (24, 88), (72, 88)):
         pp(ellipse(x0, y0, 7, 4), SNOW, (1, 1), line=1.2, hi=0.3)
     dl("M 48,28 L 48,90", "#2a4a78", 1.2)
+    for y in (40, 56, 72):
+        pp(rr(44, y - 4, 52, y + 4, 2), GOLD, (1, 1), line=1.2)
+    pp(spikes(34, 50, 2, 6, 6), tone("#e4f6ff"), (1, 1), line=1.0)
+    jewel(48, 28, 3, "ice")
 
 
 def icehorn_plate() -> None:
@@ -1441,6 +1641,10 @@ def icehorn_plate() -> None:
            tone("#6a7a90"), (2, 2))
     for y in (74, 80):
         dl(f"M 28,{y} L 68,{y}", "#c8b8a0", 1.0)
+    gilt("M 28,26 L 68,26 L 66,64 C 60,72 36,72 30,64 Z", 1.2)
+    for x, y in ((32, 32), (64, 32), (34, 60), (62, 60)):
+        stud(x, y, 1.8)
+    jewel(48, 44, 4, "ice")
 
 
 def galebrow_fleece() -> None:
@@ -1465,6 +1669,11 @@ def rimeback_mantle() -> None:
     gem(48, 48, 4, "#e8fff8", "#4ad0a8", 8)
     for x in (16, 32, 64, 80):
         dl(f"M {x},50 C {x + 2},56 {x - 2},60 {x},64", "#a8b8d0", 1.0)
+    gilt("M 30,22 C 38,28 58,28 66,22", 1.4)
+    for x in (30, 66):
+        jewel(x, 22, 2.6, "sapphire", False)
+    for x, y in ((24, 36), (72, 36), (48, 30)):
+        jewel(x, y, 2.2, "ice", False)
 
 
 
@@ -1599,6 +1808,9 @@ def thorn_knuckles() -> None:
         pp(poly([(x - 4, 32), (x + 2, 14), (x + 4, 32)]), tone("#8ab040"), (1, 1), line=1.4)
     pp("M 20,54 C 10,54 8,66 18,70 L 26,68 Z", tone("#7a5a48"), (2, 2), line=1.8)
     pp(rr(26, 80, 70, 94, 3), tone("#4a3428"), (2, 2))
+    for x in (32, 48, 64):
+        stud(x, 87, 2)
+    jewel(48, 58, 3.4, "emerald")
 
 
 def pearl_gloves() -> None:
@@ -1622,6 +1834,8 @@ def pincer_gauntlets() -> None:
     pp(rr(22, 84, 68, 96, 4), tone("#ffd0b8"), (2, 2))
     for x in (30, 40, 50, 60):
         fl(circ(x, 90, 1.4), "#a8382a")
+    gilt("M 24,86 L 66,86", 1.0)
+    jewel(40, 24, 3.4, "ruby")
 
 
 def sandcloth_gloves() -> None:
@@ -1653,6 +1867,9 @@ def spineguard_bracers() -> None:
         a = math.radians(j * 72 - 90)
         pp(ellipse(70 + math.cos(a) * 5, 12 + math.sin(a) * 5, 5, 3, math.degrees(a)), PINK, (1, 1), line=1.0, hi=0.3)
     dot(70, 12, 2, "#ffd060", 0.8)
+    for y in (30, 50, 70):
+        stud(48, y, 2.2)
+    jewel(70, 12, 2.2, "sun", False)
 
 
 def woolly_mittens() -> None:
@@ -1668,6 +1885,9 @@ def woolly_mittens() -> None:
         for k in range(3):
             pp(spikes(x - 6 + k * 6, 44, 1.4, 3.4, 4, 45), SNOW, (1, 1), line=0.8, hi=0)
         dl(f"M {x},20 L {x},26", INK, 3)
+    for x in (30, 66):
+        pp(spikes(x, 54, 2, 6, 6), GOLD, (1, 1), line=1.0)
+        jewel(x, 71, 2.2, "ice", False)
 
 
 def ramhorn_gauntlets() -> None:
@@ -1678,6 +1898,9 @@ def ramhorn_gauntlets() -> None:
     for k in range(4):
         dl(f"M {28 + k * 6},{40 - k * 4} L {32 + k * 6},{36 - k * 4}", "#a89a80", 1.0)
     gem(50, 66, 4, "#e0f8ff", "#5aa8e0", 8)
+    gilt("M 24,46 C 18,30 30,18 44,22", 1.0)
+    for x in (32, 42, 54, 64):
+        stud(x, 88, 1.8)
 
 
 def coralback_crushers() -> None:
@@ -1690,6 +1913,11 @@ def coralback_crushers() -> None:
     for x, h, c in ((30, 14, "#ec7aa8"), (40, 18, "#4ad0c0"), (50, 12, "#ec7aa8")):
         pp(limb([(x, 22), (x - 2, 22 - h)], 4, 2.4), tone(c), (1, 1), line=1.2)
     pp(rr(18, 84, 60, 96, 3), tone("#6a1e12"), (2, 2))
+    pp(rr(18, 80, 60, 84, 1.5), GOLD, (1, 1), line=1.2)
+    for x in (26, 38, 50):
+        stud(x, 90, 1.8)
+    jewel(62, 44, 3.4, "pearl")
+
 
 # ---------------------------------------------------------------- shoes (side view, toe to the right)
 
@@ -1782,6 +2010,9 @@ def fernstep_boots() -> None:
     for x, y in ((30, 56), (46, 54), (62, 58), (76, 64), (40, 68), (58, 70)):
         dl(ellipse(x, y, 2.4, 1.6), "#2a6a34", 1.0)
     pp(rr(12, 78, 90, 86, 3), tone("#5a3e28"), (1, 1), line=1.6)
+    gilt("M 14,82 L 88,82", 1.0)
+    for x, y in ((12, 34), (22, 26), (30, 30)):
+        jewel(x, y, 1.8, "ice", False)
 
 
 def sandstride_sandals() -> None:
@@ -1806,6 +2037,9 @@ def surfskimmer_boots() -> None:
     pp("M 18,42 C 18,34 46,34 46,44 L 44,70 L 20,68 Z", tone("#2a3a4a"), (3, 3))
     dl("M 18,50 C 10,48 10,62 18,62", INK, 4)
     dl("M 18,50 C 10,48 10,62 18,62", "#4ab8c8", 2)
+    for y in (54, 62, 70):
+        gilt(f"M 56,{y} L 84,{y + (y - 62) * .5:.1f}", 1.0)
+    jewel(32, 50, 2.8, "pearl", False)
 
 
 def dunewalker_boots() -> None:
@@ -1834,6 +2068,9 @@ def heatwave_striders() -> None:
         pp(circ(x, 90, 7), tone("#fff0c0"), (2, 2))
         dot(x, 90, 2.2, "#a8481a")
     pp(ellipse(88, 78, 5, 4), tone("#d84a3a"), (1, 1), line=1.4)
+    pp("M 34,62 C 36,52 42,54 40,46 C 48,52 52,60 46,66 Z", tone("#ffd45e"), (1, 1), line=1.2)
+    for x in (30, 50, 74):
+        jewel(x, 90, 2.2, "ruby", False)
 
 
 def snowshoe_boots() -> None:
@@ -1847,6 +2084,10 @@ def snowshoe_boots() -> None:
     pp("M 32,22 L 56,22 L 58,52 C 66,54 72,60 72,68 L 72,74 L 26,74 L 28,52 Z", tone("#5a4028"), (4, 3))
     pp(rr(26, 18, 60, 28, 5), SNOW, (2, 2))
     pp(rr(24, 60, 74, 66, 2), LEATHER, (1, 1), line=1.2)
+    for x, y in ((30, 68), (66, 68), (10, 79), (90, 77)):
+        stud(x, y, 1.8)
+    pp(rr(44, 59, 54, 67, 1.5), GOLD, (1, 1), line=1.2)
+    jewel(43, 23, 2.6, "ice", False)
 
 
 def glidewind_skates() -> None:
@@ -1862,6 +2103,10 @@ def glidewind_skates() -> None:
     blade = "M 14,90 L 86,90 C 94,90 96,82 90,80 L 92,86 C 90,88 88,88 86,88 L 14,88 Z"
     pp("M 12,88 L 86,88 C 94,88 98,80 92,76 C 96,84 92,94 86,94 L 12,94 Z", tone("#d8f4ff", "#ffffff"), (2, 2))
     spark(20, 70, 4, "#bff4ff")
+    gilt("M 86,88 C 94,88 98,80 92,76", 1.4)
+    for x in (30, 70):
+        stud(x, 87)
+    jewel(54, 70, 2.6, "ice", False)
 
 
 def sovereign_sunstriders() -> None:
@@ -1874,6 +2119,9 @@ def sovereign_sunstriders() -> None:
     glow(40, 40, 16, "#ffd24a", 0.7)
     pp(spikes(40, 40, 6, 11, 10), GOLD, (1, 1), line=1.2)
     gem(40, 40, 5, "#fff8d0", "#e89a20")
+    pp("M 30,24 C 18,20 6,26 2,36 C 12,34 18,36 22,40 C 14,42 10,48 8,54 C 18,50 26,48 30,44 Z", GOLD, (2, 2))
+    for x in (32, 44):
+        jewel(x, 15, 2, "teal", False)
 
 
 
@@ -1887,13 +2135,26 @@ PAD = 40                    # drawings may spill past the 96 box; each icon is t
 FIT = 82                    # the solid part of every icon is scaled to fit this many px
 
 
-def svg_of(fn) -> str:
-    global ANG
+def tier_of(item: str) -> int:
+    row = next((r for r in build_gear.GEAR if r[0] == item), None)
+    return grandeur(row[4], row[3]) if row else 0
+
+
+def svg_of(fn, effects: bool = True) -> str:
+    """An icon's SVG. `effects` adds the aura, rays and sparkles of grand pieces (left out when worn)."""
+    global ANG, TIER
     ANG = 0.0
+    row = next((r for r in build_gear.GEAR if r[0] == fn.__name__), None)
+    TIER = grandeur(row[4], row[3]) if row else 0
+    rarity = row[3] if row else 0
 
     def draw(_q: dict) -> None:
         put(f'<g transform="translate({PAD} {PAD})">')
+        if effects:
+            backdrop(TIER, rarity)
         fn()
+        if effects:
+            sparkles(TIER, rarity)
         put("</g>")
     return B.svg_of(draw, (SIZE + 2 * PAD, SIZE + 2 * PAD), {})
 
@@ -2008,10 +2269,70 @@ const {{ chromium }} = require('playwright');
         print("wrote", Path(out).relative_to(ROOT))
 
 
+def pro_sheet() -> None:
+    """docs/pro_gear/icons.png: for each type, its three starter pieces next to its three top pieces."""
+    out_dir = ROOT / "docs" / "pro_gear"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    groups: dict = {}
+    for entry in build_gear.GEAR:
+        groups.setdefault(gear_type(entry), []).append(entry)
+    order = ["swords", "greatswords", "daggers", "bows", "pens_and_brushes", "hats", "coats", "gloves", "shoes"]
+    picks = {}
+    for kind in order:
+        entries = sorted(groups[kind], key=lambda e: (e[4] + 8 * e[3], e[4]))
+        picks[kind] = (entries[:3], entries[-3:])
+    names = sorted({e[0] for low, high in picks.values() for e in low + high})
+    tmp = tempfile.mkdtemp()
+    for n, img in zip(names, render_icons(names, SS)):
+        img.save(os.path.join(tmp, f"{n}.png"))
+
+    def card(e: tuple) -> str:
+        n, name, _slot, rar, level = e[:5]
+        return (f'<div class="card t{grandeur(level, rar)}"><img src="{n}.png"><div class="name">{html.escape(name)}</div>'
+                f'<div class="info">Lv {level} - <span style="color:{RARITY_COLOURS[rar]}">{RARITY[rar]}</span></div></div>')
+    rows = "".join(f'<div class="kind">{SHEET_TITLES[k]}</div><div class="row">{"".join(card(e) for e in picks[k][0])}'
+                   f'<div class="arrow">&#10148;</div>{"".join(card(e) for e in picks[k][1])}</div>' for k in order)
+    page = f"""<html><head><style>
+body {{ margin:0; background:#1a1d2b; font-family:'DejaVu Sans',sans-serif; }}
+#c {{ display:inline-block; padding:22px 26px 26px; background:linear-gradient(#262a3e,#1a1d2b); }}
+h1 {{ color:#f4ecd8; font-size:26px; margin:0 0 4px 6px; }}
+p {{ color:#9aa0b8; font-size:14px; margin:0 0 12px 6px; }}
+.kind {{ color:#f4d68a; font-size:15px; font-weight:bold; margin:10px 0 4px 6px; }}
+.row {{ display:flex; gap:10px; align-items:center; }}
+.card {{ width:132px; background:#2e3350; border:2px solid #444a6a; border-radius:12px; padding:8px 4px; text-align:center; }}
+.card.t2 {{ border-color:#8aa8d8; box-shadow:0 0 10px #6a90d080; }}
+.card.t3 {{ border-color:#f0c050; box-shadow:0 0 14px #f0c05090; background:#3a3450; }}
+.card img {{ width:104px; height:104px; }}
+.name {{ color:#fff; font-size:12px; font-weight:bold; margin-top:2px; }}
+.info {{ color:#aab0c8; font-size:11px; margin-top:2px; }}
+.arrow {{ color:#f4d68a; font-size:34px; padding:0 14px; }}
+</style></head><body><div id="c"><h1>Driftlight - starter gear vs top gear</h1>
+<p>Left: the three humblest pieces of each type. Right: its three grandest (level 50+ and the rarest), with gold or
+silver trim, set jewels, an aura and sparkles.</p>{rows}</div></body></html>"""
+    path = os.path.join(tmp, "pro.html")
+    with open(path, "w") as f:
+        f.write(page)
+    out = str(out_dir / "icons.png")
+    js = f"""
+const {{ chromium }} = require('playwright');
+(async () => {{
+  const b = await chromium.launch();
+  const p = await b.newPage({{ viewport: {{ width: 1300, height: 900 }}, deviceScaleFactor: 2 }});
+  await p.goto('file://{path}');
+  await (await p.$('#c')).screenshot({{ path: '{out}' }});
+  await b.close();
+}})();
+"""
+    subprocess.run(["node", "-e", js], check=True)
+    print("wrote", Path(out).relative_to(ROOT))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "sheets":
         sheets()
+    elif args and args[0] == "pro":
+        pro_sheet()
     elif args and args[0] == "preview":
         preview([n for n in ICONS if len(args) < 3 or n in args[2:]], args[1])
     else:

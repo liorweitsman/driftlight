@@ -10,6 +10,14 @@ extends Node
 ## Follow GameState (class, look and equipment) and update when they change. Off for previews.
 @export var follow_game_state: bool = true
 
+@export_group("Sparkles")
+## Seconds a twinkle from a grand piece lasts.
+@export var sparkle_lifetime: float = 0.9
+## Size of a twinkle, as a share of its 32 px picture (in the piece's own pixels).
+@export var sparkle_scale: float = 0.32
+## How far a twinkle drifts up, in the piece's own pixels per second.
+@export var sparkle_rise: float = 10.0
+
 var job: StringName = Jobs.WANDERER
 var look: Dictionary = Looks.default_look()
 ## Slot (ItemData.Slot) -> item id of the gear shown.
@@ -93,6 +101,7 @@ func dress(new_job: StringName, new_look: Dictionary, new_equipped: Dictionary =
 		for mount: StringName in WornGear.SLOT_MOUNTS[slot]:
 			var piece: Sprite2D = _pieces[mount]
 			piece.texture = WornGear.texture(item_id) if shown and WornGear.has_mount(job, mount) else null
+			_set_sparkles(piece, item_id if piece.texture != null else &"")
 	_sync()
 
 
@@ -100,6 +109,43 @@ func dress(new_job: StringName, new_look: Dictionary, new_equipped: Dictionary =
 func worn(slot: int) -> StringName:
 	var item_id: StringName = StringName(equipped.get(slot, &""))
 	return item_id if item_id != &"" and WornGear.has_piece(item_id) else &""
+
+
+## Grand, epic and legendary pieces shed twinkles in their rarity colour (WornGear.sparkle_amount).
+func _set_sparkles(piece: Sprite2D, item_id: StringName) -> void:
+	var sparkles: CPUParticles2D = piece.get_node_or_null(^"Sparkles") as CPUParticles2D
+	var amount: int = WornGear.sparkle_amount(item_id) if item_id != &"" else 0
+	if amount == 0:
+		if sparkles != null:
+			sparkles.emitting = false
+			sparkles.visible = false
+		return
+	if sparkles == null:
+		sparkles = CPUParticles2D.new()
+		sparkles.name = "Sparkles"
+		sparkles.texture = load(WornGear.SPARK_PATH)
+		sparkles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		sparkles.gravity = Vector2.ZERO
+		sparkles.direction = Vector2.UP
+		sparkles.spread = 30.0
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0))
+		fade.add_point(0.3, Color(1, 1, 1, 1))
+		fade.set_color(fade.get_point_count() - 1, Color(1, 1, 1, 0))
+		sparkles.color_ramp = fade
+		piece.add_child(sparkles)
+	var size: Vector2 = piece.texture.get_size()
+	sparkles.position = size / 2.0
+	sparkles.emission_rect_extents = size / 2.0
+	sparkles.amount = amount
+	sparkles.lifetime = sparkle_lifetime
+	sparkles.scale_amount_min = sparkle_scale * 0.6
+	sparkles.scale_amount_max = sparkle_scale * 1.3
+	sparkles.initial_velocity_min = sparkle_rise * 0.5
+	sparkles.initial_velocity_max = sparkle_rise
+	sparkles.color = WornGear.SPARK_COLORS[clampi(WornGear.rarity(item_id), 0, 4)]
+	sparkles.visible = true
+	sparkles.emitting = true
 
 
 func _notification(what: int) -> void:
