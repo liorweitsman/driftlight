@@ -61,9 +61,34 @@ extends CharacterBody2D
 ## Colour it takes on while burning.
 @export var burning_tint: Color = Color(1.35, 0.82, 0.62)
 
+@export_group("Elite")
+## Chance that a creature placed on a map is an elite (0.03 = 3 in 100). Bosses never are.
+@export_range(0.0, 1.0) var elite_chance: float = 0.03
+## An elite's hit points, as a multiple of the normal ones.
+@export var elite_health: float = 4.0
+## How much bigger an elite is (1.3 = 30%).
+@export var elite_size: float = 1.3
+## An elite's EXP and embers, as a multiple of the normal ones.
+@export var elite_reward: float = 5.0
+## How many times an elite rolls its loot table.
+@export var elite_loot_rolls: int = 3
+## Chance an elite also drops an upgrade scroll.
+@export_range(0.0, 1.0) var elite_scroll_chance: float = 0.4
+## Chance that scroll is a rare 10% one (the rest are 60%).
+@export_range(0.0, 1.0) var elite_rare_scroll_chance: float = 0.15
+## An elite's colour (a golden glow).
+@export var elite_tint: Color = Color(1.3, 1.1, 0.7)
+
+const ELITE_SCROLLS: Array[StringName] = [&"scroll_weapon_60", &"scroll_coat_60", &"scroll_hat_60",
+	&"scroll_gloves_60", &"scroll_shoes_60"]
+const RARE_ELITE_SCROLLS: Array[StringName] = [&"scroll_weapon_10", &"scroll_coat_10", &"scroll_hat_10",
+	&"scroll_gloves_10", &"scroll_shoes_10"]
 const PUFF_FRAMES: SpriteFrames = preload("res://assets/sprites/defeat_puff/defeat_puff_frames.tres")
 
 var _rng := RandomNumberGenerator.new()
+## True for a rare, stronger creature with better drops (see the Elite exports).
+var is_elite: bool = false
+var _base_tint: Color = Color.WHITE
 var _dying: bool = false
 var _hurt_face_left: float = 0.0
 var _anim_before_hurt: StringName = &""
@@ -89,6 +114,50 @@ var _burn_wait: float = 0.0
 func _ready() -> void:
 	hurtbox.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
+	if not self is Boss and _on_a_map() and _rng.randf() < elite_chance:
+		make_elite()
+
+
+## True when it stands in a Room (a real map, not a test or a preview).
+func _on_a_map() -> bool:
+	var node: Node = get_parent()
+	while node != null:
+		if node is Room:
+			return true
+		node = node.get_parent()
+	return false
+
+
+## The creature's name for messages ("Prism Moth").
+func shown_name() -> String:
+	return String(kind_id).capitalize()
+
+
+## Turns it into an elite: bigger, golden, much tougher and far more rewarding.
+func make_elite() -> void:
+	if is_elite:
+		return
+	is_elite = true
+	scale *= elite_size
+	_base_tint = elite_tint
+	health.set_max_health(int(round(health.max_health * elite_health)))
+	health.restore_full()
+	xp_reward = int(round(xp_reward * elite_reward))
+	ember_drop = int(round(ember_drop * elite_reward))
+	var tag := Label.new()
+	tag.name = "EliteTag"
+	tag.text = "Elite"
+	tag.add_theme_font_size_override("font_size", 40)
+	tag.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	tag.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.0))
+	tag.add_theme_constant_override("outline_size", 10)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.size = Vector2(240, 56)
+	tag.scale = Vector2.ONE * 0.25 / elite_size
+	tag.position = Vector2(-30, -34) / elite_size
+	add_child(tag)
+	if is_inside_tree():
+		get_tree().call_group.call_deferred("hud", "show_message", "An elite %s is near!" % shown_name(), 2.5)
 
 
 ## Counts down the stun and flash timers; call once per physics step.
@@ -104,7 +173,7 @@ func _tick_hurt(delta: float) -> void:
 	elif _burn_ticks_left > 0:
 		_visual.modulate = burning_tint
 	else:
-		_visual.modulate = Color.WHITE
+		_visual.modulate = _base_tint
 	_punch = move_toward(_punch, 0.0, hit_squash_recover * delta)
 	_tick_life(delta)
 	if _hurt_face_left > 0.0:
@@ -243,11 +312,25 @@ func _on_died() -> void:
 	Audio.play_sfx(death_sound)
 	Ember.burst(get_parent(), global_position + Vector2(0, -6), ember_drop)
 	if loot != null:
-		for drop: Array in loot.roll(_rng):
-			ItemDrop.spawn(get_parent(), global_position + Vector2(0, -6), drop[0], drop[1])
+		for i: int in (elite_loot_rolls if is_elite else 1):
+			for drop: Array in loot.roll(_rng):
+				ItemDrop.spawn(get_parent(), global_position + Vector2(0, -6), drop[0], drop[1])
+	if is_elite:
+		_drop_elite_scroll()
 	GameState.record_kill(kind_id)
+	if is_elite:
+		GameState.record(&"elites")
 	GameState.add_xp(xp_reward)
 	_play_defeat()
+
+
+func _drop_elite_scroll() -> void:
+	if _rng.randf() >= elite_scroll_chance:
+		return
+	var pool: Array[StringName] = RARE_ELITE_SCROLLS if _rng.randf() < elite_rare_scroll_chance else ELITE_SCROLLS
+	var scroll: ItemData = ItemData.find(pool[_rng.randi_range(0, pool.size() - 1)])
+	if scroll != null:
+		ItemDrop.spawn(get_parent(), global_position + Vector2(0, -8), scroll, 1)
 
 
 func is_dying() -> bool:
