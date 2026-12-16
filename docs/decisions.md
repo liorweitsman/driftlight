@@ -418,3 +418,16 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   (`CLASS_POSE_KEYS`), because the head and windsock layers are shared by every class.
 - **Icons:** `daggers()` in `draw_items.py` draws a crossed pair with the same blade code as `sword()`.
 
+
+## 2026-12-16: Playing on a phone
+- **Bug (Lior):** on a phone the world map (and other windows) could not be opened. The only way in was the
+  menu bar's small buttons (about 12 CSS pixels tall on a phone), and there were no touch controls at all.
+- **Fix:** `TouchControls` (`scenes/ui/touch_controls.tscn`), shown only on touch screens
+  (`DisplayServer.is_touchscreen_available()`). Godot's `TouchScreenButton`s press the normal input actions
+  (`move_left`, `jump`, `attack`…), so the player code doesn't know about touch. On touch screens the menu bar is
+  replaced by a Menu button that opens a grid of eight big buttons. The grid sits above open windows, and the
+  action buttons hide while a window is open so tapping inside a window doesn't also jump or strike.
+- **Double taps:** some phone browsers report one tap twice (as a touch and as a click), which could open a
+  window and close it again at once. `GameWindow.toggle_guard` (0.3 s) ignores the second toggle.
+- **World map:** a tap picks the nearest visited pin (`tap_distance`, bigger than the mouse's `hover_distance`).
+- **Button art:** `touch_button()` in `tools/art/draw_ui.py` (round, see-through, gold rim, white icon).

@@ -49,6 +49,7 @@ const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.t
 const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
 const QUEST_LOG_SCENE: PackedScene = preload("res://scenes/ui/quest_log_window.tscn")
 const LOOK_SCENE: PackedScene = preload("res://scenes/ui/look_window.tscn")
+const TOUCH_SCENE: PackedScene = preload("res://scenes/ui/touch_controls.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
 const QUICK_SLOT_STEP: float = 92.0
@@ -64,6 +65,7 @@ var world_map_window: WorldMapWindow
 var shop_window: ShopWindow
 var quest_log_window: QuestLogWindow
 var look_window: LookWindow
+var touch_controls: TouchControls
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 var _buff_row := HBoxContainer.new()
@@ -148,6 +150,7 @@ func _ready() -> void:
 		if level == Jobs.ADVANCE_LEVEL and GameState.job == Jobs.WANDERER:
 			show_message.call_deferred("You can choose a class now! Visit Corran in Windlight.", 4.0))
 	_build_menu_bar()
+	_build_touch_controls()
 	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
@@ -232,11 +235,27 @@ func open_from_menu(target: StringName) -> void:
 		&"pause": get_tree().call_group("pause_menu", "toggle")
 
 
+## On a touch screen: on-screen buttons, and a Menu button in place of the (small) menu bar.
+func _build_touch_controls() -> void:
+	touch_controls = TOUCH_SCENE.instantiate()
+	add_child(touch_controls)  # after Root, so the Menu grid shows above open windows
+	touch_controls.menu_chosen.connect(open_from_menu)
+	_menu_bar.visible = not touch_controls.visible
+
+
+func _all_windows() -> Array[GameWindow]:
+	return [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
+			class_window, dialogue_window, shop_window, quest_log_window, look_window]
+
+
+func any_window_open() -> bool:
+	return _all_windows().any(func(window: GameWindow) -> bool: return window.visible)
+
+
 ## Closes every open window. Returns true if one was open (so Esc closes windows before pausing).
 func close_open_windows() -> bool:
 	var any: bool = false
-	for window: GameWindow in [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
-			class_window, dialogue_window, shop_window, quest_log_window, look_window]:
+	for window: GameWindow in _all_windows():
 		if window.visible:
 			window.close()
 			any = true
@@ -295,6 +314,8 @@ func _rebuild_buffs() -> void:
 
 
 func _process(_delta: float) -> void:
+	if touch_controls.visible:
+		touch_controls.set_blocked(any_window_open())
 	for skill_id: StringName in _buff_labels:
 		if GameState.buffs.has(skill_id):
 			_buff_labels[skill_id].text = "%ds" % ceili(GameState.buffs[skill_id])

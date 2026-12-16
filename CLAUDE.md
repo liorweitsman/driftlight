@@ -117,6 +117,8 @@ addons/gut GUT 9.7.1 (do not edit)
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: name, class, embers, abilities,
   checkpoint, dropped embers; it saves to the current slot's file (`user://save_slot_N.json`).
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.
+- Phones: `TouchControls` (on-screen buttons that press the input actions, and a Menu grid in place of the menu
+  bar) shows only on touch screens; set its `force_show` to test it on a computer.
 - HUD messages from anywhere: `get_tree().call_group("hud", "show_message", text, seconds)`.
 - Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).
 

@@ -1,7 +1,7 @@
 class_name WorldMapWindow
 extends GameWindow
 ## The World Map (M): the painted sky with its continents, a pin for every map you've found, the
-## paths between them, and a marker where you are. Hover a pin to see its name and levels.
+## paths between them, and a marker where you are. Hover or tap a pin to see its name and levels.
 ## Continents you haven't reached show as uncharted.
 
 const MAP_TEXTURE: Texture2D = preload("res://assets/ui/world_map.png")
@@ -15,6 +15,8 @@ const MAP_ORIGIN: Vector2 = Vector2(30, 64)
 @export var town_pin_radius: float = 14.0
 ## How close the mouse must be to a pin to show its name (map pixels).
 @export var hover_distance: float = 20.0
+## How close a tap must land to a pin to pick it, in map pixels (fingers are less precise).
+@export var tap_distance: float = 44.0
 ## "You are here" pulses per second.
 @export var marker_pulse_speed: float = 1.2
 @export_group("")
@@ -145,13 +147,25 @@ func _current_room() -> String:
 
 
 func _on_canvas_input(event: InputEvent) -> void:
-	var motion: InputEventMouseMotion = event as InputEventMouseMotion
-	if motion == null:
+	# Hovering with a mouse, or tapping on a phone (a tap arrives as a mouse press), picks a pin.
+	var at: Vector2
+	var reach: float = hover_distance
+	if event is InputEventMouseMotion:
+		at = (event as InputEventMouseMotion).position
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		at = (event as InputEventMouseButton).position
+		reach = tap_distance
+	else:
 		return
+	select_pin_near(at, reach)
+
+
+## Shows the name of the visited pin nearest to a point on the map, if one is within reach.
+func select_pin_near(at: Vector2, reach: float) -> void:
 	var best: Dictionary = {}
-	var best_distance: float = hover_distance
+	var best_distance: float = reach
 	for map: Dictionary in WorldAtlas.all_maps():
-		var distance: float = (map["at"] as Vector2).distance_to(motion.position)
+		var distance: float = (map["at"] as Vector2).distance_to(at)
 		if distance < best_distance and map["path"] in GameState.visited_rooms:
 			best = map
 			best_distance = distance
@@ -163,7 +177,7 @@ func _on_canvas_input(event: InputEvent) -> void:
 func _show_info(map: Dictionary) -> void:
 	if map.is_empty():
 		var here: Dictionary = WorldAtlas.find_map(_current_room())
-		_info.text = "You are in %s.   Hover a pin to see its name." % here["name"] if not here.is_empty() else ""
+		_info.text = "You are in %s.   Hover or tap a pin to see its name." % here["name"] if not here.is_empty() else ""
 		return
 	var continent: String = ""
 	for c: Dictionary in WorldAtlas.CONTINENTS:

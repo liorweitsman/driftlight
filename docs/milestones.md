@@ -231,7 +231,10 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         Thief learns Twin Fang, Dagger Fan, Quickstep (speed buff) and Air Step (double jump) and can
         use Warrior swords. Warrior Rush and Mage Ink Step are also on the Dash key. The look window
         now chooses the hood's windsock tail and its colour, the mask and the eyes
-  - [ ] Thief daggers as their own weapon line (for now Thieves use Warrior swords)
+  - [x] Thief daggers as their own weapon line (done 2026-12-16, see above)
+  - [x] Phones (2026-12-16, Lior's bug report: the world map wouldn't open on a phone): on-screen touch
+        buttons (direction pad, Strike, Jump, Dash, Talk, Pick up) and a Menu button that opens a grid of
+        big buttons for every window; map pins can be tapped
   - [ ] Next for art: redraw a few favourite creatures one by one with separately drawn poses
 
 ## Milestone 7: job advancements (planned, Lior 2026-12-16: "for later, not now")

@@ -15,6 +15,11 @@ const SOFT: Color = Color(0.86, 0.88, 1.0)
 
 ## Text in the title bar.
 @export var window_title: String = "Window"
+## A second toggle within this many seconds is ignored, so one tap that a phone browser reports
+## twice (as a touch and as a click) doesn't open the window and close it again at once.
+@export var toggle_guard: float = 0.3
+
+var _last_toggle_msec: int = -100000
 
 
 func _ready() -> void:
@@ -39,6 +44,10 @@ func _ready() -> void:
 
 
 func toggle() -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _last_toggle_msec < int(toggle_guard * 1000.0):
+		return
+	_last_toggle_msec = now
 	if visible:
 		close()
 	else:

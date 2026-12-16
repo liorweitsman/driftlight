@@ -196,6 +196,72 @@ def button(state: str) -> Paint:
     return p
 
 
+def touch_button(icon: str, pressed: bool = False) -> Paint:
+    """A round, see-through on-screen button for phones (160x160), gold-rimmed, with a white icon:
+    left, right, up, down (arrows), jump, strike, dash, talk, pickup or menu."""
+    size = 160
+    p = Paint(size, size)
+    c = size / 2
+    rim = p.ellipse(c, c, 76, 76)
+    p.fill(rim, p.linear((0, 4), (0, 156), rgb("ffe7a0", 0.75), rgb("8a5f22", 0.75)))
+    face = p.ellipse(c, c, 69, 69)
+    top, bottom = (rgb("56c088", 0.75), rgb("267850", 0.75)) if pressed else (rgb("2e3566", 0.55), rgb("141730", 0.6))
+    p.fill(face, p.linear((0, 12), (0, 148), top, bottom))
+    p.fill(face * p.poly([(0, 0), (size, 0), (size, 62), (0, 72)]), rgb("ffffff", 0.10))
+    white = rgb("fff8ec", 0.95)
+
+    def arrow(points: list) -> None:
+        m = p.poly(points)
+        p.fill(m, white)
+        p.ink(m, rgb("141730"), 2.0, 0.6)
+
+    if icon in ("left", "right", "up", "down"):
+        pts = [(c + 26, c - 30), (c + 26, c + 30), (c - 30, c)]  # pointing left
+        if icon == "right":
+            pts = [(2 * c - x, y) for x, y in pts]
+        elif icon == "up":
+            pts = [(y, x) for x, y in pts]
+        elif icon == "down":
+            pts = [(y, 2 * c - x) for x, y in pts]
+        arrow(pts)
+    elif icon == "jump":
+        arrow([(c, c - 40), (c + 34, c - 4), (c + 14, c - 4), (c + 14, c + 22), (c - 14, c + 22), (c - 14, c - 4),
+               (c - 34, c - 4)])
+        p.fill(p.poly([(c - 30, c + 32), (c + 30, c + 32), (c + 30, c + 40), (c - 30, c + 40)]), white)
+    elif icon == "strike":
+        blade = p.tapered([(c - 30, c + 30), (c + 34, c - 34)], 14, 2)
+        p.fill(blade, white)
+        p.ink(blade, rgb("141730"), 2.0, 0.6)
+        p.fill(p.line_mask([(c - 36, c + 8), (c - 8, c + 36)], 9), rgb("ffd27a"))
+        p.fill(p.line_mask([(c - 42, c + 42), (c - 30, c + 30)], 9), rgb("ffd27a"))
+    elif icon == "dash":
+        for dx in (-22, 14):
+            arrow([(c + dx - 16, c - 32), (c + dx + 22, c), (c + dx - 16, c + 32), (c + dx - 4, c)])
+        for k, y in enumerate((-18, 0, 18)):
+            p.fill(p.line_mask([(c - 56, c + y), (c - 40 + k * 4, c + y)], 4), rgb("bff6ff", 0.8))
+    elif icon == "talk":
+        bubble = p.poly(smooth_closed([(c - 42, c - 30), (c + 42, c - 30), (c + 42, c + 18), (c - 6, c + 18),
+                                       (c - 26, c + 38), (c - 20, c + 18), (c - 42, c + 18)], 6, 0.3))
+        p.fill(bubble, white)
+        p.ink(bubble, rgb("141730"), 2.0, 0.6)
+        for dx in (-20, 0, 20):
+            p.fill(p.ellipse(c + dx, c - 6, 5, 5), rgb("2e3566"))
+    elif icon == "pickup":
+        hand = p.poly(smooth_closed([(c - 34, c + 6), (c + 34, c + 6), (c + 26, c + 34), (c - 26, c + 34)], 6, 0.3))
+        p.fill(hand, white)
+        p.ink(hand, rgb("141730"), 2.0, 0.6)
+        gem = p.poly([(c, c - 40), (c + 18, c - 16), (c, c + 2), (c - 18, c - 16)])
+        p.fill(gem, rgb("ffb04a"))
+        p.ink(gem, rgb("141730"), 2.0, 0.6)
+    elif icon == "menu":
+        for row in (-1, 1):
+            for col in (-1, 1):
+                sq = p.poly(rounded_rect(c + col * 22 - 17, c + row * 22 - 17, c + col * 22 + 17, c + row * 22 + 17,
+                                         (7, 7, 7, 7)))
+                p.fill(sq, white)
+    return p
+
+
 def highlight() -> Paint:
     """Selection ring drawn over a slot (84x84)."""
     p = Paint(84, 84)
@@ -223,3 +289,6 @@ if __name__ == "__main__":
     save(icon_attack(), "icon_attack")
     save(icon_glide(), "icon_glide")
     save(icon_ember(), "icon_ember")
+    for icon in ("left", "right", "up", "down", "jump", "strike", "dash", "talk", "pickup", "menu"):
+        save(touch_button(icon), f"touch_{icon}")
+        save(touch_button(icon, pressed=True), f"touch_{icon}_on")
