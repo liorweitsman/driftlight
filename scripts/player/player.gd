@@ -92,6 +92,21 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## How close the camera is: 1 shows 480x270 world units, 1.3 shows about 370x208 (bigger characters).
 @export var camera_zoom: float = 1.3
 
+@export_group("Throwing stars")
+## Seconds between throws.
+@export var throw_cooldown: float = 0.4
+## A throw's damage, as a percent of a normal hit with the star's attack added to the weapon's.
+@export var throw_damage_percent: int = 90
+## Flight speed of a thrown star (px/s).
+@export var throw_speed: float = 340.0
+## How far a star flies before it fades (px).
+@export var throw_range: float = 230.0
+## Extra enemies a storm star flies through after the first.
+@export var storm_pierce: int = 2
+## Turns per second a thrown star spins.
+@export var star_spin: float = 3.0
+## Where a star leaves the hand (px from the player's centre, facing right).
+@export var throw_offset: Vector2 = Vector2(10, -4)
 @export_group("Items")
 ## While the pickup key is held, seconds between picking up one item and the next.
 @export var pickup_repeat_time: float = 0.12
@@ -114,6 +129,7 @@ var _was_gliding: bool = false
 var _rng := RandomNumberGenerator.new()
 var _pickup_cooldown_left: float = 0.0
 var _item_cooldown_left: float = 0.0
+var _throw_cooldown_left: float = 0.0
 var _cast_left: float = 0.0
 var _rush_left: float = 0.0
 var _rush_speed: float = 0.0
@@ -412,6 +428,38 @@ func _update_attack(delta: float) -> void:
 		var up: bool = Input.is_action_pressed("move_up")
 		var down: bool = Input.is_action_pressed("move_down")
 		_start_attack(choose_attack_direction(up, down, is_on_floor()))
+	_throw_cooldown_left = tick_timer(_throw_cooldown_left, delta)
+	if Input.is_action_just_pressed("throw"):
+		throw_star()
+
+
+## Damage of one thrown star from a rolled hit (with the star's attack in it) and the throw percent.
+static func throw_damage(rolled: int, percent: int) -> int:
+	return maxi(1, int(round(rolled * percent / 100.0)))
+
+
+## Throws one of the current stars forward (Thieves only). Returns true if a star flew.
+func throw_star() -> bool:
+	if _throw_cooldown_left > 0.0 or _cast_left > 0.0 or _rush_left > 0.0 or _stun_left > 0.0 \
+			or _attack_active_left > 0.0 or _climbing != null or _is_dead:
+		return false
+	if GameState.job != Jobs.THIEF:
+		return false
+	var star: ItemData = GameState.current_star()
+	if star == null:
+		get_tree().call_group("hud", "show_message", "No throwing stars. Shops in town sell them.", 1.4)
+		_throw_cooldown_left = throw_cooldown
+		return false
+	GameState.inventory.remove(star.id, 1)
+	_throw_cooldown_left = throw_cooldown
+	var hit: Array = GameState.roll_damage(_rng, star.throw_attack)
+	var pierce: int = storm_pierce if star.element == &"storm" else 0
+	Projectile.throw_star(get_parent(), global_position + Vector2(throw_offset.x * facing, throw_offset.y), facing, star,
+		throw_damage(hit[0], throw_damage_percent), hit[1], throw_speed, throw_range, pierce, star_spin)
+	_sprite.play(&"attack")
+	_sprite.frame = 1
+	Audio.play_sfx(&"strike", -6.0)
+	return true
 
 
 func _start_attack(direction: AttackDirection) -> void:

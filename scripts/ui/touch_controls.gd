@@ -19,7 +19,10 @@ const BUTTONS: Array[Array] = [
 	[&"dash", &"dash", Vector2(1780, 520)],
 	[&"talk", &"interact", Vector2(1600, 600)],
 	[&"pickup", &"pickup", Vector2(1440, 700)],
+	[&"throw", &"throw", Vector2(1430, 520)],
 ]
+## Buttons only one class gets: action -> class id.
+const CLASS_ONLY: Dictionary[StringName, StringName] = {&"throw": Jobs.THIEF}
 ## The windows in the Menu grid: [target, label].
 const MENU_ITEMS: Array[Array] = [
 	[&"inventory", "Items"], [&"equipment", "Gear"], [&"stats", "Stats"], [&"skills", "Skills"],
@@ -55,6 +58,7 @@ func _ready() -> void:
 	_menu_button.released.connect(toggle_menu)
 	_build_grid()
 	visible = force_show or wanted()
+	set_blocked(false)
 
 
 ## True on devices with a touch screen (phones, tablets, the browser on a phone).
@@ -136,4 +140,5 @@ func choose(target: StringName) -> void:
 ## or attack. The Menu button stays.
 func set_blocked(blocked: bool) -> void:
 	for button: TouchScreenButton in _action_buttons:
-		button.visible = not blocked and not _grid.visible
+		var only: StringName = CLASS_ONLY.get(button.action, &"")
+		button.visible = not blocked and not _grid.visible and (only == &"" or only == GameState.job)

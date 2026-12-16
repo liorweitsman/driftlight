@@ -7,6 +7,8 @@ extends RefCounted
 ## (The ids are kept from the first names, for old saves: blade = Warrior, ink = Mage, wind = Archer.)
 
 const WANDERER: StringName = &"wanderer"
+## The class that throws stars (the Throw key).
+const THIEF: StringName = &"thief"
 ## Level at which you choose a class.
 const ADVANCE_LEVEL: int = 10
 

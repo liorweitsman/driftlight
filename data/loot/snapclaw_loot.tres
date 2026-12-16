@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_script")
-item_ids = Array[StringName]([&"snapclaw_pincer", &"coconut_milk", &"mango_nectar", &"tidebreaker", &"squidink_quill", &"trade_wind_bow", &"undertow_fangs", &"pincer_gauntlets", &"turtleshell_mail", &"surfskimmer_boots", &"pearl_gloves", &"sandstride_sandals", &"sunfall_diadem", &"scroll_weapon_100", &"scroll_hat_100", &"scroll_coat_100", &"scroll_gloves_100", &"scroll_shoes_100", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10"])
-chances = Array[float]([0.6, 0.12, 0.06, 0.008, 0.006, 0.006, 0.006, 0.003, 0.006, 0.002, 0.012, 0.012, 0.0008, 0.012, 0.012, 0.012, 0.012, 0.012, 0.006, 0.006, 0.006, 0.006, 0.006, 0.0008, 0.0008, 0.0008, 0.0008, 0.0008])
-max_counts = Array[int]([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+item_ids = Array[StringName]([&"snapclaw_pincer", &"coconut_milk", &"mango_nectar", &"tidebreaker", &"squidink_quill", &"trade_wind_bow", &"undertow_fangs", &"pincer_gauntlets", &"turtleshell_mail", &"surfskimmer_boots", &"pearl_gloves", &"sandstride_sandals", &"sunfall_diadem", &"galesteel_stars", &"scroll_weapon_100", &"scroll_hat_100", &"scroll_coat_100", &"scroll_gloves_100", &"scroll_shoes_100", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10"])
+chances = Array[float]([0.6, 0.12, 0.06, 0.008, 0.006, 0.006, 0.006, 0.003, 0.006, 0.002, 0.012, 0.012, 0.0008, 0.025, 0.012, 0.012, 0.012, 0.012, 0.012, 0.006, 0.006, 0.006, 0.006, 0.006, 0.0008, 0.0008, 0.0008, 0.0008, 0.0008])
+max_counts = Array[int]([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])

@@ -52,7 +52,7 @@ def mossbell() -> FieldMap:
         "Honey tonics and nectar, straight from the hives in the branches. What'll it be?",
         "Bring me bark, bristles and spore dust. I turn them into things people actually want.",
     ], ("forest_tonic", "nectar_draught", "kelp_tonic", "skyberry_juice", "acorn_helm", "barkplate_vest", "vinegrip_gloves",
-        "rootwalker_boots", "mossbark_blade", "briarwood_brush", "yewheart_bow", "bramble_shivs", "scroll_weapon_60", "scroll_hat_60",
+        "rootwalker_boots", "mossbark_blade", "briarwood_brush", "yewheart_bow", "bramble_shivs", "ember_stars", "rime_stars", "scroll_weapon_60", "scroll_hat_60",
         "scroll_coat_60", "scroll_gloves_60", "scroll_shoes_60"))
     m.npc("Rowan", "rowan", 1160, "TALK", [
         "I have watched these trees for eighty years, and they have watched me for longer.",

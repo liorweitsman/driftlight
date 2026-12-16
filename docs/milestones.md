@@ -232,6 +232,9 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
         use Warrior swords. Warrior Rush and Mage Ink Step are also on the Dash key. The look window
         now chooses the hood's windsock tail and its colour, the mask and the eyes
   - [x] Thief daggers as their own weapon line (done 2026-12-16, see above)
+  - [x] Throwing stars for Thieves (2026-12-16, Lior's request): 9 kinds from level 10 to 55, three plain tiers
+        and two each of Fire (burns), Frost (freezes) and Storm (flies through two more enemies). The Throw key (H,
+        and a touch button) throws one; double-click a stack to choose it. Sold in towns, dropped by creatures
   - [x] Phones (2026-12-16, Lior's bug report: the world map wouldn't open on a phone): on-screen touch
         buttons (direction pad, Strike, Jump, Dash, Talk, Pick up) and a Menu button that opens a grid of
         big buttons for every window; map pins can be tapped

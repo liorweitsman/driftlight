@@ -152,6 +152,8 @@ const QUEST_ACTIVE: int = 1
 const QUEST_DONE: int = 2
 ## Item or skill id on each quick slot ("" = empty).
 var quick_slots: Array[StringName] = []
+## The throwing stars a Thief chose to throw (double-click in the bag); &"" = the first usable stack.
+var star_id: StringName = &""
 
 @export_group("Saving")
 ## Seconds after a change (level, item, skill...) before the game saves itself.
@@ -464,9 +466,10 @@ func add_stat_point(stat_name: StringName) -> bool:
 
 ## Lowest and highest damage of a normal hit with the current stats. Your class decides which
 ## stat powers it (Might for Wanderers and Warriors, Focus for Mages, Finesse for Archers and Thieves).
-func damage_range() -> Vector2i:
+## `extra_attack` is added to the weapon's attack (a throwing star's).
+func damage_range(extra_attack: int = 0) -> Vector2i:
 	var power: float = 1.0 + might_damage_bonus * stat(Jobs.main_stat(job))
-	var high: int = int(round(attack_power() * power * (1.0 + bonus(&"damage") / 100.0)))
+	var high: int = int(round((attack_power() + extra_attack) * power * (1.0 + bonus(&"damage") / 100.0)))
 	var mastery: float = minf(max_mastery, base_mastery + mastery_per_finesse * stat(&"finesse"))
 	return Vector2i(maxi(1, int(round(high * mastery))), high)
 
@@ -561,13 +564,46 @@ func apply_buff(skill_id: StringName) -> void:
 
 
 ## Rolls one hit: [damage, is_critical].
-func roll_damage(rng: RandomNumberGenerator) -> Array:
-	var spread: Vector2i = damage_range()
+func roll_damage(rng: RandomNumberGenerator, extra_attack: int = 0) -> Array:
+	var spread: Vector2i = damage_range(extra_attack)
 	var amount: int = rng.randi_range(spread.x, spread.y)
 	var critical: bool = rng.randf() < crit_chance()
 	if critical:
 		amount = int(round(amount * crit_multiplier))
 	return [amount, critical]
+
+
+## Empty when these stars can be thrown now; otherwise why not.
+func star_problem(star: ItemData) -> String:
+	if star == null or not star.is_star():
+		return "Those aren't throwing stars."
+	if job != Jobs.THIEF:
+		return "Only Thieves can throw stars."
+	if level < star.required_level:
+		return "Needs level %d." % star.required_level
+	return ""
+
+
+## The stars the next throw uses: the chosen ones while you have them, else the first stack in the
+## bag you can throw. Null when there are none.
+func current_star() -> ItemData:
+	var chosen: ItemData = ItemData.find(star_id)
+	if chosen != null and inventory.count_of(star_id) > 0 and star_problem(chosen) == "":
+		return chosen
+	for item_id: StringName in inventory.item_ids():
+		var item: ItemData = ItemData.find(item_id)
+		if item != null and item.is_star() and star_problem(item) == "":
+			return item
+	return null
+
+
+## Chooses which stars to throw. Returns "" on success, or why not.
+func choose_star(item_id: StringName) -> String:
+	var problem: String = star_problem(ItemData.find(item_id))
+	if problem == "":
+		star_id = item_id
+		quick_slots_changed.emit()  # the HUD's star counter listens
+	return problem
 
 
 ## Adds up to `amount` mana (never above the maximum). Returns how much was added.
@@ -623,6 +659,7 @@ func add_xp(amount: int) -> int:
 
 
 func reset() -> void:
+	star_id = &""
 	quests.clear()
 	bosses_defeated.clear()
 	quests_changed.emit()
@@ -704,6 +741,7 @@ func to_dict() -> Dictionary:
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 		"quests": _quests_to_dict(),
 		"bosses": bosses_defeated.duplicate(),
+		"star": String(star_id),
 	}
 
 
@@ -781,6 +819,7 @@ func from_dict(data: Dictionary) -> void:
 		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):
 			quick_slots[i] = StringName(str(saved_slots[i]))
 		quick_slots_changed.emit()
+	star_id = StringName(str(data.get("star", "")))
 	var saved_bosses: Variant = data.get("bosses")
 	if saved_bosses is Dictionary:
 		for boss_id: Variant in saved_bosses:

@@ -100,7 +100,8 @@ addons/gut GUT 9.7.1 (do not edit)
   `tools/data/build_drops.py`; earlier ones are hand-written files in `data/items/` and `data/loot/`.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
-  with `GameState.give_item` so gear gets rolled. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in
+  with `GameState.give_item` so gear gets rolled. Thieves' throwing stars are Use items with `throw_attack` and an
+  `element` (`tools/data/build_stars.py`, art `STARS` in `draw_items.py`); the Throw key uses `GameState.current_star()`. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
 - The hero (still named Pell) is a cloaked, masked figure with a kite of light, drawn as vector art: SVG bezier
   paths with cel shading, rigged per frame and rendered at 4x by Chromium (`tools/art/draw_hero.py`; its

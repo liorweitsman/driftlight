@@ -11,7 +11,7 @@ const SAVE_PATH: String = "user://keys.json"
 ## always reach the menu.
 const ACTIONS: Array[Array] = [
 	[&"move_left", "Move left"], [&"move_right", "Move right"], [&"move_up", "Up / rest"],
-	[&"move_down", "Down"], [&"jump", "Jump"], [&"attack", "Strike"], [&"dash", "Dash"],
+	[&"move_down", "Down"], [&"jump", "Jump"], [&"attack", "Strike"], [&"dash", "Dash"], [&"throw", "Throw (Thief)"],
 	[&"interact", "Talk"], [&"pickup", "Pick up"], [&"inventory", "Inventory"],
 	[&"stats_window", "Character"], [&"skills_window", "Skills"], [&"equip_window", "Equipment"], [&"world_map", "World map"], [&"quest_log", "Quest log"], [&"keys_window", "Key bindings"],
 	[&"quick_1", "Quick slot 1"], [&"quick_2", "Quick slot 2"], [&"quick_3", "Quick slot 3"],

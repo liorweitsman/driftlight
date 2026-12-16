@@ -55,7 +55,7 @@ def coralcove() -> FieldMap:
         "Coconut milk, mango nectar, sun hats! Everything a hero needs on a hot day.",
         "Husks, pincers, jelly... I can turn anything the beach throws at you into something useful.",
     ], ("coconut_milk", "mango_nectar", "forest_tonic", "nectar_draught", "straw_sunhat", "breezy_shirt", "pearl_gloves",
-        "sandstride_sandals", "coralfang_sabre", "shellfin_brush", "palmstring_bow", "coral_kris", "scroll_weapon_60", "scroll_hat_60",
+        "sandstride_sandals", "coralfang_sabre", "shellfin_brush", "palmstring_bow", "coral_kris", "spark_stars", "galesteel_stars", "scroll_weapon_60", "scroll_hat_60",
         "scroll_coat_60", "scroll_gloves_60", "scroll_shoes_60"))
     m.npc("Ama", "ama", 1160, "TALK", [
         "Sit, sit. The tide brings everyone to Coralcove sooner or later.",

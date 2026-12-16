@@ -21,6 +21,9 @@ signal landed_hit(hurtbox: Area2D)
 ## and ignore the target's invincibility, so one skill can hit many enemies, many times.
 @export var once_per_target: bool = false
 
+## A throwing star's element (&"fire", &"frost", &"storm" or &""): enemies react to it (see Enemy).
+var element: StringName = &""
+
 ## Set by an attack that rolled a critical hit (shown as a bigger, orange number).
 var critical: bool = false
 

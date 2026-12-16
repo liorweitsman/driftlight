@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_script")
-item_ids = Array[StringName]([&"spore_dust", &"nectar_draught", &"forest_tonic", &"leafcrown_hood", &"spore_quill", &"briarwood_brush", &"yewheart_bow", &"acorn_helm", &"fernstep_boots", &"elderbranch_bow", &"eldergrove_circlet", &"scroll_weapon_100", &"scroll_hat_100", &"scroll_coat_100", &"scroll_gloves_100", &"scroll_shoes_100", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10", &"bramble_shivs", &"thornfang_daggers"])
-chances = Array[float]([0.6, 0.1, 0.06, 0.006, 0.006, 0.012, 0.012, 0.015, 0.002, 0.006, 0.0005, 0.012, 0.012, 0.012, 0.012, 0.012, 0.006, 0.006, 0.006, 0.006, 0.006, 0.0008, 0.0008, 0.0008, 0.0008, 0.0008, 0.012, 0.006])
-max_counts = Array[int]([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+item_ids = Array[StringName]([&"spore_dust", &"nectar_draught", &"forest_tonic", &"leafcrown_hood", &"spore_quill", &"briarwood_brush", &"yewheart_bow", &"acorn_helm", &"fernstep_boots", &"elderbranch_bow", &"eldergrove_circlet", &"scroll_weapon_100", &"scroll_hat_100", &"scroll_coat_100", &"scroll_gloves_100", &"scroll_shoes_100", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10", &"bramble_shivs", &"thornfang_daggers", &"ember_stars", &"rime_stars"])
+chances = Array[float]([0.6, 0.1, 0.06, 0.006, 0.006, 0.012, 0.012, 0.015, 0.002, 0.006, 0.0005, 0.012, 0.012, 0.012, 0.012, 0.012, 0.006, 0.006, 0.006, 0.006, 0.006, 0.0008, 0.0008, 0.0008, 0.0008, 0.0008, 0.012, 0.006, 0.02, 0.02])
+max_counts = Array[int]([2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 12, 12])

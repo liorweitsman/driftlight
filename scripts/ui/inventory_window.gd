@@ -135,6 +135,10 @@ func _on_slot_activated(slot: ItemSlot) -> void:
 	if item != null and item.is_scroll():
 		get_tree().call_group("hud", "read_scroll", item.id)
 		return
+	if item != null and item.is_star():
+		var star_problem: String = GameState.choose_star(item.id)
+		get_tree().call_group("hud", "show_message", star_problem if star_problem != "" else "You'll throw %s." % item.display_name, 1.5)
+		return
 	if item != null and item.is_gear():
 		var problem: String = GameState.equip(item.id, slot.index)
 		if problem != "":

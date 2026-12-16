@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/thunderwing_stars.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thunderwing_stars"
+display_name = "Thunderwing Stars"
+description = "Throwing stars for Thieves (Lv 55). Star attack +20. Storm: flies on through two more enemies. Rare stars that crack like thunder in flight. Found only on Frostpeak. Throw with the Throw key; double-click to choose which stars you throw."
+kind = 1
+icon = ExtResource("2_icon")
+max_stack = 500
+rarity = 3
+required_level = 55
+jobs = Array[StringName]([&"thief"])
+throw_attack = 20
+element = &"storm"
+price = 12
+buy_price = 0

@@ -253,6 +253,17 @@ def touch_button(icon: str, pressed: bool = False) -> Paint:
         gem = p.poly([(c, c - 40), (c + 18, c - 16), (c, c + 2), (c - 18, c - 16)])
         p.fill(gem, rgb("ffb04a"))
         p.ink(gem, rgb("141730"), 2.0, 0.6)
+    elif icon == "throw":
+        pts = []
+        for k in range(4):
+            a = math.pi / 4 + k * math.pi / 2
+            b = a + math.pi / 4
+            pts += [(c + math.cos(a - 0.3) * 20, c + math.sin(a - 0.3) * 20), (c + math.cos(a) * 46, c + math.sin(a) * 46),
+                    (c + math.cos(b) * 12, c + math.sin(b) * 12)]
+        arrow(pts)
+        p.fill(p.ellipse(c, c, 8, 8), rgb("2e3566"))
+        for k, y in enumerate((-16, 0, 16)):
+            p.fill(p.line_mask([(c - 66, c + y), (c - 50 + k * 4, c + y)], 4), rgb("bff6ff", 0.8))
     elif icon == "menu":
         for row in (-1, 1):
             for col in (-1, 1):
@@ -289,6 +300,6 @@ if __name__ == "__main__":
     save(icon_attack(), "icon_attack")
     save(icon_glide(), "icon_glide")
     save(icon_ember(), "icon_ember")
-    for icon in ("left", "right", "up", "down", "jump", "strike", "dash", "talk", "pickup", "menu"):
+    for icon in ("left", "right", "up", "down", "jump", "strike", "dash", "talk", "pickup", "throw", "menu"):
         save(touch_button(icon), f"touch_{icon}")
         save(touch_button(icon, pressed=True), f"touch_{icon}_on")

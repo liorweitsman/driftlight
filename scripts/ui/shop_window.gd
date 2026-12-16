@@ -55,6 +55,8 @@ func _refresh() -> void:
 			var actions: Array = [["Buy 1", func() -> void: _buy(item, 1)]]
 			if not item.is_gear():  # each piece of gear is rolled on its own: one at a time
 				actions.append(["Buy 10", func() -> void: _buy(item, 10)])
+			if item.is_star():  # stars go fast: sold by the ten and the hundred
+				actions = [["Buy 10", func() -> void: _buy(item, 10)], ["Buy 100", func() -> void: _buy(item, 100)]]
 			_buy_list.add_child(_row(item, "%d embers" % item.buy_price, actions))
 	# Gear is listed piece by piece (each has its own roll), everything else by kind.
 	for index: int in Inventory.SLOTS:

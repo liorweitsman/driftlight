@@ -547,6 +547,64 @@ def _blade(p: Paint, hilt: tuple, deg: float, blade: tuple, blade_sh: tuple, gua
     part(p, pommel, guard, mix(guard, rgb("000000"), 0.35), mix(guard, rgb("ffffff"), 0.4), ink=1.2)
 
 
+def _star(p: Paint, cx: float, cy: float, r: float, points: int, spin: float, blade: tuple, blade_sh: tuple,
+          hub: tuple, glow: tuple | None = None, ink: float = 1.2) -> None:
+    """One throwing star: `points` curved, hooked blades round a ringed hub with a hole."""
+    pts = []
+    for k in range(points):
+        a = spin + k * 2 * math.pi / points
+        b = a + math.pi / points
+        tip = (cx + math.cos(a) * r, cy + math.sin(a) * r)
+        hook = (cx + math.cos(a - 0.22) * r * 0.62, cy + math.sin(a - 0.22) * r * 0.62)
+        notch = (cx + math.cos(b) * r * 0.3, cy + math.sin(b) * r * 0.3)
+        pts += [hook, tip, notch]
+    body = p.poly(smooth_closed(pts, 4, 0.18))
+    if glow is not None:
+        p.glow(body, glow, max(3.0, r * 0.18), 0.9)
+    part(p, body, blade, blade_sh, STEEL_HI, ink=ink, sd=(r * 0.05, r * 0.05), hd=(-r * 0.04, -r * 0.04))
+    for k in range(points):  # a bright edge along each blade
+        a = spin + k * 2 * math.pi / points
+        _shine(p, body, (cx + math.cos(a + 0.25) * r * 0.32, cy + math.sin(a + 0.25) * r * 0.32),
+               (cx + math.cos(a + 0.05) * r * 0.8, cy + math.sin(a + 0.05) * r * 0.8), max(1.0, r * 0.05))
+    ring = p.ellipse(cx, cy, r * 0.3, r * 0.3)
+    part(p, ring, hub, mix(hub, rgb("000000"), 0.4), mix(hub, rgb("ffffff"), 0.45), ink=ink)
+    hole = p.ellipse(cx, cy, r * 0.12, r * 0.12)
+    p.fill(hole, rgb("1a1830"))
+
+
+def stars(blade: tuple, blade_sh: tuple, hub: tuple, points: int = 4, glow: tuple | None = None) -> Paint:
+    """A small stack of throwing stars: two behind, one in front."""
+    p = Paint(S, S)
+    _star(p, 30, 34, 20, points, 0.5, mix(blade, rgb("000000"), 0.15), blade_sh, hub, glow)
+    _star(p, 66, 32, 19, points, 0.2, mix(blade, rgb("000000"), 0.1), blade_sh, hub, glow)
+    _star(p, 48, 60, 30, points, 0.9, blade, blade_sh, hub, glow, ink=1.4)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def star_thrown(blade: tuple, blade_sh: tuple, hub: tuple, points: int = 4, glow: tuple | None = None) -> Paint:
+    """One star in flight (64x64, shown at a quarter size): it spins in the game."""
+    p = Paint(64, 64)
+    _star(p, 32, 32, 24, points, 0.3, blade, blade_sh, hub, glow, ink=1.6)
+    p.outline(OUTLINE, 2.6)
+    return p
+
+
+# Throwing stars for Thieves: id -> (blade, blade shade, hub, points, glow). Keep the ids in step with
+# tools/data/build_stars.py.
+STARS = {
+    "tinwhirl_stars": (rgb("c9ccd4"), rgb("6f7686"), rgb("b98352"), 4, None),
+    "gullfeather_stars": (rgb("eef4fa"), rgb("7f9cc0"), rgb("4a6a9a"), 4, None),
+    "ember_stars": (rgb("ffb35a"), rgb("b5401f"), rgb("6a2a1a"), 4, rgb("ff7a2a", 0.7)),
+    "rime_stars": (rgb("d8f6ff"), rgb("5aa6d0"), rgb("2a5a8a"), 6, rgb("9fe8ff", 0.7)),
+    "spark_stars": (rgb("fff2a0"), rgb("c49a2a"), rgb("4a3a8a"), 5, rgb("fff07a", 0.7)),
+    "galesteel_stars": (STEEL, STEEL_SH, rgb("e8c46a"), 5, None),
+    "cinderheart_stars": (rgb("ff8a4a"), rgb("8a1f1a"), rgb("2a1a1a"), 6, rgb("ff4a1a", 0.8)),
+    "glacier_stars": (rgb("f4feff"), rgb("4a8ac0"), rgb("bff4ff"), 6, rgb("7fd8ff", 0.8)),
+    "thunderwing_stars": (rgb("fff8d0"), rgb("8a6ad0"), rgb("ffd84a"), 5, rgb("c8a8ff", 0.8)),
+}
+
+
 def sword(blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple, length: float = 62, width: float = 9,
           glow: tuple | None = None, curve: float = 0.0) -> Paint:
     """A sword lying diagonally, tip at the upper right. `curve` bends it into a sabre."""
@@ -863,6 +921,9 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     import sys
     wanted = set(sys.argv[1:])  # e.g. "gale_saber" to draw only that
+    for name, (blade, shade, hub, points, glow) in STARS.items():
+        ITEMS[name] = lambda b=blade, sh=shade, h=hub, n=points, g=glow: stars(b, sh, h, n, g)
+        ITEMS[name + "_thrown"] = lambda b=blade, sh=shade, h=hub, n=points, g=glow: star_thrown(b, sh, h, n, g)
     for name, draw in ITEMS.items():
         if wanted and name not in wanted:
             continue

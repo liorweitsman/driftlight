@@ -72,6 +72,12 @@ static var _cache: Dictionary[StringName, ItemData] = {}
 @export var scroll_for: Slot = Slot.NONE
 ## Chance a scroll works (percent).
 @export var scroll_chance: int = 100
+@export_group("Throwing star")
+## Attack a throwing star adds to the weapon's for its throw (0 = not a star). Stars use
+## `required_level` and `jobs` from the Equipment group too.
+@export var throw_attack: int = 0
+## A star's element: &"" (none), &"fire" (burns), &"frost" (freezes) or &"storm" (flies through more enemies).
+@export var element: StringName = &""
 @export_group("Use effect")
 ## Hit points restored when used.
 @export var heal_hp: int = 0
@@ -100,6 +106,15 @@ static func find(item_id: StringName) -> ItemData:
 
 func is_usable() -> bool:
 	return kind == Kind.USE and (heal_hp > 0 or heal_mp > 0)
+
+
+func is_star() -> bool:
+	return throw_attack > 0
+
+
+## Name of a star's element for the tooltip ("" when it has none).
+static func element_name(of_element: StringName) -> String:
+	return {&"fire": "Fire", &"frost": "Frost", &"storm": "Storm"}.get(of_element, "")
 
 
 func is_gear() -> bool:
@@ -160,6 +175,11 @@ static func wear_problem(item: ItemData, at_level: int, job: StringName) -> Stri
 ## Text for the item's details: rarity, slot, bonuses (with this piece's roll, the change from
 ## the usual value in brackets) and requirements, then the description.
 func details_text(bonus: Dictionary = {}, extra: Dictionary = {}) -> String:
+	if is_star():
+		var star_line: String = "%s Throwing star   (Lv %d, Thief)\nStar attack +%d" % [RARITY_NAMES[rarity], required_level, throw_attack]
+		if element != &"":
+			star_line += "   " + element_name(element)
+		return star_line + "\n" + description
 	if not is_gear():
 		return description
 	bonus = add_bonuses(bonus, extra.get("scroll", {}))

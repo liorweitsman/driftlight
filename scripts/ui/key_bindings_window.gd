@@ -5,7 +5,7 @@ extends GameWindow
 
 const KEY_CAP: Texture2D = preload("res://assets/ui/tab_off.png")
 const KEY_CAP_ON: Texture2D = preload("res://assets/ui/tab_on.png")
-const ROWS_PER_COLUMN: int = 7
+const ROWS_PER_COLUMN: int = 8
 
 var _caps: Dictionary[StringName, NinePatchRect] = {}
 var _cap_labels: Dictionary[StringName, Label] = {}

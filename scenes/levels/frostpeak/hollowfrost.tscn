@@ -159,7 +159,7 @@ display_name = "Marit"
 role = 1
 frames = ExtResource("npc_marit")
 lines = Array[String](["Cocoa! Cordial! Mittens! You look cold. Everyone looks cold. Buy mittens.", "Fluff, horn, crystals... the mountain gives, and I knit, carve and sell. That's the deal."])
-shop_items = Array[StringName]([&"hot_cocoa", &"berry_cordial", &"date_cake", &"mint_tea", &"knit_beanie", &"fur_parka", &"woolly_mittens", &"snowshoe_boots", &"icicle_blade", &"frostfeather_quill", &"pinebough_bow", &"icicle_shivs", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
+shop_items = Array[StringName]([&"hot_cocoa", &"berry_cordial", &"date_cake", &"mint_tea", &"knit_beanie", &"fur_parka", &"woolly_mittens", &"snowshoe_boots", &"icicle_blade", &"frostfeather_quill", &"pinebough_bow", &"icicle_shivs", &"glacier_stars", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
 
 [node name="Halden" parent="Npcs" instance=ExtResource("npc")]
 position = Vector2(1180, 224)

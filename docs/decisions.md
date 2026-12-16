@@ -431,3 +431,18 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   window and close it again at once. `GameWindow.toggle_guard` (0.3 s) ignores the second toggle.
 - **World map:** a tap picks the nearest visited pin (`tap_distance`, bigger than the mouse's `hover_distance`).
 - **Button art:** `touch_button()` in `tools/art/draw_ui.py` (round, see-through, gold rim, white icon).
+
+## 2026-12-16: Throwing stars for Thieves
+- **Ammo, not a skill:** stars are Use items that stack to 500. The Throw key (H; a touch button on phones) throws
+  one and uses it up, so a Thief has a ranged attack from the day they choose the class, with no skill points.
+  It works like the basic Strike: a normal hit with the star's `throw_attack` added to the weapon's attack, at
+  `Player.throw_damage_percent` (90%).
+- **Which stars:** the stack you double-clicked (`GameState.star_id`, saved), or else the first stack in the bag
+  you're high enough level for. The HUD shows them beside Strike, in the glide slot Thieves don't use.
+- **Elements** live on the hit (`Hitbox.element`), and the creature reacts (`Enemy.apply_element`): fire burns
+  for 3 more ticks of 25% of the hit, frost freezes it (a stun) for 0.9 s, storm flies through 2 more enemies.
+  The numbers are exports on `Enemy` (Elements group) and `Player` (Throwing stars group).
+- **Where:** 9 kinds (`tools/data/build_stars.py`). The cheaper ones are sold in towns ("Buy 10" and "Buy 100");
+  every kind drops in bunches from creatures in its level range. Thunderwing Stars only drop on Frostpeak.
+- **Art:** `_star()` in `draw_items.py` draws the blades, hub and glow; the icon is a stack of three, and
+  `<id>_thrown.png` is one star that spins in flight.

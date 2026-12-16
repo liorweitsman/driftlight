@@ -11,6 +11,8 @@ const SCENE: PackedScene = preload("res://scenes/skills/projectile.tscn")
 @export_flags_2d_physics var wall_mask: int = 1
 
 var velocity: Vector2 = Vector2.ZERO
+## Turns per second the sprite spins (throwing stars); 0 = no spin.
+var spin: float = 0.0
 var max_distance: float = 200.0
 var pierce_left: int = 0
 
@@ -37,6 +39,23 @@ static func fire(parent: Node, from: Vector2, direction: float, skill: SkillData
 	return shot
 
 
+## Throws a star: one flying, spinning `star` (its "<id>_thrown" picture) with its element.
+static func throw_star(parent: Node, from: Vector2, direction: float, star: ItemData, hit_damage: int,
+		is_critical: bool, speed: float, flight_range: float, pierce: int, turns_per_second: float) -> Projectile:
+	var shot: Projectile = SCENE.instantiate()
+	shot.velocity = Vector2(direction * speed, 0.0)
+	shot.max_distance = flight_range
+	shot.pierce_left = pierce
+	shot.damage = hit_damage
+	shot.critical = is_critical
+	shot.element = star.element
+	shot.spin = turns_per_second * signf(direction)
+	parent.add_child(shot)
+	shot.global_position = from
+	shot._sprite.texture = load("res://assets/items/%s_thrown.png" % star.id)
+	return shot
+
+
 func _ready() -> void:
 	landed_hit.connect(_on_landed_hit)
 
@@ -44,6 +63,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _ending:
 		return
+	_sprite.rotation += spin * TAU * delta
 	var step: Vector2 = velocity * delta
 	var ray := PhysicsRayQueryParameters2D.create(global_position, global_position + step, wall_mask)
 	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():

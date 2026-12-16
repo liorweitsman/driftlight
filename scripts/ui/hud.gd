@@ -66,6 +66,7 @@ var shop_window: ShopWindow
 var quest_log_window: QuestLogWindow
 var look_window: LookWindow
 var touch_controls: TouchControls
+var star_slot: TextureRect
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
 var _buff_row := HBoxContainer.new()
@@ -150,6 +151,7 @@ func _ready() -> void:
 		if level == Jobs.ADVANCE_LEVEL and GameState.job == Jobs.WANDERER:
 			show_message.call_deferred("You can choose a class now! Visit Corran in Windlight.", 4.0))
 	_build_menu_bar()
+	_build_star_slot()
 	_build_touch_controls()
 	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
@@ -182,6 +184,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh_key_labels() -> void:
 	($Root/Slot1/Key as Label).text = key_name(&"attack")
+	(star_slot.get_node("Key") as Label).text = key_name(&"throw")
 	($Root/Slot2/Key as Label).text = key_name(&"jump")
 	_refresh_quick_slots()
 	_refresh_menu_bar()
@@ -233,6 +236,32 @@ func open_from_menu(target: StringName) -> void:
 		&"keys": keys_window.toggle()
 		&"quests": quest_log_window.toggle()
 		&"pause": get_tree().call_group("pause_menu", "toggle")
+
+
+## For Thieves, a slot beside Strike (where the Archer's glide slot is) showing the throwing stars
+## the Throw key uses and how many are left.
+func _build_star_slot() -> void:
+	star_slot = $Root/Slot1.duplicate()
+	star_slot.name = "StarSlot"
+	star_slot.position = ($Root/Slot2 as Control).position
+	$Root.add_child(star_slot)
+	(star_slot.get_node("Key") as Label).text = key_name(&"throw")
+	GameState.inventory.changed.connect(refresh_star_slot)
+	GameState.quick_slots_changed.connect(refresh_star_slot)
+	GameState.job_changed.connect(func(_j: StringName) -> void: refresh_star_slot())
+	GameState.leveled_up.connect(func(_l: int) -> void: refresh_star_slot())
+	refresh_star_slot()
+
+
+func refresh_star_slot() -> void:
+	if star_slot == null:
+		return
+	star_slot.visible = GameState.job == Jobs.THIEF
+	var star: ItemData = GameState.current_star()
+	var icon: TextureRect = star_slot.get_node("Icon")
+	icon.texture = star.icon if star != null else load("res://assets/items/tinwhirl_stars.png")
+	icon.modulate = Color.WHITE if star != null else Color(1, 1, 1, 0.3)
+	(star_slot.get_node("Name") as Label).text = "x%d" % GameState.inventory.count_of(star.id) if star != null else "No stars"
 
 
 ## On a touch screen: on-screen buttons, and a Menu button in place of the (small) menu bar.

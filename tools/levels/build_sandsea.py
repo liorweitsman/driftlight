@@ -54,7 +54,7 @@ def dunehaven() -> FieldMap:
         "Date cakes, mint tea, linen against the sun! Come, come, look, no charge for looking.",
         "Shells, flowers, scales... bring me what the desert gives you and I'll pay fair.",
     ], ("date_cake", "mint_tea", "coconut_milk", "mango_nectar", "linen_wrap", "nomad_robe", "sandcloth_gloves",
-        "dunewalker_boots", "dunecutter", "reedpen_staff", "caravan_bow", "sandviper_kris", "scroll_weapon_60", "scroll_hat_60",
+        "dunewalker_boots", "dunecutter", "reedpen_staff", "caravan_bow", "sandviper_kris", "galesteel_stars", "cinderheart_stars", "scroll_weapon_60", "scroll_hat_60",
         "scroll_coat_60", "scroll_gloves_60", "scroll_shoes_60"))
     m.npc("Tamsin", "tamsin", 1180, "TALK", [
         "The desert keeps every secret it is given. Sit, and I'll tell you a few of them.",

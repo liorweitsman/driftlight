@@ -47,6 +47,20 @@ extends CharacterBody2D
 ## Size of the cloud-and-stars puff (1 = sized for a small creature).
 @export var puff_scale: float = 1.0
 
+@export_group("Elements")
+## Burn ticks a fire star's hit leaves behind.
+@export var burn_ticks: int = 3
+## Seconds between burn ticks.
+@export var burn_interval: float = 0.8
+## Damage of each burn tick, as a share of the hit that lit it (0.25 = a quarter).
+@export_range(0.0, 1.0) var burn_share: float = 0.25
+## Seconds a frost star's hit freezes it in place.
+@export var freeze_time: float = 0.9
+## Colour it takes on while frozen.
+@export var frozen_tint: Color = Color(0.62, 0.86, 1.35)
+## Colour it takes on while burning.
+@export var burning_tint: Color = Color(1.35, 0.82, 0.62)
+
 const PUFF_FRAMES: SpriteFrames = preload("res://assets/sprites/defeat_puff/defeat_puff_frames.tres")
 
 var _rng := RandomNumberGenerator.new()
@@ -62,6 +76,10 @@ var _blink_return: StringName = &""
 var _life_time: float = 0.0
 var _stun_left: float = 0.0
 var _flash_left: float = 0.0
+var _frozen_left: float = 0.0
+var _burn_ticks_left: int = 0
+var _burn_damage: int = 0
+var _burn_wait: float = 0.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -77,7 +95,16 @@ func _ready() -> void:
 func _tick_hurt(delta: float) -> void:
 	_stun_left = maxf(_stun_left - delta, 0.0)
 	_flash_left = maxf(_flash_left - delta, 0.0)
-	_visual.modulate = Color(3, 3, 3) if _flash_left > 0.0 else Color.WHITE
+	_frozen_left = maxf(_frozen_left - delta, 0.0)
+	_tick_burn(delta)
+	if _flash_left > 0.0:
+		_visual.modulate = Color(3, 3, 3)
+	elif _frozen_left > 0.0:
+		_visual.modulate = frozen_tint
+	elif _burn_ticks_left > 0:
+		_visual.modulate = burning_tint
+	else:
+		_visual.modulate = Color.WHITE
 	_punch = move_toward(_punch, 0.0, hit_squash_recover * delta)
 	_tick_life(delta)
 	if _hurt_face_left > 0.0:
@@ -153,6 +180,47 @@ func _end_hurt_face() -> void:
 		sprite.play(_anim_before_hurt)
 
 
+## A throwing star's element taking hold after a hit that dealt `dealt` damage: fire burns for a few
+## more small hits, frost freezes the creature in place for a moment.
+func apply_element(element: StringName, dealt: int) -> void:
+	if _dying or health.is_dead():
+		return
+	match element:
+		&"fire":
+			_burn_damage = burn_damage(dealt, burn_share)
+			_burn_ticks_left = burn_ticks
+			_burn_wait = burn_interval
+		&"frost":
+			_frozen_left = freeze_time
+			_stun_left = maxf(_stun_left, freeze_time)
+
+
+## Damage of one burn tick: `share` (0..1) of the hit that lit it, at least 1.
+static func burn_damage(hit: int, share: float) -> int:
+	return maxi(1, int(round(hit * share)))
+
+
+func _tick_burn(delta: float) -> void:
+	if _burn_ticks_left <= 0 or _dying:
+		return
+	_burn_wait -= delta
+	if _burn_wait > 0.0:
+		return
+	_burn_wait = burn_interval
+	_burn_ticks_left -= 1
+	var dealt: int = health.take_damage(_burn_damage)
+	if dealt > 0:
+		DamageNumber.spawn(get_parent(), global_position + Vector2(0, -12), dealt, Color(1.0, 0.5, 0.2), 0.8)
+
+
+func is_frozen() -> bool:
+	return _frozen_left > 0.0
+
+
+func is_burning() -> bool:
+	return _burn_ticks_left > 0
+
+
 func is_stunned() -> bool:
 	return _stun_left > 0.0
 
@@ -168,6 +236,7 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	_punch = 1.0
 	_show_hurt_face()
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken
+	apply_element(hitbox.element, dealt)
 
 
 func _on_died() -> void:
