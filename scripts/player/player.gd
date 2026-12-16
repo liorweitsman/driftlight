@@ -139,6 +139,10 @@ const FEET_OFFSET: float = 10.0
 
 func _ready() -> void:
 	add_to_group("player")
+	var tag: Label = $NameTag
+	tag.text = GameState.character_name
+	tag.size.x = maxf(tag.size.x, tag.get_minimum_size().x)
+	tag.position.x = -tag.size.x / 2.0
 	camera.zoom = Vector2(camera_zoom, camera_zoom)
 	health.max_health = GameState.max_hp()
 	health.current = health.max_health

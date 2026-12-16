@@ -39,7 +39,12 @@ const STAT_NAMES: Array[StringName] = [&"might", &"finesse", &"focus", &"vitalit
 ## Number of quick slots on the HUD (keys 1-6 by default).
 const QUICK_SLOT_COUNT: int = 6
 
+## The save from before character slots; it becomes slot 1 (see migrate_old_save).
 const SAVE_PATH: String = "user://save.json"
+## How many characters a player can keep (one save file each).
+const SLOT_COUNT: int = 4
+## Longest character name, in letters.
+const NAME_MAX_LENGTH: int = 14
 const SAVE_VERSION: int = 1
 
 @export_group("Leveling")
@@ -94,6 +99,10 @@ var embers: int = 0
 var stats: Dictionary[StringName, int] = {}
 ## Points not yet spent on stats.
 var ability_points: int = 0
+## Which character slot (1..SLOT_COUNT) is being played; save_game and load_game use it.
+var slot: int = 1
+## The character's name, chosen at creation (old saves are "Pell").
+var character_name: String = "Pell"
 ## Your class (see Jobs).
 var job: StringName = Jobs.WANDERER
 ## Pell's appearance: {"style", "hair", "skin", "eyes"} (see Looks).
@@ -600,7 +609,7 @@ func add_xp(amount: int) -> int:
 		level += 1
 		gained += 1
 		ability_points += ability_points_per_level
-		if job != Jobs.WANDERER:
+		if job != Jobs.WANDERER and level >= Jobs.ADVANCE_LEVEL:
 			skill_points += skill_points_per_level
 		mana = max_mana()
 		leveled_up.emit(level)
@@ -624,6 +633,7 @@ func reset() -> void:
 		stats[stat_name] = starting_stat
 	ability_points = 0
 	job = Jobs.WANDERER
+	character_name = "Pell"
 	look = Looks.default_look()
 	look_chosen = false
 	look_changed.emit()
@@ -670,6 +680,7 @@ func to_dict() -> Dictionary:
 		"mana": mana,
 		"stats": stats.duplicate(),
 		"ability_points": ability_points,
+		"name": character_name,
 		"job": String(job),
 		"look": look.duplicate(),
 		"look_chosen": look_chosen,
@@ -707,6 +718,7 @@ func from_dict(data: Dictionary) -> void:
 	ability_points = int(data.get("ability_points", 0))
 	var saved_job: StringName = StringName(str(data.get("job", Jobs.WANDERER)))
 	job = saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER
+	character_name = clean_name(str(data.get("name", "Pell")))
 	# Saves from before looks existed keep the first Pell's look and don't ask again.
 	look = Looks.sanitize(data.get("look"))
 	look_chosen = bool(data.get("look_chosen", true))
@@ -896,7 +908,61 @@ func _equipped_to_dict() -> Dictionary:
 	return out
 
 
-func save_game(path: String = SAVE_PATH) -> Error:
+## The save file of a character slot (1..SLOT_COUNT).
+static func slot_path(slot_number: int) -> String:
+	return "user://save_slot_%d.json" % slot_number
+
+
+## A tidy character name: trimmed, plain letters, digits and spaces, at most NAME_MAX_LENGTH long;
+## empty becomes "Pell".
+static func clean_name(text: String) -> String:
+	var out: String = ""
+	for letter: String in text.strip_edges():
+		var code: int = letter.unicode_at(0)
+		if code >= 32 and code < 127:
+			out += letter
+	out = out.strip_edges().left(NAME_MAX_LENGTH).strip_edges()
+	return out if out != "" else "Pell"
+
+
+## Moves the save from before character slots into slot 1 (if slot 1 is still empty).
+func migrate_old_save(old_path: String = SAVE_PATH, new_path: String = slot_path(1)) -> void:
+	if FileAccess.file_exists(old_path) and not FileAccess.file_exists(new_path):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(old_path), ProjectSettings.globalize_path(new_path))
+
+
+## What the character-select screen shows for a slot: {} when empty, else name, job, level and look.
+func slot_summary(slot_number: int, path: String = "") -> Dictionary:
+	var file_path: String = path if path != "" else slot_path(slot_number)
+	if not FileAccess.file_exists(file_path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
+	if not parsed is Dictionary:
+		return {}
+	var saved_job: StringName = StringName(str(parsed.get("job", Jobs.WANDERER)))
+	return {
+		"name": clean_name(str(parsed.get("name", "Pell"))),
+		"job": saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER,
+		"level": maxi(1, int(parsed.get("level", 1))),
+		"look": Looks.sanitize(parsed.get("look")),
+	}
+
+
+## Starts a new character: a fresh game as the chosen class, look and name.
+## Class skills open at level ADVANCE_LEVEL, as they would for a Wanderer who chose then.
+func start_new_character(new_name: String, new_job: StringName, new_look: Dictionary) -> void:
+	reset()
+	character_name = clean_name(new_name)
+	if new_job in Jobs.choosable():
+		job = new_job
+		job_changed.emit(job)
+		skills_changed.emit()
+	set_look(new_look)
+
+
+func save_game(path: String = "") -> Error:
+	if path == "":
+		path = slot_path(slot)
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
@@ -905,7 +971,9 @@ func save_game(path: String = SAVE_PATH) -> Error:
 
 
 ## Loads a save if one exists. Returns false when there is no valid save.
-func load_game(path: String = SAVE_PATH) -> bool:
+func load_game(path: String = "") -> bool:
+	if path == "":
+		path = slot_path(slot)
 	if not FileAccess.file_exists(path):
 		return false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -915,7 +983,9 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	return true
 
 
-func delete_save(path: String = SAVE_PATH) -> void:
+func delete_save(path: String = "") -> void:
+	if path == "":
+		path = slot_path(slot)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 

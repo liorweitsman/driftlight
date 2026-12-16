@@ -1,12 +1,35 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pauses the game (Esc / P / Start) and shows the controls.
+## Pauses the game (Esc / P / Start) and shows the controls, with a button that saves and goes back
+## to the character-select screen.
+
+const START_SCENE: String = "res://scenes/ui/start_screen.tscn"
 
 
 func _ready() -> void:
 	add_to_group("pause_menu")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	var root := Control.new()  # laid out at 1920x1080 like the HUD
+	root.size = Vector2(1920, 1080)
+	root.scale = Vector2(0.25, 0.25)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	var characters: Button = GameWindow.make_button("Characters", 24)
+	characters.name = "Characters"
+	characters.custom_minimum_size = Vector2(260, 60)
+	characters.position = Vector2((1920 - 260) / 2.0, 990)
+	characters.pressed.connect(back_to_characters)
+	root.add_child(characters)
+
+
+## Saves and returns to the character-select screen.
+func back_to_characters() -> void:
+	if GameState.autosave_enabled:
+		GameState.save_game()
+	GameState.autosave_enabled = false
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred(START_SCENE)
 
 
 func _unhandled_input(event: InputEvent) -> void:

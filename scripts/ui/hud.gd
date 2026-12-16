@@ -89,7 +89,7 @@ var _title_tween: Tween = null
 
 func _ready() -> void:
 	add_to_group("hud")
-	($Root/Name as Label).text = player_name
+	($Root/Name as Label).text = GameState.character_name if GameState.character_name != "" else player_name
 	($Root/Class as Label).text = Jobs.name_of(GameState.job)
 	GameState.job_changed.connect(func(job: StringName) -> void: ($Root/Class as Label).text = Jobs.name_of(job))
 	($Root/Slot1/Key as Label).text = key_name(&"attack")

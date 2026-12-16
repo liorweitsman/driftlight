@@ -47,6 +47,8 @@ func _refresh() -> void:
 		_header.size.y = 120
 	else:
 		_header.text = "%s - %s" % [Jobs.name_of(GameState.job), Jobs.INFO[GameState.job]["role"]]
+		if GameState.level < Jobs.ADVANCE_LEVEL:
+			_header.text += "\nSkill points start at level %d." % Jobs.ADVANCE_LEVEL
 		for i: int in skills.size():
 			_rows.add_child(_make_row(SkillData.find(skills[i]), i * ROW_HEIGHT))
 	_refresh_points()
