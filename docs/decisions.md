@@ -565,3 +565,14 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
 - **Waystones need a visit** (`Portal.needs_visit`): the hub links every town without letting a new hero skip ahead.
   Town stones to the hub always work, since you're standing in a place you've already reached.
 - **Big maps get their own looks** (a new sky each) because every map keeps its own backdrop.
+
+## UI polish (2026-12-16)
+- **One set of builders for the UI's look** (`UiStyle`): the menu bar, the phone Menu and the pause menu use the same
+  menu button and keycap, so they can't drift apart. Scroll bars, text boxes and tooltips come from
+  `assets/ui/hud_theme.tres`; all the pictures from `tools/art/draw_ui.py`.
+- **Windows hide at once and a copy fades**: `GameWindow.close()` still sets `visible = false` straight away (the
+  game, tests and the phone buttons rely on that), and a frame-only "ghost" plays the closing animation.
+- **The controls list is built from the key bindings**, so it is right after rebinding, and only shows the
+  movement move of your own class.
+- **Pictures by a bot**: `tools/shots/ui_shots.tscn` builds sample characters and photographs every screen, at
+  computer and phone size, so before/after comparisons are repeatable. It overwrites save slots 1-3: back them up.

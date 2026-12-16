@@ -158,6 +158,12 @@ addons/gut GUT 9.7.1 (do not edit)
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.
 - Phones: `TouchControls` (on-screen buttons that press the input actions, and a Menu grid in place of the menu
   bar, top left) shows only on touch screens; keep windows' close buttons out of the top-left corner; set its `force_show` to test it on a computer.
+- UI look: `UiStyle` (`scripts/ui/ui_style.gd`: menu buttons with icons, keycap badges) is shared by the menu bar, the
+  phone Menu and the pause menu; scroll bars, text boxes and tooltips come from `assets/ui/hud_theme.tres`; all UI pictures
+  come from `tools/art/draw_ui.py`. Windows (`GameWindow`) pop open and fade away (Open and close exports) with a shadow;
+  change a window's title with `title_label()`. `Hud.set_touch_layout(on)` switches to the phone layout.
+  UI pictures: `godot --path . res://tools/shots/ui_shots.tscn -- <folder> [phone]` writes `docs/ui/<folder>/`
+  (needs a display; it overwrites save slots 1-3, so back up `user://` first).
 - HUD messages from anywhere: `get_tree().call_group("hud", "show_message", text, seconds)`.
 - Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).
 

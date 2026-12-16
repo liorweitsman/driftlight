@@ -303,3 +303,9 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       waystone there; the hub's stones stay dark until you've reached the place on foot. The big maps have 3
       portals each (two neighbouring maps and the Crossroads), so there's more than one way between areas.
       Pictures: `docs/maps/`.
+- [x] UI polish (Lior, 2026-12-16): one look across the whole UI. Slim dark menu buttons with an icon and a key
+      badge (the bar now fits the screen), windows that pop open and fade away with a soft shadow, gold-rimmed
+      scroll bars, text boxes and tooltips from the shared theme, a framed pause menu (Resume, Key bindings,
+      Characters, and the controls as key badges for your own class and bindings), a phone Menu of big icon tiles,
+      a starry stage behind the hero on the character cards and the creation screen, and an HP bar that shows how
+      much a hit took and pulses when HP is low. Before and after pictures: `docs/ui/`.
