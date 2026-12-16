@@ -313,9 +313,27 @@ QUESTS = [
          progress="Twenty-five Hush. Patience.",
          done="Good. Strength grows from many small steps. This scroll will strengthen the weapon you choose.",
          xp=110, embers=120, items=[("scroll_weapon_100", 2)]),
-    # The 2nd-job trial (Jobs.PATH_TRIAL): finishing it lets Corran open the path choice (needs a class).
+    # The road to the 2nd job: Corran -> Rowan -> Corran's trial (Jobs.PATH_TRIAL), which opens the path choice.
+    dict(id="path_1_bristles", title="A Teacher's Letter", giver="Corran", kind=COLLECT, target="thorn_bristle",
+         count=12, level=25, needs_class=True,
+         offer="Every class splits in two when it grows strong enough, and Rowan of the Deepwood keeps the old"
+               " stories of both roads. Bring her twelve Thorn Bristles from the Thornbacks: she won't talk to"
+               " empty hands.",
+         progress="Twelve Thorn Bristles from the Thornbacks of the Deepwood, for Rowan.",
+         turn_in="Rowan",
+         done="Corran's student, with gifts! Sit. There are two roads for every class, and you will have to"
+              " choose one. First, show me you can keep your head when the air itself fights you.",
+         xp=700, embers=400, items=[("forest_tonic", 5)]),
+    dict(id="path_2_spores", title="Clear Heads", giver="Rowan", kind=SLAY, target="sporepuff", count=20,
+         level=27, requires="path_1_bristles", needs_class=True,
+         offer="The Sporepuffs cloud the forest with dreams. Clear twenty of them and keep your head while you do."
+               " Then go back to Corran: tell him you are ready for his trial.",
+         progress="Twenty Sporepuffs in the Deepwood, then back to Corran in Windlight.",
+         turn_in="Corran",
+         done="Rowan sent word ahead: you kept your head. Good. When you reach level 30, my trial is waiting.",
+         xp=1000, embers=500, items=[("scroll_weapon_60", 1)]),
     dict(id="trial_second_path", title="The Second Path", giver="Corran", kind=SLAY, target="snapclaw", count=30,
-         level=30, needs_class=True,
+         level=30, requires="path_2_spores", needs_class=True,
          offer="You have grown past what I can teach in this town. Every class splits in two from here, and the"
                " choice must be earned. Go to the Sunfall Isles and defeat thirty Snapclaws. Then come and choose.",
          progress="Thirty Snapclaws on the Sunfall Isles, then back to Corran.",

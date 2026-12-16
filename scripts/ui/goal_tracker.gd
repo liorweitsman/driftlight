@@ -96,8 +96,6 @@ static func main_goal() -> String:
 			return "Reach Lv %d to choose a class (Lv %d now)" % [Jobs.ADVANCE_LEVEL, level]
 		return "Choose a class: talk to Corran in Windlight"
 	if GameState.job_path == &"":
-		if level < Jobs.PATH_LEVEL:
-			return "Lv %d: Corran's trial for the 2nd job (Lv %d now)" % [Jobs.PATH_LEVEL, level]
 		var trial: QuestData = QuestData.find(Jobs.PATH_TRIAL)
 		match GameState.quest_state(Jobs.PATH_TRIAL):
 			GameState.QUEST_ACTIVE:
@@ -106,16 +104,33 @@ static func main_goal() -> String:
 				return "2nd job trial: " + trial.progress_line(GameState.quest_progress(trial))
 			GameState.QUEST_DONE:
 				return "Choose your 2nd-job path: talk to Corran"
-		var before: QuestData = QuestData.find(trial.requires) if trial.requires != &"" else null
-		if before != null and GameState.quest_state(before.id) != GameState.QUEST_DONE:
-			if GameState.quest_state(before.id) == GameState.QUEST_ACTIVE:
-				return "Path quest: " + before.progress_line(GameState.quest_progress(before))
-			return "Path quest: talk to %s (%s)" % [before.giver, before.title]
+		var step: QuestData = first_unfinished(trial)
+		if step != trial:
+			if GameState.quest_state(step.id) == GameState.QUEST_ACTIVE:
+				if GameState.quest_ready(step):
+					return "Road to the 2nd job: bring it to %s" % step.turn_in_name()
+				return "Road to the 2nd job: " + step.progress_line(GameState.quest_progress(step))
+			if level < step.min_level:
+				return "Road to the 2nd job: starts at Lv %d (Corran)" % step.min_level
+			return "Road to the 2nd job: talk to %s (\"%s\")" % [step.giver, step.title]
+		if level < Jobs.PATH_LEVEL:
+			return "Lv %d: Corran's trial for the 2nd job (Lv %d now)" % [Jobs.PATH_LEVEL, level]
 		return "Take Corran's 2nd-job trial in Windlight"
 	var rank: int = GameState.renown_rank()
 	var to_next: int = Achievements.RENOWN_STEP - GameState.progress.unlocked.size() % Achievements.RENOWN_STEP
 	return "%s: Renown %d -> %d in %d achievement%s" % [Jobs.title_of(GameState.job, GameState.job_path), rank,
 		rank + 1, to_next, "" if to_next == 1 else "s"]
+
+
+## The earliest quest along `quest`'s `requires` chain that isn't finished (`quest` itself if all are).
+static func first_unfinished(quest: QuestData) -> QuestData:
+	var step: QuestData = quest
+	var earliest: QuestData = quest
+	while step != null and step.requires != &"":
+		step = QuestData.find(step.requires)
+		if step != null and GameState.quest_state(step.id) != GameState.QUEST_DONE:
+			earliest = step
+	return earliest
 
 
 ## The story quest you're on, or where the next one starts.

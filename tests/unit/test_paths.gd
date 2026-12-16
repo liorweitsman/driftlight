@@ -79,6 +79,8 @@ func test_wanderers_cannot_take_the_trial() -> void:
 	state.level = Jobs.PATH_LEVEL
 	assert_false(state.can_take_quest(trial), "a Wanderer can't")
 	state.job = &"ink"
+	assert_false(state.can_take_quest(trial), "the road to it comes first")
+	state.quests[trial.requires] = {"state": GameState.QUEST_DONE, "kills": 0}
 	assert_true(state.can_take_quest(trial))
 	state.level = Jobs.PATH_LEVEL - 1
 	assert_false(state.can_take_quest(trial), "too low")
@@ -130,3 +132,35 @@ func test_titles_and_dash() -> void:
 	assert_eq(Jobs.dash_skills(&"thief", &"dusk_runner"), [&"dusk_step"] as Array[StringName])
 	assert_eq(Jobs.dash_skills(&"ink", &"glyphcaster"), [&"ink_step"] as Array[StringName])
 	assert_eq(Jobs.dash_skills(&"blade"), [&"rushing_edge"] as Array[StringName])
+
+
+func test_the_road_to_the_trial() -> void:
+	var trial: QuestData = QuestData.find(Jobs.PATH_TRIAL)
+	var second: QuestData = QuestData.find(trial.requires)
+	assert_not_null(second)
+	assert_eq(second.giver, "Rowan")
+	var first: QuestData = QuestData.find(second.requires)
+	assert_not_null(first)
+	assert_eq(first.giver, "Corran")
+	assert_true(first.needs_class and second.needs_class)
+	assert_lt(first.min_level, second.min_level)
+	assert_lt(second.min_level, trial.min_level)
+
+
+func test_goal_tracker_follows_the_road() -> void:
+	GameState.reset()
+	GameState.progress_enabled = false
+	assert_string_contains(GoalTracker.main_goal(), "choose a class")
+	GameState.job = &"blade"
+	GameState.level = 20
+	assert_string_contains(GoalTracker.main_goal(), "Lv 25")
+	GameState.level = 27
+	GameState.quests[&"path_1_bristles"] = {"state": GameState.QUEST_DONE, "kills": 0}
+	assert_string_contains(GoalTracker.main_goal(), "Rowan")
+	GameState.quests[&"path_2_spores"] = {"state": GameState.QUEST_DONE, "kills": 0}
+	assert_string_contains(GoalTracker.main_goal(), "Lv 30")
+	GameState.level = 30
+	GameState.quests[Jobs.PATH_TRIAL] = {"state": GameState.QUEST_DONE, "kills": 30}
+	assert_string_contains(GoalTracker.main_goal(), "path")
+	GameState.progress_enabled = true
+	GameState.reset()

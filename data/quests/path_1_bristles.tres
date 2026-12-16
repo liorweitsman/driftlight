@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"path_1_bristles"
+title = "A Teacher's Letter"
+giver = "Corran"
+kind = 1
+target = &"thorn_bristle"
+count = 12
+parcel = &""
+turn_in = "Rowan"
+min_level = 25
+requires = &""
+story = false
+needs_class = true
+offer_text = "Every class splits in two when it grows strong enough, and Rowan of the Deepwood keeps the old stories of both roads. Bring her twelve Thorn Bristles from the Thornbacks: she won't talk to empty hands."
+progress_text = "Twelve Thorn Bristles from the Thornbacks of the Deepwood, for Rowan."
+done_text = "Corran's student, with gifts! Sit. There are two roads for every class, and you will have to choose one. First, show me you can keep your head when the air itself fights you."
+reward_xp = 700
+reward_embers = 400
+reward_items = Array[StringName]([&"forest_tonic"])
+reward_counts = Array[int]([5])
