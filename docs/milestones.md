@@ -276,3 +276,8 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       a guaranteed rare drop, a bestiary page per creature (where it lives, what it drops)
 - [x] No bottomless pits (Lior, 2026-12-16): every map has ground along its bottom, the two cloud-sea pits got a
       floor, and long falls deal damage instead (a test checks every room)
+- [x] A boss for every area (Lior, 2026-12-16): Anchor Warden (Rope Shoals, Lv 8), Galebrow (Windlight Meadows,
+      Lv 12), the Prism Warden (Glass Reach, Lv 20), Hollowhart (Deepwood, Lv 30), Coralback (Sunfall, Lv 40),
+      Sunscarab (Sandsea, Lv 50), Rimeback (Frostpeak, Lv 60). Each has its own attacks, a boss room with a
+      lighthouse and solid ground, a trophy and a rare signature item, a quest and an achievement
+      (plus "Warden of the Isles" for all seven). Pictures: `docs/bosses/`.

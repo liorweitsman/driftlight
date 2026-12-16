@@ -1,9 +1,10 @@
 class_name AnchorBeacon
 extends Area2D
-## The dark Anchor Lighthouse at the end of Rope Shoals: the goal of the vertical slice.
+## The dark Anchor Lighthouse at the end of Rope Shoals. Its keeper machine, the Anchor Warden, waits on the
+## Anchor Deck below (through the portal beside it).
 
 ## Shown when the player reaches it.
-@export_multiline var reached_message: String = "The Anchor Lighthouse stands dark and silent.\nEnd of the Rope Shoals slice. Thank you for playing!"
+@export_multiline var reached_message: String = "The Anchor Lighthouse stands dark and silent.\nSomething old and heavy stirs on the deck below: the portal leads down to it."
 ## How long the message stays (seconds).
 @export var message_time: float = 6.0
 

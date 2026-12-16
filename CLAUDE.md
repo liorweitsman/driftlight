@@ -98,6 +98,11 @@ addons/gut GUT 9.7.1 (do not edit)
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.
+  Every area has one boss (`AREA_BOSSES` in `tests/unit/test_boss.gd`). Each boss has its own attack lists
+  (`calm_attacks`/`angry_attacks`: SLAM, SHARD_RAIN, CHARGE, VOLLEY (`BossBolt`), ERUPT (`GroundSpike`), SUMMON).
+  Scenes, hazards, loot and trophies come from `tools/data/build_bosses.py`; art and the `docs/bosses/` gallery from
+  `tools/art/draw_bosses.py`; boss rooms from `tools/levels/build_arenas.py`. Each boss also has a quest
+  (`boss_<id>` in build_quests.py) and an achievement (counter `boss:<id>`).
 - Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
   hunts count the enemy's `kind_id`; `story=True` puts a quest in the main story chain, each step
   requiring the last). `tests/unit/test_quests.gd` checks every name they use.

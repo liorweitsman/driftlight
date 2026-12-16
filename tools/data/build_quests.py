@@ -449,6 +449,50 @@ QUESTS = [
          progress="Twenty Icehorns, at the Frozen Falls and on Blizzard Ridge.",
          done="Delivered! Frozen, but delivered. The town chipped in for these, they're very fancy.",
          xp=5300, embers=3100, items=[("ramhorn_gauntlets", 1)]),
+    # ---- the area bosses: one hunt each, from a townsperson near its arena
+    dict(id="boss_anchor_warden", title="The Keeper Below", giver="Corran", kind=SLAY, target="anchor_warden", count=1,
+         level=7,
+         offer="The old keeper machine still walks the Anchor Deck, under the dark lighthouse at Silent Anchor. It"
+               " swings that anchor at anyone who comes near. Take the portal by the lighthouse, and keep an eye on"
+               " its lamp: it lights up before it strikes.",
+         progress="The Anchor Warden waits on the Anchor Deck: take the portal by the Anchor Lighthouse at Silent Anchor.",
+         done="Quiet at last. Poor old thing, it was only keeping the light. Here: you've earned these.",
+         xp=180, embers=200, items=[("kelp_tonic", 6), ("scroll_hat_60", 1)]),
+    dict(id="boss_galebrow", title="The Ram on the Hill", giver="Mira", kind=SLAY, target="galebrow", count=1,
+         level=11,
+         offer="There's a ram past Breezy Hollow as big as my house, with windmill sails for horns. It blows the kites"
+               " out of the sky. When it lowers its head, get out of the way, and jump its gusts along the grass.",
+         progress="Galebrow, the Mill Ram, grazes on the Mill Crown, east of Breezy Hollow.",
+         done="The kites are flying again! And you even brought back some wool. Well, nearly.",
+         xp=300, embers=320, items=[("skyberry_juice", 6), ("scroll_coat_60", 1)]),
+    dict(id="boss_hollowhart", title="The Heart of the Wood", giver="Hazel", kind=SLAY, target="hollowhart", count=1,
+         level=29,
+         offer="The oldest stag in the Deepwood has woken in the Heartwood Hollow, past the Elder Grove, and the roots"
+               " are rising with it. Watch the ground: where it glows green, roots will burst up.",
+         progress="Hollowhart waits in the Heartwood Hollow, east of the Elder Grove.",
+         done="The roots have gone back to sleep, and the bees have come home. Thank you.",
+         xp=1500, embers=900, items=[("forest_tonic", 8), ("scroll_weapon_60", 1)]),
+    dict(id="boss_coralback", title="The Lantern in the Coral", giver="Nalu", kind=SLAY, target="coralback", count=1,
+         level=39,
+         offer="A hermit crab the size of a boat has taken the Wreck Lagoon, east of Stormbreak Cape. It wears an old"
+               " ship's lantern in its shell. It spits bubbles and spins like a top when it's angry.",
+         progress="Coralback, the Tide Hermit, holds the Wreck Lagoon, east of Stormbreak Cape.",
+         done="The boats can come home round the cape again. The whole harbour owes you!",
+         xp=2800, embers=1400, items=[("coconut_milk", 8), ("scroll_gloves_60", 1), ("scroll_shoes_60", 1)]),
+    dict(id="boss_sunscarab", title="The Sun Sovereign", giver="Kesh", kind=SLAY, target="sunscarab", count=1,
+         level=49,
+         offer="Beyond the Starfall Ruins sits the Sun Throne, and on it a scarab that rolls a sun across the sky."
+               " When it raises its legs, the sun throws down spears. And the sand will rise under your feet.",
+         progress="Sunscarab, the Dune Sovereign, waits on the Sun Throne, east of the Starfall Ruins.",
+         done="The nights are cool again. Dunehaven will sing about you. Off-key, but loudly.",
+         xp=4300, embers=2000, items=[("date_cake", 8), ("scroll_weapon_60", 1), ("scroll_coat_60", 1)]),
+    dict(id="boss_rimeback", title="The Glacier Bear", giver="Marit", kind=SLAY, target="rimeback", count=1,
+         level=58,
+         offer="On the Glacier Crown, past the Cold Summit, sleeps a bear so old a glacier grew on its back. Something"
+               " has woken it. Icicles fall when it roars, and ice bursts up from the ground. Dress warmly.",
+         progress="Rimeback, the Glacier Bear, roams the Glacier Crown, east of the Cold Summit.",
+         done="The snow has stopped roaring down the mountain. Sit by the fire, you've more than earned it.",
+         xp=6500, embers=3000, items=[("hot_cocoa", 8), ("scroll_weapon_10", 1)]),
 ]
 
 

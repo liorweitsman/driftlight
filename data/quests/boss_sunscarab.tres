@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"boss_sunscarab"
+title = "The Sun Sovereign"
+giver = "Kesh"
+kind = 0
+target = &"sunscarab"
+count = 1
+parcel = &""
+turn_in = ""
+min_level = 49
+requires = &""
+story = false
+offer_text = "Beyond the Starfall Ruins sits the Sun Throne, and on it a scarab that rolls a sun across the sky. When it raises its legs, the sun throws down spears. And the sand will rise under your feet."
+progress_text = "Sunscarab, the Dune Sovereign, waits on the Sun Throne, east of the Starfall Ruins."
+done_text = "The nights are cool again. Dunehaven will sing about you. Off-key, but loudly."
+reward_xp = 4300
+reward_embers = 2000
+reward_items = Array[StringName]([&"date_cake", &"scroll_weapon_60", &"scroll_coat_60"])
+reward_counts = Array[int]([8, 1, 1])

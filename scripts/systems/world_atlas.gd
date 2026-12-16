@@ -35,6 +35,10 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(565, 224), "levels": "8-10"},
 			{"path": "res://scenes/levels/windlight_meadows/meadow_05_breezy_hollow.tscn", "name": "Breezy Hollow",
 				"at": Vector2(505, 190), "levels": "9-12"},
+			{"path": "res://scenes/levels/rope_shoals/shoals_08_anchor_deck.tscn", "name": "Anchor Deck (boss)",
+				"at": Vector2(536, 414), "levels": "8"},
+			{"path": "res://scenes/levels/windlight_meadows/meadow_06_mill_crown.tscn", "name": "Mill Crown (boss)",
+				"at": Vector2(545, 176), "levels": "12"},
 		],
 	},
 	{
@@ -73,6 +77,8 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(530, 536), "levels": "24-27"},
 			{"path": "res://scenes/levels/deepwood/deep_05_elder_grove.tscn", "name": "Elder Grove",
 				"at": Vector2(605, 532), "levels": "26-30"},
+			{"path": "res://scenes/levels/deepwood/deep_06_heartwood_hollow.tscn", "name": "Heartwood Hollow (boss)",
+				"at": Vector2(652, 548), "levels": "30"},
 		],
 	},
 	{
@@ -90,6 +96,8 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(860, 410), "levels": "34-37"},
 			{"path": "res://scenes/levels/sunfall/sun_05_stormbreak_cape.tscn", "name": "Stormbreak Cape",
 				"at": Vector2(905, 404), "levels": "36-40"},
+			{"path": "res://scenes/levels/sunfall/sun_06_wreck_lagoon.tscn", "name": "Wreck Lagoon (boss)",
+				"at": Vector2(948, 422), "levels": "40"},
 		],
 	},
 	{
@@ -107,6 +115,8 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(752, 156), "levels": "45-48"},
 			{"path": "res://scenes/levels/sandsea/sand_05_starfall_ruins.tscn", "name": "Starfall Ruins",
 				"at": Vector2(772, 88), "levels": "47-50"},
+			{"path": "res://scenes/levels/sandsea/sand_06_sun_throne.tscn", "name": "Sun Throne (boss)",
+				"at": Vector2(812, 70), "levels": "50"},
 		],
 	},
 	{
@@ -126,6 +136,8 @@ const CONTINENTS: Array[Dictionary] = [
 				"at": Vector2(280, 64), "levels": "56-59"},
 			{"path": "res://scenes/levels/frostpeak/frost_06_cold_summit.tscn", "name": "Cold Summit",
 				"at": Vector2(237, 40), "levels": "58-60"},
+			{"path": "res://scenes/levels/frostpeak/frost_07_glacier_crown.tscn", "name": "Glacier Crown (boss)",
+				"at": Vector2(192, 30), "levels": "60"},
 		],
 	},
 	{"id": &"cloudfloor", "name": "Cloudfloor", "levels": "60+", "label_at": Vector2(1060, 640), "maps": []},

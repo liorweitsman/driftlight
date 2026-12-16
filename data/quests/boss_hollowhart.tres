@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/quest_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"boss_hollowhart"
+title = "The Heart of the Wood"
+giver = "Hazel"
+kind = 0
+target = &"hollowhart"
+count = 1
+parcel = &""
+turn_in = ""
+min_level = 29
+requires = &""
+story = false
+offer_text = "The oldest stag in the Deepwood has woken in the Heartwood Hollow, past the Elder Grove, and the roots are rising with it. Watch the ground: where it glows green, roots will burst up."
+progress_text = "Hollowhart waits in the Heartwood Hollow, east of the Elder Grove."
+done_text = "The roots have gone back to sleep, and the bees have come home. Thank you."
+reward_xp = 1500
+reward_embers = 900
+reward_items = Array[StringName]([&"forest_tonic", &"scroll_weapon_60"])
+reward_counts = Array[int]([8, 1])

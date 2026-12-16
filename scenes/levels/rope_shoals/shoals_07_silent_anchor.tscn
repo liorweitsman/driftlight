@@ -5,6 +5,7 @@
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="2_gr4a8"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="3_i2vlo"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/anchor_beacon.tscn" id="4_kry0o"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/portal.tscn" id="5_portal"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hush.tscn" id="6_tspc3"]
 [ext_resource type="PackedScene" path="res://scenes/levels/backdrops/looks/shoals_night.tscn" id="9_backdrop"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_art_tileset.tres" id="10_art_tiles"]
@@ -51,6 +52,13 @@ arrival_offset = Vector2(40, 14)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_a" unique_id=2037369416]
 shape = SubResource("RectangleShape2D_i2x61")
+
+[node name="Portal_deck" parent="Exits" instance=ExtResource("5_portal")]
+position = Vector2(448, 208)
+exit_id = &"deck"
+target_room = "res://scenes/levels/rope_shoals/shoals_08_anchor_deck.tscn"
+target_exit = &"west"
+destination_name = "Anchor Deck"
 
 [node name="Props" type="Node2D" parent="." unique_id=806873465]
 z_index = 1

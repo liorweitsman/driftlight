@@ -14,6 +14,7 @@ M1, M2, M3, M4, HOLLOW = (DIR + n + ".tscn" for n in
                           ("meadow_01_meadow_path", "meadow_02_kite_hill", "meadow_03_windmill_rise",
                            "meadow_04_ferry_landing", "meadow_05_breezy_hollow"))
 PRISM_HOLLOW = "res://scenes/levels/glass_reach/prism_hollow.tscn"
+ARENA = DIR + "meadow_06_mill_crown.tscn"
 REGION = Region(area_name="Windlight Meadows", music="res://assets/audio/music/windlight_meadows.ogg",
                 backdrop="res://scenes/levels/backdrops/windlight_meadows_backdrop.tscn")
 
@@ -131,6 +132,7 @@ def breezy_hollow() -> FieldMap:
     m.ledge(50, 66, 11)
     m.rope(64, 11)
     m.portal("kite", 6, M2, "hollow", "Kite Hill")
+    m.exit_right("east", ARENA, "west")  # the boss arena (build_arenas.py)
     for x, row in ((22, 0), (40, 0), (70, 0), (20, 11), (56, 11)):
         m.enemy("tufthop" if (x, row) in ((40, 0), (56, 11)) else "hush", x, row)
     for x, row in ((12, 14), (24, 13), (34, 12), (44, 14), (54, 13), (68, 12), (30, 6), (58, 6)):

@@ -52,7 +52,8 @@ ENEMY_SCENES = {
 ENEMY_LIFT = {"hush": 6, "gustling": 40, "shardling": 6, "prism_moth": 40, "mossling": 6, "thornback": 6, "sporepuff": 40, "nutling": 6, "snapclaw": 6, "jellybloom": 40, "scarabite": 6, "cactling": 6, "duneray": 40, "snowbun": 6, "icehorn": 6, "frostwisp": 40, "tufthop": 6, "geodite": 6}
 FLOATERS = {"gustling", "prism_moth", "sporepuff", "jellybloom", "duneray", "frostwisp"}
 # Bosses: placed in their own "Boss" node (not "Enemies"), so they don't come back on a timer.
-BOSS_SCENES = {"prism_warden": "res://scenes/enemies/prism_warden.tscn"}
+BOSS_SCENES = {k: f"res://scenes/enemies/{k}.tscn" for k in (
+    "prism_warden", "anchor_warden", "galebrow", "hollowhart", "coralback", "sunscarab", "rimeback")}
 
 
 @dataclass

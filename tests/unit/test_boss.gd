@@ -178,3 +178,21 @@ func test_summoned_helpers_are_capped() -> void:
 	for m: Node in boss._minions:
 		assert_false((m as Enemy).is_elite, "helpers are never elite")
 		m.free()
+
+
+func test_bolts_and_spikes_appear_in_a_real_arena() -> void:
+	var room: Node = (load("res://scenes/levels/frostpeak/frost_07_glacier_crown.tscn") as PackedScene).instantiate()
+	add_child_autofree(room)
+	await wait_physics_frames(3)
+	var boss: Boss = room.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Boss)[0]
+	var target := Node2D.new()
+	room.add_child(target)
+	target.global_position = boss.global_position + Vector2(-120, -10)
+	boss._throw_volley(target)
+	boss._erupt(target)
+	var bolts: Array = boss.get_parent().get_children().filter(func(n: Node) -> bool: return n is BossBolt)
+	var spikes: Array = boss.get_parent().get_children().filter(func(n: Node) -> bool: return n is GroundSpike)
+	assert_eq(bolts.size(), boss.bolts_per_volley)
+	assert_eq(spikes.size(), boss.spikes_per_erupt)
+	for spike: Node2D in spikes:
+		assert_almost_eq(spike.global_position.y, boss.global_position.y, 4.0, "spikes come out of the ground")

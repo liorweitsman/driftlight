@@ -1108,7 +1108,7 @@ const {{ chromium }} = require('playwright');
 """
     subprocess.run(["node", "-e", js], check=True)
     # the gallery: every card on a grid (the Prism Warden's sheet frame too)
-    imgs = [Image.open(DOCS / f"{c[0]}.png") for c in cards]
+    imgs = [Image.open(DOCS / f"{c[0]}.png").convert("RGBA") for c in cards]
     warden_sheet = SPRITES / "prism_warden" / "prism_warden.png"
     cols = 2
     cw = max(i.width for i in imgs)

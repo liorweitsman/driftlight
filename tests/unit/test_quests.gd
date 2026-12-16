@@ -208,7 +208,10 @@ func _enemy_kinds() -> Array[StringName]:
 			"res://scenes/enemies/thornback.tscn", "res://scenes/enemies/sporepuff.tscn", "res://scenes/enemies/nutling.tscn",
 			"res://scenes/enemies/snapclaw.tscn", "res://scenes/enemies/jellybloom.tscn",
 			"res://scenes/enemies/scarabite.tscn", "res://scenes/enemies/cactling.tscn", "res://scenes/enemies/duneray.tscn",
-			"res://scenes/enemies/snowbun.tscn", "res://scenes/enemies/icehorn.tscn", "res://scenes/enemies/frostwisp.tscn"]:
+			"res://scenes/enemies/snowbun.tscn", "res://scenes/enemies/icehorn.tscn", "res://scenes/enemies/frostwisp.tscn",
+			"res://scenes/enemies/anchor_warden.tscn", "res://scenes/enemies/galebrow.tscn",
+			"res://scenes/enemies/hollowhart.tscn", "res://scenes/enemies/coralback.tscn",
+			"res://scenes/enemies/sunscarab.tscn", "res://scenes/enemies/rimeback.tscn"]:
 		var enemy: Enemy = (load(path) as PackedScene).instantiate() as Enemy
 		kinds.append(enemy.kind_id)
 		enemy.free()

@@ -1147,6 +1147,11 @@ func progress_value(counter: StringName) -> int:
 			return progress.items_found.size()
 		&"renown":
 			return renown_rank()
+		&"boss_kinds":
+			return bosses_defeated.keys().filter(func(k: Variant) -> bool: return int(bosses_defeated[k]) > 0).size()
+	if String(counter).begins_with("boss:"):
+		var boss_id: String = String(counter).trim_prefix("boss:")
+		return int(bosses_defeated.get(boss_id, bosses_defeated.get(StringName(boss_id), 0)))
 	return progress.count(counter)
 
 

@@ -21,6 +21,7 @@ SLOPES, PINES, FALLS, CAVES, RIDGE, SUMMIT = (DIR + n + ".tscn" for n in (
     "frost_05_blizzard_ridge", "frost_06_cold_summit"))
 DUNEHAVEN = "res://scenes/levels/sandsea/dunehaven.tscn"
 MUSIC = "res://assets/audio/music/"
+ARENA = DIR + "frost_07_glacier_crown.tscn"
 REGION = Region(area_name="Frostpeak", music=MUSIC + "frostpeak.ogg",
                 art_tiles="res://assets/tiles/frostpeak_art_tileset.tres",
                 decor="res://assets/sprites/decor/frostpeak_decor.tres",
@@ -207,6 +208,7 @@ def cold_summit() -> FieldMap:
     m.ledge(70, 90, 15)
     m.rope(88, 15)
     m.exit_left("west", RIDGE, "east")
+    m.exit_right("east", ARENA, "west")  # the boss arena (build_arenas.py)
     for x, row in ((12, 0), (24, 0), (40, 0), (54, 0), (68, 0), (40, 17), (48, 17), (74, 15), (80, 15)):
         m.enemy("icehorn" if x % 3 else "snowbun", x, row)
     for x, row in ((20, 12), (44, 6), (60, 10), (76, 6)):

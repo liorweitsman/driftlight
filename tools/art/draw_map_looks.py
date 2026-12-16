@@ -916,6 +916,34 @@ LOOKS = {
         base="frostpeak", sky=lambda: sky([(0, c("1a1030")), (0.5, c("4a3a7a")), (0.85, c("c87aa0")), (1, c("f0b0a0"))],
                                            stars=90, star_depth=0.5, wisps=(10, c("e0d0f0", 0.4)), seed=117),
         landmark=(light_spire, "far"), grade={"*": "b8a8d0", "fog": "e0c8e8"}),
+    # ---- Boss arenas: one per area, at the end of its last map
+    "shoals_anchor": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("1a1430")), (0.45, c("5a3a6a")), (0.8, c("c8604a")), (1, c("f0a060"))],
+                        glow=(260, 420, 460, c("ff8a50", 0.75)), stars=40, star_depth=0.3, wisps=(14, c("e8a0a0", 0.4)), seed=131),
+        landmark=(lighthouse_isle, "far"), grade={"*": "d8a8a8", "fog": "f0b090"}),
+    "meadow_mill": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("2a3a7a")), (0.5, c("8a8ac8")), (0.85, c("f0c0a0")), (1, c("ffe0b0"))],
+                        glow=(220, 380, 460, c("ffd8a8", 0.7)), wisps=(22, c("ffffff", 0.55)), seed=133),
+        landmark=(big_windmills, "near"), grade={"*": "d8d0e8", "fog": "f0d8c8"}),
+    "deep_heart": dict(
+        base="deepwood", sky=lambda: deepwood_sky("061010", "0e3a2a", "6affb8", "040a08", 0.3, 480, 90),
+        landmark=(glow_caps, "far"), grade={"*": "70a890", "fog": "9affc8"}),
+    "sun_wreck": dict(
+        base="sunfall", sky=lambda: sky([(0, c("0a1a3a")), (0.5, c("1a4a7a")), (0.85, c("4a8aa8")), (1, c("a8d8d8"))],
+                                         stars=120, star_depth=0.55,
+                                         body=dict(kind="moon", x=720, y=120, r=36, color=c("f4fbff"), halo=c("a8e0ff")), seed=135),
+        landmark=(shipwreck, "far"), grade={"*": "88a8c8", "fog": "a8e0f0"}),
+    "sand_throne": dict(
+        base="sandsea", sky=lambda: sky([(0, c("3a0a1a")), (0.45, c("a83a2a")), (0.8, c("f8903a")), (1, c("ffd070"))],
+                                         glow=(480, 300, 560, c("ffb040", 0.9)),
+                                         body=dict(x=480, y=300, r=70, color=c("fff0b0"), halo=c("ff9a30")), seed=137),
+        landmark=(sunken_temple, "far"), grade={"*": "f0a888", "fog": "ffb070"}),
+    "frost_crown": dict(
+        base="frostpeak", sky=lambda: sky([(0, c("020818")), (0.6, c("0a2040")), (1, c("1a4a5a"))], stars=220, star_depth=0.8,
+                                           aurora=[c("6affd0"), c("8ad8ff"), c("a88aff"), c("6affd0")], seed=139),
+        landmark=(ice_arches, "far"), grade={"*": "7a98b8", "fog": "a8f0e0"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

@@ -508,3 +508,15 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   is free, then 4% of max HP per tile, at most 50%, and by default a fall can't take your last hit point
   (`fall_can_kill`). Gliding and ropes reset the fall, so the Archer's glide also saves you from it.
 - The old "fell below the room" safety net in `World` stays as a last resort; it should never trigger now.
+
+## One boss per area (2026-12-16)
+- **Windward Isles has two bosses.** It is the continent that holds Rope Shoals and Windlight Meadows, so each of
+  those regions got its own (Anchor Warden, Galebrow) instead of a third boss on the same continent.
+- **Bosses share one script.** New attack kinds (VOLLEY bolts, ERUPT ground spikes with a warning, SUMMON with a
+  cap) live in `Boss`, and each boss scene picks its calm and angry attack lists. A new boss is data and art,
+  not code.
+- **Boss rooms are separate arenas** reached by an east doorway from each region's last map (Anchor Deck through a
+  portal at the Silent Anchor). That way the hunting maps stay as they were, and every arena is flat ground with
+  planks and a lighthouse at the door.
+- **Achievements count each boss** through a `boss:<id>` counter read from `bosses_defeated`, so old saves that
+  already beat the Prism Warden unlock "Lightbearer" right away and nothing new is saved.

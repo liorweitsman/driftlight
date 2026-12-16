@@ -24,7 +24,19 @@ const LIST: Array[Array] = [
 	[&"elites_1", "The Bigger They Come", "Defeat an elite creature.", &"elites", 1, 200, &"glow_tonic", 3],
 	[&"elites_10", "Elite Breaker", "Defeat 10 elite creatures.", &"elites", 10, 1000, &"scroll_coat_60", 1],
 	[&"elites_50", "Champion Slayer", "Defeat 50 elite creatures.", &"elites", 50, 5000, &"scroll_weapon_10", 2],
-	[&"boss_1", "Lightbearer", "Defeat the Prism Warden.", &"bosses", 1, 1500, &"scroll_weapon_10", 1],
+	[&"boss_anchor", "Keeper's Rest", "Defeat the Anchor Warden on the Anchor Deck.", &"boss:anchor_warden", 1, 300,
+		&"scroll_hat_60", 1],
+	[&"boss_galebrow", "Shearing Day", "Defeat Galebrow, the Mill Ram.", &"boss:galebrow", 1, 500, &"scroll_coat_60", 1],
+	[&"boss_1", "Lightbearer", "Defeat the Prism Warden.", &"boss:prism_warden", 1, 1500, &"scroll_weapon_10", 1],
+	[&"boss_hollowhart", "Roots at Rest", "Defeat Hollowhart in the Heartwood Hollow.", &"boss:hollowhart", 1, 2500,
+		&"scroll_weapon_10", 1],
+	[&"boss_coralback", "Low Tide", "Defeat Coralback, the Tide Hermit.", &"boss:coralback", 1, 4000,
+		&"scroll_weapon_10", 1],
+	[&"boss_sunscarab", "Sunset", "Defeat Sunscarab, the Dune Sovereign.", &"boss:sunscarab", 1, 6000,
+		&"scroll_weapon_10", 2],
+	[&"boss_rimeback", "The Great Thaw", "Defeat Rimeback, the Glacier Bear.", &"boss:rimeback", 1, 9000,
+		&"scroll_weapon_10", 2],
+	[&"boss_all", "Warden of the Isles", "Defeat every area boss (7).", &"boss_kinds", 7, 12000, &"scroll_weapon_10", 3],
 	[&"quests_1", "Helping Hand", "Finish a quest.", &"quests", 1, 50, &"kelp_tonic", 5],
 	[&"quests_10", "Trusted Traveller", "Finish 10 quests.", &"quests", 10, 400, &"scroll_gloves_60", 1],
 	[&"quests_30", "Hero of the Isles", "Finish 30 quests.", &"quests", 30, 1500, &"scroll_shoes_60", 2],
@@ -61,7 +73,15 @@ const CREATURES: Array[Array] = [
 	["Frostpeak", [&"snowbun", &"icehorn", &"frostwisp"]],
 ]
 ## Bosses: [kind id, name].
-const BOSSES: Array[Array] = [[&"prism_warden", "The Prism Warden"]]
+const BOSSES: Array[Array] = [
+	[&"anchor_warden", "The Anchor Warden"],
+	[&"galebrow", "Galebrow, the Mill Ram"],
+	[&"prism_warden", "The Prism Warden"],
+	[&"hollowhart", "Hollowhart"],
+	[&"coralback", "Coralback, the Tide Hermit"],
+	[&"sunscarab", "Sunscarab, the Dune Sovereign"],
+	[&"rimeback", "Rimeback, the Glacier Bear"],
+]
 
 ## Unlocked achievements per Renown rank.
 const RENOWN_STEP: int = 3

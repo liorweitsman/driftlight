@@ -20,6 +20,7 @@ SHORE, FALLS, REEF, JUNGLE, CAPE = (DIR + n + ".tscn" for n in (
 MOSSBELL = "res://scenes/levels/deepwood/mossbell.tscn"
 DUNEHAVEN = "res://scenes/levels/sandsea/dunehaven.tscn"
 MUSIC = "res://assets/audio/music/"
+ARENA = DIR + "sun_06_wreck_lagoon.tscn"
 REGION = Region(area_name="Sunfall Isles", music=MUSIC + "sunfall.ogg",
                 art_tiles="res://assets/tiles/sunfall_art_tileset.tres",
                 decor="res://assets/sprites/decor/sunfall_decor.tres",
@@ -186,6 +187,7 @@ def stormbreak_cape() -> FieldMap:
     m.ledge(94, 108, 16)
     m.rope(106, 16)
     m.exit_left("west", JUNGLE, "east")
+    m.exit_right("east", ARENA, "west")  # the boss arena (build_arenas.py)
     for x, row in ((12, 0), (28, 0), (44, 0), (62, 0), (80, 0), (98, 0), (64, 15), (74, 15), (98, 16), (104, 16)):
         m.enemy("snapclaw", x, row)
     for x, row in ((20, 14), (38, 13), (52, 14), (70, 6), (86, 12), (100, 10)):
