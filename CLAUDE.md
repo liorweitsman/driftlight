@@ -76,8 +76,11 @@ addons/gut GUT 9.7.1 (do not edit)
   `tests/unit/test_reachability.gd` checks it, and roomgen adds ropes to ledges higher than `JUMP_ROWS`.
 - Movement: base `run_speed`/`jump_speed` in `player.gd`. Speed and jump rise only through buffs or gear
   (`GameState.speed_multiplier()`/`jump_multiplier()`, capped at `MAX_SPEED` 140% and `MAX_JUMP` 123%).
-  Each class has one movement skill: Blade's rush (DASH), Ink's Ink Step (BLINK), Wind's Kite Glide
-  passive (`GameState.bonus(&"glide")`).
+  Classes (`Jobs`; ids kept from the first names): `blade` = Warrior, `wind` = Archer, `thief` = Thief,
+  `ink` = Mage. Each has one movement skill: Warrior's Rushing Edge (DASH) and Mage's Ink Step (BLINK), both
+  also on the `dash` key (`Jobs.dash_skill`); Archer's Kite Glide passive (`GameState.bonus(&"glide")`, hold
+  Jump while falling); Thief's Air Step passive (`GameState.bonus(&"air_jump")`, Jump again in the air) plus
+  the Quickstep speed buff.
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
   SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
   region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures).
@@ -96,11 +99,14 @@ addons/gut GUT 9.7.1 (do not edit)
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
   with `GameState.give_item` so gear gets rolled. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
-- Pell is drawn in three layers (`tools/art/draw_pell.py`): `pell2_body_<class>`, `pell2_head_<hairstyle>` and
-  `pell2_arm_<class>` (weapon). `PellLook` (`scripts/components/pell_look.gd`, a child of the player's sprite)
-  stacks them and tints hair, skin and eyes with `assets/shaders/pell_tint.gdshader` using each sheet's
-  `_mask.png`. Hairstyles and colours are in `Looks`; the chosen look is `GameState.look` (LookWindow,
-  mirrors in towns are `Npc`s with role MIRROR).
+- The hero (still named Pell) is a cloaked, masked figure with a kite of light, drawn as vector art: SVG bezier
+  paths with cel shading, rigged per frame and rendered at 4x by Chromium (`tools/art/draw_hero.py`; its
+  `preview` mode shows every class and frame). Three layers: `hero_body_<class>`, `hero_tail_<style>` (the
+  hood's windsock, drawn behind the body) and `hero_arm_<class>` (front arm and weapon). `PellLook`
+  (`scripts/components/pell_look.gd`, a child of the player's sprite) stacks them and tints windsock, mask and
+  eyes (the shader's hair, skin and eye channels; the save keys are unchanged) with
+  `assets/shaders/pell_tint.gdshader` using each sheet's `_mask.png`. Styles and colours are in `Looks`; the
+  chosen look is `GameState.look` (LookWindow, mirrors in towns are `Npc`s with role MIRROR).
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: embers, abilities,
   checkpoint, dropped embers; it saves to `user://save.json`.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

@@ -367,3 +367,24 @@ a head about two fifths of the height (`HEAD_SCALE` 0.86) on a shorter body (sho
 big glossy eyes (iris gradient, two catch-lights, a sweeping lash line), soft blush, a halo of shine
 on the hair, and more outfit detail: brass buttons, a gold hem, cloth folds and boot straps. Hair, skin
 and eye tinting is unchanged: the new parts use the same palette entries, so the masks still work.
+
+## 2026-12-16: The hero becomes four vector classes
+- **What:** Pell is now the cloaked, masked hero with a kite of light, drawn as vector art (SVG bezier paths,
+  two line weights, light from the upper left with four shade steps and a cool rim light) by
+  `tools/art/draw_hero.py`. Each part sits in a rig group (legs, torso, arms, head, cape, tail, kite) with a
+  pivot; a frame's pose turns the groups and the kite's thread is redrawn to the hand. Chromium renders each
+  frame at 4x and Pillow scales it down. A fourth class, Thief, joins Warrior (blade), Archer (wind) and Mage
+  (ink); the old ids stay so saves keep working.
+- **Why:** Lior chose this direction after several samples (the painted-in-code Pell and a pixel version
+  read as amateur; the vector Warrior read as clean and precise). Vector paths give precise curves, a
+  consistent line weight and smooth edges at any size, and rigging the same drawing keeps every frame on
+  model. It still has a ceiling: a 2D illustrator would add lines that vary in weight, painterly light and
+  more expressive poses.
+- **Movement:** each class keeps one way to move (Warrior Rush, Mage Ink Step, Archer Kite Glide) and the
+  Thief gets Air Step (a second jump, 70% of a normal jump at rank 1 up to 97%) and the Quickstep speed buff.
+  Rush and Ink Step are also on the Dash key so the move has a key of its own. Maps stay passable with base
+  movement alone (`test_reachability.gd`).
+- **Customisation:** hair, skin and eyes became the hood's windsock tail (four shapes, drawn behind the
+  body) and its colour, the mask colour and the eye colour. The tint shader and the save keys did not change.
+- **Thief weapons:** Thieves wear the Warrior's swords for now; their own daggers are a later step.
+

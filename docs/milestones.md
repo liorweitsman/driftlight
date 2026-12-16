@@ -214,4 +214,14 @@ The Anchor Warden and later bosses, Cloudfloor, menus and settings, particles, a
   - [x] Art pass for Lior's "top tier" ask (2026-12-15): a near foreground layer per region, a closer
         camera (1.3x), four-tone shading on icons, Pell and townspeople, attack and defeat poses for
         every creature, and Pell redrawn chibi with big expressive eyes and more outfit detail
+  - [x] The hero as four vector classes (2026-12-16, Lior picked the cloaked, masked hero with a kite of
+        light from the art samples): Pell is now drawn as vector art (SVG bezier paths, cel shading,
+        rigged and rendered at 4x) in a look per class: Warrior (plate and broad sword), Archer (leaf
+        capelet and recurve bow), Thief (new class: scarf, face wrap and two daggers), Mage (robe and
+        crystal staff), plus a plain Wanderer. Each has idle, run, jump, fall, glide, attack, climb and
+        hurt frames. Blade/Wind/Ink are shown as Warrior/Archer/Mage (same ids, saves still load). The
+        Thief learns Twin Fang, Dagger Fan, Quickstep (speed buff) and Air Step (double jump) and can
+        use Warrior swords. Warrior Rush and Mage Ink Step are also on the Dash key. The look window
+        now chooses the hood's windsock tail and its colour, the mask and the eyes
+  - [ ] Thief daggers as their own weapon line (for now Thieves use Warrior swords)
   - [ ] Next for art: redraw a few favourite creatures one by one with separately drawn poses
