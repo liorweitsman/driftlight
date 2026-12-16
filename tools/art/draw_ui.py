@@ -282,6 +282,163 @@ def highlight() -> Paint:
     return p
 
 
+# ---- UI polish (2026-12-16): menu bar, keycaps, window shadow, scroll bars, text field, preview stage
+
+def menu_button(state: str) -> Paint:
+    """A slim menu-bar button (nine-patch, margins 18): dark glass with a thin gold rim.
+    'normal', 'hover' (brighter, gold glow) or 'pressed'."""
+    p = Paint(80, 56)
+    rim = p.poly(rounded_rect(1, 1, 79, 55, (16, 16, 16, 16)))
+    rim_top, rim_bot = (rgb("fff0b8"), rgb("b07a2a")) if state != "normal" else (rgb("d8bd7a"), rgb("6a4c22"))
+    p.fill(rim, p.linear((0, 1), (0, 55), rim_top, rim_bot))
+    inner = p.poly(rounded_rect(3.5, 3.5, 76.5, 52.5, (13, 13, 13, 13)))
+    top, bot = {"normal": (rgb("2c3368", 0.94), rgb("161a3a", 0.94)),
+                "hover": (rgb("414b96", 0.97), rgb("22285a", 0.97)),
+                "pressed": (rgb("1c2148", 0.97), rgb("2c3368", 0.97))}[state]
+    p.fill(inner, p.linear((0, 3), (0, 53), top, bot), 1.0)
+    p.img[..., 3] = np.where(inner > 0.5, np.minimum(p.img[..., 3], 0.97), p.img[..., 3])
+    if state != "pressed":
+        p.fill(inner * p.poly([(0, 0), (80, 0), (80, 20), (0, 24)]), rgb("ffffff", 0.08 if state == "normal" else 0.14))
+    return p
+
+
+def keycap() -> Paint:
+    """A small keyboard-key badge (nine-patch, margins 10) for key hints."""
+    p = Paint(32, 32)
+    body = p.poly(rounded_rect(1, 1, 31, 31, (8, 8, 8, 8)))
+    p.fill(body, p.linear((0, 1), (0, 31), rgb("f4e2b0"), rgb("9a7436")))
+    top = p.poly(rounded_rect(3, 2.5, 29, 26, (6, 6, 6, 6)))
+    p.fill(top, p.linear((0, 3), (0, 26), rgb("fff6dc"), rgb("e8cf94")))
+    return p
+
+
+def window_shadow() -> Paint:
+    """A soft dark shadow drawn under every window (nine-patch, margins 48, 24 px of blur outside the frame)."""
+    p = Paint(144, 144)
+    body = p.poly(rounded_rect(26, 30, 118, 122, (20, 20, 20, 20)))
+    p.glow(body, rgb("05060f", 0.55), 20)
+    p.fill(body, rgb("05060f", 0.55))
+    return p
+
+
+def scroll_track() -> Paint:
+    """Scroll bar groove (nine-patch, margins 8)."""
+    p = Paint(20, 40)
+    groove = p.poly(rounded_rect(4, 2, 16, 38, (6, 6, 6, 6)))
+    p.fill(groove, rgb("0b0c1c", 0.55))
+    return p
+
+
+def scroll_grabber(hover: bool) -> Paint:
+    """Scroll bar handle (nine-patch, margins 9): a gold pill."""
+    p = Paint(20, 40)
+    pill = p.poly(rounded_rect(3, 2, 17, 38, (7, 7, 7, 7)))
+    p.fill(pill, p.linear((3, 0), (17, 0), GOLD_HI if hover else rgb("ecd08a"), GOLD if hover else GOLD_SH))
+    p.fill(p.poly(rounded_rect(6, 5, 10, 35, (2, 2, 2, 2))), rgb("ffffff", 0.35))
+    return p
+
+
+def text_field(focus: bool) -> Paint:
+    """A text box (nine-patch, margins 14): sunken navy with a gold rim that brightens on focus."""
+    p = Paint(48, 48)
+    rim = p.poly(rounded_rect(1, 1, 47, 47, (12, 12, 12, 12)))
+    p.fill(rim, p.linear((0, 1), (0, 47), GOLD_HI if focus else rgb("b89a5a"), GOLD if focus else rgb("5a4422")))
+    inner = p.poly(rounded_rect(4, 4, 44, 44, (9, 9, 9, 9)))
+    p.fill(inner, p.linear((0, 4), (0, 44), rgb("0b0d22"), rgb("1c2048")))
+    p.shade_edge(inner, 0, 4, rgb("000000"), 0.5, soft=2)
+    return p
+
+
+def preview_stage() -> Paint:
+    """The backdrop of the character preview: a soft sky-glow arch with a lit pedestal."""
+    w, h = 320, 460
+    p = Paint(w, h)
+    arch = p.poly(rounded_rect(2, 2, w - 2, h - 2, (150, 150, 22, 22)))
+    p.fill(arch, p.linear((0, 2), (0, h - 2), GOLD_HI, GOLD_SH))
+    inner = p.poly(rounded_rect(7, 7, w - 7, h - 7, (145, 145, 18, 18)))
+    p.fill(inner, p.linear((0, 7), (0, h - 7), rgb("3a4690"), rgb("141836")))
+    halo = p.ellipse(w / 2, 170, 130, 130) * inner
+    p.fill(halo, p.radial(w / 2, 170, 130, rgb("a8c0ff", 0.35), rgb("a8c0ff", 0.0)))
+    rng = np.random.default_rng(7)
+    for _ in range(26):
+        x, y = float(rng.uniform(30, w - 30)), float(rng.uniform(40, h - 140))
+        r = float(rng.uniform(1.2, 2.6))
+        p.fill(p.ellipse(x, y, r, r) * inner, rgb("ffffff", float(rng.uniform(0.3, 0.8))))
+    disc = p.ellipse(w / 2, h - 66, 118, 26)
+    p.glow(disc, rgb("ffd88a", 0.5), 10)
+    p.fill(disc, p.linear((0, h - 92), (0, h - 40), rgb("f4d690"), rgb("8a6428")))
+    p.fill(p.ellipse(w / 2, h - 70, 104, 18), p.linear((0, h - 88), (0, h - 52), rgb("4a5296"), rgb("23285a")))
+    return p
+
+
+def menu_icon(name: str) -> Paint:
+    """48x48 icons for the menu bar and the phone Menu grid."""
+    p = Paint(48, 48)
+    cream, gold, ink = rgb("fff4dc"), rgb("f2c05a"), rgb("141730")
+
+    def shape(mask, color) -> None:
+        p.fill(mask, color)
+        p.ink(mask, ink, 1.8, 0.9)
+
+    if name == "inventory":  # a satchel
+        shape(p.poly(rounded_rect(8, 16, 40, 42, (8, 8, 8, 8))), p.linear((0, 16), (0, 42), rgb("d89a5a"), rgb("8a5426")))
+        shape(p.poly(rounded_rect(8, 16, 40, 28, (8, 8, 4, 4))), p.linear((0, 16), (0, 28), rgb("f0b878"), rgb("b87436")))
+        p.fill(p.line_mask(bezier((16, 17), (16, 6), (32, 6), (32, 17), 12), 3), ink)
+        shape(p.poly(rounded_rect(21, 24, 27, 32, (2, 2, 2, 2))), gold)
+    elif name == "equipment":  # a helm
+        dome = p.poly(smooth_closed([(8, 34), (10, 16), (24, 7), (38, 16), (40, 34)], 4, 0.3))
+        shape(dome, p.linear((0, 7), (0, 34), rgb("e4ecff"), rgb("7a86b0")))
+        shape(p.poly(rounded_rect(6, 32, 42, 40, (3, 3, 3, 3))), gold)
+        p.fill(p.poly([(22, 10), (26, 10), (26, 30), (22, 30)]), rgb("f2c05a", 0.9))
+    elif name == "stats":  # rising bars
+        for k, (x, top) in enumerate(((8, 28), (19, 20), (30, 10))):
+            shape(p.poly(rounded_rect(x, top, x + 9, 42, (3, 3, 1, 1))), [rgb("7ad8a0"), rgb("8ac8ff"), gold][k])
+    elif name == "map":  # a folded map with a route
+        shape(p.poly([(6, 12), (18, 8), (30, 12), (42, 8), (42, 38), (30, 42), (18, 38), (6, 42)]),
+              p.linear((0, 8), (0, 42), rgb("f6e6bc"), rgb("d4b678")))
+        p.fill(p.line_mask([(18, 8), (18, 38)], 1.5), rgb("8a6428", 0.6))
+        p.fill(p.line_mask([(30, 12), (30, 42)], 1.5), rgb("8a6428", 0.6))
+        p.fill(p.line_mask(bezier((11, 34), (18, 20), (26, 34), (36, 16), 14), 2.4), rgb("d0485a"))
+        shape(p.ellipse(36, 16, 3.5, 3.5), rgb("d0485a"))
+    elif name == "skills":  # a four-point spark
+        star = p.poly([(24, 4), (29, 19), (44, 24), (29, 29), (24, 44), (19, 29), (4, 24), (19, 19)])
+        p.glow(star, rgb("8ad8ff", 0.7), 4)
+        shape(star, p.radial(24, 24, 20, rgb("ffffff"), rgb("8ac8ff")))
+    elif name == "quests":  # a scroll with a mark
+        shape(p.poly(rounded_rect(10, 8, 38, 40, (4, 4, 4, 4))), p.linear((0, 8), (0, 40), rgb("fbefcc"), rgb("dcc088")))
+        shape(p.poly(rounded_rect(7, 5, 41, 11, (3, 3, 3, 3))), rgb("c89a52"))
+        shape(p.poly(rounded_rect(7, 37, 41, 43, (3, 3, 3, 3))), rgb("c89a52"))
+        p.fill(p.poly(rounded_rect(22, 14, 26, 28, (2, 2, 2, 2))), rgb("d0485a"))
+        p.fill(p.ellipse(24, 33, 2.4, 2.4), rgb("d0485a"))
+    elif name == "journal":  # a book with a ribbon
+        shape(p.poly(rounded_rect(9, 6, 39, 42, (4, 4, 4, 4))), p.linear((9, 0), (39, 0), rgb("4a8ac8"), rgb("2a4a8a")))
+        p.fill(p.poly(rounded_rect(13, 6, 15, 42, (1, 1, 1, 1))), rgb("1c2e5a"))
+        shape(p.poly([(28, 6), (34, 6), (34, 22), (31, 19), (28, 22)]), rgb("d0485a"))
+        shape(p.poly(smooth_closed([(20, 24), (24, 18), (28, 24), (24, 32)], 3, 0.3)), gold)
+    elif name == "keys":  # a key
+        shape(p.ellipse(15, 24, 9, 9), gold)
+        p.fill(p.ellipse(15, 24, 3.5, 3.5), ink)
+        shape(p.poly([(22, 21), (42, 21), (42, 27), (38, 27), (38, 32), (34, 32), (34, 27), (22, 27)]), gold)
+    elif name == "pause":  # a cog
+        teeth = []
+        for k in range(16):
+            a = k * math.pi / 8
+            r = 20 if k % 2 == 0 else 15
+            teeth.append((24 + math.cos(a) * r, 24 + math.sin(a) * r))
+        shape(p.poly(smooth_closed(teeth, 2, 0.15)), p.linear((0, 4), (0, 44), rgb("e4ecff"), rgb("8a96c0")))
+        shape(p.ellipse(24, 24, 6, 6), rgb("2c3368"))
+    elif name == "resume":  # a play arrow
+        tri = p.poly(smooth_closed([(14, 8), (40, 24), (14, 40)], 3, 0.25))
+        p.glow(tri, rgb("8ad8a0", 0.6), 3)
+        shape(tri, p.linear((0, 8), (0, 40), rgb("c8f8d8"), rgb("4aa870")))
+    elif name == "characters":  # two hooded heads
+        for cx, cy, top, bot in ((31, 20, "c8d0f0", "6a74a8"), (18, 25, "fff4dc", "c8a070")):
+            shape(p.poly(smooth_closed([(cx - 11, cy + 20), (cx - 10, cy - 4), (cx, cy - 12), (cx + 10, cy - 4), (cx + 11, cy + 20)], 4, 0.3)),
+                  p.linear((0, cy - 12), (0, cy + 20), rgb(top), rgb(bot)))
+            p.fill(p.ellipse(cx, cy, 5.5, 4), ink)
+    return p
+
+
 if __name__ == "__main__":
     save(window(), "window")
     save(plus_button(), "plus")
@@ -303,3 +460,15 @@ if __name__ == "__main__":
     for icon in ("left", "right", "up", "down", "jump", "strike", "dash", "talk", "pickup", "throw", "menu"):
         save(touch_button(icon), f"touch_{icon}")
         save(touch_button(icon, pressed=True), f"touch_{icon}_on")
+    for state in ("normal", "hover", "pressed"):
+        save(menu_button(state), f"menu_button_{state}")
+    save(keycap(), "keycap")
+    save(window_shadow(), "window_shadow")
+    save(scroll_track(), "scroll_track")
+    save(scroll_grabber(False), "scroll_grabber")
+    save(scroll_grabber(True), "scroll_grabber_hover")
+    save(text_field(False), "text_field")
+    save(text_field(True), "text_field_focus")
+    save(preview_stage(), "preview_stage")
+    for icon in ("inventory", "equipment", "stats", "map", "skills", "quests", "journal", "keys", "pause", "resume", "characters"):
+        save(menu_icon(icon), f"menu_{icon}")

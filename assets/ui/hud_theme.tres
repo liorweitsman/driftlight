@@ -1,6 +1,68 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" load_steps=12 format=3]
 
 [ext_resource type="FontVariation" path="res://assets/ui/bold_font.tres" id="1_bold"]
+[ext_resource type="Texture2D" path="res://assets/ui/scroll_track.png" id="2_track"]
+[ext_resource type="Texture2D" path="res://assets/ui/scroll_grabber.png" id="3_grab"]
+[ext_resource type="Texture2D" path="res://assets/ui/scroll_grabber_hover.png" id="4_grab_hi"]
+[ext_resource type="Texture2D" path="res://assets/ui/text_field.png" id="5_field"]
+[ext_resource type="Texture2D" path="res://assets/ui/text_field_focus.png" id="6_field_hi"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel.png" id="7_panel"]
+
+[sub_resource type="StyleBoxTexture" id="track"]
+texture = ExtResource("2_track")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 4.0
+content_margin_right = 4.0
+
+[sub_resource type="StyleBoxTexture" id="grab"]
+texture = ExtResource("3_grab")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="grab_hi"]
+texture = ExtResource("4_grab_hi")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="field"]
+texture = ExtResource("5_field")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="field_hi"]
+texture = ExtResource("6_field_hi")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="tip"]
+texture = ExtResource("7_panel")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
 
 [resource]
 default_font = ExtResource("1_bold")
@@ -8,3 +70,23 @@ default_font_size = 28
 Label/colors/font_color = Color(1, 0.98, 0.93, 1)
 Label/colors/font_outline_color = Color(0.05, 0.05, 0.12, 1)
 Label/constants/outline_size = 10
+LineEdit/colors/font_color = Color(1, 0.98, 0.93, 1)
+LineEdit/colors/font_placeholder_color = Color(0.6, 0.63, 0.8, 1)
+LineEdit/colors/caret_color = Color(1, 0.86, 0.45, 1)
+LineEdit/colors/selection_color = Color(0.85, 0.65, 0.25, 0.45)
+LineEdit/styles/normal = SubResource("field")
+LineEdit/styles/focus = SubResource("field_hi")
+LineEdit/styles/read_only = SubResource("field")
+TooltipPanel/styles/panel = SubResource("tip")
+TooltipLabel/colors/font_color = Color(1, 0.98, 0.93, 1)
+TooltipLabel/font_sizes/font_size = 24
+VScrollBar/styles/scroll = SubResource("track")
+VScrollBar/styles/scroll_focus = SubResource("track")
+VScrollBar/styles/grabber = SubResource("grab")
+VScrollBar/styles/grabber_highlight = SubResource("grab_hi")
+VScrollBar/styles/grabber_pressed = SubResource("grab_hi")
+HScrollBar/styles/scroll = SubResource("track")
+HScrollBar/styles/scroll_focus = SubResource("track")
+HScrollBar/styles/grabber = SubResource("grab")
+HScrollBar/styles/grabber_highlight = SubResource("grab_hi")
+HScrollBar/styles/grabber_pressed = SubResource("grab_hi")
