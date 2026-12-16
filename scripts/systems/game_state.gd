@@ -167,6 +167,9 @@ var progress: Progress = Progress.new()
 ## The date the daily challenges use; empty = today's date on this computer (tests set it).
 var day_override: String = ""
 var _checking_progress: bool = false
+## True while a save is being read: achievements wait until all of it is back (a half-loaded save
+## once counted defeated bosses as creature kinds and gave "Naturalist" for free).
+var _loading: bool = false
 
 @export_group("Saving")
 ## Seconds after a change (level, item, skill...) before the game saves itself.
@@ -825,6 +828,7 @@ func to_dict() -> Dictionary:
 
 func from_dict(data: Dictionary) -> void:
 	reset()
+	_loading = true
 	level = maxi(1, int(data.get("level", 1)))
 	xp = int(data.get("xp", 0))
 	var saved_stats: Variant = data.get("stats")
@@ -913,6 +917,8 @@ func from_dict(data: Dictionary) -> void:
 				quests[StringName(str(quest_id))] = {"state": clampi(int(entry.get("state", QUEST_NONE)), QUEST_NONE, QUEST_DONE),
 					"kills": maxi(0, int(entry.get("kills", 0)))}
 		quests_changed.emit()
+	_loading = false
+	check_progress()
 
 
 func _quests_to_dict() -> Dictionary:
@@ -1226,7 +1232,7 @@ func daily_lines() -> Array[Array]:
 
 ## Unlocks reached achievements and finished challenges and gives their rewards. Safe to call often.
 func check_progress() -> void:
-	if _checking_progress or not progress_enabled:
+	if _checking_progress or _loading or not progress_enabled:
 		return
 	_checking_progress = true
 	refresh_daily()

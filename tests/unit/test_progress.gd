@@ -131,6 +131,21 @@ func test_all_three_give_a_chest_and_a_streak() -> void:
 	assert_eq(state.progress.count(&"best_streak"), 2)
 
 
+func test_loading_a_save_gives_no_rewards() -> void:
+	# Five bosses down (they don't count as creature kinds), then save and load: nothing new unlocks.
+	for boss: StringName in [&"anchor_warden", &"galebrow", &"prism_warden", &"hollowhart", &"coralback"]:
+		state.record_kill(boss)
+		state.record_boss(boss)
+	state.mark_visited("res://scenes/levels/windward_isles/windlight.tscn")
+	var embers: int = state.embers
+	var unlocked: int = state.progress.unlocked.size()
+	var data: Dictionary = JSON.parse_string(JSON.stringify(state.to_dict()))
+	state.from_dict(data)
+	assert_eq(state.embers, embers, "loading a save must not pay out rewards again")
+	assert_eq(state.progress.unlocked.size(), unlocked)
+	assert_false(state.is_unlocked(&"kinds_5"))
+
+
 func test_progress_is_saved_and_old_saves_load() -> void:
 	state.record_kill(&"hush")
 	state.record_pickup(ItemData.find(&"hush_dust"), 3)
