@@ -91,7 +91,7 @@ z_index = 1
 z_index = 2
 
 [node name="Hush" parent="Enemies" unique_id=1240684363 instance=ExtResource("4_bpk2y")]
-position = Vector2(424, 122)
+position = Vector2(320, 122)
 
 [node name="Hush2" parent="Enemies" unique_id=559125688 instance=ExtResource("4_bpk2y")]
 position = Vector2(248, 490)

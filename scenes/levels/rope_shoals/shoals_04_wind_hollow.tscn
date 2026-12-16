@@ -106,7 +106,7 @@ position = Vector2(728, 224)
 z_index = 2
 
 [node name="Hush" parent="Enemies" unique_id=2113381476 instance=ExtResource("7_0bju2")]
-position = Vector2(136, 218)
+position = Vector2(232, 186)
 start_direction = 1
 
 [node name="Hush2" parent="Enemies" unique_id=1564771312 instance=ExtResource("7_0bju2")]

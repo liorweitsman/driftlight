@@ -171,7 +171,7 @@ display_name = "Vessa"
 role = 1
 frames = ExtResource("npc_vessa")
 lines = Array[String](["Tonics in glass bottles, the finest in the Reach. What can I get you?", "Glass Wood creatures drop shards and dust. I'll buy whatever you bring back."])
-shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice", &"glow_tonic", &"crystal_dew", &"glasswing_hood", &"shardcloth_robe", &"glassweave_gloves", &"glassstep_boots", &"tinwhirl_stars", &"gullfeather_stars", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
+shop_items = Array[StringName]([&"kelp_tonic", &"skyberry_juice", &"glow_tonic", &"crystal_dew", &"glasswing_hood", &"shardcloth_robe", &"glassweave_gloves", &"glassstep_boots", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
 
 [node name="Mirror" parent="Npcs" instance=ExtResource("npc")]
 position = Vector2(790, 256)

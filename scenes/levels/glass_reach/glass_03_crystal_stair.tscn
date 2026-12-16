@@ -129,7 +129,7 @@ position = Vector2(1128, 186)
 start_direction = -1
 
 [node name="Shardling4" parent="Enemies" instance=ExtResource("enemy_shardling")]
-position = Vector2(1352, 618)
+position = Vector2(1256, 618)
 start_direction = -1
 
 [node name="Shardling5" parent="Enemies" instance=ExtResource("enemy_shardling")]
@@ -157,7 +157,7 @@ position = Vector2(488, 298)
 start_direction = -1
 
 [node name="Shardling11" parent="Enemies" instance=ExtResource("enemy_shardling")]
-position = Vector2(904, 186)
+position = Vector2(824, 186)
 start_direction = -1
 
 [node name="Shardling12" parent="Enemies" instance=ExtResource("enemy_shardling")]
@@ -181,11 +181,11 @@ position = Vector2(488, 264)
 start_direction = -1
 
 [node name="Prism_Moth17" parent="Enemies" instance=ExtResource("enemy_prism_moth")]
-position = Vector2(1288, 584)
+position = Vector2(1256, 584)
 start_direction = -1
 
 [node name="Prism_Moth18" parent="Enemies" instance=ExtResource("enemy_prism_moth")]
-position = Vector2(968, 88)
+position = Vector2(824, 152)
 start_direction = -1
 
 [node name="PlayerStart" type="Marker2D" parent="."]

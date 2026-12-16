@@ -84,4 +84,4 @@ z_index = 1
 z_index = 2
 
 [node name="Hush" parent="Enemies" unique_id=570042849 instance=ExtResource("5_ka3ov")]
-position = Vector2(680, 218)
+position = Vector2(600, 218)

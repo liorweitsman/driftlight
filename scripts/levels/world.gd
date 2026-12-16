@@ -8,6 +8,9 @@ extends Node2D
 @export var respawn_delay: float = 1.8
 ## Seconds after arriving in a room before its doorways react (avoids bouncing back).
 @export var exit_cooldown: float = 0.25
+## Seconds the player can't be hurt after walking into a room, so a creature near the doorway
+## can't knock them straight back out.
+@export var arrival_grace: float = 1.5
 ## How far below a room's bottom edge the player can fall before being sent back (px).
 @export var fall_out_margin: float = 48.0
 ## Load the saved game on start. Turn off to always start fresh while testing.
@@ -120,7 +123,8 @@ func _go_through(target_room: String, target_exit: StringName) -> void:
 	else:
 		push_warning("Exit '%s' not found in %s" % [target_exit, target_room])
 		_place_player(current_room.get_player_start())
-	player.velocity.y = 0.0
+	player.velocity = Vector2.ZERO
+	player.hurtbox.make_invincible(arrival_grace)
 	_changing_room = false
 	GameState.location_room = current_room_path
 	GameState.location_position = player.global_position

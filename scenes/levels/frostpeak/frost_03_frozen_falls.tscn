@@ -125,7 +125,7 @@ position = Vector2(1256, 218)
 start_direction = -1
 
 [node name="Snowbun5" parent="Enemies" instance=ExtResource("enemy_snowbun")]
-position = Vector2(1544, 506)
+position = Vector2(1480, 506)
 start_direction = -1
 
 [node name="Icehorn6" parent="Enemies" instance=ExtResource("enemy_icehorn")]

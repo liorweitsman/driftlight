@@ -101,7 +101,7 @@ destination_name = "Buried Temple"
 z_index = 2
 
 [node name="Scarabite0" parent="Enemies" instance=ExtResource("enemy_scarabite")]
-position = Vector2(232, 410)
+position = Vector2(280, 426)
 start_direction = -1
 
 [node name="Cactling1" parent="Enemies" instance=ExtResource("enemy_cactling")]
@@ -121,7 +121,7 @@ position = Vector2(1448, 410)
 start_direction = -1
 
 [node name="Cactling5" parent="Enemies" instance=ExtResource("enemy_cactling")]
-position = Vector2(1640, 394)
+position = Vector2(1576, 394)
 start_direction = -1
 
 [node name="Scarabite6" parent="Enemies" instance=ExtResource("enemy_scarabite")]

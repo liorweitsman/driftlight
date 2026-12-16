@@ -102,7 +102,7 @@ destination_name = "Breezy Hollow"
 z_index = 2
 
 [node name="Hush0" parent="Enemies" instance=ExtResource("enemy_hush")]
-position = Vector2(104, 506)
+position = Vector2(184, 506)
 start_direction = -1
 
 [node name="Hush1" parent="Enemies" instance=ExtResource("enemy_hush")]

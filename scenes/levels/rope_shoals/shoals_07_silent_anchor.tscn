@@ -74,4 +74,4 @@ position = Vector2(200, 202)
 start_direction = 1
 
 [node name="Hush2" parent="Enemies" unique_id=1356785881 instance=ExtResource("6_tspc3")]
-position = Vector2(344, 202)
+position = Vector2(296, 202)

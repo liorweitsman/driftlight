@@ -101,7 +101,7 @@ destination_name = "Sunken Reef"
 z_index = 2
 
 [node name="Nutling0" parent="Enemies" instance=ExtResource("enemy_nutling")]
-position = Vector2(232, 410)
+position = Vector2(280, 426)
 start_direction = -1
 
 [node name="Snapclaw1" parent="Enemies" instance=ExtResource("enemy_snapclaw")]
@@ -121,7 +121,7 @@ position = Vector2(1448, 410)
 start_direction = -1
 
 [node name="Snapclaw5" parent="Enemies" instance=ExtResource("enemy_snapclaw")]
-position = Vector2(1640, 394)
+position = Vector2(1576, 394)
 start_direction = -1
 
 [node name="Nutling6" parent="Enemies" instance=ExtResource("enemy_nutling")]

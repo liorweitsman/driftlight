@@ -28,6 +28,10 @@ T = 16
 ## ledge whose top is higher than this above everything under it gets a rope automatically.
 ## tests/unit/test_reachability.gd checks every doorway can still be reached on foot.
 JUMP_ROWS = 2
+## No creature starts this close to where the player arrives (px sideways, and within ARRIVAL_CLEAR_Y
+## up or down), so nobody is knocked straight back through a doorway. write() moves them further in.
+ARRIVAL_CLEAR_X = 128
+ARRIVAL_CLEAR_Y = 96
 ENEMY_SCENES = {
     "hush": "res://scenes/enemies/hush.tscn",
     "gustling": "res://scenes/enemies/gustling.tscn",
@@ -254,9 +258,31 @@ class FieldMap:
                 self.rope(x, r)
                 tied.add((x, r))
 
+    def arrivals(self) -> list[tuple[float, float]]:
+        """Where the player appears: by each doorway, portal and ferry (px, feet)."""
+        out = [(x + dx, y + 24) for _, x, y, _, _, dx in self.exits]
+        out += [(x, y) for _, x, y, _, _, _ in self.portals]
+        out += [(x + dx, y) for _, x, y, _, _, _, _, dx in self.ferries]
+        return out
+
+    def clear_arrivals(self) -> None:
+        """Moves creatures that start near an arrival point further into the map (keeping their kind,
+        side and facing), onto the surface there."""
+        moved = []
+        for kind, x, y, direction in self.enemies:
+            feet = y + ENEMY_LIFT[kind]
+            for ax, ay in self.arrivals():
+                if abs(x - ax) < ARRIVAL_CLEAR_X and abs(feet - ay) < ARRIVAL_CLEAR_Y:
+                    side = 1 if (x > ax if x != ax else ax < self.width * T / 2) else -1
+                    x = min(max(ax + side * (ARRIVAL_CLEAR_X + T), 3 * T), self.width * T - 3 * T)
+                    feet = self.surface_y(x, max(0, int(feet // T) - 1))
+            moved.append((kind, x, feet - ENEMY_LIFT[kind], direction))
+        self.enemies = moved
+
     def write(self) -> None:
         self.close_edges()
         self.add_missing_ropes()
+        self.clear_arrivals()
         kinds = sorted({e[0] for e in self.enemies})
         ext = [
             ("Script", "res://scripts/levels/room.gd", "room"),
