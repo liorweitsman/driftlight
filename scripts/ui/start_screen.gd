@@ -9,6 +9,7 @@ const WORLD_SCENE: String = "res://scenes/levels/world.tscn"
 const CARD_SIZE: Vector2 = Vector2(400, 640)
 const CARD_GAP: float = 30.0
 const CARD_TOP: float = 250.0
+const STAGE: Texture2D = preload("res://assets/ui/preview_stage.png")
 const CREATE_RECT: Rect2 = Rect2(150, 110, 1620, 900)
 
 ## Music on this screen.
@@ -91,14 +92,37 @@ func _make_card(slot_number: int, summary: Dictionary) -> Control:
 	card.add_child(slot_label)
 	var main: Button
 	if summary.is_empty():
-		var empty: Label = GameWindow.make_label("Empty", 30, Color(0.7, 0.72, 0.85))
-		empty.position = Vector2(0, 250)
+		var stage := TextureRect.new()  # an empty stage, waiting for a hero
+		stage.texture = STAGE
+		stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stage.stretch_mode = TextureRect.STRETCH_SCALE
+		stage.position = Vector2(50, 66)
+		stage.size = Vector2(300, 400)
+		stage.modulate = Color(1, 1, 1, 0.7)
+		stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(stage)
+		var plus: Label = GameWindow.make_label("+", 150, Color(1.0, 0.86, 0.45, 0.7), 10)
+		plus.position = Vector2(0, 150)
+		plus.size = Vector2(CARD_SIZE.x, 200)
+		plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		card.add_child(plus)
+		var empty: Label = GameWindow.make_label("New hero", 30, Color(0.78, 0.8, 0.92))
+		empty.position = Vector2(0, 476)
 		empty.size = Vector2(CARD_SIZE.x, 50)
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(empty)
 		main = GameWindow.make_button("Create", 28)
 		main.pressed.connect(func() -> void: open_creation(slot_number))
 	else:
+		var stage := TextureRect.new()
+		stage.texture = STAGE
+		stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stage.stretch_mode = TextureRect.STRETCH_SCALE
+		stage.position = Vector2(50, 60)
+		stage.size = Vector2(300, 372)
+		stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(stage)
 		var portrait := HeroPortrait.new()
 		portrait.position = Vector2(60, 66)
 		portrait.size = Vector2(280, 360)

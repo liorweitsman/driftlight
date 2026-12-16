@@ -14,33 +14,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.04, 0.04, 0.08, 0.8)
-
-[node name="Title" type="Label" parent="."]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 40.0
-offset_bottom = 64.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 16
-text = "Paused"
-horizontal_alignment = 1
-
-[node name="Controls" type="Label" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 72.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.85, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 8
-text = "Move: A/D or arrows   Jump: Space or Z (hold to jump higher)
-Strike: J or X (hold Up/Down to aim; down only in the air)
-Archer: hold Jump while falling to glide   Thief: Jump again in the air
-Warrior Rush, Mage Ink Step: Dash (L or Shift) once learned
-Rest at a lighthouse: Up or E
-Gamepad: stick or D-pad, A jump, X strike, Y interact
-
-Esc / P / Start to resume"
-horizontal_alignment = 1
+color = Color(0.03, 0.03, 0.08, 0.72)

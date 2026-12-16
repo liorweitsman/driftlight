@@ -37,7 +37,10 @@ var _frame_left: float = 0.0
 func _ready() -> void:
 	custom_minimum_size = PICKER_SIZE
 	size = PICKER_SIZE
-	var stage := Panel.new()
+	var stage := TextureRect.new()  # a starry arch with a gold pedestal behind the hero
+	stage.texture = preload("res://assets/ui/preview_stage.png")
+	stage.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stage.stretch_mode = TextureRect.STRETCH_SCALE
 	stage.size = PREVIEW_SIZE + Vector2(20, 20)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stage)
