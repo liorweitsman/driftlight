@@ -19,7 +19,7 @@ var _icons: Dictionary[int, TextureRect] = {}
 var _rings: Dictionary[int, TextureRect] = {}
 var _selected: int = ItemData.Slot.NONE
 ## Pell's portrait: body, head and arm layers.
-var _portrait: Array[TextureRect] = []
+var _portrait := HeroPortrait.new()
 var _info_name: Label
 var _info_text: Label
 var _totals: Label
@@ -28,9 +28,10 @@ var _totals: Label
 func _ready() -> void:
 	window_title = "Equipment"
 	super._ready()
-	_portrait = Looks.make_portrait(self, Rect2(150, 90, 240, 420))
-	for layer: TextureRect in _portrait:
-		layer.self_modulate = Color(1, 1, 1, 0.35)
+	_portrait.position = Vector2(150, 90)
+	_portrait.size = Vector2(240, 420)
+	_portrait.modulate = Color(1, 1, 1, 0.45)
+	add_child(_portrait)
 	GameState.look_changed.connect(_refresh)
 	for slot: int in SLOT_POSITIONS:
 		_add_slot(slot)
@@ -102,7 +103,7 @@ func _build_info() -> void:
 
 
 func _refresh() -> void:
-	Looks.dress_portrait(_portrait, GameState.job, GameState.look)
+	_portrait.dress(GameState.job, GameState.look, GameState.equipped)
 	for slot: int in _slots:
 		var item: ItemData = ItemData.find(GameState.equipped.get(slot, &""))
 		_icons[slot].texture = item.icon if item != null else null

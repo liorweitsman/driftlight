@@ -532,4 +532,16 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   Lv 36 surfboard they already had.
 - **Icons are fitted automatically**: drawn on a bigger canvas, cropped to the solid shape and scaled to the same
   size, with the last few pixels faded so glows never end in a square edge.
-- **Worn gear isn't drawn on the hero** (the hero shows a fixed class weapon), so there was no worn look to redraw.
+- **Worn gear wasn't drawn on the hero** then (the hero showed a fixed class weapon); see the next section.
+
+## Gear worn on the hero (2026-12-16)
+- **Paper doll, not baked sheets.** Each piece is one picture placed every frame with the transform of the body part it
+  sits on (head, torso, arm, leg), exported from the same rig that draws the hero (`draw_worn.py` -> `pieces.json`).
+  Baking gear into sprite sheets would need a sheet per item, class and frame (thousands); this needs 119 pictures.
+- **Pieces reuse the icon drawings**, so worn gear always matches its icon; weapons are drawn upright and paired
+  daggers once (a Thief holds the second one in the back hand).
+- **The hero was split into more layers** (back hand, helm, front arm, class weapon, front hand) so a weapon sits in
+  the hand with the fingers over the grip, a hat replaces the class helm, and gloves cover the hands.
+- **With nothing in a slot the class kit shows** (its own blade, bow, daggers, staff and helm), so new characters and
+  the creation screen still look like their class. Gear keeps its own colours; only the hero's cloth is tinted.
+- **Old saves need nothing new**: the slot summary reads the saved `equipped` ids (unknown ids are skipped).

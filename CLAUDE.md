@@ -111,7 +111,10 @@ addons/gut GUT 9.7.1 (do not edit)
 - Equipment icons are vector art from `tools/art/draw_gear.py` (one function per item id; `sheets` writes the
   `docs/equips/` contact sheets). Each piece is its own object (often an everyday thing put to use: a fishing-rod bow,
   barrel armour); no two may share a drawing (`test_gear.gd`). Rename an item by its display name only: saves hold ids,
-  and `SAVED_GEAR_IDS` in `test_gear.gd` lists every id that must keep loading. Worn gear does not change the hero sprite.
+  and `SAVED_GEAR_IDS` in `test_gear.gd` lists every id that must keep loading. Worn gear is drawn on the hero:
+  `tools/art/draw_worn.py` renders each piece from its icon's drawing (weapons upright) to `assets/sprites/worn/<id>.png`
+  plus `pieces.json` (per class and frame, where each mount sits: hat, coat, gloves, shoes, weapon, Thief's back
+  dagger); `WornGear` reads it and `PellLook` places the pieces. Re-run it after changing a gear drawing or a hero pose.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
   with `GameState.give_item` so gear gets rolled. Thieves' throwing stars are Use items with `throw_attack` and an
@@ -119,8 +122,12 @@ addons/gut GUT 9.7.1 (do not edit)
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
 - The hero (still named Pell) is a cloaked, masked figure with a kite of light, drawn as vector art: SVG bezier
   paths with cel shading, rigged per frame and rendered at 4x by Chromium (`tools/art/draw_hero.py`; its
-  `preview` mode shows every class and frame). Four layers: `hero_tail_<style>` (the hood's windsock, behind),
-  `hero_body_<class>`, `hero_head_<shape>` (hood and mask) and `hero_arm_<class>` (front arm, weapon, eyes, helm).
+  `preview` mode shows every class and frame). Layers: `hero_tail_<style>` (the hood's windsock, behind),
+  `hero_body_<class>`, `hero_handb_<class>` (back hand), `hero_head_<shape>` (hood and mask), `hero_helm_<class>`,
+  `hero_arm_<class>` (front arm and eyes), `hero_weapon_<class>`/`hero_weaponb_<class>` (the class's own weapon) and
+  `hero_hand_<class>` (front hand, over the weapon). The class helm and weapon show only while no hat or weapon is worn;
+  worn pieces go between the layers (order in `pell_look.gd`). Portraits (slots, creation, mirror, equipment window)
+  are `HeroPortrait`s, the same stack on one frame.
   `PellLook` (`scripts/components/pell_look.gd`, a child of the player's sprite) stacks them and tints windsock,
   mask, eyes (the shader's hair, skin and eye channels in the `_mask.png` RGB) and clothing (the mask's alpha:
   cloth is drawn grey; mask imports need `fix_alpha_border` off, which `enable_mipmaps.py` sets) with

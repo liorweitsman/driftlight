@@ -292,6 +292,7 @@ def head(cloth, eyes="stern", rim=None, face_wrap=False):
         gy = 114.5 if eyes != "slit" else 113
         for cx in (136.5, 111.5):
             raw(f'<ellipse cx="{cx}" cy="{gy}" rx="1.9" ry="1.6" fill="#f4f6fa"/>')
+    with g("helm"):
         if rim == "steel":
             part(RIM_BAND, STEEL, shift=(4, 4),
                  spec=f'<path d="M 92,96 C 96,84 106,74 118,72" fill="none" stroke="{STEEL["spec"]}" '
@@ -345,6 +346,7 @@ def wanderer():
     with g("armB"):
         part("M 98,184 C 92,198 88,210 86,222 L 99,225 C 100,212 104,200 108,190 Z", NAVY, shift=(3, 3), rim=False)
         thread_here("armB", (90, 226))
+    with g("handB"):
         part("M 82,222 C 82,216 98,215 100,221 L 100,232 C 98,238 84,238 82,232 Z", LEATHER, shift=(4, 3), rim=False)
     part("M 96,166 C 108,174 140,174 152,166 C 158,176 156,188 148,192 C 132,184 116,184 100,192 "
          "C 92,188 90,176 96,166 Z", NAVY, shift=(6, 6))
@@ -356,6 +358,7 @@ def wanderer():
              line=FINE * 1.6)
     with g("armF"):
         part("M 144,180 C 154,190 164,200 172,206 L 164,216 C 154,208 146,198 140,192 Z", NAVY, shift=(3, 4))
+    with g("handF"):
         part("M 164,206 C 164,200 178,200 179,206 L 179,216 C 177,222 166,222 164,216 Z", LEATHER, shift=(4, 4))
     kite()
 
@@ -385,8 +388,10 @@ def warrior():
     with g("armB"):
         part("M 98,184 C 92,198 88,210 86,222 L 99,225 C 100,212 104,200 108,190 Z", NAVY, shift=(3, 3), rim=False)
         thread_here("armB", (90, 226))
+    with g("handB"):
         part("M 82,222 C 82,216 98,215 100,221 L 100,232 C 98,238 84,238 82,232 Z", STEEL, shift=(4, 3), rim=False)
         detail("M 83,227 L 99,227")
+    with g("armB"):
         part(PAUL_LOW, STEEL, shift=(4, 4), rim=False)
         part(PAUL, STEEL, shift=(7, 6), rim=False,
              spec=f'<path d="M 80,170 C 82,160 92,155 102,156" fill="none" stroke="{STEEL["spec"]}" '
@@ -406,8 +411,10 @@ def warrior():
         part("M 144,182 C 158,178 172,172 186,170 L 189,184 C 174,186 160,192 150,198 Z", NAVY, shift=(3, 4))
         part("M 160,176 C 168,173 176,171 184,170 L 186,184 C 178,185 170,188 163,191 Z", STEEL, shift=(3, 3),
              line=FINE * 1.6)
+    with g("handF"):
         part("M 186,168 C 186,162 206,162 208,168 L 208,182 C 206,188 188,188 186,182 Z", STEEL, shift=(4, 4))
         detail("M 187,174 L 207,174 M 187,179 L 207,179")
+    with g("armF"):
         part(mirror(PAUL_LOW), STEEL, shift=(4, 4))
         part(mirror(PAUL), STEEL, shift=(7, 6),
              spec=f'<path d="M 140,160 C 146,156 154,156 160,160" fill="none" stroke="{STEEL["light"]}" '
@@ -439,6 +446,7 @@ def archer():
         part("M 96,200 C 92,210 88,218 86,226 L 99,229 C 100,220 102,212 106,204 Z", MOSS, shift=(3, 3), rim=False)
         part("M 88,216 L 102,219 L 99,229 L 86,226 Z", TAN, shift=(2, 2), line=FINE * 1.6)
         thread_here("armB", (90, 230))
+    with g("handB"):
         part("M 82,226 C 82,220 98,219 100,225 L 100,236 C 98,242 84,242 82,236 Z", TAN, shift=(4, 3), rim=False)
     CAPELET = ("M 96,160 C 84,170 76,190 80,210 C 90,218 100,214 110,220 C 116,214 120,214 124,222 "
                "C 128,214 132,214 138,220 C 148,214 158,218 168,210 C 172,190 164,170 152,160 Z")
@@ -457,7 +465,7 @@ def archer():
         stroke_part("M 199,208 C 212,242 204,274 184,292", TAN, 4.6)
         detail("M 184,112 C 180,110 178,114 180,118 M 184,292 C 180,294 178,290 180,286", INK, 2.4)
         part("M 194,190 L 204,190 L 204,212 L 194,212 Z", LEATHER, shift=(2, 2), rim=False)
-    with g("armF"):
+    with g("handF"):
         part("M 188,192 C 188,186 206,186 207,192 L 207,206 C 205,212 189,212 188,206 Z", TAN, shift=(4, 4))
         detail("M 189,198 L 206,198")
     kite()
@@ -499,7 +507,7 @@ def thief():
              spec=f'<path d="M 73,200 L 79.5,202 L 57,166 Z" fill="{STEEL["light"]}"/>'
                   '<path d="M 74,197 L 61,173" stroke="#eef3f8" stroke-width="1.3" stroke-linecap="round"/>')
         part("M 72,198 L 88,206 L 86,210 L 70,202 Z", BRASS, shift=(2, 2), line=FINE * 1.6)
-    with g("armB"):
+    with g("handB"):
         part("M 76,204 C 78,198 92,200 92,206 L 90,216 C 86,222 74,220 74,214 Z", LEATHER, shift=(4, 3), rim=False)
 
     part("M 94,158 C 110,166 138,166 154,158 L 156,172 C 138,180 110,180 92,172 Z", RED, shift=(4, 4))
@@ -512,7 +520,7 @@ def thief():
                   '<path d="M 165.5,236 L 166.5,260" stroke="#eef3f8" stroke-width="1.4" stroke-linecap="round"/>')
         part("M 156,226 C 162,224 176,224 182,226 L 182,231 C 176,233 162,233 156,231 Z", BRASS, shift=(2, 2),
              line=FINE * 1.6)
-    with g("armF"):
+    with g("handF"):
         part("M 158,212 C 158,206 174,206 175,212 L 175,224 C 173,230 160,230 158,224 Z", LEATHER, shift=(4, 4))
     with g("weapon"):
         part("M 164,204 L 170,204 L 170,208 L 164,208 Z", LEATHER, shift=(1, 1), rim=False, line=FINE)
@@ -544,6 +552,7 @@ def mage():
              INDIGO, shift=(5, 5), rim=False,
              extra=f'<path d="M 74,236 C 84,242 98,242 106,236" fill="none" stroke="{BRASS["base"]}" stroke-width="2.4"/>')
         thread_here("armB", (90, 246))
+    with g("handB"):
         part("M 84,242 C 84,238 96,238 97,242 L 97,250 C 95,255 86,255 84,250 Z", INDIGO, shift=(3, 3), rim=False)
     part("M 92,160 C 100,172 148,172 156,160 C 166,176 162,194 150,198 C 132,190 116,190 98,198 "
          "C 86,194 82,176 92,160 Z", INDIGO, shift=(8, 7),
@@ -564,6 +573,7 @@ def mage():
         part("M 148,176 C 164,180 178,190 186,198 C 188,210 184,218 176,224 C 166,214 154,206 144,202 Z",
              INDIGO, shift=(4, 5),
              extra=f'<path d="M 186,200 C 186,210 182,218 176,222" fill="none" stroke="{BRASS["base"]}" stroke-width="2.4"/>')
+    with g("handF"):
         part("M 188,192 C 188,186 205,186 206,192 L 206,206 C 204,212 190,212 188,206 Z", INDIGO, shift=(4, 4))
         detail("M 189,199 L 205,199")
     kite()
@@ -677,7 +687,8 @@ def matrices(q: dict) -> dict:
     arm_f = mul(torso, mul(move(q["armF_dx"], q["armF_dy"]), turn(q["armF"], PIVOT["armF"])))
     arm_b = mul(torso, turn(q["armB"], PIVOT["armB"]))
     return {
-        "torso": torso, "head": head_m, "acc": head_m, "armF": arm_f, "weapon": arm_f, "armB": arm_b, "weaponB": arm_b,
+        "torso": torso, "head": head_m, "acc": head_m, "helm": head_m, "armF": arm_f, "weapon": arm_f, "handF": arm_f,
+        "armB": arm_b, "weaponB": arm_b, "handB": arm_b,
         "legB": mul(root, turn(q["legB"], PIVOT["legB"])), "legF": mul(root, turn(q["legF"], PIVOT["legF"])),
         "cape": mul(torso, mul(turn(q["cape"], PIVOT["cape"]), stretch(q["cape_sy"], PIVOT["cape"]))),
         "tail": mul(head_m, turn(q["tail"], PIVOT["tail"])),
@@ -685,8 +696,14 @@ def matrices(q: dict) -> dict:
     }
 
 
-LAYER_GROUPS = {"body": {"torso", "armB", "weaponB", "legB", "legF", "cape", "kite", "thread"},
-                "head": {"head"}, "arm": {"acc", "armF", "weapon"}, "tail": {"tail"}}
+# Each layer is its own sheet; the game stacks them (PellLook) with worn gear in between:
+# tail, body, [shoes, coat, back weapon], handb, [back glove], head, helm or [hat], arm, weapon or [weapon],
+# hand, [front glove]. The weapon, weaponb and helm sheets are the class's own kit, shown when that slot is empty.
+LAYER_GROUPS = {"body": {"torso", "armB", "legB", "legF", "cape", "kite", "thread"}, "handb": {"handB"},
+                "head": {"head"}, "helm": {"helm"}, "arm": {"acc", "armF"}, "weapon": {"weapon"},
+                "weaponb": {"weaponB"}, "hand": {"handF"}, "tail": {"tail"}}
+CLASS_LAYERS = ("body", "handb", "helm", "arm", "weapon", "weaponb", "hand")
+PREVIEW_ORDER = ("tail", "body", "weaponb", "handb", "head", "helm", "arm", "weapon", "hand")
 
 
 def frame_svg(fig: Fig, q: dict, layer: str) -> str:
@@ -772,8 +789,18 @@ const {{ chromium }} = require('playwright'); const fs = require('fs');
   await b.close();
 }})();
 """
-    subprocess.run(["node", "-e", js], check=True)
+    script = os.path.join(tmp, "render.js")
+    with open(script, "w") as f:
+        f.write(js)
+    subprocess.run(["node", script], check=True, env={**os.environ, "NODE_PATH": _node_path()})
     return [Image.open(out).convert("RGBA").resize((FW, FH), Image.LANCZOS) for _, out in jobs]
+
+
+def _node_path() -> str:
+    """Where `require('playwright')` resolves when run with -e, so a script file finds it too."""
+    out = subprocess.run(["node", "-e", "console.log(require.resolve.paths('playwright').join(require('path').delimiter))"],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return os.pathsep.join(filter(None, [os.environ.get("NODE_PATH", ""), out]))
 
 
 # Pose keys a class may change: the head and tail layers are shared by every class and drawn with the
@@ -827,8 +854,10 @@ def write_all() -> None:
 
     for job, fn in CLASSES.items():
         qs = poses_for(job)
-        for layer in ("body", "arm"):
-            add(f"hero_{layer}_{job}", lambda mode, fn=fn: build(fn, mode), qs, layer)
+        groups = {grp for grp, _ in build(fn, "color").items}
+        for layer in CLASS_LAYERS:
+            if groups & LAYER_GROUPS[layer]:
+                add(f"hero_{layer}_{job}", lambda mode, fn=fn: build(fn, mode), qs, layer)
     common = poses_for("wanderer")
     for style in TAILS:
         add(f"hero_tail_{style}", lambda mode, st=style: build_tail(st, mode), common, "tail")
@@ -850,15 +879,14 @@ def preview(path: str) -> None:
     for job, fn in CLASSES.items():
         color, tl, hd = build(fn, "color"), build_tail("spiky", "color"), build_head("oval", "color")
         for q in qs_all[job]:
-            batch += [frame_svg(tl, q, "tail"), frame_svg(color, q, "body"), frame_svg(hd, q, "head"),
-                      frame_svg(color, q, "arm")]
+            batch += [frame_svg({"tail": tl, "head": hd}.get(layer, color), q, layer) for layer in PREVIEW_ORDER]
     images = render(batch)
     n = len(poses()[0])
     sheet = Image.new("RGBA", (FW * n, FH * len(CLASSES)), (232, 238, 242, 255))
     k = 0
     for r in range(len(CLASSES)):
         for c in range(n):
-            for _ in range(4):
+            for _ in PREVIEW_ORDER:
                 sheet.alpha_composite(images[k], (c * FW, r * FH))
                 k += 1
     sheet.save(path)

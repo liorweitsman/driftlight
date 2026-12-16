@@ -99,8 +99,11 @@ func _make_card(slot_number: int, summary: Dictionary) -> Control:
 		main = GameWindow.make_button("Create", 28)
 		main.pressed.connect(func() -> void: open_creation(slot_number))
 	else:
-		var layers: Array[TextureRect] = Looks.make_portrait(card, Rect2(60, 66, 280, 360))
-		Looks.dress_portrait(layers, summary["job"], summary["look"])
+		var portrait := HeroPortrait.new()
+		portrait.position = Vector2(60, 66)
+		portrait.size = Vector2(280, 360)
+		card.add_child(portrait)
+		portrait.dress(summary["job"], summary["look"], summary["equipped"])
 		var name_label: Label = GameWindow.make_label(summary["name"], 32, Color.WHITE, 7)
 		name_label.position = Vector2(0, 430)
 		name_label.size = Vector2(CARD_SIZE.x, 46)

@@ -1076,7 +1076,20 @@ func slot_summary(slot_number: int, path: String = "") -> Dictionary:
 		"job": saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER,
 		"level": maxi(1, int(parsed.get("level", 1))),
 		"look": Looks.sanitize(parsed.get("look")),
+		"equipped": _saved_equipment(parsed.get("equipped")),
 	}
+
+
+## The gear a save says is worn (slot -> item id), keeping only items that exist and fit their slot.
+static func _saved_equipment(saved: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if saved is Dictionary:
+		for slot_name: Variant in saved:
+			var at: int = ItemData.SLOT_NAMES.find(str(slot_name))
+			var item: ItemData = ItemData.find(StringName(str(saved[slot_name])))
+			if at > 0 and item != null and item.slot == at:
+				out[at] = item.id
+	return out
 
 
 ## Starts a new character: a fresh game as the chosen class, look and name.

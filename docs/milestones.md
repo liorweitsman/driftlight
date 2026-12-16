@@ -284,4 +284,6 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Every piece of equipment redrawn as its own object (Lior, 2026-12-16): 119 vector icons (`tools/art/draw_gear.py`)
       where no two share a shape, many of them everyday things put to use (Fishing-Rod Bow, Barrel Plate, Flowerpot
       Boots, Pincer Oven Mitts); 77 pieces renamed to match. Contact sheets per type: `docs/equips/`.
-- [ ] Next idea: show the equipped weapon (and maybe hat) on the hero; today the hero sprite shows a fixed class weapon
+- [x] All equipment shows on the hero (Lior, 2026-12-16): weapon, hat, coat, gloves and shoes are drawn on the
+      character from the same drawing as their icon, in every animation, for every class (2nd-job paths use their
+      class's body) and on the character-slot, creation, mirror and equipment portraits. Pictures: `docs/worn_gear/`.

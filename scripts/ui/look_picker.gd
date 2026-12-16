@@ -25,7 +25,9 @@ var job: StringName = &"wanderer":
 			_refresh()
 
 var _look: Dictionary = Looks.default_look()
-var _layers: Array[TextureRect] = []
+var _portrait := HeroPortrait.new()
+## Gear shown on the preview (slot -> item id); the mirror passes what is worn.
+var equipped: Dictionary = {}
 var _stepper_labels: Dictionary[String, Label] = {}
 var _swatch_rows: Dictionary[String, HBoxContainer] = {}
 var _frame: int = 0
@@ -39,7 +41,9 @@ func _ready() -> void:
 	stage.size = PREVIEW_SIZE + Vector2(20, 20)
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(stage)
-	_layers = Looks.make_portrait(self, Rect2(Vector2(10, 10), PREVIEW_SIZE))
+	_portrait.position = Vector2(10, 10)
+	_portrait.size = PREVIEW_SIZE
+	add_child(_portrait)
 	var y: float = 0.0
 	_add_stepper("head", "Head", Looks.HEADS, Vector2(COLUMN_X, y))
 	_add_stepper("style", "Windsock", Looks.STYLES, Vector2(COLUMN_X + 300, y))
@@ -68,7 +72,7 @@ func set_look(look: Dictionary) -> void:
 
 
 func _refresh() -> void:
-	Looks.dress_portrait(_layers, job, _look, &"idle", _frame)
+	_portrait.dress(job, _look, equipped, &"idle", _frame)
 	_stepper_labels["head"].text = Looks.HEADS[StringName(_look["head"])]
 	_stepper_labels["style"].text = Looks.STYLES[StringName(_look["style"])]
 	for key: String in _swatch_rows:

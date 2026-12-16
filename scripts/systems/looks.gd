@@ -114,6 +114,14 @@ static func arm_path(job: StringName) -> String:
 	return _frames_path("hero_arm_%s" % job)
 
 
+## SpriteFrames of one of a class's other layers: "handb" (back hand), "helm" (its own helm, shown
+## without a hat), "hand" (front hand, over the weapon), "weapon" and "weaponb" (its own weapon, shown
+## with no weapon equipped). Empty when the class has no such layer.
+static func class_layer_path(layer: String, job: StringName) -> String:
+	var path: String = _frames_path("hero_%s_%s" % [layer, job])
+	return path if ResourceLoader.exists(path) else ""
+
+
 ## The mask sheet that goes with a layer's SpriteFrames (see pell_tint.gdshader).
 static func mask_path(frames_path: String) -> String:
 	return frames_path.replace("_frames.tres", "_mask.png")
@@ -139,32 +147,6 @@ static func apply_colors(material: ShaderMaterial, look: Dictionary, job: String
 	material.set_shader_parameter(&"skin_color", SKIN_COLORS[int(look.get("skin", 0))])
 	material.set_shader_parameter(&"eye_color", EYE_COLORS[int(look.get("eyes", 0))])
 	material.set_shader_parameter(&"cloth_color", cloth_color(job, look))
-
-
-## Fills four stacked TextureRects (tail, body, head, arm, back to front) with one frame of the hero,
-## for portraits.
-static func dress_portrait(rects: Array[TextureRect], job: StringName, look: Dictionary,
-		animation: StringName = &"idle", frame: int = 0) -> void:
-	var paths: Array[String] = layer_paths(job, look)
-	for i: int in mini(rects.size(), paths.size()):
-		var frames: SpriteFrames = load(paths[i]) as SpriteFrames
-		rects[i].texture = frames.get_frame_texture(animation, frame) if frames != null else null
-		rects[i].material = make_material(paths[i], look, job)
-
-
-## Makes four stacked TextureRects for a portrait inside `parent`, filling `rect`.
-static func make_portrait(parent: Control, rect: Rect2) -> Array[TextureRect]:
-	var out: Array[TextureRect] = []
-	for i: int in 4:
-		var layer := TextureRect.new()
-		layer.position = rect.position
-		layer.size = rect.size
-		layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		layer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(layer)
-		out.append(layer)
-	return out
 
 
 static func _frames_path(name: String) -> String:

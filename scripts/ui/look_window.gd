@@ -14,6 +14,7 @@ func _ready() -> void:
 	_picker = LookPicker.new()
 	_picker.position = Vector2(34, 72)
 	_picker.job = GameState.job
+	_picker.equipped = GameState.equipped
 	add_child(_picker)
 	var random: Button = make_button("Random")
 	random.position = Vector2(LookPicker.COLUMN_X + 34, size.y - 84)
@@ -27,6 +28,7 @@ func _ready() -> void:
 	add_child(done)
 	opened.connect(func() -> void:
 		_picker.job = GameState.job
+		_picker.equipped = GameState.equipped
 		_picker.set_look(GameState.look))
 	closed.connect(func() -> void:
 		if not GameState.look_chosen:  # closing the first time keeps the look shown

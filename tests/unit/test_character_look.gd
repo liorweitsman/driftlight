@@ -29,6 +29,9 @@ func _all_layer_paths() -> Array[String]:
 	for job: StringName in Jobs.INFO:
 		paths.append(Looks.body_path(job))
 		paths.append(Looks.arm_path(job))
+		for layer: String in ["handb", "hand", "weapon", "weaponb", "helm"]:
+			if Looks.class_layer_path(layer, job) != "":
+				paths.append(Looks.class_layer_path(layer, job))
 	for style: StringName in Looks.STYLES:
 		paths.append(Looks.tail_path(style))
 	for head: StringName in Looks.HEADS:
