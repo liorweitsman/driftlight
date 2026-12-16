@@ -259,3 +259,18 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       (for now these are shots and strikes that hit at once), and bleeding cuts for a Dusk Runner
 - [ ] 3rd advancement at level 60: Beacon Guard, Tempest Edge, Kite Sovereign, Horizon Eye, Galeshade,
       Thousand Edges, Living Script, Sigil Sage; a stronger movement skill for each
+
+## Milestone 8: reasons to keep playing (2026-12-16, Lior: "a game you can sit with for hours")
+- [x] Achievements: 43 milestones (levels, class and path, creatures, kinds, elites, the boss, quests,
+      places, items, embers, skills, scroll upgrades, daily challenges, streaks), each paying embers and
+      an item at once; every 3 unlocked is a Renown rank (+1% damage for good)
+- [x] Daily challenges: three a day (picked by date, fitted to the class), embers and EXP each; all three
+      give a bonus chest (an upgrade scroll and 5 tonics) and grow a streak
+- [x] Elite creatures: about 3 in 100 on any map; golden, 30% bigger, 4x hit points, 5x EXP and embers,
+      three loot rolls and a chance of an upgrade scroll (sometimes a rare 10% one)
+- [x] Collection log: every creature (silhouettes until met) and item you've found, with counts
+- [x] The Journal window (L, menu bar, phone Menu) for all of the above; a goal panel on screen (next big
+      step, story quest, nearest achievement, next daily challenge) and a banner for each unlock
+- [x] A quest road to the 2nd job: Corran (Lv 25) -> Rowan in the Deepwood (Lv 27) -> Corran's trial (Lv 30)
+- [ ] Next ideas: weekly challenges, titles to show under the name, an elite "champion" per region with
+      a guaranteed rare drop, a bestiary page per creature (where it lives, what it drops)

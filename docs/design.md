@@ -268,6 +268,14 @@ mark on the hero's art (a new arm/weapon layer per path). The first class's skil
 בעברית: מסך יצירת דמות עם 4 משבצות שמירה כבר קיים (שם, מקצוע ומראה). בהמשך, לא עכשיו: התקדמות מקצוע שנייה
 (רמה 30) ושלישית (רמה 60), שבהן כל מקצוע מתפצל לשני מסלולים עם מיומנויות, מראה ותנועה חדשים, בשמות ובעיצוב משלנו.
 
+### Addendum 4 (Lior, 2026-12-16): reasons to keep playing (built)
+Achievements with rewards and a Renown rank that makes you stronger, three daily challenges with a bonus chest and
+a streak, rare elite creatures with better drops, a collection log of creatures and items, a Journal window for all
+of it, goals shown on screen, and a quest road (Corran, Rowan) leading to the 2nd-job trial.
+
+בעברית: הישגים עם פרסים ודרגת מוניטין שמחזקת את הדמות, שלושה אתגרים יומיים עם תיבת בונוס ורצף ימים, יצורי עילית
+נדירים עם שלל טוב יותר, יומן אוסף של יצורים ופריטים, חלון יומן, מטרות על המסך ושרשרת משימות לקראת המקצוע השני.
+
 Out of scope remains: online play, procedurally generated worlds, complex crafting, voice acting.
 
 The roadmap that delivers this is in `docs/milestones.md`.

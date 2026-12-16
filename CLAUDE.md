@@ -120,6 +120,10 @@ addons/gut GUT 9.7.1 (do not edit)
   The pause menu's "Characters" returns there. Run `world.tscn` directly to test a room with the current slot.
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: name, class, embers, abilities,
   checkpoint, dropped embers; it saves to the current slot's file (`user://save_slot_N.json`).
+- Long-term goals: `Progress` (in the save) counts things through `GameState.record(counter)`; `Achievements.LIST`
+  (rewards, Renown), `Dailies` (three a day by date) and the collection log read it. The Journal window (L) shows
+  them, `GoalTracker` shows the next goals on screen, `AchievementBanner` announces unlocks. Elites: `Enemy.make_elite`
+  (Elite exports). Tests of exact ember or item amounts set `progress_enabled = false` on their GameState.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.
 - Phones: `TouchControls` (on-screen buttons that press the input actions, and a Menu grid in place of the menu
   bar, top left) shows only on touch screens; keep windows' close buttons out of the top-left corner; set its `force_show` to test it on a computer.

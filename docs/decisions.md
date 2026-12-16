@@ -475,3 +475,23 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
 - **Kept simple for now:** the skills use the kinds the game already has (strike, shot, buff, passive, blink), so
   the kites, boomerang blades, ink creatures and waiting glyphs of the design are, for now, shots and strikes that
   hit at once. Per-path weapon art and a trial map are still to do (see `docs/milestones.md`).
+
+## 2026-12-16: Long-term goals (achievements, dailies, elites, collection)
+- **One record:** `Progress` (`scripts/systems/progress.gd`) is saved in the slot as "progress": counters
+  (kills, elites, pickups, quests, casts, embers earned, room entries, deaths, scroll wins...), kills per creature
+  kind, items found, unlocked achievements and the day's challenges. Old saves have none and start at zero; the
+  achievements that depend on what you already are (level, class, places visited) unlock on the next check.
+- **Counting:** `GameState.record(counter)` adds and calls `check_progress()`, which unlocks what's reached and pays
+  at once (no "claim" step: fewer taps, nothing to forget). Reward embers don't count as "earned", and nor do
+  recovered embers, so rewards can't feed the ember achievements.
+- **Renown:** every `Achievements.RENOWN_STEP` (3) achievements is a rank, +1% damage each
+  (`GameState.renown_damage_percent`), so every unlock also makes you a little stronger.
+- **Dailies** are picked from the date with a fixed seed, so they're the same all day and can't be rerolled by
+  reloading. Each counts its counter from where it stood when the day began. Targets grow a little with level.
+  The streak only grows on consecutive days with all three done.
+- **Elites** only roll when a creature is in a `Room` (never in tests, previews or for bosses). They scale the whole
+  creature node (30%), tint it gold and add an "Elite" tag; all numbers are exports in the Elite group of `Enemy`.
+- **Tests:** `GameState.progress_enabled` turns the checking off in tests of other rules (ember and quest amounts),
+  because achievement rewards would change the numbers they check.
+- **The 2nd-job road:** the trial now needs two short quests first (Corran, then Rowan), so the goal panel always
+  has a next step between level 25 and 30.
