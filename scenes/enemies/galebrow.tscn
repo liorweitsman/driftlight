@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/boss.gd" id="1_boss"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/galebrow/galebrow_frames.tres" id="5_frames"]
+[ext_resource type="Resource" path="res://data/loot/galebrow_loot.tres" id="6_loot"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/meadow_wave.tscn" id="h_wave"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gust_bolt.tscn" id="h_bolt"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/tufthop.tscn" id="h_minion"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(52, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(64, 58)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(54, 44)
+
+[node name="Galebrow" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 6.0
+script = ExtResource("1_boss")
+puff_scale = 3.0
+death_time = 1.2
+death_pop = 14.0
+death_tilt = 0.25
+display_name = "Galebrow, the Mill Ram"
+calm_attacks = Array[int]([0, 3, 2])
+angry_attacks = Array[int]([0, 3, 2, 5])
+hazard_damage = 26
+shockwave_scene = ExtResource("h_wave")
+bolt_scene = ExtResource("h_bolt")
+minion_scene = ExtResource("h_minion")
+walk_speed = 34.0
+angry_walk_speed = 50.0
+charge_speed = 250.0
+bolt_speed = 150.0
+bolt_spread = 10.0
+bolt_origin = Vector2(40, -40)
+leap_speed = 300.0
+kind_id = &"galebrow"
+ember_drop = 120
+loot = ExtResource("6_loot")
+xp_reward = 380
+hurt_stun_time = 0.0
+knockback_taken = 0.05
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -36)
+scale = Vector2(0.25, 0.25)
+sprite_frames = ExtResource("5_frames")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 2200
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("3_hurtbox")
+invincibility_time = 0.15
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -29)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+damage = 32
+knockback_force = 240.0
+knockback_lift = 180.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_contact")

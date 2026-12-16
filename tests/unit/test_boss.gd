@@ -81,3 +81,100 @@ func test_defeat_is_remembered() -> void:
 	add_child_autofree(loaded)
 	assert_true(loaded.load_game(TEST_SAVE_PATH))
 	assert_true(loaded.has_defeated(&"prism_warden"))
+
+
+# ---------------------------------------------------------------- the area bosses
+
+const AREA_BOSSES: Array[String] = ["anchor_warden", "galebrow", "hollowhart", "coralback", "sunscarab", "rimeback"]
+
+
+func test_picks_from_its_own_attack_lists() -> void:
+	var calm: Array[Boss.Attack] = [Boss.Attack.VOLLEY, Boss.Attack.ERUPT]
+	var angry: Array[Boss.Attack] = [Boss.Attack.SUMMON]
+	var seen: Array[int] = []
+	for i: int in 20:
+		seen.append(Boss.pick_attack(i / 20.0, false, calm, angry))
+	assert_has(seen, Boss.Attack.VOLLEY)
+	assert_has(seen, Boss.Attack.ERUPT)
+	assert_does_not_have(seen, Boss.Attack.SLAM)
+	assert_eq(Boss.pick_attack(0.99, true, calm, angry), Boss.Attack.SUMMON)
+
+
+func test_volley_fans_out_around_the_aim() -> void:
+	var dirs: Array[Vector2] = Boss.volley_directions(Vector2.RIGHT, 3, 10.0)
+	assert_eq(dirs.size(), 3)
+	assert_almost_eq(dirs[1].angle(), 0.0, 0.001, "the middle bolt flies straight at you")
+	assert_almost_eq(dirs[0].angle(), deg_to_rad(-10.0), 0.001)
+	assert_almost_eq(dirs[2].angle(), deg_to_rad(10.0), 0.001)
+
+
+func test_spikes_start_under_the_player_and_spread_out() -> void:
+	var spots: Array[float] = Boss.spike_spots(100.0, 5, 40.0)
+	assert_eq(spots, [100.0, 140.0, 60.0, 180.0, 20.0] as Array[float])
+
+
+func test_a_spike_rises_holds_and_sinks() -> void:
+	assert_eq(GroundSpike.height_at(-0.1, 0.1, 0.4, 0.2), 0.0, "hidden during the warning")
+	assert_almost_eq(GroundSpike.height_at(0.05, 0.1, 0.4, 0.2), 0.5, 0.001)
+	assert_eq(GroundSpike.height_at(0.3, 0.1, 0.4, 0.2), 1.0)
+	assert_eq(GroundSpike.height_at(1.0, 0.1, 0.4, 0.2), 0.0, "gone again")
+
+
+func test_every_area_boss_is_ready_for_its_attacks() -> void:
+	var last_health: int = 0
+	for id: String in AREA_BOSSES:
+		var boss: Boss = (load("res://scenes/enemies/%s.tscn" % id) as PackedScene).instantiate() as Boss
+		add_child_autofree(boss)
+		assert_eq(String(boss.kind_id), id)
+		assert_gt(boss.health.max_health, last_health, "%s is tougher than the boss before" % id)
+		last_health = boss.health.max_health
+		assert_false(boss.calm_attacks.is_empty(), id)
+		assert_false(boss.angry_attacks.is_empty(), id)
+		assert_gt(boss.hazard_damage, 0, id)
+		for attack: Boss.Attack in boss.calm_attacks + boss.angry_attacks:
+			match attack:
+				Boss.Attack.SLAM: assert_not_null(boss.shockwave_scene, "%s slams" % id)
+				Boss.Attack.SHARD_RAIN: assert_not_null(boss.shard_scene, "%s rains" % id)
+				Boss.Attack.VOLLEY: assert_not_null(boss.bolt_scene, "%s throws" % id)
+				Boss.Attack.ERUPT: assert_not_null(boss.spike_scene, "%s erupts" % id)
+				Boss.Attack.SUMMON: assert_not_null(boss.minion_scene, "%s summons" % id)
+		var frames: SpriteFrames = (boss.get_node("Visual/Sprite") as AnimatedSprite2D).sprite_frames
+		for anim: StringName in [&"walk", &"windup", &"leap"]:
+			assert_true(frames.has_animation(anim), "%s has %s" % [id, anim])
+
+
+func test_every_area_boss_drops_its_trophy_and_signature() -> void:
+	for id: String in AREA_BOSSES:
+		var loot: LootTable = load("res://data/loot/%s_loot.tres" % id)
+		assert_eq(loot.chances[0], 1.0, "%s always drops its trophy" % id)
+		var trophy: ItemData = ItemData.find(loot.item_ids[0])
+		assert_not_null(trophy, id)
+		var found_signature: bool = false
+		for i: int in loot.item_ids.size():
+			var item: ItemData = ItemData.find(loot.item_ids[i])
+			assert_not_null(item, "%s drops %s" % [id, loot.item_ids[i]])
+			if item != null and item.kind == ItemData.Kind.EQUIP and item.rarity == ItemData.Rarity.LEGENDARY:
+				found_signature = true
+				assert_lt(loot.chances[i], 0.5, "the signature drop is rare")
+		assert_true(found_signature, "%s has a signature drop" % id)
+
+
+func test_hazards_take_the_boss_damage() -> void:
+	var boss: Boss = (load("res://scenes/enemies/rimeback.tscn") as PackedScene).instantiate() as Boss
+	add_child_autofree(boss)
+	var bolt: Node = boss.bolt_scene.instantiate()
+	boss._arm(bolt)
+	assert_eq((bolt.get_node("Hitbox") as Hitbox).damage, boss.hazard_damage)
+	bolt.free()
+
+
+func test_summoned_helpers_are_capped() -> void:
+	var boss: Boss = (load("res://scenes/enemies/galebrow.tscn") as PackedScene).instantiate() as Boss
+	add_child_autofree(boss)
+	for i: int in 4:
+		boss._summon()
+	assert_eq(boss._minions.size(), boss.minion_limit)
+	assert_false(boss._can_summon())
+	for m: Node in boss._minions:
+		assert_false((m as Enemy).is_elite, "helpers are never elite")
+		m.free()

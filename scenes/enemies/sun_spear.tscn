@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/falling_shard.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="2_hitbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/sun_spear/sun_spear.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/warden_glint/warden_glint.png" id="4_glint"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shard"]
+size = Vector2(8, 24)
+
+[node name="SunSpear" type="Node2D"]
+z_index = 3
+script = ExtResource("1_script")
+
+[node name="Glint" type="Sprite2D" parent="."]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_glint")
+
+[node name="Shard" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Shard"]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_tex")
+
+[node name="Hitbox" type="Area2D" parent="Shard"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_hitbox")
+damage = 30
+knockback_force = 120.0
+knockback_lift = 100.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Shard/Hitbox"]
+shape = SubResource("RectangleShape2D_shard")
+
+[node name="GroundRay" type="RayCast2D" parent="Shard"]
+position = Vector2(0, 8)
+target_position = Vector2(0, 8)

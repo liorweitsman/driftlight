@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/bellwright_helm.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bellwright_helm"
+display_name = "Bellwright Helm"
+description = "The Anchor Warden's lantern cupola, cut down to fit a head. The lamp inside lights itself in the dark."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 4
+slot = 2
+required_level = 8
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 4
+might = 2
+vitality = 2
+max_hp = 20
+price = 160
+buy_price = 800

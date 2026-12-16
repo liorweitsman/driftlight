@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/glowcap_antler_crown.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glowcap_antler_crown"
+display_name = "Glowcap Antler Crown"
+description = "A crown of Hollowhart's shed antler, its glowcaps still softly lit. Forest creatures stare as you pass."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 4
+slot = 2
+required_level = 30
+jobs = Array[StringName]([])
+upgrade_slots = 7
+defense = 11
+might = 3
+finesse = 3
+focus = 5
+vitality = 3
+max_mp = 60
+price = 900
+buy_price = 4500

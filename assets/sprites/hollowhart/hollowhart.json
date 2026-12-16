@@ -1,0 +1,34 @@
+{
+ "frame_size": [
+  400,
+  380
+ ],
+ "columns": 3,
+ "world_scale": 4,
+ "animations": {
+  "walk": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 5,
+   "loop": true
+  },
+  "windup": {
+   "frames": [
+    4
+   ],
+   "fps": 1,
+   "loop": true
+  },
+  "leap": {
+   "frames": [
+    5
+   ],
+   "fps": 1,
+   "loop": true
+  }
+ }
+}

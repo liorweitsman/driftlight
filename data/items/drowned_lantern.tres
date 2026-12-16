@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/drowned_lantern.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"drowned_lantern"
+display_name = "Drowned Lantern"
+description = "The ship's lantern Coralback wore in its coral. It still burns, though nobody knows what feeds it."
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 20
+rarity = 3
+price = 360

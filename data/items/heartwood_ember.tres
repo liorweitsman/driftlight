@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/heartwood_ember.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"heartwood_ember"
+display_name = "Heartwood Spirit-Light"
+description = "The green light that burned in Hollowhart's chest, held in a ring of its heartwood. The whole Deepwood seems to breathe easier."
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 20
+rarity = 3
+price = 260

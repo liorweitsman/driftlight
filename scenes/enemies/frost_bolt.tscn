@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/boss_bolt.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="2_hitbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/frost_bolt/frost_bolt.png" id="3_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bolt"]
+radius = 6.0
+
+[node name="FrostBolt" type="Node2D"]
+z_index = 3
+script = ExtResource("1_script")
+gravity = 0.0
+spin = 0.0
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_tex")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_hitbox")
+damage = 20
+knockback_force = 140.0
+knockback_lift = 110.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("CircleShape2D_bolt")

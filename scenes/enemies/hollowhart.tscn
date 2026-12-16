@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/boss.gd" id="1_boss"]
+[ext_resource type="Script" path="res://scripts/components/health.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="4_hitbox"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/hollowhart/hollowhart_frames.tres" id="5_frames"]
+[ext_resource type="Resource" path="res://data/loot/hollowhart_loot.tres" id="6_loot"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/meadow_wave.tscn" id="h_wave"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spore_bomb.tscn" id="h_rain"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/root_spike.tscn" id="h_spike"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/sporepuff.tscn" id="h_minion"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(60, 60)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(72, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(62, 56)
+
+[node name="Hollowhart" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 6.0
+script = ExtResource("1_boss")
+puff_scale = 3.0
+death_time = 1.2
+death_pop = 14.0
+death_tilt = 0.25
+display_name = "Hollowhart"
+calm_attacks = Array[int]([4, 1, 0])
+angry_attacks = Array[int]([4, 1, 2, 5])
+hazard_damage = 60
+shockwave_scene = ExtResource("h_wave")
+shard_scene = ExtResource("h_rain")
+spike_scene = ExtResource("h_spike")
+minion_scene = ExtResource("h_minion")
+walk_speed = 30.0
+angry_walk_speed = 46.0
+charge_speed = 260.0
+shard_spread = 170.0
+kind_id = &"hollowhart"
+ember_drop = 300
+loot = ExtResource("6_loot")
+xp_reward = 1150
+hurt_stun_time = 0.0
+knockback_taken = 0.05
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
+position = Vector2(0, -45)
+scale = Vector2(0.25, 0.25)
+sprite_frames = ExtResource("5_frames")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 9500
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+script = ExtResource("3_hurtbox")
+invincibility_time = 0.15
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -35)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hitbox")
+damage = 78
+knockback_force = 240.0
+knockback_lift = 180.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_contact")

@@ -261,6 +261,25 @@ GEAR = [
      "Two shards of the Warden's core, honed to a point. They pulse faintly, like a heartbeat."),
     ("heartglass_bow", "Heartglass Bow", WEAPON, EPIC, 20, ["wind"], {"attack": 54, "finesse": 5}, 400,
      "Strung with a strand of the Warden's core. Its arrows glow like falling stars."),
+    # Each area boss's signature drop (rare: see tools/data/build_bosses.py)
+    ("bellwright_helm", "Bellwright Helm", HAT, LEGENDARY, 8, [],
+     {"defense": 4, "might": 2, "vitality": 2, "max_hp": 20}, 160,
+     "The Anchor Warden's lantern cupola, cut down to fit a head. The lamp inside lights itself in the dark."),
+    ("galebrow_fleece", "Galebrow Fleece", COAT, LEGENDARY, 12, [],
+     {"defense": 8, "vitality": 3, "speed": 4, "max_hp": 30}, 240,
+     "A coat of cloud-wool shorn from the Mill Ram. Meadow flowers still turn up in its pockets."),
+    ("glowcap_antler_crown", "Glowcap Antler Crown", HAT, LEGENDARY, 30, [],
+     {"defense": 11, "might": 3, "finesse": 3, "focus": 5, "vitality": 3, "max_mp": 60}, 900,
+     "A crown of Hollowhart's shed antler, its glowcaps still softly lit. Forest creatures stare as you pass."),
+    ("coralback_crushers", "Coralback Crushers", GLOVES, LEGENDARY, 40, [],
+     {"attack": 22, "might": 6, "defense": 8}, 1300,
+     "Gauntlets grown from Coralback's great claw. They close with a snap you can hear across the bay."),
+    ("sovereign_sunstriders", "Sovereign Sunstriders", SHOES, LEGENDARY, 50, [],
+     {"defense": 14, "speed": 14, "finesse": 6, "might": 4}, 1800,
+     "Boots of lapis and gold from the Dune Sovereign's shell. The sand never burns through them."),
+    ("rimeback_mantle", "Rimeback Mantle", COAT, LEGENDARY, 60, [],
+     {"defense": 30, "might": 6, "vitality": 8, "max_hp": 160}, 2600,
+     "White fur from the Glacier Bear with plates of never-melting ice. Snowstorms part around you."),
 ]
 
 

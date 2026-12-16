@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/glacier_heart.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glacier_heart"
+display_name = "Glacier Heart"
+description = "The blue heart of the glacier on Rimeback's back, with a thread of frozen aurora inside. It never melts."
+kind = 2
+icon = ExtResource("2_icon")
+max_stack = 20
+rarity = 3
+price = 600

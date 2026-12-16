@@ -1,15 +1,20 @@
 class_name Boss
 extends Enemy
 ## A boss: a big creature that sleeps until you come close, then shows its health bar and takes
-## turns between walking at you and attacks. Below half health it gets angry: faster, attacks more
-## often and adds a charge. Unlike field creatures it doesn't come back on a timer: leave and
+## turns between walking at you and attacks. Each boss has its own attack lists (`calm_attacks`, and
+## `angry_attacks` for below half health, when it is also faster and attacks more often): a leaping
+## slam with shockwaves, a rain from the sky, a charge, a volley of thrown bolts, spikes bursting from
+## the ground under you, or calling helpers. Every attack is shown first by a wind-up. Unlike field creatures it doesn't come back on a timer: leave and
 ## re-enter its room to fight it again. Needs Health, Hurtbox,
 ## Visual/Sprite (animations "walk", "windup", "leap") and a ContactHitbox.
 
 signal woke_up
 
-enum Attack { SLAM, SHARD_RAIN, CHARGE }
+enum Attack { SLAM, SHARD_RAIN, CHARGE, VOLLEY, ERUPT, SUMMON }
 enum State { SLEEP, WALK, WINDUP, LEAP, CHARGE, RECOVER }
+
+const DEFAULT_CALM: Array[Attack] = [Attack.SLAM, Attack.SHARD_RAIN]
+const DEFAULT_ANGRY: Array[Attack] = [Attack.SLAM, Attack.SHARD_RAIN, Attack.CHARGE]
 
 ## Name shown above its health bar.
 @export var display_name: String = "Boss"
@@ -27,6 +32,12 @@ enum State { SLEEP, WALK, WINDUP, LEAP, CHARGE, RECOVER }
 ## Health left (fraction of the maximum, 0..1) at which it gets angry.
 @export var angry_below: float = 0.5
 @export_group("Attacks")
+## The attacks it picks from (equally often) while calm.
+@export var calm_attacks: Array[Attack] = [Attack.SLAM, Attack.SHARD_RAIN]
+## The attacks it picks from once angry.
+@export var angry_attacks: Array[Attack] = [Attack.SLAM, Attack.SHARD_RAIN, Attack.CHARGE]
+## Damage of every hazard it makes (shockwaves, shards, bolts, spikes); 0 keeps each scene's own.
+@export var hazard_damage: int = 0
 ## Seconds between attacks.
 @export var attack_interval: float = 2.6
 ## Seconds between attacks once angry.
@@ -58,6 +69,37 @@ enum State { SLEEP, WALK, WINDUP, LEAP, CHARGE, RECOVER }
 ## How hard the screen shakes when it lands (px) and for how long (s).
 @export var shake_strength: float = 4.0
 @export var shake_time: float = 0.35
+@export_group("Volley")
+## A bolt it throws at the player (a BossBolt scene).
+@export var bolt_scene: PackedScene
+## Bolts in one volley, and once angry.
+@export var bolts_per_volley: int = 3
+@export var angry_bolts_per_volley: int = 5
+## Bolt speed (px/s).
+@export var bolt_speed: float = 170.0
+## Angle between the bolts of a volley (degrees).
+@export var bolt_spread: float = 14.0
+## Where bolts start, from its feet, facing right (px).
+@export var bolt_origin: Vector2 = Vector2(24, -40)
+@export_group("Erupt")
+## Something that bursts out of the ground (a GroundSpike scene).
+@export var spike_scene: PackedScene
+## Spikes in one eruption, and once angry: one under the player, the rest to both sides.
+@export var spikes_per_erupt: int = 3
+@export var angry_spikes_per_erupt: int = 5
+## Space between the spikes (px).
+@export var spike_gap: float = 44.0
+## Seconds between one spike and the next, out from the player.
+@export var spike_stagger: float = 0.12
+@export_group("Summon")
+## A creature it calls to help.
+@export var minion_scene: PackedScene
+## Creatures called at once.
+@export var minions_per_summon: int = 2
+## Most of its helpers alive at once (it won't call more).
+@export var minion_limit: int = 3
+## How far to each side of it they appear (px).
+@export var minion_spread: float = 50.0
 @export_group("")
 
 var state: State = State.SLEEP
@@ -66,6 +108,7 @@ var _attack_left: float = 0.0
 var _next_attack: Attack = Attack.SLAM
 var _facing: float = -1.0
 var _was_in_air: bool = false
+var _minions: Array[Node] = []
 
 @onready var _sprite: AnimatedSprite2D = $Visual/Sprite
 
@@ -79,11 +122,13 @@ func is_angry() -> bool:
 	return health.current <= int(health.max_health * angry_below)
 
 
-## Which attack comes next for a random `roll` (0..1). The charge only once angry.
-static func pick_attack(roll: float, angry: bool) -> Attack:
-	if angry:
-		return Attack.SLAM if roll < 0.35 else (Attack.SHARD_RAIN if roll < 0.7 else Attack.CHARGE)
-	return Attack.SLAM if roll < 0.5 else Attack.SHARD_RAIN
+## Which attack comes next for a random `roll` (0..1): one of the list for its mood, each as likely.
+static func pick_attack(roll: float, angry: bool, calm: Array[Attack] = DEFAULT_CALM,
+		angered: Array[Attack] = DEFAULT_ANGRY) -> Attack:
+	var list: Array[Attack] = angered if angry else calm
+	if list.is_empty():
+		return Attack.SLAM
+	return list[clampi(int(roll * list.size()), 0, list.size() - 1)]
 
 
 func _physics_process(delta: float) -> void:
@@ -100,7 +145,9 @@ func _physics_process(delta: float) -> void:
 			velocity.x = _facing * (angry_walk_speed if is_angry() else walk_speed)
 			_attack_left -= delta
 			if _attack_left <= 0.0:
-				_next_attack = pick_attack(_rng.randf(), is_angry())
+				_next_attack = pick_attack(_rng.randf(), is_angry(), calm_attacks, angry_attacks)
+				if _next_attack == Attack.SUMMON and not _can_summon():
+					_next_attack = Attack.SLAM
 				_enter(State.WINDUP, windup_time)
 		State.WINDUP:
 			velocity.x = 0.0
@@ -145,6 +192,16 @@ func _start_attack(player: Node2D) -> void:
 		Attack.CHARGE:
 			_face_towards(player)
 			_enter(State.CHARGE, charge_time)
+		Attack.VOLLEY:
+			_face_towards(player)
+			_throw_volley(player)
+			_enter(State.RECOVER, recover_time)
+		Attack.ERUPT:
+			_erupt(player)
+			_enter(State.RECOVER, recover_time)
+		Attack.SUMMON:
+			_summon()
+			_enter(State.RECOVER, recover_time)
 
 
 func _land() -> void:
@@ -155,6 +212,7 @@ func _land() -> void:
 		for side: float in [-1.0, 1.0]:
 			var wave: Node2D = shockwave_scene.instantiate() as Node2D
 			wave.set("direction", side)
+			_arm(wave)
 			get_parent().add_child(wave)
 			wave.global_position = global_position + Vector2(side * 20.0, 0.0)
 	_enter(State.RECOVER, recover_time)
@@ -167,10 +225,93 @@ func _rain_shards(player: Node2D) -> void:
 	var count: int = angry_shards_per_rain if is_angry() else shards_per_rain
 	for i: int in count:
 		var shard: Node2D = shard_scene.instantiate() as Node2D
+		_arm(shard)
 		get_parent().add_child(shard)
 		var offset: float = lerpf(-shard_spread, shard_spread, (i + _rng.randf()) / count)
 		shard.global_position = player.global_position + Vector2(offset, -shard_height)
 		shard.set("delay", 0.1 * i)
+
+
+## The directions of a volley's bolts: `count` of them fanned `spread_deg` apart around `aim`.
+static func volley_directions(aim: Vector2, count: int, spread_deg: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for i: int in count:
+		var offset: float = (i - (count - 1) / 2.0) * spread_deg
+		out.append(aim.normalized().rotated(deg_to_rad(offset)))
+	return out
+
+
+## Where an eruption's spikes come up: one at `centre_x`, the rest alternating out to both sides.
+static func spike_spots(centre_x: float, count: int, gap: float) -> Array[float]:
+	var out: Array[float] = [centre_x]
+	var k: int = 1
+	while out.size() < count:
+		out.append(centre_x + gap * ceili(k / 2.0) * (1 if k % 2 == 1 else -1))
+		k += 1
+	return out
+
+
+func _throw_volley(player: Node2D) -> void:
+	if bolt_scene == null or player == null:
+		return
+	Audio.play_sfx(&"ability", -4.0)
+	var origin: Vector2 = global_position + Vector2(bolt_origin.x * _facing, bolt_origin.y)
+	var count: int = angry_bolts_per_volley if is_angry() else bolts_per_volley
+	var aim: Vector2 = (player.global_position + Vector2(0, -12) - origin)
+	for dir: Vector2 in volley_directions(aim, count, bolt_spread):
+		var bolt: Node2D = bolt_scene.instantiate() as Node2D
+		bolt.set("velocity", dir * bolt_speed)
+		_arm(bolt)
+		get_parent().add_child(bolt)
+		bolt.global_position = origin
+
+
+func _erupt(player: Node2D) -> void:
+	if spike_scene == null or player == null:
+		return
+	Audio.play_sfx(&"ability", -4.0)
+	var floor_y: float = _ground_under(player.global_position)
+	var count: int = angry_spikes_per_erupt if is_angry() else spikes_per_erupt
+	var spots: Array[float] = spike_spots(player.global_position.x, count, spike_gap)
+	for i: int in spots.size():
+		var spike: Node2D = spike_scene.instantiate() as Node2D
+		spike.set("delay", spike_stagger * ceili(i / 2.0))
+		_arm(spike)
+		get_parent().add_child(spike)
+		spike.global_position = Vector2(spots[i], floor_y)
+
+
+## The height of the first solid ground under a point (its own feet if none is found).
+func _ground_under(point: Vector2) -> float:
+	var query := PhysicsRayQueryParameters2D.create(point + Vector2(0, -4), point + Vector2(0, 400), 1)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	return (hit["position"] as Vector2).y if not hit.is_empty() else global_position.y
+
+
+func _can_summon() -> bool:
+	_minions = _minions.filter(func(m: Node) -> bool: return is_instance_valid(m) and not m.is_queued_for_deletion())
+	return minion_scene != null and _minions.size() < minion_limit
+
+
+func _summon() -> void:
+	if not _can_summon():
+		return
+	Audio.play_sfx(&"rare_find", -6.0)
+	for i: int in mini(minions_per_summon, minion_limit - _minions.size()):
+		var minion: Node2D = minion_scene.instantiate() as Node2D
+		minion.set("elite_chance", 0.0)
+		get_parent().add_child(minion)
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		minion.global_position = global_position + Vector2(side * minion_spread * (1 + floori(i / 2.0)), -6)
+		_minions.append(minion)
+
+
+## Gives a hazard this boss's damage (every Hitbox inside it), when it has one.
+func _arm(hazard: Node) -> void:
+	if hazard_damage <= 0:
+		return
+	for node: Node in hazard.find_children("*", "Hitbox", true, false):
+		(node as Hitbox).damage = hazard_damage
 
 
 func _shake_camera() -> void:
