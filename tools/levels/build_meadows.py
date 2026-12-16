@@ -15,6 +15,7 @@ M1, M2, M3, M4, HOLLOW = (DIR + n + ".tscn" for n in
                            "meadow_04_ferry_landing", "meadow_05_breezy_hollow"))
 PRISM_HOLLOW = "res://scenes/levels/glass_reach/prism_hollow.tscn"
 ARENA = DIR + "meadow_06_mill_crown.tscn"
+HEIGHTS = DIR + "meadow_07_gullwing_heights.tscn"  # the big map (build_big_maps.py)
 REGION = Region(area_name="Windlight Meadows", music="res://assets/audio/music/windlight_meadows.ogg",
                 backdrop="res://scenes/levels/backdrops/windlight_meadows_backdrop.tscn")
 
@@ -62,6 +63,7 @@ def kite_hill() -> FieldMap:
     m.exit_left("west", M1, "east")
     m.exit_right("east", M3, "west")
     m.portal("hollow", 86, HOLLOW, "kite", "Breezy Hollow", 7)
+    m.portal("heights", 44, HEIGHTS, "kite", "Gullwing Heights", 26)
     for x, row in ((6, 0), (20, 26), (16, 24), (26, 24), (40, 18), (50, 18), (66, 12), (78, 12), (60, 28), (80, 27)):
         m.enemy("tufthop" if (x, row) in ((40, 18), (78, 12)) else "hush", x, row)
     for x, row in ((14, 18), (44, 12), (72, 22), (30, 12), (88, 20), (76, 4)):
@@ -132,6 +134,7 @@ def breezy_hollow() -> FieldMap:
     m.ledge(50, 66, 11)
     m.rope(64, 11)
     m.portal("kite", 6, M2, "hollow", "Kite Hill")
+    m.portal("heights", 40, HEIGHTS, "breezy", "Gullwing Heights", 19)
     m.exit_right("east", ARENA, "west")  # the boss arena (build_arenas.py)
     for x, row in ((22, 0), (40, 0), (70, 0), (20, 11), (56, 11)):
         m.enemy("tufthop" if (x, row) in ((40, 0), (56, 11)) else "hush", x, row)

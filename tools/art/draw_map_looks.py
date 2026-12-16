@@ -944,6 +944,26 @@ LOOKS = {
         base="frostpeak", sky=lambda: sky([(0, c("020818")), (0.6, c("0a2040")), (1, c("1a4a5a"))], stars=220, star_depth=0.8,
                                            aurora=[c("6affd0"), c("8ad8ff"), c("a88aff"), c("6affd0")], seed=139),
         landmark=(ice_arches, "far"), grade={"*": "7a98b8", "fog": "a8f0e0"}),
+    # ---- Big explorable maps and the waystone hub
+    "meadow_heights": dict(
+        base="windlight_meadows",
+        sky=lambda: sky([(0, c("1a5ac8")), (0.5, c("5aa8e8")), (0.85, c("c8ecff")), (1, c("ffffff"))],
+                        glow=(180, 60, 360, c("ffffff", 0.7)), body=dict(x=180, y=60, r=26, color=c("ffffff"), halo=c("eaf8ff")),
+                        wisps=(22, c("ffffff", 0.65)), seed=141),
+        landmark=(lambda: birds(c("2a3a5a", 0.7), 9, 142), "far"), grade={"*": "eef8ff", "fog": "ffffff"}),
+    "deep_tangle": dict(
+        base="deepwood", sky=lambda: deepwood_sky("1a0e1e", "5a2a3a", "ffb080", "0e0a0a", 0.5, 300, 40),
+        landmark=(root_ruins, "near"), grade={"*": "c8a098", "fog": "ffc8a0"}),
+    "sand_caravan": dict(
+        base="sandsea", sky=lambda: sky([(0, c("1a1a4a")), (0.4, c("6a3a7a")), (0.75, c("e87a5a")), (1, c("ffc070"))],
+                                         glow=(160, 420, 480, c("ff9a50", 0.8)), stars=60, star_depth=0.35,
+                                         body=dict(x=160, y=420, r=50, color=c("ffe0a0"), halo=c("ff8a40")), seed=143),
+        landmark=(sand_ships, "near"), grade={"*": "f0b8a0", "fog": "ffb880"}),
+    "waystone_hub": dict(
+        base="glass_reach",
+        sky=lambda: sky([(0, c("10082a")), (0.55, c("3a1a6a")), (0.9, c("8a5ac8")), (1, c("c8a0f0"))], stars=240,
+                        star_depth=0.75, aurora=[c("ffd08a"), c("a88aff"), c("ff8ad8")], seed=145),
+        landmark=(light_spire, "far"), grade={"*": "b8a8e8", "fog": "e0c8ff"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

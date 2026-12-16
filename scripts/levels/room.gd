@@ -20,6 +20,14 @@ extends Node2D
 ## Plant the decor set's big trees (towns turn this off to keep their buildings clear).
 @export var plant_trees: bool = true
 
+@export_group("Secrets")
+## How see-through fake rock (the "Secret" layer: hidden passages) becomes while you're in it (0-1).
+@export var secret_open_alpha: float = 0.25
+## How fast fake rock fades out and back in (alpha per second).
+@export var secret_fade_speed: float = 3.0
+## Fake rock opens when you're within this many tiles of it.
+@export var secret_reach: int = 1
+
 @export_group("Enemies")
 ## Seconds after an enemy is defeated before a fresh one appears where it started.
 @export var respawn_time: float = 7.0
@@ -36,16 +44,44 @@ const OPEN_LEFT: int = 8
 const PLANK_TILES: Array[Vector2i] = [Vector2i(2, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0)]
 
 @onready var tiles: TileMapLayer = $Tiles
+## Fake rock you can walk through (optional): drawn like the real rock, it fades while you're inside.
+@onready var secret: TileMapLayer = get_node_or_null("Secret")
 
 
 ## Copies of the room's enemies as they were placed, used to bring them back.
 var _enemy_templates: Array[Node2D] = []
+## Cells of fake rock, and the painted layer that shows them.
+var _secret_cells: Dictionary[Vector2i, bool] = {}
+var _secret_art: TileMapLayer = null
 
 
 func _ready() -> void:
+	if secret != null:
+		for cell: Vector2i in secret.get_used_cells():
+			_secret_cells[cell] = true
 	if decorate_tiles:
 		_decorate()
 	_track_enemies()
+
+
+func _process(delta: float) -> void:
+	if _secret_art == null:
+		return
+	var target: float = secret_open_alpha if is_secret_open() else 1.0
+	_secret_art.modulate.a = move_toward(_secret_art.modulate.a, target, secret_fade_speed * delta)
+
+
+## True while the player is in (or right next to) fake rock.
+func is_secret_open() -> bool:
+	var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+	if player == null:
+		return false
+	var cell: Vector2i = tiles.local_to_map(tiles.to_local(player.global_position + Vector2(0, -8)))
+	for dy: int in range(-secret_reach - 1, secret_reach + 1):
+		for dx: int in range(-secret_reach, secret_reach + 1):
+			if _secret_cells.has(cell + Vector2i(dx, dy)):
+				return true
+	return false
 
 
 ## Remembers every enemy under the "Enemies" node so it can respawn after being defeated,
@@ -149,8 +185,28 @@ func _decorate() -> void:
 	add_child(art)
 	move_child(art, tiles.get_index() + 1)
 	tiles.visible = false  # still collides; the art layer is what you see
+	if not _secret_cells.is_empty():
+		_paint_secret(used)
 	if decor != null:
 		_scatter_decor(used)
+
+
+## Paints the fake rock like the real rock around it, on its own layer in front of the player.
+func _paint_secret(used: Rect2i) -> void:
+	_secret_art = TileMapLayer.new()
+	_secret_art.name = "SecretArt"
+	_secret_art.tile_set = art_tile_set
+	_secret_art.scale = Vector2(tiles.tile_set.tile_size) / Vector2(art_tile_set.tile_size)
+	_secret_art.z_index = 4  # over the player and creatures, so what's inside stays hidden
+	_secret_art.collision_enabled = false
+	for cell: Vector2i in _secret_cells:
+		var mask: int = 0
+		if not _is_rock_at(cell + Vector2i.UP, used): mask |= OPEN_UP
+		if not _is_rock_at(cell + Vector2i.RIGHT, used): mask |= OPEN_RIGHT
+		if not _is_rock_at(cell + Vector2i.DOWN, used): mask |= OPEN_DOWN
+		if not _is_rock_at(cell + Vector2i.LEFT, used): mask |= OPEN_LEFT
+		_secret_art.set_cell(cell, 0, rock_atlas(mask, (cell.x * 7919 + cell.y * 104729) / 3))
+	add_child(_secret_art)
 
 
 ## A fixed pseudo-random number for a cell, so a room's scenery is the same every visit.
@@ -173,12 +229,14 @@ func _scatter_decor(used: Rect2i) -> void:
 			continue
 		var above: Vector2i = cell + Vector2i.UP
 		var below: Vector2i = cell + Vector2i.DOWN
-		if used.has_point(above) and tiles.get_cell_source_id(above) == -1 and not decor.ground.is_empty():
+		if used.has_point(above) and tiles.get_cell_source_id(above) == -1 and not _secret_cells.has(above) \
+				and not decor.ground.is_empty():
 			if (cell_hash(cell, 1) % 1000) / 1000.0 < decor.ground_chance:
 				var tex: Texture2D = decor.ground[cell_hash(cell, 2) % decor.ground.size()]
 				var x: float = (cell.x + 0.5) * size.x + _jitter(cell)
 				_add_piece(holder, tex, Vector2(x, cell.y * size.y + decor.sink), true, cell)
-		if used.has_point(below) and tiles.get_cell_source_id(below) == -1 and not decor.hanging.is_empty():
+		if used.has_point(below) and tiles.get_cell_source_id(below) == -1 and not _secret_cells.has(below) \
+				and not decor.hanging.is_empty():
 			if (cell_hash(cell, 3) % 1000) / 1000.0 < decor.hanging_chance:
 				var tex: Texture2D = decor.hanging[cell_hash(cell, 4) % decor.hanging.size()]
 				var x: float = (cell.x + 0.5) * size.x + _jitter(cell)
@@ -214,7 +272,7 @@ func _plant_trees(used: Rect2i, size: Vector2) -> void:
 func _open_above(cell: Vector2i, rows: int, used: Rect2i) -> bool:
 	for k: int in range(1, rows + 1):
 		var above: Vector2i = cell + Vector2i(0, -k)
-		if not used.has_point(above) or tiles.get_cell_source_id(above) != -1:
+		if not used.has_point(above) or tiles.get_cell_source_id(above) != -1 or _secret_cells.has(above):
 			return false
 	return true
 
@@ -239,7 +297,7 @@ func _is_plank_at(cell: Vector2i) -> bool:
 
 ## Cells outside the painted area count as rock, so the room's outer walls show no edge.
 func _is_rock_at(cell: Vector2i, used: Rect2i) -> bool:
-	if not used.has_point(cell):
+	if not used.has_point(cell) or _secret_cells.has(cell):
 		return true
 	return tiles.get_cell_source_id(cell) != -1 and not is_plank(tiles.get_cell_atlas_coords(cell))
 

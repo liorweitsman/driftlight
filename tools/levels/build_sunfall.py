@@ -21,6 +21,7 @@ MOSSBELL = "res://scenes/levels/deepwood/mossbell.tscn"
 DUNEHAVEN = "res://scenes/levels/sandsea/dunehaven.tscn"
 MUSIC = "res://assets/audio/music/"
 ARENA = DIR + "sun_06_wreck_lagoon.tscn"
+CROSSROADS = "res://scenes/levels/waystones/waystone_crossroads.tscn"
 REGION = Region(area_name="Sunfall Isles", music=MUSIC + "sunfall.ogg",
                 art_tiles="res://assets/tiles/sunfall_art_tileset.tres",
                 decor="res://assets/sprites/decor/sunfall_decor.tres",
@@ -38,6 +39,7 @@ def coralcove() -> FieldMap:
     m.plank(74, 82, 10)
     m.ferry("ferry", 9, MOSSBELL, "sunfall", "Deepwood", 80, arrival_dx=64)
     m.ferry("sandsea", 92, DUNEHAVEN, "ferry", "Sandsea", 100)
+    m.portal("crossroads", 60, CROSSROADS, "coralcove", "Waystone Crossroads")
     m.npc("Bram", "bram", 236, "TALK", [
         "Back to the Deepwood? Eighty embers. Long crossing, but the view's worth every coin.",
         "Warmest air in the whole sky. I'd retire here if the crabs would let me.",

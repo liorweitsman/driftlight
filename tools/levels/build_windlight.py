@@ -66,6 +66,7 @@ NPCS = [
     ], []),
 ]
 PORTAL_X = 56
+CROSSROADS_X = 880  # the portal to the Waystone Crossroads (build_big_maps.py)
 PLAYER_START_X = 92
 
 
@@ -132,6 +133,10 @@ def main() -> None:
             f"position = Vector2({PORTAL_X}, {ground_y(PORTAL_X, rows)})", 'exit_id = &"shoals"',
             'target_room = "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"', 'target_exit = &"town"',
             'destination_name = "Rope Shoals"', "",
+            '[node name="Portal_crossroads" parent="Exits" instance=ExtResource("portal")]',
+            f"position = Vector2({CROSSROADS_X}, {ground_y(CROSSROADS_X, rows)})", 'exit_id = &"crossroads"',
+            'target_room = "res://scenes/levels/waystones/waystone_crossroads.tscn"', 'target_exit = &"windlight"',
+            'destination_name = "Waystone Crossroads"', "",
             '[node name="Exit_meadow" type="Area2D" parent="Exits"]',
             f"position = Vector2({W * T}, {ground_y(W * T - 8, rows) - 24})", "collision_layer = 0", "collision_mask = 2",
             "monitorable = false", 'script = ExtResource("exit")', 'exit_id = &"meadow"',

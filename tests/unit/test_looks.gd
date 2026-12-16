@@ -4,7 +4,7 @@ extends GutTest
 const FIELD_DIRS: Array[String] = ["res://scenes/levels/rope_shoals/", "res://scenes/levels/windlight_meadows/",
 	"res://scenes/levels/glass_reach/", "res://scenes/levels/windward_isles/", "res://scenes/levels/deepwood/",
 	"res://scenes/levels/sunfall/", "res://scenes/levels/sandsea/",
-	"res://scenes/levels/frostpeak/"]
+	"res://scenes/levels/frostpeak/", "res://scenes/levels/waystones/"]
 
 
 func test_every_weather_style_has_a_texture_and_sane_numbers() -> void:

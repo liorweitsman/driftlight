@@ -22,6 +22,7 @@ SLOPES, PINES, FALLS, CAVES, RIDGE, SUMMIT = (DIR + n + ".tscn" for n in (
 DUNEHAVEN = "res://scenes/levels/sandsea/dunehaven.tscn"
 MUSIC = "res://assets/audio/music/"
 ARENA = DIR + "frost_07_glacier_crown.tscn"
+CROSSROADS = "res://scenes/levels/waystones/waystone_crossroads.tscn"
 REGION = Region(area_name="Frostpeak", music=MUSIC + "frostpeak.ogg",
                 art_tiles="res://assets/tiles/frostpeak_art_tileset.tres",
                 decor="res://assets/sprites/decor/frostpeak_decor.tres",
@@ -64,6 +65,7 @@ def hollowfrost() -> FieldMap:
         "Fancy a cosy winter look?",
     ])
     m.exit_right("east", SLOPES, "west")
+    m.portal("crossroads", 60, CROSSROADS, "hollowfrost", "Waystone Crossroads")
     m.player_start(22)
     return m
 

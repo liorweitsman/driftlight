@@ -5,6 +5,11 @@ extends RoomExit
 
 ## Shown above the portal, e.g. "Windlight".
 @export var destination_name: String = ""
+## A waystone: it only carries you to a place you've already reached on foot (so the Crossroads can
+## link every town without letting a new hero skip ahead).
+@export var needs_visit: bool = false
+## Seconds the "not found yet" message shows.
+@export var locked_message_time: float = 2.5
 
 var _player_inside: Player = null
 
@@ -13,6 +18,8 @@ var _player_inside: Player = null
 
 func _ready() -> void:
 	_prompt.visible = false
+	if not is_open():
+		modulate = Color(0.55, 0.55, 0.7, 0.85)  # a dark waystone
 	body_entered.connect(func(body: Node2D) -> void:
 		if body is Player:
 			_player_inside = body
@@ -31,10 +38,21 @@ func _physics_process(_delta: float) -> void:
 
 ## What the prompt above it says after the key, e.g. "Windlight".
 func prompt_action() -> String:
-	return destination_name
+	return destination_name if is_open() else destination_name + " (not found yet)"
+
+
+## False for a waystone whose destination you haven't reached yet.
+func is_open() -> bool:
+	return not needs_visit or target_room in GameState.visited_rooms
 
 
 ## Called when the player presses Up inside it.
 func try_travel() -> void:
+	if not is_open():
+		Audio.play_sfx(&"hurt", -14.0)
+		get_tree().call_group("hud", "show_message",
+			"This waystone is dark. Reach %s on foot first, then it will carry you there." % destination_name,
+			locked_message_time)
+		return
 	Audio.play_sfx(&"portal", -6.0)
 	player_entered.emit(self)

@@ -98,6 +98,13 @@ target_room = "res://scenes/levels/windlight_meadows/meadow_05_breezy_hollow.tsc
 target_exit = &"kite"
 destination_name = "Breezy Hollow"
 
+[node name="Portal_heights" parent="Exits" instance=ExtResource("portal")]
+position = Vector2(712, 496)
+exit_id = &"heights"
+target_room = "res://scenes/levels/windlight_meadows/meadow_07_gullwing_heights.tscn"
+target_exit = &"kite"
+destination_name = "Gullwing Heights"
+
 [node name="Enemies" type="Node2D" parent="."]
 z_index = 2
 

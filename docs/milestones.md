@@ -290,3 +290,16 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Top gear looks pro (Lior, 2026-12-16): the higher a piece's level and rarity, the grander it is drawn - brass,
       then silver, then gold piping on its shapes, set jewels and studs, an aura in its rarity colour, light rays on the
       very top pieces, and sparkles in the icon and on the hero. Starter gear stays plain. Pictures: `docs/pro_gear/`.
+- [x] QA pass (Lior, 2026-12-16): a play-bot walked every doorway and portal of every room, cast every class's and
+      path's skills (dash and blink into walls, glide, air step), fought all seven bosses, opened and closed every
+      window and the phone menu, and loaded old and round-tripped saves. Fixed: creatures waiting by doorways
+      (and knock-backs) could push you straight back out; loading a save paid achievement rewards a second time.
+      New tests: every quest can be finished in order, no reachable spot in any room is a trap, arrivals are clear.
+- [x] Big maps to explore (Lior, 2026-12-16): Gullwing Heights (meadows, Lv 8-12, wide hills and a sky path),
+      Rootdeep Tangle (Deepwood, Lv 24-30, a 100-row climb up a hollow tree) and the Sunken Caravan (Sandsea,
+      Lv 44-50, dunes over a buried road). Each has side paths, hidden passages through fake rock (`secret()`)
+      and treasure chests that open once per character (`chest()`).
+- [x] Waystone Crossroads (Lior, 2026-12-16): a hub with a waystone to every town and big map. Each town has a
+      waystone there; the hub's stones stay dark until you've reached the place on foot. The big maps have 3
+      portals each (two neighbouring maps and the Crossroads), so there's more than one way between areas.
+      Pictures: `docs/maps/`.

@@ -125,6 +125,13 @@ arrival_offset = Vector2(-40, 14)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_east"]
 shape = SubResource("exit_shape")
 
+[node name="Portal_crossroads" parent="Exits" instance=ExtResource("portal")]
+position = Vector2(888, 240)
+exit_id = &"crossroads"
+target_room = "res://scenes/levels/waystones/waystone_crossroads.tscn"
+target_exit = &"dunehaven"
+destination_name = "Waystone Crossroads"
+
 [node name="Ferry_ferry" parent="Exits" instance=ExtResource("ferry")]
 position = Vector2(152, 224)
 exit_id = &"ferry"

@@ -18,6 +18,7 @@ GW1, GW2, GW3, GROVE, GLADE, DEEP = (DIR + n + ".tscn" for n in (
     "glass_01_glimmer_path", "glass_02_shard_hollow", "glass_03_crystal_stair", "glass_04_lantern_grove",
     "glass_05_moth_glade", "glass_06_aurora_deep"))
 HEART = DIR + "glass_07_aurora_heart.tscn"
+CROSSROADS = "res://scenes/levels/waystones/waystone_crossroads.tscn"
 FERRY_LANDING = "res://scenes/levels/windlight_meadows/meadow_04_ferry_landing.tscn"
 MOSSBELL = "res://scenes/levels/deepwood/mossbell.tscn"
 REGION = Region(area_name="Glass Reach", music="res://assets/audio/music/glass_wood.ogg",
@@ -59,6 +60,7 @@ def prism_hollow() -> FieldMap:
         "Fancy a new look before the Glass Wood?",
     ])
     m.ferry("deepwood", 94, MOSSBELL, "ferry", "Deepwood", 60)
+    m.portal("crossroads", 61, CROSSROADS, "prism_hollow", "Waystone Crossroads")
     m.exit_right("east", GW1, "west")
     m.player_start(22)
     return m

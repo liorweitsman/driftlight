@@ -22,6 +22,8 @@ CORALCOVE = "res://scenes/levels/sunfall/coralcove.tscn"
 HOLLOWFROST = "res://scenes/levels/frostpeak/hollowfrost.tscn"
 MUSIC = "res://assets/audio/music/"
 ARENA = DIR + "sand_06_sun_throne.tscn"
+CARAVAN = DIR + "sand_07_sunken_caravan.tscn"  # the big map (build_big_maps.py)
+CROSSROADS = "res://scenes/levels/waystones/waystone_crossroads.tscn"
 REGION = Region(area_name="Sandsea", music=MUSIC + "sandsea.ogg",
                 art_tiles="res://assets/tiles/sandsea_art_tileset.tres",
                 decor="res://assets/sprites/decor/sandsea_decor.tres",
@@ -37,6 +39,7 @@ def dunehaven() -> FieldMap:
     m.plank(2, 17, 14)  # the ferry pier
     m.ferry("ferry", 9, CORALCOVE, "sandsea", "Sunfall Isles", 100, arrival_dx=64)
     m.ferry("frostpeak", 92, HOLLOWFROST, "ferry", "Frostpeak", 120)
+    m.portal("crossroads", 55, CROSSROADS, "dunehaven", "Waystone Crossroads")
     m.npc("Bram", "bram", 236, "TALK", [
         "Back to Coralcove? A hundred embers. Mind the sand in the rigging, it gets everywhere.",
         "Dry as an old biscuit, this place. Lovely tea, though. Try the mint.",
@@ -113,6 +116,7 @@ def palm_oasis() -> FieldMap:
     m.exit_left("west", DUNES, "east")
     m.exit_right("east", CANYON, "west")
     m.portal("temple", 8, TEMPLE, "oasis", "Buried Temple")
+    m.portal("caravan", 90, CARAVAN, "oasis", "Sunken Caravan", 21)
     for x, row in ((14, 0), (30, 0), (48, 0), (64, 0), (90, 0), (102, 0), (26, 19), (38, 19), (62, 20), (78, 20)):
         m.enemy("scarabite" if x % 3 else "cactling", x, row)
     for x, row in ((34, 10), (52, 8), (70, 10), (90, 12), (42, 22)):
@@ -163,6 +167,7 @@ def red_canyon() -> FieldMap:
     m.plank(42, 52, 15)
     m.exit_left("west", OASIS, "east")
     m.exit_right("east", RUINS, "west")
+    m.portal("caravan", 44, CARAVAN, "canyon", "Sunken Caravan", 28)
     for x, row in ((12, 0), (30, 0), (46, 0), (62, 0), (78, 0), (96, 0), (14, 25), (22, 25), (40, 19), (48, 19),
                    (64, 23), (74, 23), (72, 14), (84, 14)):
         m.enemy("cactling" if x % 3 else "scarabite", x, row)

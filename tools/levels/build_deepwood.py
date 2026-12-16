@@ -20,6 +20,8 @@ TRAIL, GIANT, GLOW, RUINS, ELDER = (DIR + n + ".tscn" for n in (
 PRISM_HOLLOW = "res://scenes/levels/glass_reach/prism_hollow.tscn"
 CORALCOVE = "res://scenes/levels/sunfall/coralcove.tscn"
 ARENA = DIR + "deep_06_heartwood_hollow.tscn"
+TANGLE = DIR + "deep_07_rootdeep_tangle.tscn"  # the big map (build_big_maps.py)
+CROSSROADS = "res://scenes/levels/waystones/waystone_crossroads.tscn"
 REGION = Region(area_name="Deepwood", music="res://assets/audio/music/deepwood.ogg",
                 art_tiles="res://assets/tiles/deepwood_art_tileset.tres",
                 decor="res://assets/sprites/decor/deepwood_decor.tres",
@@ -64,6 +66,7 @@ def mossbell() -> FieldMap:
         "Fancy a new look for the forest?",
     ])
     m.ferry("sunfall", 90, CORALCOVE, "ferry", "Sunfall Isles", 80)
+    m.portal("crossroads", 60, CROSSROADS, "mossbell", "Waystone Crossroads")
     m.exit_right("east", TRAIL, "west")
     m.player_start(22)
     return m
@@ -134,6 +137,7 @@ def glowcap_hollow() -> FieldMap:
     m.rope(32, 11)
     m.plank(38, 46, 7)
     m.portal("giant", 5, GIANT, "glow", "Fallen Giant")
+    m.portal("tangle", 82, TANGLE, "glow", "Rootdeep Tangle", 19)
     for x, row in ((14, 14), (24, 13), (34, 14), (44, 15), (52, 13), (62, 14), (72, 13), (80, 15), (40, 6), (48, 4)):
         m.enemy("sporepuff", x, row)
     for x, row in ((28, 0), (48, 0), (66, 0), (36, 11), (46, 11)):
@@ -160,6 +164,7 @@ def rootbound_ruins() -> FieldMap:
     m.plank(42, 52, 15)
     m.exit_left("west", GIANT, "east")
     m.exit_right("east", ELDER, "west")
+    m.portal("tangle", 44, TANGLE, "ruins", "Rootdeep Tangle", 28)
     for x, row in ((12, 0), (30, 0), (46, 0), (62, 0), (78, 0), (96, 0), (14, 25), (22, 25), (40, 19), (48, 19),
                    (64, 23), (74, 23), (72, 14), (84, 14)):
         m.enemy("thornback" if x % 3 else "mossling", x, row)

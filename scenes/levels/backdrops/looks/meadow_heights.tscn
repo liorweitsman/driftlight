@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/backdrops/looks/meadow_heights/sky.png" id="1_sky"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/far_islands.png" id="2_far_islands"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/far_clouds.png" id="3_far_clouds"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/mid_islands.png" id="4_mid_islands"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/near_clouds.png" id="5_near_clouds"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/fog.png" id="6_fog"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/foliage.png" id="7_foliage"]
+
+[ext_resource type="Texture2D" path="res://assets/backdrops/windlight_meadows/foreground.png" id="fg"]
+[ext_resource type="Texture2D" path="res://assets/backdrops/looks/meadow_heights/landmark.png" id="landmark"]
+[node name="MeadowHeightsBackdrop" type="Node2D"]
+
+[node name="Sky" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="Sky"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_sky")
+centered = false
+
+[node name="FarIslands" type="Parallax2D" parent="."]
+modulate = Color(0.9333, 0.9725, 1, 1)
+z_index = -28
+scroll_scale = Vector2(0.08, 0.04)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarIslands"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_far_islands")
+centered = false
+
+[node name="FarClouds" type="Parallax2D" parent="."]
+modulate = Color(0.9333, 0.9725, 1, 1)
+z_index = -27
+scroll_scale = Vector2(0.15, 0.06)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="FarClouds"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_far_clouds")
+centered = false
+
+[node name="Landmark" type="Parallax2D" parent="."]
+z_index = -26
+scroll_scale = Vector2(0.22, 0.09)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Landmark"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("landmark")
+centered = false
+
+[node name="MidIslands" type="Parallax2D" parent="."]
+modulate = Color(0.9333, 0.9725, 1, 1)
+z_index = -26
+scroll_scale = Vector2(0.3, 0.12)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="MidIslands"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_mid_islands")
+centered = false
+
+[node name="NearClouds" type="Parallax2D" parent="."]
+modulate = Color(0.9333, 0.9725, 1, 1)
+z_index = -25
+scroll_scale = Vector2(0.45, 0.18)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="NearClouds"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_near_clouds")
+centered = false
+
+[node name="Foliage" type="Parallax2D" parent="."]
+modulate = Color(0.9333, 0.9725, 1, 1)
+z_index = -24
+scroll_scale = Vector2(0.6, 0.24)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Foliage"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_foliage")
+centered = false
+
+[node name="Fog" type="Parallax2D" parent="."]
+modulate = Color(1, 1, 1, 1)
+z_index = -23
+scroll_scale = Vector2(0.75, 0.3)
+repeat_size = Vector2(480, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Fog"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("6_fog")
+centered = false
+
+[node name="Foreground" type="Parallax2D" parent="."]
+modulate = Color(0.9333, 0.9725, 1, 1)
+z_index = 40
+scroll_scale = Vector2(1.3, 0)
+repeat_size = Vector2(960, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Foreground"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("fg")
+centered = false

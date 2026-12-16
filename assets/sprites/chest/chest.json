@@ -1,0 +1,24 @@
+{
+ "frame_size": [
+  112,
+  104
+ ],
+ "columns": 2,
+ "world_scale": 4,
+ "animations": {
+  "closed": {
+   "frames": [
+    0
+   ],
+   "fps": 1,
+   "loop": false
+  },
+  "open": {
+   "frames": [
+    1
+   ],
+   "fps": 1,
+   "loop": false
+  }
+ }
+}

@@ -97,6 +97,13 @@ target_room = "res://scenes/levels/sandsea/sand_03_buried_temple.tscn"
 target_exit = &"oasis"
 destination_name = "Buried Temple"
 
+[node name="Portal_caravan" parent="Exits" instance=ExtResource("portal")]
+position = Vector2(1448, 416)
+exit_id = &"caravan"
+target_room = "res://scenes/levels/sandsea/sand_07_sunken_caravan.tscn"
+target_exit = &"oasis"
+destination_name = "Sunken Caravan"
+
 [node name="Enemies" type="Node2D" parent="."]
 z_index = 2
 
@@ -117,7 +124,7 @@ position = Vector2(1032, 250)
 start_direction = -1
 
 [node name="Cactling4" parent="Enemies" instance=ExtResource("enemy_cactling")]
-position = Vector2(1448, 410)
+position = Vector2(1304, 410)
 start_direction = -1
 
 [node name="Cactling5" parent="Enemies" instance=ExtResource("enemy_cactling")]
@@ -153,7 +160,7 @@ position = Vector2(1128, 216)
 start_direction = -1
 
 [node name="Duneray13" parent="Enemies" instance=ExtResource("enemy_duneray")]
-position = Vector2(1448, 376)
+position = Vector2(1304, 376)
 start_direction = -1
 
 [node name="Duneray14" parent="Enemies" instance=ExtResource("enemy_duneray")]

@@ -553,3 +553,15 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   same way; **the jewels and studs are written into each top piece's own drawing**, so each stays its own object.
 - **Worn pieces use the drawing without the backdrop** (no aura square behind a hat); on the hero, epic, legendary
   and Lv 50+ pieces get a small particle sparkle instead, coloured by rarity (`PellLook` Sparkles exports).
+
+## QA, big maps and waystones (2026-12-16)
+- **Doorways are safe places**: builders move creatures away from every arrival point (`clear_arrivals`), you get
+  `arrival_grace` seconds of invincibility on arrival, and a hit never pushes you through a doorway
+  (`Player.doorway_guard_time`): you leave a room only by walking out.
+- **Loading a save never pays rewards**: GameState skips achievement checks until the whole save is read.
+- **Hidden passages are a separate "Secret" layer of fake rock** with no collision, painted over the hero and faded
+  while you're inside, so the hidden spot looks solid from outside. Reachability tests ignore it (it's air).
+- **Chests remember themselves through Progress counters** (`chest:<room>:<id>`), so old saves needed no new field.
+- **Waystones need a visit** (`Portal.needs_visit`): the hub links every town without letting a new hero skip ahead.
+  Town stones to the hub always work, since you're standing in a place you've already reached.
+- **Big maps get their own looks** (a new sky each) because every map keeps its own backdrop.

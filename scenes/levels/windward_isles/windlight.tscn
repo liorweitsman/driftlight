@@ -115,6 +115,13 @@ target_room = "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"
 target_exit = &"town"
 destination_name = "Rope Shoals"
 
+[node name="Portal_crossroads" parent="Exits" instance=ExtResource("portal")]
+position = Vector2(880, 224)
+exit_id = &"crossroads"
+target_room = "res://scenes/levels/waystones/waystone_crossroads.tscn"
+target_exit = &"windlight"
+destination_name = "Waystone Crossroads"
+
 [node name="Exit_meadow" type="Area2D" parent="Exits"]
 position = Vector2(1536, 152)
 collision_layer = 0

@@ -94,6 +94,13 @@ arrival_offset = Vector2(-40, 14)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_east"]
 shape = SubResource("exit_shape")
 
+[node name="Portal_caravan" parent="Exits" instance=ExtResource("portal")]
+position = Vector2(712, 512)
+exit_id = &"caravan"
+target_room = "res://scenes/levels/sandsea/sand_07_sunken_caravan.tscn"
+target_exit = &"canyon"
+destination_name = "Sunken Caravan"
+
 [node name="Enemies" type="Node2D" parent="."]
 z_index = 2
 

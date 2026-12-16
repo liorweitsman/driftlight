@@ -92,6 +92,7 @@ class FieldMap:
     weather: str | None = None     # falling or floating particles (tools/art/draw_weather.py), e.g. "petals"
     tint: str | None = None        # light colour over the whole map (hex), e.g. "a8b8e8" for moonlight
     trees: bool = True             # plant the region's big trees (towns turn this off)
+    chests: list = field(default_factory=list)     # (chest_id, x_px, y_px of the ground, embers, items, counts)
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -134,6 +135,17 @@ class FieldMap:
         """A row of planks you can jump up through and stand on."""
         self.fill(x0, row, x1, row + 1, "=")
 
+    def secret(self, x0: int, y0: int, x1: int, y1: int) -> None:
+        """Fake rock over tiles x0..x1-1, y0..y1-1: it looks like the rock around it, but you walk
+        straight through it, and it fades while you're inside (a hidden passage or room)."""
+        self.fill(x0, y0, x1, y1, "?")
+
+    def chest(self, chest_id: str, x_tile: int, embers: int, items: tuple = (), counts: tuple = (),
+              from_row: int = 0) -> None:
+        """A treasure chest on the surface under x_tile, opened once per character."""
+        x = x_tile * T + T // 2
+        self.chests.append((chest_id, x, self.surface_y(x, from_row, True), embers, list(items), list(counts)))
+
     def ledge(self, x0: int, x1: int, row: int, thick: int = 2) -> None:
         """A floating block of earth (solid): reach its top with a rope."""
         self.fill(x0, row, x1, row + thick)
@@ -174,9 +186,12 @@ class FieldMap:
         y = self.surface_y(self.width * T - T // 2)
         self.exits.append((exit_id, self.width * T, y - 24, target, target_exit, -40))
 
-    def portal(self, exit_id: str, x_tile: int, target: str, target_exit: str, label: str, from_row: int = 0) -> None:
+    def portal(self, exit_id: str, x_tile: int, target: str, target_exit: str, label: str, from_row: int = 0,
+               needs_visit: bool = False) -> None:
+        """A portal on the surface under x_tile (Up travels). With needs_visit it's a waystone: dark until
+        you've reached its destination on foot."""
         x = x_tile * T + T // 2
-        self.portals.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label))
+        self.portals.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label, needs_visit))
 
     def ferry(self, exit_id: str, x_tile: int, target: str, target_exit: str, label: str, fare: int,
               arrival_dx: int = -56, from_row: int = 0) -> None:
@@ -216,11 +231,15 @@ class FieldMap:
     def rows(self) -> list[str]:
         return ["".join(r) for r in self.grid]
 
-    def tile_data(self) -> str:
+    def tile_data(self, secret: bool = False) -> str:
+        """The Tiles layer (earth and planks), or with `secret` the fake-rock layer."""
         data = bytearray(struct.pack("<H", 0))
         for y, row in enumerate(self.grid):
             for x, ch in enumerate(row):
-                if ch == "#":
+                if secret:
+                    if ch == "?":
+                        data += struct.pack("<hhhhhh", x, y, 0, 0, 0, 0)
+                elif ch == "#":
                     data += struct.pack("<hhhhhh", x, y, 0, 0, 0, 0)
                 elif ch == "=":
                     data += struct.pack("<hhhhhh", x, y, 0, 2, 0, 0)
@@ -261,7 +280,7 @@ class FieldMap:
     def arrivals(self) -> list[tuple[float, float]]:
         """Where the player appears: by each doorway, portal and ferry (px, feet)."""
         out = [(x + dx, y + 24) for _, x, y, _, _, dx in self.exits]
-        out += [(x, y) for _, x, y, _, _, _ in self.portals]
+        out += [(p[1], p[2]) for p in self.portals]
         out += [(x + dx, y) for _, x, y, _, _, _, _, dx in self.ferries]
         return out
 
@@ -306,6 +325,8 @@ class FieldMap:
             ext.append(("PackedScene", "res://scenes/levels/props/ferry.tscn", "ferry"))
         if self.npcs:
             ext.append(("PackedScene", "res://scenes/towns/npc.tscn", "npc"))
+        if self.chests:
+            ext.append(("PackedScene", "res://scenes/levels/props/chest.tscn", "chest"))
         ext += [("SpriteFrames", f"res://assets/sprites/npc_{s}/npc_{s}_frames.tres", f"npc_{s}")
                 for s in sorted({n[1] for n in self.npcs})]
         ext += [("Texture2D", f"res://assets/sprites/town/{b}.png", f"tex_{b}") for b in sorted({b[0] for b in self.buildings})]
@@ -327,8 +348,12 @@ class FieldMap:
                 out += [f'[node name="{tex.title().replace("_", "")}{k}" type="Sprite2D" parent="Buildings"]',
                         f"position = Vector2({x}, {y})", "scale = Vector2(0.25, 0.25)", f'texture = ExtResource("tex_{tex}")', ""]
         out += ['[node name="Tiles" type="TileMapLayer" parent="."]', f'tile_map_data = PackedByteArray("{self.tile_data()}")',
-                'tile_set = ExtResource("tiles")', "",
-                '[node name="Ropes" type="Node2D" parent="."]', ""]
+                'tile_set = ExtResource("tiles")', ""]
+        if any("?" in r for r in self.rows()):
+            out += ['[node name="Secret" type="TileMapLayer" parent="."]', "visible = false",
+                    f'tile_map_data = PackedByteArray("{self.tile_data(True)}")', 'tile_set = ExtResource("tiles")',
+                    "collision_enabled = false", ""]
+        out += ['[node name="Ropes" type="Node2D" parent="."]', ""]
         for k, (x, top, length) in enumerate(self.ropes):
             out += [f'[node name="Rope{k}" parent="Ropes" instance=ExtResource("rope")]', f"position = Vector2({x}, {top})",
                     f"length = {float(length)}", ""]
@@ -340,10 +365,10 @@ class FieldMap:
                     f"arrival_offset = Vector2({dx}, 14)", "",
                     f'[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_{exit_id}"]',
                     'shape = SubResource("exit_shape")', ""]
-        for exit_id, x, y, target, target_exit, label in self.portals:
+        for exit_id, x, y, target, target_exit, label, needs_visit in self.portals:
             out += [f'[node name="Portal_{exit_id}" parent="Exits" instance=ExtResource("portal")]', f"position = Vector2({x}, {y})",
                     f'exit_id = &"{exit_id}"', f'target_room = "{target}"', f'target_exit = &"{target_exit}"',
-                    f'destination_name = "{label}"', ""]
+                    f'destination_name = "{label}"'] + (["needs_visit = true"] if needs_visit else []) + [""]
         for exit_id, x, y, target, target_exit, label, fare, dx in self.ferries:
             out += [f'[node name="Ferry_{exit_id}" parent="Exits" instance=ExtResource("ferry")]', f"position = Vector2({x}, {y})",
                     f'exit_id = &"{exit_id}"', f'target_room = "{target}"', f'target_exit = &"{target_exit}"',
@@ -361,6 +386,13 @@ class FieldMap:
         for k, (kind, x, y, direction) in enumerate(self.enemies):
             out += [f'[node name="{kind.title()}{k}" parent="Enemies" instance=ExtResource("enemy_{kind}")]',
                     f"position = Vector2({x}, {y})", f"start_direction = {direction}", ""]
+        if self.chests:
+            out += ['[node name="Chests" type="Node2D" parent="."]', ""]
+            for chest_id, x, y, embers, items, counts in self.chests:
+                names = ", ".join(f'&"{i}"' for i in items)
+                out += [f'[node name="Chest_{chest_id}" parent="Chests" instance=ExtResource("chest")]',
+                        f"position = Vector2({x}, {y})", f'chest_id = &"{chest_id}"', f"embers = {embers}",
+                        f"items = Array[StringName]([{names}])", f"counts = Array[int]([{', '.join(map(str, counts))}])", ""]
         if self.lighthouses:
             out += ['[node name="Props" type="Node2D" parent="."]', ""]
             for k, (x, y) in enumerate(self.lighthouses):

@@ -204,6 +204,63 @@ def rope_top() -> Paint:
     return p
 
 
+BRASS, BRASS_SH, BRASS_HI = rgb("e8b24a"), rgb("a8742a"), rgb("fff0b0")
+GOLD_LIGHT = rgb("ffe08a", 0.9)
+
+
+def chest(opened: bool) -> Paint:
+    """A sky-sailor's sea chest: planked wood, brass corner bands, a rope tie and a little sail-cloth
+    tag. Opened, its lid stands up and warm light spills out."""
+    p = Paint(112, 104)
+    base = p.poly(smooth_closed([(14, 96), (14, 58), (98, 58), (98, 96)], 4, 0.3))
+    p.fill(base, p.linear((0, 58), (0, 96), WOOD, WOOD_SH))
+    for y in (70, 83):  # planks
+        p.fill(p.line_mask([(16, y), (96, y)], 1.4), rgb("6a3f22", 0.8))
+    if opened:
+        p.glow(p.ellipse(56, 58, 36, 10), GOLD_LIGHT, 10)
+        p.fill(p.ellipse(56, 59, 38, 6), rgb("4a2a18"))
+        p.fill(p.ellipse(56, 58, 30, 4), rgb("ffe9a8"))
+        for k, x in enumerate((40, 52, 64, 74)):  # coins and a gem peeking over the rim
+            p.fill(p.ellipse(x, 56 - (k % 2) * 3, 5, 3), BRASS_HI if k % 2 else BRASS)
+        p.fill(p.poly([(58, 50), (62, 44), (66, 50), (62, 54)]), rgb("7ae0ff"))
+        lid = p.poly(smooth_closed([(16, 52), (22, 14), (90, 14), (96, 52)], 4, 0.3))
+        p.fill(lid, p.linear((0, 14), (0, 52), rgb("8a5530"), WOOD_SH))
+        p.fill(p.line_mask([(22, 22), (90, 22)], 2), rgb("5a321c", 0.8))
+        for y in (30, 42):
+            p.fill(p.line_mask([(18, y), (94, y)], 1.4), rgb("5a321c", 0.6))
+        for x0, x1 in ((16, 26), (86, 96)):
+            p.fill(p.poly([(x0, 14), (x1, 14), (x1 + (1 if x0 > 50 else 0), 52), (x0, 52)]),
+                   p.linear((0, 14), (0, 52), BRASS, BRASS_SH))
+    else:
+        lid = p.poly(smooth_closed([(12, 60), (14, 40), (30, 30), (82, 30), (98, 40), (100, 60)], 6, 0.6))
+        p.fill(lid, p.linear((0, 30), (0, 60), rgb("d08c52"), WOOD))
+        p.fill(p.line_mask([(16, 46), (96, 46)], 1.4), rgb("7f4e2c", 0.7))
+        for x0, x1 in ((14, 24), (88, 98)):
+            band = p.poly([(x0, 34), (x1, 32), (x1, 96), (x0, 96)])
+            p.fill(band, p.linear((0, 32), (0, 96), BRASS, BRASS_SH))
+            p.fill(p.ellipse((x0 + x1) / 2, 50, 1.8, 1.8), BRASS_HI)
+            p.fill(p.ellipse((x0 + x1) / 2, 82, 1.8, 1.8), BRASS_HI)
+        p.glow(p.line_mask([(20, 60), (92, 60)], 1.6), GOLD_LIGHT, 4, 0.8)  # light leaks at the seam
+        p.fill(p.line_mask([(16, 60), (96, 60)], 2.4), rgb("4a2a18"))
+        rope = [(50, 30), (49, 44), (52, 58), (50, 70)]
+        p.fill(p.line_mask(rope, 3.2), rgb("e0c89a"))
+        p.fill(p.line_mask(rope, 1.2), rgb("a8895a"))
+        lock = p.poly(smooth_closed([(48, 56), (64, 56), (64, 72), (56, 76), (48, 72)], 4, 0.5))
+        p.fill(lock, p.linear((0, 56), (0, 76), BRASS_HI, BRASS_SH))
+        p.fill(p.ellipse(56, 64, 2, 3), rgb("4a2a18"))
+        tag = p.poly([(66, 62), (80, 58), (82, 76), (70, 78)])  # a sail-cloth tag on the rope
+        p.fill(tag, p.linear((0, 58), (0, 78), rgb("f6f0e2"), rgb("c8bca4")))
+        p.fill(p.line_mask([(70, 66), (78, 64)], 1.2), RIBBON)
+    p.outline(OUTLINE, 1.4)
+    if opened:
+        for t in range(5):  # rays of light, over the outline so they stay soft
+            a = math.radians(-150 + t * 30)
+            ray = p.poly([(56, 56), (56 + math.cos(a - .1) * 52, 56 + math.sin(a - .1) * 52),
+                          (56 + math.cos(a + .1) * 52, 56 + math.sin(a + .1) * 52)])
+            p.fill(p.blur_mask(ray, 2.5), rgb("fff4c8", 0.18))
+    return p
+
+
 if __name__ == "__main__":
     import sys
     if "rope" in sys.argv[1:]:
@@ -218,6 +275,8 @@ if __name__ == "__main__":
     write_sheet("shrine", [shrine().result()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
     write_sheet("relic", [relic().result()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
     write_sheet("anchor_beacon", [anchor_beacon().result()], 1, {"idle": {"frames": [0], "fps": 1, "loop": False}})
+    write_sheet("chest", [chest(False).result(), chest(True).result()], 2,
+                {"closed": {"frames": [0], "fps": 1, "loop": False}, "open": {"frames": [1], "fps": 1, "loop": False}})
     (SPRITES / "fx").mkdir(parents=True, exist_ok=True)
     glow().result().save(SPRITES / "fx" / "glow.png")
     cloud_sea().result().save(SPRITES / "fx" / "cloud_sea.png")

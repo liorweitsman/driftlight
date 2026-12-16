@@ -75,7 +75,17 @@ addons/gut GUT 9.7.1 (do not edit)
   **No bottomless pits:** every room's bottom row is solid ground (no gaps, no kill zones that send you
   back); a long fall hurts instead (`Player.fall_damage`, Fall damage exports). `tests/unit/test_no_pits.gd` checks it.
   Every doorway must be reachable with the base run and jump (no glide, no speed bonus):
-  `tests/unit/test_reachability.gd` checks it, and roomgen adds ropes to ledges higher than `JUMP_ROWS`.
+  `tests/unit/test_reachability.gd` checks it, and roomgen adds ropes to ledges higher than `JUMP_ROWS` (not to
+  ledges you can step onto from beside: add `m.rope()` there yourself); it also checks no reachable spot is a trap
+  you can't get out of. Doorways are safe: roomgen moves creatures away from arrival points (`clear_arrivals`;
+  `test_arrivals.gd`), arrivals give `World.arrival_grace` invincibility, and a hit never pushes you through a
+  doorway (`Player.doorway_guard_time`). Surface lookups search from the top (`from_row=0` lands on the highest
+  plank): pass `from_row` for things that belong on the ground.
+  Big maps (`tools/levels/build_big_maps.py`: Gullwing Heights, Rootdeep Tangle, Sunken Caravan) use `m.secret()`
+  (fake rock: a "Secret" layer with no collision that `Room` paints over the hero and fades while you're inside) and
+  `m.chest()` (`Chest`, opens once per character, remembered as the Progress counter `chest:<room>:<id>`). The
+  Waystone Crossroads hub (`scenes/levels/waystones/`) has a waystone to each town and big map
+  (`portal(..., needs_visit=True)`: dark until you've visited the target); every town has one back (`test_exploration.gd`).
 - Movement: base `run_speed`/`jump_speed` in `player.gd`. Speed and jump rise only through buffs or gear
   (`GameState.speed_multiplier()`/`jump_multiplier()`, capped at `MAX_SPEED` 140% and `MAX_JUMP` 123%).
   Classes (`Jobs`; ids kept from the first names): `blade` = Warrior, `wind` = Archer, `thief` = Thief,

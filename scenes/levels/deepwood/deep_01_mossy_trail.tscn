@@ -146,7 +146,7 @@ position = Vector2(1288, 296)
 start_direction = -1
 
 [node name="Sporepuff12" parent="Enemies" instance=ExtResource("enemy_sporepuff")]
-position = Vector2(1704, 248)
+position = Vector2(1672, 248)
 start_direction = -1
 
 [node name="PlayerStart" type="Marker2D" parent="."]
