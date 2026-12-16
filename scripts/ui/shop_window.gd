@@ -38,7 +38,7 @@ func _ready() -> void:
 ## Opens the shop with these goods; the title becomes the shopkeeper's name.
 func open_shop(keeper: String, goods: Array[StringName]) -> void:
 	_goods = goods
-	(get_child(0) as Label).text = "%s's shop" % keeper
+	title_label().text = "%s's shop" % keeper
 	_refresh()
 	open()
 
@@ -91,12 +91,6 @@ func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.tooltip_text = item.details_text(bonus, extra)
 	row.add_child(icon)
-	var name_label: Label = make_label(item.shown_name(bonus, extra), 22, item.rarity_color() if item.is_gear() else Color.WHITE, 5)
-	name_label.position = Vector2(88, 10)
-	row.add_child(name_label)
-	var detail_label: Label = make_label(detail, 19, Color(1.0, 0.8, 0.5), 0)
-	detail_label.position = Vector2(88, 44)
-	row.add_child(detail_label)
 	var x: float = 486.0 - 12.0
 	for k: int in range(actions.size() - 1, -1, -1):
 		var button: Button = make_button(actions[k][0], 18)
@@ -105,6 +99,23 @@ func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}
 		button.position = Vector2(x, 16)
 		button.pressed.connect(actions[k][1])
 		row.add_child(button)
+	# The name gets the room left of the buttons: a smaller font for long names, then "..." if needed.
+	var name_width: float = x - 88.0 - 6.0
+	var shown: String = item.shown_name(bonus, extra)
+	var name_label: Label = make_label(shown, 22, item.rarity_color() if item.is_gear() else Color.WHITE, 5)
+	var font: Font = name_label.get_theme_font(&"font")
+	for font_size: int in [22, 20, 18]:
+		name_label.add_theme_font_size_override("font_size", font_size)
+		if font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= name_width:
+			break
+	name_label.position = Vector2(88, 10)
+	name_label.size = Vector2(name_width, 34)
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	row.add_child(name_label)
+	var detail_label: Label = make_label(detail, 19, Color(1.0, 0.8, 0.5), 0)
+	detail_label.position = Vector2(88, 44)
+	row.add_child(detail_label)
 	return row
 
 

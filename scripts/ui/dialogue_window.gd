@@ -121,4 +121,4 @@ func _add_button(text: String, action: Callable) -> void:
 
 
 func _title_label() -> Label:
-	return get_child(0) as Label
+	return title_label()

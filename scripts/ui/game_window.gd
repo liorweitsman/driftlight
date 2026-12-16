@@ -9,6 +9,7 @@ signal closed
 
 const FRAME: Texture2D = preload("res://assets/ui/window.png")
 const CLOSE: Texture2D = preload("res://assets/ui/close.png")
+const SHADOW: Texture2D = preload("res://assets/ui/window_shadow.png")
 const TITLE_HEIGHT: float = 52.0
 const GOLD: Color = Color(1.0, 0.86, 0.45)
 const SOFT: Color = Color(0.86, 0.88, 1.0)
@@ -18,8 +19,19 @@ const SOFT: Color = Color(0.86, 0.88, 1.0)
 ## A second toggle within this many seconds is ignored, so one tap that a phone browser reports
 ## twice (as a touch and as a click) doesn't open the window and close it again at once.
 @export var toggle_guard: float = 0.3
+@export_group("Open and close")
+## Seconds the window takes to pop open.
+@export var open_time: float = 0.16
+## Size the window starts from when it opens (1 = full size).
+@export var open_scale: float = 0.9
+## Seconds the closing window takes to shrink and fade away.
+@export var close_time: float = 0.12
+## How far the shadow spreads around the frame (window pixels).
+@export var shadow_spread: float = 24.0
+@export_group("")
 
 var _last_toggle_msec: int = -100000
+var _open_tween: Tween = null
 
 
 func _ready() -> void:
@@ -29,7 +41,19 @@ func _ready() -> void:
 	patch_margin_right = 36
 	patch_margin_bottom = 36
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	var shadow := NinePatchRect.new()
+	shadow.name = "Shadow"
+	shadow.texture = SHADOW
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		shadow.set_patch_margin(side, 48)
+	shadow.show_behind_parent = true
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.position = Vector2(-shadow_spread, -shadow_spread * 0.6)
+	shadow.size = size + Vector2(shadow_spread * 2.0, shadow_spread * 2.2)
+	add_child(shadow)
+	resized.connect(func() -> void: shadow.size = size + Vector2(shadow_spread * 2.0, shadow_spread * 2.2))
 	var title: Label = make_label(window_title, 30, GOLD, 8)
+	title.name = "Title"
 	title.position = Vector2(24, 6)
 	title.size = Vector2(size.x - 100, 44)
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -41,6 +65,11 @@ func _ready() -> void:
 	close_button.pressed.connect(close)
 	add_child(close_button)
 	visible = false
+
+
+## The label in the title bar (to change the title after the window is built).
+func title_label() -> Label:
+	return get_node("Title") as Label
 
 
 func toggle() -> void:
@@ -59,6 +88,7 @@ func open() -> void:
 		return
 	visible = true
 	move_to_front()
+	_pop_open()
 	Audio.play_sfx(&"ui_open", -6.0)
 	opened.emit()
 
@@ -67,8 +97,50 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	_fade_away()
 	Audio.play_sfx(&"ui_open", -10.0)
 	closed.emit()
+
+
+## The window grows from `open_scale` and fades in.
+func _pop_open() -> void:
+	if _open_tween != null:
+		_open_tween.kill()
+	if open_time <= 0.0 or not is_inside_tree():
+		scale = Vector2.ONE
+		modulate.a = 1.0
+		return
+	pivot_offset = size / 2.0
+	scale = Vector2.ONE * open_scale
+	modulate.a = 0.0
+	_open_tween = create_tween().set_parallel(true)
+	_open_tween.tween_property(self, "scale", Vector2.ONE, open_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_open_tween.tween_property(self, "modulate:a", 1.0, open_time * 0.7)
+
+
+## The window hides at once (so the game knows it's closed); an empty copy of its frame shrinks and fades
+## where it was, so closing feels soft too.
+func _fade_away() -> void:
+	if _open_tween != null:
+		_open_tween.kill()
+	scale = Vector2.ONE
+	modulate.a = 1.0
+	var parent: Control = get_parent() as Control
+	if close_time <= 0.0 or parent == null or not is_inside_tree():
+		return
+	var ghost := NinePatchRect.new()
+	ghost.texture = texture
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		ghost.set_patch_margin(side, get_patch_margin(side))
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ghost.position = position
+	ghost.size = size
+	ghost.pivot_offset = size / 2.0
+	parent.add_child(ghost)
+	var tween: Tween = ghost.create_tween().set_parallel(true)
+	tween.tween_property(ghost, "scale", Vector2.ONE * (open_scale + (1.0 - open_scale) * 0.5), close_time)
+	tween.tween_property(ghost, "modulate:a", 0.0, close_time)
+	tween.chain().tween_callback(ghost.queue_free)
 
 
 func _gui_input(event: InputEvent) -> void:

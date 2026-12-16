@@ -15,13 +15,28 @@ extends CanvasLayer
 @export var pickup_log_time: float = 3.0
 ## Most lines the pickup log shows at once.
 @export var pickup_log_lines: int = 5
+@export_group("Health bar")
+## Seconds the pale "damage trail" waits on the HP bar before draining to the new HP.
+@export var hp_trail_delay: float = 0.35
+## Seconds the damage trail takes to drain.
+@export var hp_trail_time: float = 0.45
+## Colour of the damage trail.
+@export var hp_trail_color: Color = Color(1.0, 0.92, 0.8, 0.85)
+## Below this share of max HP (0-1) the HP bar pulses as a warning.
+@export var low_hp_fraction: float = 0.25
+## Seconds of one low-HP pulse.
+@export var low_hp_pulse_time: float = 0.45
+## Colour the HP bar pulses to when HP is low.
+@export var low_hp_color: Color = Color(1.6, 0.75, 0.75)
 @export_group("Menu bar")
 ## Top-right corner of the menu buttons (HUD layout pixels, 1920x1080).
 @export var menu_bar_right_top: Vector2 = Vector2(1900, 20)
 ## Size of each menu button (HUD layout pixels).
-@export var menu_button_size: Vector2 = Vector2(150, 60)
+@export var menu_button_size: Vector2 = Vector2(150, 56)
 ## Gap between menu buttons (HUD layout pixels).
-@export var menu_button_gap: float = 8.0
+@export var menu_button_gap: float = 6.0
+## Font size of the menu buttons' names (HUD layout pixels).
+@export var menu_font_size: int = 22
 ## Top of the goal tracker (it sits under the menu bar, right-aligned with it).
 @export var goals_top: float = 96.0
 ## How far the place name moves right on touch screens, to make room for the Menu button (layout px).
@@ -77,6 +92,7 @@ var shop_window: ShopWindow
 var quest_log_window: QuestLogWindow
 var look_window: LookWindow
 var touch_controls: TouchControls
+var _location_x: float = -1.0  # the location panel's x on a computer
 var star_slot: TextureRect
 var _quick_slots: Array[QuickSlot] = []
 var _pickup_log := VBoxContainer.new()
@@ -88,6 +104,9 @@ var _title_tween: Tween = null
 
 @onready var _hp_bar: TextureProgressBar = $Root/HpBar
 @onready var _hp_text: Label = $Root/HpBar/Text
+var _hp_trail: TextureProgressBar
+var _hp_trail_tween: Tween
+var _low_hp_tween: Tween
 @onready var _mp_bar: TextureProgressBar = $Root/MpBar
 @onready var _mp_text: Label = $Root/MpBar/Text
 @onready var _xp_bar: TextureProgressBar = $Root/XpBar
@@ -103,6 +122,7 @@ var _title_tween: Tween = null
 
 func _ready() -> void:
 	add_to_group("hud")
+	_build_hp_trail()
 	($Root/Name as Label).text = GameState.character_name if GameState.character_name != "" else player_name
 	($Root/Class as Label).text = Jobs.title_of(GameState.job, GameState.job_path)
 	GameState.job_changed.connect(func(job: StringName) -> void: ($Root/Class as Label).text = Jobs.title_of(job, GameState.job_path))
@@ -229,10 +249,13 @@ func _build_menu_bar() -> void:
 	_menu_bar.size = Vector2(width, menu_button_size.y)
 	$Root.add_child(_menu_bar)
 	for entry: Array in MENU_BUTTONS:
-		var button: Button = GameWindow.make_button("", 22)
+		var icon: StringName = &"inventory" if entry[0] == &"inventory" else entry[0]
+		var button: Button = UiStyle.menu_button(entry[1], icon, menu_font_size)
 		button.name = String(entry[0]).capitalize()
 		button.custom_minimum_size = menu_button_size
-		button.focus_mode = Control.FOCUS_NONE  # so Space/Enter keep controlling the game
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var cap: NinePatchRect = UiStyle.keycap("")
+		button.add_child(cap)
 		button.set_meta(&"label", entry[1])
 		button.set_meta(&"action", entry[2])
 		var target: StringName = entry[0]
@@ -246,7 +269,11 @@ func _refresh_menu_bar() -> void:
 		return
 	for button: Button in _menu_bar.get_children():
 		var key: String = key_name(button.get_meta(&"action"))
-		button.text = "%s [%s]" % [button.get_meta(&"label"), "Esc" if key == "Escape" else key]
+		button.text = button.get_meta(&"label")
+		button.tooltip_text = "%s (%s)" % [button.get_meta(&"label"), "Esc" if key == "Escape" else key]
+		var cap: NinePatchRect = button.get_node("Keycap")
+		UiStyle.set_keycap(cap, "Esc" if key == "Escape" else key)
+		cap.position = Vector2(menu_button_size.x - cap.size.x - 6.0, -8.0)
 
 
 ## Opens (or closes) a window from the menu bar: inventory, stats, skills, keys or pause.
@@ -319,9 +346,19 @@ func _build_touch_controls() -> void:
 	touch_controls = TOUCH_SCENE.instantiate()
 	add_child(touch_controls)  # after Root, so the Menu grid shows above open windows
 	touch_controls.menu_chosen.connect(open_from_menu)
-	_menu_bar.visible = not touch_controls.visible
-	if touch_controls.visible:  # make room for the Menu button in the top-left corner
-		($Root/Location as Control).position.x += touch_menu_room
+	set_touch_layout(touch_controls.visible)
+
+
+## Switches between the computer layout (menu bar) and the phone layout (on-screen buttons, and the
+## Menu button in the top-left corner, with the location panel moved aside to make room for it).
+func set_touch_layout(on: bool) -> void:
+	touch_controls.visible = on
+	_menu_bar.visible = not on
+	var location: Control = $Root/Location
+	if _location_x < 0.0:
+		_location_x = location.position.x
+	location.position.x = _location_x + (touch_menu_room if on else 0.0)
+	touch_controls.set_blocked(false)
 
 
 func _all_windows() -> Array[GameWindow]:
@@ -577,8 +614,61 @@ func _slide(bar: TextureProgressBar, value: float, maximum: float) -> void:
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
+	var before: float = _hp_bar.value
 	_slide(_hp_bar, current, maximum)
 	_hp_text.text = gauge_text(current, maximum)
+	_update_hp_trail(before, current, maximum)
+	_set_low_hp(maximum > 0 and current > 0 and current <= maximum * low_hp_fraction)
+
+
+## A pale copy of the HP bar behind it: after a hit it keeps showing the HP you had, then drains,
+## so you can see how much the hit took.
+func _build_hp_trail() -> void:
+	_hp_trail = TextureProgressBar.new()
+	_hp_trail.name = "HpTrail"
+	_hp_trail.position = _hp_bar.position
+	_hp_trail.size = _hp_bar.size
+	_hp_trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hp_trail.nine_patch_stretch = true
+	_hp_trail.stretch_margin_left = _hp_bar.stretch_margin_left
+	_hp_trail.stretch_margin_top = _hp_bar.stretch_margin_top
+	_hp_trail.stretch_margin_right = _hp_bar.stretch_margin_right
+	_hp_trail.stretch_margin_bottom = _hp_bar.stretch_margin_bottom
+	_hp_trail.texture_under = _hp_bar.texture_under
+	_hp_trail.texture_progress = _hp_bar.texture_progress
+	_hp_trail.tint_progress = hp_trail_color
+	_hp_trail.max_value = _hp_bar.max_value
+	_hp_trail.value = _hp_bar.value
+	_hp_bar.texture_under = null  # the trail draws the empty bar now
+	_hp_bar.add_sibling(_hp_trail)
+	_hp_bar.get_parent().move_child(_hp_trail, _hp_bar.get_index())
+
+
+func _update_hp_trail(before: float, current: int, maximum: int) -> void:
+	if _hp_trail_tween != null:
+		_hp_trail_tween.kill()
+	_hp_trail.max_value = maxf(1.0, maximum)
+	if current >= before or not is_inside_tree():  # healing: the trail jumps along
+		_hp_trail.value = current
+		return
+	_hp_trail.value = maxf(_hp_trail.value, before)
+	_hp_trail_tween = create_tween()
+	_hp_trail_tween.tween_interval(hp_trail_delay)
+	_hp_trail_tween.tween_property(_hp_trail, "value", float(current), hp_trail_time).set_ease(Tween.EASE_IN)
+
+
+## Pulses the HP bar while HP is low.
+func _set_low_hp(low: bool) -> void:
+	if low == (_low_hp_tween != null):
+		return
+	if _low_hp_tween != null:
+		_low_hp_tween.kill()
+		_low_hp_tween = null
+	_hp_bar.self_modulate = Color.WHITE
+	if low and is_inside_tree():
+		_low_hp_tween = create_tween().set_loops()
+		_low_hp_tween.tween_property(_hp_bar, "self_modulate", low_hp_color, low_hp_pulse_time).set_trans(Tween.TRANS_SINE)
+		_low_hp_tween.tween_property(_hp_bar, "self_modulate", Color.WHITE, low_hp_pulse_time).set_trans(Tween.TRANS_SINE)
 
 
 func _on_mana_changed(current: int, maximum: int) -> void:
