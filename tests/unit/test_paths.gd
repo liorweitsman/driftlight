@@ -152,6 +152,7 @@ func test_goal_tracker_follows_the_road() -> void:
 	GameState.progress_enabled = false
 	assert_string_contains(GoalTracker.main_goal(), "choose a class")
 	GameState.job = &"blade"
+	assert_string_contains(GoalTracker.main_goal(), "Warrior skills open", "a new classed hero aims at Lv 10 first")
 	GameState.level = 20
 	assert_string_contains(GoalTracker.main_goal(), "Lv 25")
 	GameState.level = 27

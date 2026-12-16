@@ -95,6 +95,8 @@ static func main_goal() -> String:
 		if level < Jobs.ADVANCE_LEVEL:
 			return "Reach Lv %d to choose a class (Lv %d now)" % [Jobs.ADVANCE_LEVEL, level]
 		return "Choose a class: talk to Corran in Windlight"
+	if level < Jobs.ADVANCE_LEVEL:
+		return "Reach Lv %d: your %s skills open (Lv %d now)" % [Jobs.ADVANCE_LEVEL, Jobs.name_of(GameState.job), level]
 	if GameState.job_path == &"":
 		var trial: QuestData = QuestData.find(Jobs.PATH_TRIAL)
 		match GameState.quest_state(Jobs.PATH_TRIAL):
