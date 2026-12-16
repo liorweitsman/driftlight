@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"mirage_fangs"
-display_name = "Mirage Fangs"
-description = "Look at them too long and there seem to be four. That is exactly the point."
+display_name = "Mirage Scissor-Blades"
+description = "The two halves of a giant pair of scissors. Look too long and there seem to be four."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

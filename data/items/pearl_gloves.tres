@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"pearl_gloves"
-display_name = "Pearl Gloves"
-description = "Soft gloves sewn with tiny river pearls along the knuckles."
+display_name = "Clamshell Mitts"
+description = "Two clamshells worn on the hands. One of them is keeping a pearl and won't say why."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

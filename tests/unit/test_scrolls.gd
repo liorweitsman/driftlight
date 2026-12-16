@@ -90,7 +90,7 @@ func test_scroll_that_works() -> void:
 	assert_true(result["worked"])
 	assert_eq(state.attack_power(), attack + 2)
 	assert_eq(state.inventory.count_of(&"scroll_weapon_60"), 0)
-	assert_eq(sword.shown_name({}, state.worn_extra(ItemData.Slot.WEAPON)), "Driftwood Sword (+1)")
+	assert_eq(sword.shown_name({}, state.worn_extra(ItemData.Slot.WEAPON)), "Driftwood Plank (+1)")
 
 
 func test_scroll_that_fails_still_uses_a_slot() -> void:

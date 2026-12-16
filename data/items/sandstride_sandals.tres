@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"sandstride_sandals"
-display_name = "Sandstride Sandals"
-description = "Flat sandals that never sink into the sand. Great for running on the beach."
+display_name = "Sandstride Flip-Flops"
+description = "Beach flip-flops with a flower on the strap. They never sink into the sand."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

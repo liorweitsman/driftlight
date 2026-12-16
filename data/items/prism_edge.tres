@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"prism_edge"
-display_name = "Prism Edge"
-description = "A blade of clear crystal. Light bends around its edge, and so do Shardlings."
+display_name = "Prism Letter Opener"
+description = "A long glass letter opener from a Prism Hollow desk. Light bends around its edge, and so do Shardlings."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

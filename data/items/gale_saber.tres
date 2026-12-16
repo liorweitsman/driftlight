@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"gale_saber"
-display_name = "Gale Saber"
-description = "A thin curved blade that sings when it cuts the wind."
+display_name = "Weathervane Saber"
+description = "The arrow off a rooftop weathervane, compass cross and all. It always knows which way the wind is blowing."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

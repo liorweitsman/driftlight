@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"shellfin_brush"
-display_name = "Shellfin Brush"
-description = "A brush with a mother-of-pearl handle. Its ink shimmers like the inside of a shell."
+display_name = "Scallop Fan Brush"
+description = "A fan brush with a scallop-shell ferrule. Its strokes shimmer like the inside of a shell."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

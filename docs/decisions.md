@@ -520,3 +520,16 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   planks and a lighthouse at the door.
 - **Achievements count each boss** through a `boss:<id>` counter read from `bosses_defeated`, so old saves that
   already beat the Prism Warden unlock "Lightbearer" right away and nothing new is saved.
+
+## Equipment as its own objects (2026-12-16)
+- **Every icon is its own drawing.** The old icons came from nine shared shapes (sword, daggers, brush, bow, cap, coat,
+  gloves, boots, crown) in different colours. Now each item id has its own vector function in `draw_gear.py`, with
+  its own outline; a test fails if two gear icons are the same picture.
+- **Renamed by display name only.** Saves store item ids, so 77 items got new names and descriptions while every id
+  stayed the same: old saves load untouched with no mapping table. `SAVED_GEAR_IDS` in `test_gear.gd` locks the ids.
+- **Two greatswords shared the id `tidebreaker`** (Lv 10 and Lv 36), so only the Lv 36 one really existed. The
+  Lv 10 one is now `rudder_cleaver` (Rudder Cleaver) in the early drop tables; saves holding `tidebreaker` keep the
+  Lv 36 surfboard they already had.
+- **Icons are fitted automatically**: drawn on a bigger canvas, cropped to the solid shape and scaled to the same
+  size, with the last few pixels faded so glows never end in a square edge.
+- **Worn gear isn't drawn on the hero** (the hero shows a fixed class weapon), so there was no worn look to redraw.

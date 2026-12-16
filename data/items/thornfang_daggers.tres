@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"thornfang_daggers"
 display_name = "Thornfang Daggers"
-description = "Curved like a Thornback's spines, and nearly as eager to bite."
+description = "Two great thorns still on their rose stems. Nearly as eager to bite as a Thornback."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

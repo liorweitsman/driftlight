@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"aurora_scribe"
-display_name = "Aurora Scribe"
-description = "It writes in ribbons of green and violet light, like the sky over the pines."
+display_name = "Aurora Crayon"
+description = "A giant wax crayon in the colours of the northern lights. It writes in ribbons of light."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

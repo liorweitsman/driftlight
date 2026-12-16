@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"reedpen_staff"
 display_name = "Reedpen Staff"
-description = "A tall oasis reed with a pen nib at the top. It writes in the air with sunlight."
+description = "A tall oasis reed cut to a wide slanted nib. It writes in the air with sunlight."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

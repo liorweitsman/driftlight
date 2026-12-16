@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"shardglass_brush"
-display_name = "Shardglass Brush"
-description = "Its bristles are threads of spun glass. The ink it leaves glows for hours."
+display_name = "Spun-Glass Dip Pen"
+description = "A twisted dip pen of spun glass. The ink it leaves glows for hours."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

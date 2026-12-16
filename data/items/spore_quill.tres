@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"spore_quill"
-display_name = "Spore Quill"
-description = "Each stroke leaves a trail of glowing spores that drift and burst."
+display_name = "Toadstool Stamp"
+description = "A rubber stamp shaped like a toadstool. Each stamp leaves a puff of glowing spores."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

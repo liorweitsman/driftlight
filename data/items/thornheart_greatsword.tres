@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"thornheart_greatsword"
-display_name = "Thornheart Greatsword"
-description = "Its edge is lined with Thornback bristles. It bites twice."
+display_name = "Thornheart Crosscut"
+description = "A two-handled crosscut saw whose teeth are Thornback thorns. It bites twice."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"surfskimmer_boots"
-display_name = "Surfskimmer Boots"
-description = "Light boots with fins at the heel. On a calm day you could almost run on water."
+display_name = "Surfskimmer Flippers"
+description = "Long swim flippers. On a calm day you could almost run on water in them."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

@@ -11,7 +11,8 @@ images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
     python3 tools/art/make_spriteframes.py # sheets + JSON -> Godot SpriteFrames (.tres)
     python3 tools/art/draw_decor.py        # scenery scattered on platforms (bushes, grass, vines...)
     python3 tools/art/draw_ui.py           # HUD and windows: status bar, gauges, badge, slots, icons, frames, tabs
-    python3 tools/art/draw_items.py        # item icons (potions, materials, gear, throwing stars and their <id>_thrown flying star) -> assets/items/ (names: only those)
+    python3 tools/art/draw_items.py        # item icons (potions, materials, throwing stars and their <id>_thrown flying star) -> assets/items/ (names: only those)
+    python3 tools/art/draw_gear.py         # equipment icons, vector art, one object per piece -> assets/items/ (names: only those; `sheets`: docs/equips/)
     python3 tools/art/draw_skills.py       # skill icons and projectiles -> assets/skills/
     python3 tools/art/draw_path_skills.py  # 2nd-job (path) skill icons -> assets/skills/
     python3 tools/art/draw_backdrops.py [rope_shoals|windlight_meadows|glass_reach]   # parallax layers (minutes)

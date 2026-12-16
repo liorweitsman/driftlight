@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"bramble_shivs"
-display_name = "Bramble Shivs"
-description = "Blackened blades with briar-wrapped handles. They never make a sound in the undergrowth."
+display_name = "Bramble Trowels"
+description = "A pair of blackened garden trowels with briar-wrapped handles. Silent in the undergrowth."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

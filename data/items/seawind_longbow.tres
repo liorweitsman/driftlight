@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"seawind_longbow"
-display_name = "Seawind Longbow"
-description = "A tall bow of pale driftwood, wrapped in blue sail-ribbon."
+display_name = "Fishing-Rod Bow"
+description = "A sea rod bent into a bow, reel and all. The line doubles as the string; the bobber is for luck."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

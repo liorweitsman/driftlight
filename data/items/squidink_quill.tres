@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"squidink_quill"
-display_name = "Squid-ink Quill"
-description = "The ink never runs dry. It is a little bit alive, and a little bit grumpy."
+display_name = "Squid-ink Fountain Pen"
+description = "A fountain pen with a small grumpy squid living in the ink window. The ink never runs dry."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

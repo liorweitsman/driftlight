@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"squall_fangs"
-display_name = "Squall Fangs"
-description = "Storm-grey daggers that strike twice before the thunder of the first."
+display_name = "Storm Tent-Pegs"
+description = "Tent pegs bent into lightning bolts by the storm that ripped the tent away."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

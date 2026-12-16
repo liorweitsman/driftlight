@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"rootwalker_boots"
-display_name = "Rootwalker Boots"
-description = "Boots with root-grip soles. They hold on mossy logs like they grew there."
+display_name = "Flowerpot Boots"
+description = "Terracotta flower pots to stand in. The roots grip mossy logs like they grew there."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

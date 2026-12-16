@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"crystal_gauntlets"
 display_name = "Crystal Gauntlets"
-description = "Heavy, cold and clear. Your punches leave little rainbows."
+description = "A heavy fist of clear crystal. Your punches leave little rainbows."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

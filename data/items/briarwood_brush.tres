@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"briarwood_brush"
-display_name = "Briarwood Brush"
-description = "A brush cut from briar, its bristles dipped in green sap. The ink smells of rain on leaves."
+display_name = "Mossy Paint Roller"
+description = "A paint roller wrapped in living moss. Everything it touches turns a little greener."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

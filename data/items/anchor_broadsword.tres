@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"anchor_broadsword"
-display_name = "Anchor-Iron Broadsword"
-description = "Forged from an old anchor chain. Heavy enough to stop a ship."
+display_name = "Anchor Broadsword"
+description = "A whole ship's anchor: the shank is the blade, the flukes the guard. Heavy enough to stop a ship."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

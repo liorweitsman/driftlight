@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"icicle_blade"
-display_name = "Icicle Blade"
-description = "A long, clear blade that never melts. It rings like a glass when it strikes."
+display_name = "Ice Saw"
+description = "The toothed saw the lake folk use to cut ice blocks. It rings like glass when it strikes."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

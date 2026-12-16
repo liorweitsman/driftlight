@@ -281,3 +281,7 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       Sunscarab (Sandsea, Lv 50), Rimeback (Frostpeak, Lv 60). Each has its own attacks, a boss room with a
       lighthouse and solid ground, a trophy and a rare signature item, a quest and an achievement
       (plus "Warden of the Isles" for all seven). Pictures: `docs/bosses/`.
+- [x] Every piece of equipment redrawn as its own object (Lior, 2026-12-16): 119 vector icons (`tools/art/draw_gear.py`)
+      where no two share a shape, many of them everyday things put to use (Fishing-Rod Bow, Barrel Plate, Flowerpot
+      Boots, Pincer Oven Mitts); 77 pieces renamed to match. Contact sheets per type: `docs/equips/`.
+- [ ] Next idea: show the equipped weapon (and maybe hat) on the hero; today the hero sprite shows a fixed class weapon

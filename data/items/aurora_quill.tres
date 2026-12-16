@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"aurora_quill"
-display_name = "Aurora Quill"
-description = "A brush whose bristles are threads of aurora light. Its ink shifts from green to violet."
+display_name = "Warden's Prism Pencil"
+description = "A six-sided pencil of Warden crystal with a glowing lead. The pink eraser undoes nothing."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

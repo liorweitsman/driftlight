@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"gullwing_daggers"
-display_name = "Gullwing Daggers"
-description = "A pair of swept-back blades with white grips, light as a gull's wing."
+display_name = "Marlinspike Pair"
+description = "Two sailor's marlinspikes for untying knots. They untie other things too."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

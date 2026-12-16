@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"sandcloth_gloves"
-display_name = "Sandcloth Gloves"
-description = "Rough gloves woven for climbing hot rock without burnt fingers."
+display_name = "Falconer's Gauntlet"
+description = "A long leather gauntlet with a hawk's feather at the cuff. Desert hawks like to land on it."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

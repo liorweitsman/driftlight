@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"trade_wind_bow"
 display_name = "Trade Wind Bow"
-description = "Sailors swear its arrows ride the warm wind halfway round the world."
+description = "A bow that carries a little sail. Sailors swear its arrows ride the warm wind round the world."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

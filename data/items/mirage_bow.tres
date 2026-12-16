@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"mirage_bow"
 display_name = "Mirage Bow"
-description = "Its arrows shimmer as they fly, so nobody is quite sure where they will land."
+description = "A bow of heat haze. There always seems to be a second one beside it, and nobody is sure which shot."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

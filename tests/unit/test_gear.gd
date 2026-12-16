@@ -3,6 +3,34 @@ extends GutTest
 
 const GAME_STATE_SCRIPT: GDScript = preload("res://scripts/systems/game_state.gd")
 const TEST_SAVE_PATH: String = "user://test_gear_save.json"
+## Every gear id that saves may hold. Items were renamed (2026-12-16) by display name only, so saved
+## gear keeps loading: never take an id off this list; give a new item a new id instead.
+const SAVED_GEAR_IDS: Array[StringName] = [
+	&"acorn_helm", &"anchor_broadsword", &"aurora_blade", &"aurora_mantle", &"aurora_quill", &"aurora_scribe",
+	&"aurora_striders", &"barkplate_vest", &"bellwright_helm", &"bramble_shivs", &"breezy_shirt",
+	&"briarwood_brush", &"caravan_bow", &"coral_kris", &"coralback_crushers", &"coralfang_sabre",
+	&"crystal_gauntlets", &"driftwalker_sandals", &"driftwood_shivs", &"driftwood_sword", &"dunecutter",
+	&"dunewalker_boots", &"elderbranch_bow", &"eldergrove_circlet", &"fernstep_boots", &"frostbite_fangs",
+	&"frostfeather_quill", &"frostpeak_tiara", &"fur_parka", &"gale_saber", &"galebrow_fleece",
+	&"glacier_cleaver", &"glassstep_boots", &"glassweave_gloves", &"glasswing_hood", &"glidewind_skates",
+	&"glowcap_antler_crown", &"gull_bandana", &"gullwing_daggers", &"gustgrip_gloves", &"halo_circlet",
+	&"heartglass_bow", &"heartshard_fangs", &"heatwave_striders", &"hibiscus_crown", &"icehorn_plate",
+	&"icicle_blade", &"icicle_shivs", &"kelp_boots", &"knit_beanie", &"leafcrown_hood", &"linen_wrap",
+	&"lumen_bow", &"mirage_bow", &"mirage_fangs", &"mossbark_blade", &"mossweave_cloak", &"mothsilk_gloves",
+	&"nomad_robe", &"northwind_bow", &"palmstring_bow", &"patched_vest", &"pearl_gloves", &"pincer_gauntlets",
+	&"pinebough_bow", &"prism_edge", &"prism_mail", &"prism_visor", &"ramhorn_gauntlets", &"reed_brush",
+	&"reedpen_staff", &"rimeback_mantle", &"rootwalker_boots", &"rope_gloves", &"sailcloth_cap",
+	&"sailmaker_mitts", &"sandcloth_gloves", &"sandsea_crown", &"sandstride_sandals", &"sandviper_kris",
+	&"scarab_circlet", &"scarabshell_cuirass", &"seawind_longbow", &"shardcloth_robe", &"shardglass_brush",
+	&"shardglass_shivs", &"shellfin_brush", &"snowflake_circlet", &"snowshoe_boots", &"sovereign_sunstriders",
+	&"spineguard_bracers", &"spore_quill", &"squall_fangs", &"squidink_quill", &"starchart_quill",
+	&"stormcaller_brush", &"stormweave_coat", &"straw_sunhat", &"sunfall_diadem", &"sunforged_glaive",
+	&"surfskimmer_boots", &"tern_feather_hat", &"tern_talon_daggers", &"thorn_knuckles", &"thornfang_daggers",
+	&"thornheart_greatsword", &"tidebreaker", &"tidecloth_tunic", &"trade_wind_bow", &"turtleshell_mail",
+	&"undertow_fangs", &"vinegrip_gloves", &"warden_edge", &"wardenglass_crown", &"willow_bow",
+	&"windstep_boots", &"woolly_mittens", &"yewheart_bow",
+	&"rudder_cleaver",
+]
 
 var state: Node
 
@@ -32,6 +60,25 @@ func test_every_gear_item_has_an_icon_a_slot_and_one_per_stack() -> void:
 			assert_true(item.is_gear(), "%s has a slot" % item.id)
 			assert_not_null(item.icon, "%s has an icon" % item.id)
 			assert_eq(item.max_stack, 1, "%s doesn't stack" % item.id)
+
+
+func test_every_gear_id_a_save_can_hold_still_loads() -> void:
+	for item_id: StringName in SAVED_GEAR_IDS:
+		var item: ItemData = ItemData.find(item_id)
+		assert_not_null(item, "%s still exists" % item_id)
+		if item != null:
+			assert_true(item.is_gear(), "%s is still gear" % item_id)
+
+
+func test_every_gear_icon_is_its_own_drawing() -> void:
+	var seen: Dictionary = {}
+	for file: String in DirAccess.get_files_at("res://data/items/"):
+		var item: ItemData = load("res://data/items/" + file)
+		if item.is_gear():
+			var md5: String = FileAccess.get_md5(item.icon.resource_path)
+			assert_false(seen.has(md5), "%s has the same icon as %s" % [item.id, seen.get(md5, "")])
+			seen[md5] = item.id
+	assert_gt(seen.size(), 100)
 
 
 func test_wearing_a_weapon_raises_damage_and_swaps_the_old_one_back() -> void:

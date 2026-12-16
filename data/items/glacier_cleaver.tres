@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"glacier_cleaver"
 display_name = "Glacier Cleaver"
-description = "Hewn from the heart of a glacier. Heavy, cold and very, very patient."
+description = "A butcher's cleaver hewn from glacier ice. Heavy, cold and very, very patient."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

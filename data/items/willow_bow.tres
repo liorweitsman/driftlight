@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"willow_bow"
 display_name = "Willow Bow"
-description = "Bends like a willow in a gale and snaps back just as fast."
+description = "Bent from a willow branch that keeps putting out leaves. Snaps back as fast as a gale."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

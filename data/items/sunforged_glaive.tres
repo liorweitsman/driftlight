@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"sunforged_glaive"
-display_name = "Sunforged Glaive"
-description = "Left on the hottest rock for a hundred noons. The edge is still warm to the touch."
+display_name = "Sun-Oven Peel"
+description = "A baker's peel left in the sun-ovens for a hundred noons. The paddle is still too hot to touch."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

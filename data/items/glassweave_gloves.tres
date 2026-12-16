@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"glassweave_gloves"
-display_name = "Glassweave Gloves"
-description = "Soft gloves woven with threads of spun glass that shimmer when you move."
+display_name = "Glassblower's Gloves"
+description = "Long leather gloves for working molten glass, still gripping their blowpipe."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

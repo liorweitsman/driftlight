@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"frostbite_fangs"
-display_name = "Frostbite Fangs"
-description = "Pale blue daggers so cold that frost spreads along whatever they cut."
+display_name = "Frostbite Ice Picks"
+description = "A pair of climbers' ice picks. Frost spreads along whatever they bite."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

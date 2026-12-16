@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"driftwalker_sandals"
-display_name = "Driftwalker Sandals"
-description = "Cork-soled sandals that never slip on wet planks."
+display_name = "Driftwood Clogs"
+description = "Clogs carved from driftwood and worn smooth. They never slip on wet planks."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

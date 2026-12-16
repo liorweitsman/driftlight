@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"warden_edge"
-display_name = "Warden's Edge"
-description = "A great blade cut from the Warden's crystal fist. It never chips."
+display_name = "Warden's Tuning Fork"
+description = "A tuning fork grown from the Warden's crystal. Strike it and the air rings, and so do your foes."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

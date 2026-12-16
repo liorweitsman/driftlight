@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"icicle_shivs"
 display_name = "Icicle Shivs"
-description = "Two clear icicles with fur-wrapped grips. They never melt, but they do drip menacingly."
+description = "Two icicles snapped from the eaves, with fur grips. They never melt, but they do drip menacingly."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

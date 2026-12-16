@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"sailcloth_cap"
-display_name = "Sailcloth Cap"
-description = "Stitched from an old sail. Keeps the sun and the odd Hush off your head."
+display_name = "Folded Sail Hat"
+description = "A hat folded like a paper boat from a patched old sail. Keeps the sun and the odd Hush off your head."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

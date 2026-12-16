@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"undertow_fangs"
-display_name = "Undertow Fangs"
-description = "Deep-blue daggers that pull at whatever they touch, like the tide going out."
+display_name = "Undertow Hooks"
+description = "Two great barbed fish-hooks of deep-blue steel. They pull at whatever they catch, like the tide."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

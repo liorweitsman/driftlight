@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"dunecutter"
-display_name = "Dunecutter"
-description = "A wide curved blade with a brass hilt, polished by years of blowing sand."
+display_name = "Sundial Blade"
+description = "A sundial's pointer for a blade and its dial for a guard. It tells the time, roughly, if you hold still."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

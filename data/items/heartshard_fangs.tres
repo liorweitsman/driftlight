@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"heartshard_fangs"
 display_name = "Heartshard Fangs"
-description = "Two shards of the Warden's core, honed to a point. They pulse faintly, like a heartbeat."
+description = "Two fangs of the Warden's core. A small heart of light beats in each."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

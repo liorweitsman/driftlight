@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"reed_brush"
 display_name = "Reed Brush"
-description = "A brush cut from sky-reeds. Its ink glows faintly blue."
+description = "A calligraphy brush cut from sky-reeds. Its ink glows faintly blue."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

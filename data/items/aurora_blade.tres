@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"aurora_blade"
 display_name = "Aurora Blade"
-description = "Grown in the deep Glass Wood under the northern lights. Its edge shimmers green and violet."
+description = "A greatsword of stained glass, leaded like a chapel window. Its panes glow green and violet."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

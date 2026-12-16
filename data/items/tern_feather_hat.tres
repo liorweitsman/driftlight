@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"tern_feather_hat"
 display_name = "Tern-Feather Hat"
-description = "A sky-blue cap with a tern's long feather. You feel lighter wearing it."
+description = "A floppy sky-blue fishing hat with a tern's long feather. You feel lighter wearing it."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

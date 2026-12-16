@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"coralfang_sabre"
-display_name = "Coralfang Sabre"
-description = "A curved blade with a guard of pink coral. It never rusts, however long it lies in the surf."
+display_name = "Fillet Sabre"
+description = "A long curved fish knife with a cork handle, so it floats if you drop it off the pier."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

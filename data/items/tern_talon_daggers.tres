@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"tern_talon_daggers"
 display_name = "Tern-Talon Daggers"
-description = "Hooked like a tern's claws. They seem to find gaps all on their own."
+description = "Hooked like a tern's claws, with a ring for each finger. They seem to find gaps on their own."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

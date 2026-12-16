@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"barkplate_vest"
-display_name = "Barkplate Vest"
-description = "Plates of hard bark laced over quilted cloth. Light, and tougher than it looks."
+display_name = "Barrel Plate"
+description = "A small barrel worn as armour, iron hoops and all. Light, and tougher than it looks."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

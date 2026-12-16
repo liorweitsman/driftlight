@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"elderbranch_bow"
-display_name = "Elderbranch Bow"
-description = "A branch that fell from the Elder Tree. Fireflies follow its arrows."
+display_name = "Firefly-Jar Bow"
+description = "A crooked branch from the Elder Tree with a jar of fireflies at the grip. They follow its arrows."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

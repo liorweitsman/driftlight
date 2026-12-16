@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"pincer_gauntlets"
-display_name = "Pincer Gauntlets"
-description = "Gauntlets shaped from Snapclaw claws. They snap shut with a satisfying click."
+display_name = "Pincer Oven Mitts"
+description = "Quilted oven mitts sewn in the shape of Snapclaw claws. They snap shut with a satisfying click."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

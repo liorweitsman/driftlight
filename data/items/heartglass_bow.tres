@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"heartglass_bow"
 display_name = "Heartglass Bow"
-description = "Strung with a strand of the Warden's core. Its arrows glow like falling stars."
+description = "Two crystal limbs meeting at a heart of the Warden's core. Its arrows glow like falling stars."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

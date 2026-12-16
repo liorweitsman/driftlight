@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"stormweave_coat"
-display_name = "Stormweave Coat"
-description = "Woven from thread that was spun inside a storm cloud. It crackles when you move."
+display_name = "Stormweave Slicker"
+description = "A yellow oilskin raincoat stitched with storm thread. It crackles when you move."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

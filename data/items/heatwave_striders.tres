@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"heatwave_striders"
-display_name = "Heatwave Striders"
-description = "Run fast enough in these and the air behind you ripples like a mirage."
+display_name = "Heatwave Roller Skates"
+description = "Flame-orange roller skates. Go fast enough and the air behind you ripples."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

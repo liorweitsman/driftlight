@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"glasswing_hood"
-display_name = "Glasswing Hood"
-description = "Woven from moth silk and lined with glass beads. Surprisingly warm."
+display_name = "Bell-Jar Helm"
+description = "A glass bell jar on a brass rim. A moth lives inside and seems happy about it."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

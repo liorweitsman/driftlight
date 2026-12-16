@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"glassstep_boots"
-display_name = "Glassstep Boots"
-description = "Light lilac boots with crystal heels. They click on the glass paths of the Wood."
+display_name = "Glass Tap Shoes"
+description = "Lilac tap shoes with crystal heels. They chime on the glass paths of the Wood."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"lumen_bow"
-display_name = "Lumen Bow"
-description = "Pale stone limbs strung with a thread of light. Arrows leave a faint trail."
+display_name = "Chandelier Bow"
+description = "A curved brass chandelier arm with a candle at each tip. Arrows leave a faint trail of light."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

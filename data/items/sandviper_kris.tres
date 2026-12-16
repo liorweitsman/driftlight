@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"sandviper_kris"
 display_name = "Sandviper Kris"
-description = "Brass-hilted blades shaped like two coiled desert snakes."
+description = "Wavy blades that are two coiled desert snakes, their heads forming the pommels."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

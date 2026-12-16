@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"mossbark_blade"
-display_name = "Mossbark Blade"
-description = "A steel blade with a handle of living bark. Moss keeps creeping up the guard."
+display_name = "Hedge-Shear Blade"
+description = "One half of a giant pair of hedge shears. Moss keeps creeping up the handle."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

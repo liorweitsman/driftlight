@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"fernstep_boots"
-display_name = "Fernstep Boots"
-description = "Feather-light boots with fern fronds at the heel. You barely bend the grass."
+display_name = "Fernstep Slippers"
+description = "Fuzzy moss slippers with fern fronds at the heel. You barely bend the grass."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

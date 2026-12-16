@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"gustgrip_gloves"
 display_name = "Gustgrip Gloves"
-description = "Fingerless gloves stitched with a Gustling's whirl. Your grip feels lighter than air."
+description = "Fingerless gloves stitched with a Gustling's whirl. Point, and the wind goes that way."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

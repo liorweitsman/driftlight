@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"nomad_robe"
-display_name = "Nomad Robe"
-description = "A layered sand-coloured robe, cool by day and warm by night."
+display_name = "Rug Poncho"
+description = "A woven rug with a hole cut for your head. Cool by day, warm by night, and it still has its tassels."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"northwind_bow"
-display_name = "Northwind Bow"
-description = "The north wind itself seems to carry its arrows, howling all the way."
+display_name = "Northwind Harp Bow"
+description = "A bow built like a harp, with three strings. The north wind plays it as the arrows fly."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

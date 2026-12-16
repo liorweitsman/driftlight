@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"coral_kris"
-display_name = "Coral Kris"
-description = "A pair of wavy blades with coral guards. They ripple like water when they move."
+display_name = "Oyster Knives"
+description = "Stubby oyster knives with coral guards. They open shells, locks and arguments."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"kelp_boots"
-display_name = "Kelp-Soled Boots"
-description = "Springy soles made of dried sky-kelp."
+display_name = "Kelp Wellies"
+description = "Rubber rain boots with a strand of sky-kelp caught round the top. Springy and dry."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

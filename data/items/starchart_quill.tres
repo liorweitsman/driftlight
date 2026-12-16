@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"starchart_quill"
-display_name = "Starchart Quill"
-description = "Once used to map the desert sky. Its ink holds tiny, moving stars."
+display_name = "Starchart Dividers"
+description = "A map-maker's dividers with a star at the hinge. One leg holds ink full of tiny moving stars."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

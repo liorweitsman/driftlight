@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"tidecloth_tunic"
-display_name = "Tidecloth Tunic"
-description = "Woven from salt-stiff sailcloth dyed the green of shallow water."
+display_name = "Corkfloat Vest"
+description = "A life vest of cork blocks sewn into sea-green cloth. You will not sink, whatever else happens."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

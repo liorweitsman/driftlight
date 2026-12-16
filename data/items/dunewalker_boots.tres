@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"dunewalker_boots"
 display_name = "Dunewalker Boots"
-description = "Wide-soled boots that float over soft sand like a ray over the dunes."
+description = "Soft desert boots with toes that curl back on themselves. They float over the dunes."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

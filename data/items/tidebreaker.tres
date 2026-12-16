@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"tidebreaker"
 display_name = "Tidebreaker"
-description = "A heavy greatsword forged from an old anchor. Each swing sounds like a wave breaking."
+description = "A surfboard with a sharpened rail. Ride the wave, then hit something with it."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

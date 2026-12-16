@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"sailmaker_mitts"
-display_name = "Sailmaker's Mitts"
-description = "Thick canvas mitts with a leather palm, good for hauling rope and swatting Hushes."
+display_name = "Sailmaker's Work Glove"
+description = "A thick canvas work glove with a leather palm, good for hauling rope and swatting Hushes."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

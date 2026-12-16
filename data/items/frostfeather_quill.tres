@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"frostfeather_quill"
 display_name = "Frostfeather Quill"
-description = "A white owl feather pen. Its ink freezes into tiny patterns as it dries."
+description = "A snowy owl's flight feather cut into a quill. Its ink freezes into patterns as it dries."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

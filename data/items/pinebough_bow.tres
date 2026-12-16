@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"pinebough_bow"
-display_name = "Pinebough Bow"
-description = "A bow of springy mountain pine that still smells of resin and snow."
+display_name = "Ski-Tip Bow"
+description = "An old wooden ski with its tip still curled, strung as a bow. The binding makes a fine grip."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

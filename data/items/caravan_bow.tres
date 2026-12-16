@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"caravan_bow"
 display_name = "Caravan Bow"
-description = "A short horn bow that caravan guards keep strung across their saddles."
+description = "A short double-curved horn bow with tassels and a camel bell. Guards keep it strung on their saddles."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

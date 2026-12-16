@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"stormcaller_brush"
-display_name = "Stormcaller Brush"
-description = "Its bristles crackle. Ink drawn with it smells of rain."
+display_name = "Lightning-Rod Pen"
+description = "A copper lightning rod with glass insulators, sharpened to a nib. It writes in sparks."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

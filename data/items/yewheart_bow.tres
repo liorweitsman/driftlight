@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"yewheart_bow"
-display_name = "Yewheart Bow"
-description = "Carved from the heart of an old yew. Light, quiet and patient."
+display_name = "Yewheart Recurve"
+description = "A heavy yew recurve with curled tips and a fur grip. Light, quiet and patient."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

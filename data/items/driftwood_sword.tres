@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_script")
 id = &"driftwood_sword"
-display_name = "Driftwood Sword"
-description = "Washed up on the Landing Isle and whittled sharp. Better than nothing, and a little better than that."
+display_name = "Driftwood Plank"
+description = "A washed-up plank cut to a point, with a rope grip and one bent nail. Better than nothing, and a little better than that."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

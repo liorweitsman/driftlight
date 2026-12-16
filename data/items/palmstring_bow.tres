@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"palmstring_bow"
 display_name = "Palmstring Bow"
-description = "A springy bow of palm wood strung with twisted coconut fibre."
+description = "Two palm fronds lashed to a coconut-shell grip, strung with twisted coir."
 kind = 0
 icon = ExtResource("2_icon")
 max_stack = 1

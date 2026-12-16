@@ -108,6 +108,10 @@ addons/gut GUT 9.7.1 (do not edit)
   requiring the last). `tests/unit/test_quests.gd` checks every name they use.
 - Creature drops, drinks and loot tables for the biome continents (Sunfall Isles on) come from
   `tools/data/build_drops.py`; earlier ones are hand-written files in `data/items/` and `data/loot/`.
+- Equipment icons are vector art from `tools/art/draw_gear.py` (one function per item id; `sheets` writes the
+  `docs/equips/` contact sheets). Each piece is its own object (often an everyday thing put to use: a fishing-rod bow,
+  barrel armour); no two may share a drawing (`test_gear.gd`). Rename an item by its display name only: saves hold ids,
+  and `SAVED_GEAR_IDS` in `test_gear.gd` lists every id that must keep loading. Worn gear does not change the hero sprite.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
   as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
   with `GameState.give_item` so gear gets rolled. Thieves' throwing stars are Use items with `throw_attack` and an
