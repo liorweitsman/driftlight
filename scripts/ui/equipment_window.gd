@@ -28,16 +28,9 @@ var _totals: Label
 func _ready() -> void:
 	window_title = "Equipment"
 	super._ready()
-	for i: int in 3:
-		var layer := TextureRect.new()
-		layer.position = Vector2(150, 90)
-		layer.size = Vector2(240, 420)
-		layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		layer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait = Looks.make_portrait(self, Rect2(150, 90, 240, 420))
+	for layer: TextureRect in _portrait:
 		layer.self_modulate = Color(1, 1, 1, 0.35)
-		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(layer)
-		_portrait.append(layer)
 	GameState.look_changed.connect(_refresh)
 	for slot: int in SLOT_POSITIONS:
 		_add_slot(slot)

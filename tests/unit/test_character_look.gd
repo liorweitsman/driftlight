@@ -30,7 +30,9 @@ func _all_layer_paths() -> Array[String]:
 		paths.append(Looks.body_path(job))
 		paths.append(Looks.arm_path(job))
 	for style: StringName in Looks.STYLES:
-		paths.append(Looks.head_path(style))
+		paths.append(Looks.tail_path(style))
+	for head: StringName in Looks.HEADS:
+		paths.append(Looks.head_path(head))
 	return paths
 
 
@@ -53,7 +55,10 @@ func test_every_layer_has_frames_and_a_mask_matching_the_body() -> void:
 
 func test_sanitize_fixes_bad_looks() -> void:
 	assert_eq(Looks.sanitize(null), Looks.default_look())
-	var fixed: Dictionary = Looks.sanitize({"style": "mohawk", "hair": 99, "skin": -3, "eyes": "2"})
+	var fixed: Dictionary = Looks.sanitize({"style": "mohawk", "hair": 99, "skin": -3, "eyes": "2", "head": "x",
+		"cloth": 99})
+	assert_eq(fixed["head"], "oval")
+	assert_eq(fixed["cloth"], Looks.CLOTH_COLORS.size())
 	assert_eq(fixed["style"], "spiky")
 	assert_eq(fixed["hair"], Looks.HAIR_COLORS.size() - 1)
 	assert_eq(fixed["skin"], 0)
@@ -76,13 +81,14 @@ func test_new_game_asks_for_a_look() -> void:
 
 func test_look_is_saved_and_loaded() -> void:
 	watch_signals(state)
-	state.set_look({"style": "ponytail", "hair": 3, "skin": 4, "eyes": 5})
+	var look: Dictionary = {"head": "cowl", "style": "ponytail", "cloth": 5, "hair": 3, "skin": 4, "eyes": 5}
+	state.set_look(look)
 	assert_signal_emitted(state, "look_changed")
 	assert_true(state.look_chosen)
 	assert_eq(state.save_game(TEST_SAVE_PATH), OK)
 	state.reset()
 	assert_true(state.load_game(TEST_SAVE_PATH))
-	assert_eq(state.look, {"style": "ponytail", "hair": 3, "skin": 4, "eyes": 5})
+	assert_eq(state.look, look)
 	assert_true(state.look_chosen)
 
 
@@ -100,13 +106,16 @@ func test_layers_follow_the_body_animation() -> void:
 	sprite.sprite_frames = load(Looks.body_path(Jobs.WANDERER))
 	var dresser := PellLook.new()
 	dresser.follow_game_state = false
-	dresser.look = {"style": "long", "hair": 2, "skin": 1, "eyes": 1}
+	dresser.look = {"head": "broad", "style": "long", "hair": 2, "skin": 1, "eyes": 1}
 	sprite.add_child(dresser)
 	add_child_autofree(sprite)
 	await wait_process_frames(2)
 	var head: AnimatedSprite2D = sprite.get_node("Head")
 	var arm: AnimatedSprite2D = sprite.get_node("Arm")
-	assert_eq(head.sprite_frames.resource_path, Looks.head_path(&"long"))
+	var tail: AnimatedSprite2D = sprite.get_node("Tail")
+	assert_eq(tail.sprite_frames.resource_path, Looks.tail_path(&"long"))
+	assert_true(tail.show_behind_parent, "the windsock is drawn behind the body")
+	assert_eq(head.sprite_frames.resource_path, Looks.head_path(&"broad"))
 	sprite.play(&"run")
 	sprite.frame = 3
 	assert_eq(head.animation, &"run")
@@ -116,6 +125,15 @@ func test_layers_follow_the_body_animation() -> void:
 	dresser.dress(&"ink", dresser.look)
 	assert_eq(arm.sprite_frames.resource_path, Looks.arm_path(&"ink"))
 	assert_eq(sprite.sprite_frames.resource_path, Looks.body_path(&"ink"))
+
+
+func test_clothing_colour_defaults_to_the_class_colour() -> void:
+	var look: Dictionary = Looks.default_look()
+	assert_eq(Looks.cloth_color(&"wind", look), Looks.CLASS_CLOTH[&"wind"])
+	assert_ne(Looks.cloth_color(&"wind", look), Looks.cloth_color(&"ink", look))
+	look["cloth"] = 3
+	assert_eq(Looks.cloth_color(&"wind", look), Looks.CLOTH_COLORS[2])
+	assert_eq(Looks.cloth_color(&"ink", look), Looks.CLOTH_COLORS[2])
 
 
 func test_both_towns_have_a_mirror() -> void:

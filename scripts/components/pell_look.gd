@@ -1,9 +1,9 @@
 class_name PellLook
 extends Node
 ## Dresses an AnimatedSprite2D as the hero: the sprite shows the body layer for the class, and this adds
-## the hood's windsock tail (behind) and the front arm with the weapon (on top) as layers that follow
-## its animation and frame.
-## Colours come from GameState.look through the pell_tint shader. Add as a child of the sprite.
+## the other layers that follow its animation and frame: the hood's windsock tail (behind), the head
+## (hood and mask) and the arm (front arm, weapon, eyes and helm) on top. Colours come from
+## GameState.look through the pell_tint shader. Add as a child of the sprite.
 
 ## Follow GameState (class and look) and update when they change. Off for previews that set their own.
 @export var follow_game_state: bool = true
@@ -11,6 +11,7 @@ extends Node
 var job: StringName = Jobs.WANDERER
 var look: Dictionary = Looks.default_look()
 
+var _tail := AnimatedSprite2D.new()
 var _head := AnimatedSprite2D.new()
 var _arm := AnimatedSprite2D.new()
 var _paths: Array[String] = []
@@ -19,12 +20,13 @@ var _paths: Array[String] = []
 
 
 func _ready() -> void:
-	for layer: AnimatedSprite2D in [_head, _arm]:
+	for layer: AnimatedSprite2D in [_tail, _head, _arm]:
 		layer.centered = _body.centered
 		layer.offset = _body.offset
 		_body.add_child.call_deferred(layer)
+	_tail.name = "Tail"
+	_tail.show_behind_parent = true
 	_head.name = "Head"
-	_head.show_behind_parent = true
 	_arm.name = "Arm"
 	_body.animation_changed.connect(_sync)
 	_body.frame_changed.connect(_sync)
@@ -36,12 +38,12 @@ func _ready() -> void:
 		dress(job, look)
 
 
-## Puts on a class's outfit and a look (hairstyle and colours).
+## Puts on a class's outfit and a look.
 func dress(new_job: StringName, new_look: Dictionary) -> void:
 	job = new_job
 	look = Looks.sanitize(new_look)
 	var paths: Array[String] = Looks.layer_paths(job, look)
-	var sprites: Array[AnimatedSprite2D] = [_body, _head, _arm]
+	var sprites: Array[AnimatedSprite2D] = [_tail, _body, _head, _arm]
 	for i: int in sprites.size():
 		if not ResourceLoader.exists(paths[i]):
 			continue
@@ -49,11 +51,11 @@ func dress(new_job: StringName, new_look: Dictionary) -> void:
 		if _paths.size() != paths.size() or _paths[i] != paths[i]:
 			var animation: StringName = _body.animation
 			sprite.sprite_frames = load(paths[i])
-			sprite.material = Looks.make_material(paths[i], look)
+			sprite.material = Looks.make_material(paths[i], look, job)
 			if sprite == _body:
 				_body.play(animation)
 		else:
-			Looks.apply_colors(sprite.material as ShaderMaterial, look)
+			Looks.apply_colors(sprite.material as ShaderMaterial, look, job)
 	_paths = paths
 	_sync()
 
@@ -64,7 +66,7 @@ func _from_game_state() -> void:
 
 ## The layers copy the body's animation and frame (they never play on their own).
 func _sync() -> void:
-	for layer: AnimatedSprite2D in [_head, _arm]:
+	for layer: AnimatedSprite2D in [_tail, _head, _arm]:
 		if layer.sprite_frames == null or not layer.sprite_frames.has_animation(_body.animation):
 			continue
 		if layer.animation != _body.animation:

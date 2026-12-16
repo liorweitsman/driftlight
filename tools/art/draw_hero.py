@@ -46,10 +46,12 @@ LINE = 2.6                 # outer outline
 FINE = 1.3                 # inner detail lines
 RIM = "#9cc3da"            # cool rim light
 
-NAVY = dict(deep="#141722", shadow="#1d2130", base="#2a2f41", light="#3b4259")
-MOSS = dict(deep="#111c17", shadow="#18281f", base="#22382c", light="#31503f")
-PLUM = dict(deep="#1a1320", shadow="#251b2c", base="#33273c", light="#473853")
-INDIGO = dict(deep="#14132e", shadow="#1c1a42", base="#282659", light="#3a3878")
+# Cloth (hood, cloak, robe, sleeves, legs) is painted in neutral greys and coloured in game with the
+# chosen clothing colour (Looks.CLOTH_COLORS; each class's own colour by default). The greys keep the
+# designed shade steps: base 0.5, shadow x0.71, deep x0.5, light x1.38 (pell_tint.gdshader multiplies).
+CLOTH = dict(deep="#404040", shadow="#5b5b5b", base="#808080", light="#b0b0b0")
+CLOTH_RIM = "#bababa"
+NAVY = MOSS = PLUM = INDIGO = CLOTH
 RED = dict(deep="#3e1620", shadow="#5c222d", base="#82323d", light="#a84a55")
 PALE = dict(deep="#8e96a8", shadow="#b3bbca", base="#d8dde7", light="#f2f4f8")
 STEEL = dict(deep="#323946", shadow="#4a5260", base="#6b7584", light="#9aa5b3", spec="#e4ebf2")
@@ -64,7 +66,7 @@ MASK_N = dict(deep="#a6a6a6", shadow="#c4c4c4", base="#e0e0e0", light="#f5f5f5")
 TAIL_N = dict(deep="#5c5c5c", shadow="#808080", base="#b8b8b8", light="#ebebeb")
 TAIL_RIM = "#d6d6d6"
 EYE_N = "#262626"
-CHANNEL = {"hair": "#ff0000", "skin": "#00ff00", "eyes": "#0000ff"}
+CHANNEL = {"hair": "#ff0000", "skin": "#00ff00", "eyes": "#0000ff"}  # mask sheet RGB; cloth goes in its alpha
 
 # Pivots of the rig's groups (design units).
 PIVOT = {"legB": (113, 252), "legF": (135, 252), "torso": (124, 252), "armB": (100, 184),
@@ -72,7 +74,8 @@ PIVOT = {"legB": (113, 252), "legF": (135, 252), "torso": (124, 252), "armB": (1
 
 
 class Fig:
-    """The drawing of one look, in one mode ("color" or "mask"), as (group, svg) pieces in z order."""
+    """The drawing of one look as (group, svg) pieces in z order, in one mode: "color", "mask" (tinted
+    regions in red, green and blue) or "cloth" (cloth in white)."""
 
     def __init__(self, mode: str):
         self.mode, self.defs, self.items, self.n, self.group = mode, [], [], 0, "torso"
@@ -106,6 +109,13 @@ def mirror(d: str) -> str:
     return " ".join(out)
 
 
+def chan(region) -> str:
+    """The flat colour a region is drawn with in the mask modes."""
+    if F.mode == "cloth":
+        return "#fff" if region == "cloth" else "#000"
+    return CHANNEL.get(region, "#000") if region else "#000"
+
+
 def _outline(d: str, line: float) -> str:
     return (f'<path d="{d}" fill="none" stroke="{INK if F.mode == "color" else "#000"}" stroke-width="{line}" '
             'stroke-linejoin="round" stroke-linecap="round"/>')
@@ -113,8 +123,10 @@ def _outline(d: str, line: float) -> str:
 
 def part(d, pal, shift=(5, 4), rim=True, line=LINE, extra="", spec=None, region=None, rimc=None):
     """A filled path with banded cel shading, a rim light and an outline."""
-    if F.mode == "mask":
-        put(f'<path d="{d}" fill="{CHANNEL[region] if region else "#000"}"/>' + _outline(d, line))
+    if pal is CLOTH:
+        region, rimc = "cloth", CLOTH_RIM
+    if F.mode != "color":
+        put(f'<path d="{d}" fill="{chan(region)}"/>' + _outline(d, line))
         return
     F.n += 1
     cid = f"c{F.n}"
@@ -130,22 +142,22 @@ def part(d, pal, shift=(5, 4), rim=True, line=LINE, extra="", spec=None, region=
 
 
 def detail(d, color=INK, width=FINE, fill="none", region=None):
-    if F.mode == "mask":
-        c = CHANNEL[region] if region else "#000"
+    if F.mode != "color":
+        c = chan(region)
         color, fill = c, (c if fill != "none" else "none")
     put(f'<path d="{d}" fill="{fill}" stroke="{color}" stroke-width="{width}" '
         'stroke-linejoin="round" stroke-linecap="round"/>')
 
 
 def flat(d, color, region=None):
-    if F.mode == "mask":
-        color = CHANNEL[region] if region else "#000"
+    if F.mode != "color":
+        color = chan(region)
     put(f'<path d="{d}" fill="{color}"/>')
 
 
 def raw(s: str, glow: bool = False) -> None:
     """Literal SVG. In mask mode a glow is left out and anything else is drawn black."""
-    if F.mode == "mask":
+    if F.mode != "color":
         if glow:
             return
         s = re.sub(r'(fill|stroke)="#[0-9a-fA-F]+"', r'\1="#000"', s)
@@ -206,12 +218,26 @@ TAILS = {  # tail style id (Looks.STYLES) -> path of the windsock and its ring s
              "C 44,128 52,118 62,108 C 70,100 78,96 86,94 Z",
              "M 60,82 C 63,88 66,94 68,100 M 42,104 C 45,110 48,116 50,122"),
 }
-HOOD = ("M 124,50 C 158,50 178,78 178,110 C 178,140 160,164 124,166 "
-        "C 88,164 70,140 70,110 C 70,78 90,50 124,50 Z")
 OPENING = ("M 124,74 C 150,74 162,96 160,120 C 158,144 142,158 124,158 "
            "C 106,158 90,144 88,120 C 86,96 98,74 124,74 Z")
-MASK = ("M 124,82 C 145,82 153,99 152,118 C 151,137 139,149 124,154 "
-        "C 109,149 97,137 96,118 C 95,99 103,82 124,82 Z")
+HEADS = {  # head shape id (Looks.HEADS) -> (hood, mask); every mask fits the same opening
+    "oval": ("M 124,50 C 158,50 178,78 178,110 C 178,140 160,164 124,166 "
+             "C 88,164 70,140 70,110 C 70,78 90,50 124,50 Z",
+             "M 124,82 C 145,82 153,99 152,118 C 151,137 139,149 124,154 "
+             "C 109,149 97,137 96,118 C 95,99 103,82 124,82 Z"),
+    "round": ("M 124,47 C 162,47 182,76 182,110 C 182,144 160,167 124,168 "
+              "C 88,167 66,144 66,110 C 66,76 86,47 124,47 Z",
+              "M 124,82 C 146,82 155,98 155,118 C 155,138 142,152 124,152 "
+              "C 106,152 93,138 93,118 C 93,98 102,82 124,82 Z"),
+    "cowl": ("M 124,40 C 138,52 178,70 178,110 C 178,140 160,164 124,166 "
+             "C 88,164 70,140 70,110 C 70,70 110,52 124,40 Z",
+             "M 124,82 C 144,82 152,98 152,116 C 152,134 141,149 124,158 "
+             "C 107,149 96,134 96,116 C 96,98 104,82 124,82 Z"),
+    "broad": ("M 124,56 C 166,56 185,80 185,112 C 185,142 162,165 124,166 "
+              "C 86,165 63,142 63,112 C 63,80 82,56 124,56 Z",
+              "M 124,84 C 148,84 157,100 157,116 C 157,134 148,146 136,150 L 112,150 "
+              "C 100,146 91,134 91,116 C 91,100 100,84 124,84 Z"),
+}
 EYES = {  # the viewer's-right eye; the other is its mirror
     "stern": "M 131,113 L 148,107 C 150,116 146,124 139,124 C 133,124 130,119 131,113 Z",
     "calm": "M 131,111 C 137,106 146,107 149,112 C 147,120 140,123 135,121 C 131,119 129,115 131,111 Z",
@@ -232,28 +258,40 @@ def tail(style: str):
         if F.mode == "color":
             put(f'<g clip-path="url(#c{F.n})"><path d="{rings}" fill="none" stroke="#e6ebf2" stroke-width="4.4"/></g>')
         else:
-            detail(rings, width=4.4)
+            detail(rings, width=4.4)  # the pale rings are not tinted
 
 
-def head(cloth, eyes="stern", rim=None, face_wrap=None):
+def head_shape(shape: str):
+    """The head layer: hood, the dark opening, the mask and its painted kite mark."""
+    hood, mask = HEADS[shape]
     with g("head"):
-        part(HOOD, cloth, shift=(12, 10),
-             spec=f'<path d="M 84,96 C 86,74 102,60 120,57" fill="none" stroke="{cloth["light"]}" '
+        part(hood, CLOTH, shift=(12, 10),
+             spec=f'<path d="M 84,96 C 86,74 102,60 120,57" fill="none" stroke="{CLOTH["light"]}" '
                   'stroke-width="3" stroke-linecap="round" opacity=".9"/>')
         flat(OPENING, "#0b0c12")
         detail(OPENING, INK, FINE)
-        part(MASK, MASK_N, shift=(6, 6), rim=False, region="skin",
+        part(mask, MASK_N, shift=(6, 6), rim=False, region="skin",
              spec=f'<path d="M 103,104 C 105,94 112,88 120,87" fill="none" stroke="{MASK_N["light"]}" '
                   'stroke-width="3" stroke-linecap="round"/>')
+        detail("M 124,92 L 127,97 L 124,103 L 121,97 Z", "#9a9a9a", 1.0, "#c4c4c4", region="skin")
+
+
+FACE_WRAP = "M 88,124 C 104,131 144,131 160,124 C 158,146 142,158 124,158 C 106,158 90,146 88,124 Z"
+
+
+def head(cloth, eyes="stern", rim=None, face_wrap=False):
+    """A class's touches on the head, drawn over the head layer: eyes, a helm rim, a face wrap."""
+    with g("acc"):
+        if face_wrap:
+            part(FACE_WRAP, CLOTH, shift=(4, 5),
+                 extra=f'<path d="M 100,136 C 114,142 134,142 148,136 M 108,147 C 118,151 130,151 140,147" '
+                       f'fill="none" stroke="{CLOTH["deep"]}" stroke-width="1.6"/>')
         for d in (EYES[eyes], mirror(EYES[eyes])):
             flat(d, EYE_N, region="eyes")
             detail(d, INK, FINE)
         gy = 114.5 if eyes != "slit" else 113
         for cx in (136.5, 111.5):
             raw(f'<ellipse cx="{cx}" cy="{gy}" rx="1.9" ry="1.6" fill="#f4f6fa"/>')
-        detail("M 124,92 L 127,97 L 124,103 L 121,97 Z", "#9a9a9a", 1.0, "#c4c4c4", region="skin")
-        if face_wrap:
-            face_wrap()
         if rim == "steel":
             part(RIM_BAND, STEEL, shift=(4, 4),
                  spec=f'<path d="M 92,96 C 96,84 106,74 118,72" fill="none" stroke="{STEEL["spec"]}" '
@@ -442,7 +480,7 @@ def thief():
         part(SHOE, LEATHER, shift=(3, 3), rim=False)
     with g("legF"):
         part(mirror(LEG_T), PLUM, shift=(4, 2))
-        detail(mirror(WRAPS), PLUM["light"], 1.6)
+        detail(mirror(WRAPS), PLUM["light"], 1.6, region="cloth")
         part(mirror(SHOE), LEATHER, shift=(3, 3), rim=False)
     part("M 100,230 L 148,230 L 158,258 L 138,252 L 124,264 L 110,252 L 90,258 Z", PLUM, shift=(6, 5))
     part("M 104,168 C 116,164 132,164 144,168 L 148,236 L 100,236 Z", PLUM, shift=(8, 6),
@@ -464,13 +502,8 @@ def thief():
     with g("armB"):
         part("M 76,204 C 78,198 92,200 92,206 L 90,216 C 86,222 74,220 74,214 Z", LEATHER, shift=(4, 3), rim=False)
 
-    def wrap():
-        part("M 97,124 C 110,130 138,130 151,124 C 150,140 140,151 124,155 C 108,151 98,140 97,124 Z",
-             PLUM, shift=(4, 5),
-             extra=f'<path d="M 102,134 C 114,140 134,140 146,134 M 108,144 C 118,148 130,148 140,144" '
-                   f'fill="none" stroke="{PLUM["deep"]}" stroke-width="1.6"/>')
     part("M 94,158 C 110,166 138,166 154,158 L 156,172 C 138,180 110,180 92,172 Z", RED, shift=(4, 4))
-    head(PLUM, "slit", face_wrap=wrap)
+    head(PLUM, "slit", face_wrap=True)
     with g("armF"):
         part("M 144,176 C 154,190 162,204 168,214 L 158,222 C 150,210 144,198 140,188 Z", PLUM, shift=(3, 4))
     with g("weapon"):
@@ -639,7 +672,7 @@ def matrices(q: dict) -> dict:
     arm_f = mul(torso, mul(move(q["armF_dx"], q["armF_dy"]), turn(q["armF"], PIVOT["armF"])))
     arm_b = mul(torso, turn(q["armB"], PIVOT["armB"]))
     return {
-        "torso": torso, "head": head_m, "armF": arm_f, "weapon": arm_f, "armB": arm_b, "weaponB": arm_b,
+        "torso": torso, "head": head_m, "acc": head_m, "armF": arm_f, "weapon": arm_f, "armB": arm_b, "weaponB": arm_b,
         "legB": mul(root, turn(q["legB"], PIVOT["legB"])), "legF": mul(root, turn(q["legF"], PIVOT["legF"])),
         "cape": mul(torso, mul(turn(q["cape"], PIVOT["cape"]), stretch(q["cape_sy"], PIVOT["cape"]))),
         "tail": mul(head_m, turn(q["tail"], PIVOT["tail"])),
@@ -647,8 +680,8 @@ def matrices(q: dict) -> dict:
     }
 
 
-LAYER_GROUPS = {"body": {"torso", "head", "armB", "weaponB", "legB", "legF", "cape", "kite", "thread"},
-                "arm": {"armF", "weapon"}, "tail": {"tail"}}
+LAYER_GROUPS = {"body": {"torso", "armB", "weaponB", "legB", "legF", "cape", "kite", "thread"},
+                "head": {"head"}, "arm": {"acc", "armF", "weapon"}, "tail": {"tail"}}
 
 
 def frame_svg(fig: Fig, q: dict, layer: str) -> str:
@@ -686,7 +719,7 @@ def frame_svg(fig: Fig, q: dict, layer: str) -> str:
             run_group = group
         run.append(svg)
     flush()
-    bg = '<rect width="100%" height="100%" fill="#000"/>' if fig.mode == "mask" else ""
+    bg = '<rect width="100%" height="100%" fill="#000"/>' if fig.mode != "color" else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W * SS // 2}" height="{H * SS // 2}" '
             f'viewBox="0 0 {W} {H}"><defs>{"".join(fig.defs)}</defs>{bg}{"".join(out)}</svg>')
 
@@ -702,6 +735,13 @@ def build_tail(style: str, mode: str) -> Fig:
     global F
     F = Fig(mode)
     tail(style)
+    return F
+
+
+def build_head(shape: str, mode: str) -> Fig:
+    global F
+    F = Fig(mode)
+    head_shape(shape)
     return F
 
 
@@ -741,13 +781,18 @@ def poses_for(job: str) -> list:
     return out
 
 
-def mask_sheet(frames: list) -> list:
-    """Masks are opaque: RGB says how much of each pixel is tail (red), mask (green) and eyes (blue)."""
+def mask_frames(rgb: list, cloth: list) -> list:
+    """Mask frames: RGB = how much of each pixel is windsock (red), mask (green) and eyes (blue);
+    alpha = 1 - how much is cloth (so the rest stays opaque)."""
     out = []
-    for m in frames:
+    for m, c in zip(rgb, cloth):
         bg = Image.new("RGBA", m.size, (0, 0, 0, 255))
         bg.alpha_composite(m)
-        out.append(bg)
+        cb = Image.new("RGBA", c.size, (0, 0, 0, 255))
+        cb.alpha_composite(c)
+        alpha = cb.convert("L").point(lambda v: 255 - v)
+        r, g_, b, _ = bg.split()
+        out.append(Image.merge("RGBA", (r, g_, b, alpha)))
     return out
 
 
@@ -760,33 +805,30 @@ def write_mask(name: str, masks: list) -> None:
 
 def write_all() -> None:
     _, anims = poses()
-    # one Chromium run per batch keeps it quick
-    batch, plan = [], []
+    batch, plan = [], []  # one Chromium run renders everything
+
+    def add(name: str, builder, qs: list, layer: str) -> None:
+        figs = [builder(mode) for mode in ("color", "mask", "cloth")]
+        plan.append((name, len(qs)))
+        for fig in figs:
+            batch.extend(frame_svg(fig, q, layer) for q in qs)
+
     for job, fn in CLASSES.items():
         qs = poses_for(job)
-        color, mask = build(fn, "color"), build(fn, "mask")
         for layer in ("body", "arm"):
-            plan.append((f"hero_{layer}_{job}", len(qs), layer == "body"))
-            batch += [frame_svg(color, q, layer) for q in qs]
-            if layer == "body":
-                batch += [frame_svg(mask, q, layer) for q in qs]
-    tail_q = poses_for("wanderer")
+            add(f"hero_{layer}_{job}", lambda mode, fn=fn: build(fn, mode), qs, layer)
+    common = poses_for("wanderer")
     for style in TAILS:
-        color, mask = build_tail(style, "color"), build_tail(style, "mask")
-        plan.append((f"hero_tail_{style}", len(tail_q), True))
-        batch += [frame_svg(color, q, "tail") for q in tail_q]
-        batch += [frame_svg(mask, q, "tail") for q in tail_q]
+        add(f"hero_tail_{style}", lambda mode, st=style: build_tail(st, mode), common, "tail")
+    for shape in HEADS:
+        add(f"hero_head_{shape}", lambda mode, sh=shape: build_head(sh, mode), common, "head")
     images = render(batch)
     i = 0
-    for name, n, has_mask in plan:
-        frames = images[i:i + n]
-        i += n
-        write_sheet(name, frames, 8, anims)
-        if has_mask:
-            write_mask(name, mask_sheet(images[i:i + n]))
-            i += n
-        else:
-            write_mask(name, [Image.new("RGBA", (FW, FH), (0, 0, 0, 255))] * n)
+    for name, n in plan:
+        color, rgb, cloth = images[i:i + n], images[i + n:i + 2 * n], images[i + 2 * n:i + 3 * n]
+        i += 3 * n
+        write_sheet(name, color, 8, anims)
+        write_mask(name, mask_frames(rgb, cloth))
 
 
 def preview(path: str) -> None:
@@ -794,16 +836,17 @@ def preview(path: str) -> None:
     qs_all = {job: poses_for(job) for job in CLASSES}
     batch = []
     for job, fn in CLASSES.items():
-        color, tl = build(fn, "color"), build_tail("spiky", "color")
+        color, tl, hd = build(fn, "color"), build_tail("spiky", "color"), build_head("oval", "color")
         for q in qs_all[job]:
-            batch += [frame_svg(tl, q, "tail"), frame_svg(color, q, "body"), frame_svg(color, q, "arm")]
+            batch += [frame_svg(tl, q, "tail"), frame_svg(color, q, "body"), frame_svg(hd, q, "head"),
+                      frame_svg(color, q, "arm")]
     images = render(batch)
     n = len(poses()[0])
     sheet = Image.new("RGBA", (FW * n, FH * len(CLASSES)), (232, 238, 242, 255))
     k = 0
     for r in range(len(CLASSES)):
         for c in range(n):
-            for _ in range(3):
+            for _ in range(4):
                 sheet.alpha_composite(images[k], (c * FW, r * FH))
                 k += 1
     sheet.save(path)
