@@ -125,6 +125,7 @@ func pick_up() -> bool:
 		get_tree().call_group("hud", "show_message", "Your %s tab is full." % ItemData.kind_name(item.kind), 1.5)
 		return false
 	get_tree().call_group("hud", "log_pickup", item, count - left, bonus)
+	GameState.record_pickup(item, count - left)
 	Audio.play_sfx(&"rare_find" if item.rarity >= ItemData.Rarity.RARE else &"pickup", -4.0)
 	if left > 0:
 		count = left

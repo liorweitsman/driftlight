@@ -11,6 +11,7 @@ var state: Node
 func before_each() -> void:
 	state = GAME_STATE_SCRIPT.new()
 	add_child_autofree(state)
+	state.progress_enabled = false  # achievement rewards would change the amounts checked here
 
 
 func after_each() -> void:

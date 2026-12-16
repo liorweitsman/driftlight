@@ -28,6 +28,12 @@ signal equipment_changed
 signal quests_changed
 ## A hunting quest counted a kill: what to show ("Hush defeated: 3/8").
 signal quest_progressed(quest: QuestData, text: String)
+## An achievement was unlocked (its reward is already given).
+signal achievement_unlocked(id: StringName)
+## A daily challenge (or the day's bonus chest) was finished; `text` says what and the reward.
+signal daily_finished(text: String)
+## Counters, achievements or daily challenges moved.
+signal progress_changed
 
 ## The four stats, in the order the stats window shows them.
 ## The most that buffs and gear together can raise movement speed (1.4 = 140%) and jump power (1.23 =
@@ -156,12 +162,24 @@ const QUEST_DONE: int = 2
 var quick_slots: Array[StringName] = []
 ## The throwing stars a Thief chose to throw (double-click in the bag); &"" = the first usable stack.
 var star_id: StringName = &""
+## Achievements, daily challenges, the collection log and long-term counters (see Progress).
+var progress: Progress = Progress.new()
+## The date the daily challenges use; empty = today's date on this computer (tests set it).
+var day_override: String = ""
+var _checking_progress: bool = false
 
 @export_group("Saving")
 ## Seconds after a change (level, item, skill...) before the game saves itself.
 @export var autosave_delay: float = 1.5
 ## Seconds between saves while playing, even without changes (keeps your position).
 @export var autosave_interval: float = 20.0
+@export_group("Progress")
+## Achievements and daily challenges are checked and rewarded (tests of other rules turn it off).
+@export var progress_enabled: bool = true
+## Damage bonus per Renown rank (percent). A rank comes with every Achievements.RENOWN_STEP achievements.
+@export var renown_damage_percent: float = 1.0
+## EXP each finished daily challenge gives, as a share of the current level's EXP (0.06 = 6%).
+@export var daily_xp_share: float = 0.06
 @export_group("New game")
 ## Items you start with: id -> count.
 @export var starting_items: Dictionary[StringName, int] = {&"kelp_tonic": 5, &"skyberry_juice": 3}
@@ -234,11 +252,14 @@ func spend_embers(amount: int) -> bool:
 	return true
 
 
-func add_embers(amount: int) -> void:
+## Adds embers. `earned` embers count for achievements and daily challenges (not recovered or reward embers).
+func add_embers(amount: int, earned: bool = true) -> void:
 	if amount <= 0:
 		return
 	embers += amount
 	embers_changed.emit(embers)
+	if earned:
+		record(&"embers_earned", amount)
 
 
 ## On death, the embers you carry are left where you fell. Any embers you had dropped
@@ -250,6 +271,7 @@ func drop_embers_on_death(room: String, at_position: Vector2) -> void:
 	embers = 0
 	embers_changed.emit(embers)
 	lost_embers_changed.emit()
+	record(&"deaths")
 
 
 func has_lost_embers_in(room: String) -> bool:
@@ -262,7 +284,7 @@ func recover_lost_embers() -> int:
 	lost_embers = 0
 	lost_embers_room = ""
 	lost_embers_changed.emit()
-	add_embers(recovered)
+	add_embers(recovered, false)
 	return recovered
 
 
@@ -281,6 +303,7 @@ func has_ability(ability: StringName) -> bool:
 func mark_visited(room: String) -> void:
 	if room != "" and not room in visited_rooms:
 		visited_rooms.append(room)
+		check_progress()
 
 
 func set_checkpoint(room: String, at_position: Vector2) -> void:
@@ -349,6 +372,8 @@ func use_scroll(scroll_id: StringName, roll: int = -1) -> Dictionary:
 	equipped_extra[scroll.scroll_for] = after
 	_gear_changed()
 	var worked: bool = Upgrades.worked(before, after)
+	if worked:
+		record(&"scroll_wins")
 	var left: int = Upgrades.slots_left(gear, after)
 	var message: String = ("The scroll worked! %s is now +%d." % [gear.display_name, int(after["wins"])]) if worked \
 		else "The scroll failed. Nothing happened to %s." % gear.display_name
@@ -528,6 +553,8 @@ func bonus(stat_name: StringName) -> float:
 			continue
 		if skill.kind == SkillData.Kind.PASSIVE or (skill.kind == SkillData.Kind.BUFF and buffs.has(skill_id)):
 			total += skill.bonus_at(stat_name, skill_ranks[skill_id])
+	if stat_name == &"damage":
+		total += renown_rank() * renown_damage_percent
 	return total
 
 
@@ -546,6 +573,7 @@ func choose_path(new_path: StringName) -> bool:
 	if not can_choose_path() or not Jobs.path_belongs(job, new_path):
 		return false
 	job_path = new_path
+	check_progress.call_deferred()
 	job_changed.emit(job)
 	skills_changed.emit()
 	stats_changed.emit()
@@ -558,6 +586,7 @@ func choose_job(new_job: StringName) -> bool:
 	if not can_choose_job() or not new_job in Jobs.choosable():
 		return false
 	job = new_job
+	check_progress.call_deferred()
 	skill_points += skill_points_per_level * (1 + level - Jobs.ADVANCE_LEVEL)
 	_remove_unwearable_gear()
 	job_changed.emit(job)
@@ -699,11 +728,13 @@ func add_xp(amount: int) -> int:
 		stats_changed.emit()
 		if job != Jobs.WANDERER:
 			skills_changed.emit()
+		check_progress()
 	return gained
 
 
 func reset() -> void:
 	star_id = &""
+	progress = Progress.new()
 	quests.clear()
 	bosses_defeated.clear()
 	quests_changed.emit()
@@ -788,6 +819,7 @@ func to_dict() -> Dictionary:
 		"quests": _quests_to_dict(),
 		"bosses": bosses_defeated.duplicate(),
 		"star": String(star_id),
+		"progress": progress.to_dict(),
 	}
 
 
@@ -800,6 +832,7 @@ func from_dict(data: Dictionary) -> void:
 		for stat_name: StringName in STAT_NAMES:
 			stats[stat_name] = int(saved_stats.get(String(stat_name), starting_stat))
 	ability_points = int(data.get("ability_points", 0))
+	progress = Progress.from_dict(data.get("progress"))
 	var saved_job: StringName = StringName(str(data.get("job", Jobs.WANDERER)))
 	job = saved_job if Jobs.INFO.has(saved_job) else Jobs.WANDERER
 	var saved_path: StringName = StringName(str(data.get("path", "")))
@@ -934,16 +967,19 @@ func record_boss(boss_id: StringName) -> void:
 		return
 	bosses_defeated[boss_id] = int(bosses_defeated.get(boss_id, 0)) + 1
 	quests_changed.emit()
+	record(&"bosses")
 
 
 func has_defeated(boss_id: StringName) -> bool:
 	return int(bosses_defeated.get(boss_id, 0)) > 0
 
 
-## Counts a defeated creature for every active hunt that wants it.
+## Counts a defeated creature for every active hunt that wants it (and for achievements and challenges).
 func record_kill(enemy_kind: StringName) -> void:
 	if enemy_kind == &"":
 		return
+	progress.note_kill(enemy_kind)
+	record(&"kills")
 	for quest_id: StringName in quests:
 		var quest: QuestData = QuestData.find(quest_id)
 		if quest == null or quest.kind != QuestData.Kind.SLAY or quest.target != enemy_kind:
@@ -970,10 +1006,13 @@ func complete_quest(quest_id: StringName) -> bool:
 	for i: int in quest.reward_items.size():
 		var item: ItemData = ItemData.find(quest.reward_items[i])
 		if item != null:
-			give_item(item, quest.reward_counts[i] if i < quest.reward_counts.size() else 1)
+			var amount: int = quest.reward_counts[i] if i < quest.reward_counts.size() else 1
+			give_item(item, amount)
+			progress.note_item(item.id, amount)
 	add_embers(quest.reward_embers)
 	quests_changed.emit()
 	add_xp(quest.reward_xp)
+	record(&"quests")
 	return true
 
 
@@ -1086,3 +1125,150 @@ func _to_vector(value: Variant) -> Vector2:
 	if value is Array and value.size() == 2:
 		return Vector2(float(value[0]), float(value[1]))
 	return Vector2.ZERO
+
+
+# ---- Progress: achievements, daily challenges, the collection log ----
+
+## The value an achievement or challenge counter stands at now.
+func progress_value(counter: StringName) -> int:
+	match counter:
+		&"level":
+			return level
+		&"job":
+			return 0 if job == Jobs.WANDERER else 1
+		&"path":
+			return 1 if job_path != &"" else 0
+		&"rooms":
+			return visited_rooms.size()
+		&"kinds":
+			return progress.kills_by_kind.keys().filter(func(k: Variant) -> bool:
+				return not bosses_defeated.has(String(k)) and not bosses_defeated.has(k)).size()
+		&"items":
+			return progress.items_found.size()
+		&"renown":
+			return renown_rank()
+	return progress.count(counter)
+
+
+## Adds to a counter (kills, pickups, casts...) and gives any achievements or challenges it finishes.
+func record(counter: StringName, amount: int = 1) -> void:
+	progress.add(counter, amount)
+	check_progress()
+
+
+## Counts items found on the ground (the collection log and the "pick up" challenge).
+func record_pickup(item: ItemData, amount: int) -> void:
+	if item == null or amount <= 0:
+		return
+	progress.note_item(item.id, amount)
+	record(&"pickups", amount)
+
+
+func renown_rank() -> int:
+	return Achievements.renown_rank(progress.unlocked.size())
+
+
+func is_unlocked(achievement_id: StringName) -> bool:
+	return progress.unlocked.has(achievement_id)
+
+
+func today() -> String:
+	return day_override if day_override != "" else Time.get_date_string_from_system()
+
+
+## Rolls today's three challenges if the day has changed.
+func refresh_daily() -> void:
+	var day: String = today()
+	if progress.daily_date == day:
+		return
+	progress.daily_date = day
+	progress.daily_ids = Dailies.pick(day, job)
+	progress.daily_targets.clear()
+	progress.daily_starts.clear()
+	for id: StringName in progress.daily_ids:
+		var entry: Array = Dailies.find(id)
+		progress.daily_targets.append(Dailies.target_for(entry, level))
+		progress.daily_starts.append(progress_value(entry[2]))
+	progress.daily_done.clear()
+	progress.daily_chest = false
+	progress_changed.emit()
+
+
+## [text, done, target, finished] for each of today's challenges.
+func daily_lines() -> Array[Array]:
+	refresh_daily()
+	var out: Array[Array] = []
+	for i: int in progress.daily_ids.size():
+		var entry: Array = Dailies.find(progress.daily_ids[i])
+		var now: int = progress.daily_progress(i, progress_value(entry[2]))
+		out.append([Dailies.text(entry, progress.daily_targets[i]), now, progress.daily_targets[i],
+			progress.daily_ids[i] in progress.daily_done])
+	return out
+
+
+## Unlocks reached achievements and finished challenges and gives their rewards. Safe to call often.
+func check_progress() -> void:
+	if _checking_progress or not progress_enabled:
+		return
+	_checking_progress = true
+	refresh_daily()
+	var changed: bool = true
+	var any: bool = false
+	while changed:
+		changed = _check_achievements() or _check_dailies()
+		any = any or changed
+	_checking_progress = false
+	if any:
+		request_save()
+	progress_changed.emit()
+
+
+func _check_achievements() -> bool:
+	var found: bool = false
+	for entry: Array in Achievements.LIST:
+		var id: StringName = entry[0]
+		if progress.unlocked.has(id) or progress_value(Achievements.counter(entry)) < Achievements.target(entry):
+			continue
+		progress.unlocked[id] = today()
+		found = true
+		add_embers(Achievements.reward_embers(entry), false)
+		var item: ItemData = ItemData.find(Achievements.reward_item(entry))
+		if item != null:
+			give_item(item, Achievements.reward_count(entry))
+		achievement_unlocked.emit(id)
+	return found
+
+
+func _check_dailies() -> bool:
+	var found: bool = false
+	for i: int in progress.daily_ids.size():
+		var id: StringName = progress.daily_ids[i]
+		var entry: Array = Dailies.find(id)
+		if id in progress.daily_done or entry.is_empty():
+			continue
+		if progress.daily_progress(i, progress_value(entry[2])) < progress.daily_targets[i]:
+			continue
+		progress.daily_done.append(id)
+		progress.add(&"dailies")
+		found = true
+		var gift: int = Dailies.reward_embers(level)
+		var gained_xp: int = int(xp_to_next(level) * daily_xp_share)
+		add_embers(gift, false)
+		add_xp(gained_xp)
+		daily_finished.emit("Daily challenge done: %s!  +%d embers, +%d EXP" % [
+			Dailies.text(entry, progress.daily_targets[i]), gift, gained_xp])
+	if not progress.daily_ids.is_empty() and progress.daily_done.size() == progress.daily_ids.size() \
+			and not progress.daily_chest:
+		progress.daily_chest = true
+		found = true
+		var day: String = today()
+		progress.streak = progress.streak + 1 if progress.last_full_day == Dailies.day_before(day) else 1
+		progress.last_full_day = day
+		progress.counts[&"best_streak"] = maxi(progress.count(&"best_streak"), progress.streak)
+		var scroll: ItemData = ItemData.find(Dailies.CHEST_SCROLLS[_rng.randi_range(0, Dailies.CHEST_SCROLLS.size() - 1)])
+		give_item(scroll, 1)
+		var tonic: ItemData = ItemData.find(&"forest_tonic" if level >= 25 else &"glow_tonic")
+		give_item(tonic, 5)
+		daily_finished.emit("All of today's challenges done! Bonus chest: %s and 5 x %s.  Streak: %d day%s" % [
+			scroll.display_name, tonic.display_name, progress.streak, "" if progress.streak == 1 else "s"])
+	return found

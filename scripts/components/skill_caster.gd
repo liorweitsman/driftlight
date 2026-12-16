@@ -118,6 +118,7 @@ func cast(skill_id: StringName) -> bool:
 				Vector2(34, 34), player.facing, buff_effect_time)
 	Audio.play_sfx(skill.cast_sound, -3.0)
 	skill_used.emit(skill)
+	GameState.record(&"casts")
 	return true
 
 

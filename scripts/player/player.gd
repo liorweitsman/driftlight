@@ -452,6 +452,7 @@ func throw_star() -> bool:
 		_throw_cooldown_left = throw_cooldown
 		return false
 	GameState.inventory.remove(star.id, 1)
+	GameState.record(&"stars_thrown")
 	_throw_cooldown_left = throw_cooldown
 	var hit: Array = GameState.roll_damage(_rng, star.throw_attack)
 	var pierce: int = storm_pierce if star.element == &"storm" else 0

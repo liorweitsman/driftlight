@@ -67,6 +67,7 @@ func _load_room(path: String) -> void:
 	current_room = (load(path) as PackedScene).instantiate()
 	current_room_path = path
 	GameState.mark_visited(path)
+	GameState.record(&"room_entries")
 	_room_holder.add_child(current_room)
 	for exit: RoomExit in current_room.get_exits():
 		exit.player_entered.connect(_on_exit_entered)
