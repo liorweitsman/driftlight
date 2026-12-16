@@ -511,12 +511,11 @@ def _shine(p: Paint, mask, a: tuple, b: tuple, w: float = 1.6) -> None:
     p.fill(p.tapered([a, b], w, w * 0.4) * mask, rgb("ffffff", 0.85))
 
 
-def sword(blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple, length: float = 62, width: float = 9,
-          glow: tuple | None = None, curve: float = 0.0) -> Paint:
-    """A sword lying diagonally, tip at the upper right. `curve` bends it into a sabre."""
-    p = Paint(S, S)
-    hilt = (26, 70)
-    ang = math.radians(-45)
+def _blade(p: Paint, hilt: tuple, deg: float, blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple,
+           length: float, width: float, glow: tuple | None = None, curve: float = 0.0, grip_len: float = 16,
+           guard_len: float = 7) -> None:
+    """One blade with its guard, grip and pommel, from `hilt` towards angle `deg` (0 = right, -90 = up)."""
+    ang = math.radians(deg)
     ux, uy = math.cos(ang), math.sin(ang)  # along the blade
     nx, ny = -uy, ux                       # across it
     tip = (hilt[0] + ux * length, hilt[1] + uy * length)
@@ -535,17 +534,34 @@ def sword(blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple, length: floa
     part(p, blade_m, blade, blade_sh, STEEL_HI, ink=1.3, sd=(2, 2), hd=(-1.4, -1.4))
     _shine(p, blade_m, (hilt[0] + ux * 10 + nx * 1.5, hilt[1] + uy * 10 + ny * 1.5),
            (hilt[0] + ux * length * 0.7 + nx * 1.5, hilt[1] + uy * length * 0.7 + ny * 1.5))
-    gx, gy = nx * (width + 7), ny * (width + 7)
+    gx, gy = nx * (width / 2 + guard_len), ny * (width / 2 + guard_len)
     guard_m = p.tapered([(hilt[0] + gx, hilt[1] + gy), (hilt[0] - gx, hilt[1] - gy)], 6, 6)
     part(p, guard_m, guard, mix(guard, rgb("000000"), 0.35), mix(guard, rgb("ffffff"), 0.4), ink=1.2)
-    pommel_at = (hilt[0] - ux * 16, hilt[1] - uy * 16)
+    pommel_at = (hilt[0] - ux * grip_len, hilt[1] - uy * grip_len)
     grip_m = p.tapered([(hilt[0] - ux * 2, hilt[1] - uy * 2), pommel_at], 6, 5.4)
     part(p, grip_m, grip, mix(grip, rgb("000000"), 0.35), ink=1.2, sd=(1.4, 1.4))
-    for k in range(3):
+    for k in range(int(grip_len // 5)):
         c = (hilt[0] - ux * (5 + k * 4), hilt[1] - uy * (5 + k * 4))
         p.fill(p.tapered([(c[0] + nx * 3, c[1] + ny * 3), (c[0] - nx * 3, c[1] - ny * 3)], 1.2, 1.2), INK, 0.6)
     pommel = p.ellipse(pommel_at[0] - ux * 2, pommel_at[1] - uy * 2, 4.6, 4.6)
     part(p, pommel, guard, mix(guard, rgb("000000"), 0.35), mix(guard, rgb("ffffff"), 0.4), ink=1.2)
+
+
+def sword(blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple, length: float = 62, width: float = 9,
+          glow: tuple | None = None, curve: float = 0.0) -> Paint:
+    """A sword lying diagonally, tip at the upper right. `curve` bends it into a sabre."""
+    p = Paint(S, S)
+    _blade(p, (26, 70), -45, blade, blade_sh, guard, grip, length, width, glow, curve, guard_len=width / 2 + 7)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def daggers(blade: tuple, blade_sh: tuple, guard: tuple, grip: tuple, length: float = 52, width: float = 10,
+            glow: tuple | None = None, curve: float = 0.0) -> Paint:
+    """A crossed pair of daggers (the Thief's weapons), tips up. `curve` bends them into kris or fangs."""
+    p = Paint(S, S)
+    _blade(p, (75, 78), -130, blade, blade_sh, guard, grip, length, width, glow, -curve, grip_len=13, guard_len=5)
+    _blade(p, (21, 78), -50, blade, blade_sh, guard, grip, length, width, glow, curve, grip_len=13, guard_len=5)
     p.outline(OUTLINE, 2.4)
     return p
 
@@ -672,6 +688,25 @@ def boots(leather: tuple, leather_sh: tuple, sole: tuple, wing: tuple | None = N
 
 GEAR = {
     "driftwood_sword": lambda: sword(rgb("d8c09a"), rgb("9a7a52"), rgb("8a5a32"), rgb("5a3a24"), width=10),
+    "driftwood_shivs": lambda: daggers(rgb("d8b888"), rgb("8a6a44"), rgb("8a6a44"), rgb("5a3a2a"), width=9),
+    "tern_talon_daggers": lambda: daggers(rgb("dff2ff"), rgb("7fa6cf"), rgb("5bc0e8"), rgb("2a4a7a"), curve=6),
+    "gullwing_daggers": lambda: daggers(STEEL, STEEL_SH, rgb("f4f4f0"), rgb("4a6a9a"), curve=3),
+    "squall_fangs": lambda: daggers(rgb("c8d0e0"), rgb("5a6a88"), rgb("e8c46a"), rgb("2a3450"), curve=7,
+                                    glow=rgb("9ad8ff", 0.5)),
+    "shardglass_shivs": lambda: daggers(rgb("e8fbff"), rgb("6ab8e0"), rgb("a88ad8"), rgb("3a3460"), width=9),
+    "heartshard_fangs": lambda: daggers(rgb("e8fbff"), rgb("6ab8e0"), rgb("ff9ad8"), rgb("2a2450"), length=56,
+                                        width=11, glow=rgb("8ff0c8", 0.6)),
+    "bramble_shivs": lambda: daggers(rgb("6a7068"), rgb("2a302a"), rgb("4a7a3a"), rgb("5a3a2a")),
+    "thornfang_daggers": lambda: daggers(rgb("e0e4d8"), rgb("7a8a6a"), rgb("8a4a2a"), rgb("3a5a2a"), curve=8),
+    "coral_kris": lambda: daggers(rgb("e8f4ff"), rgb("8aa8c8"), rgb("f08a9a"), rgb("6a4a3a"), curve=5),
+    "undertow_fangs": lambda: daggers(rgb("8ac0f0"), rgb("2a5a9a"), rgb("e8c46a"), rgb("1a2a4a"), curve=7,
+                                      glow=rgb("5ac8f0", 0.5)),
+    "sandviper_kris": lambda: daggers(rgb("f0e8d0"), rgb("a8946a"), rgb("e8b048"), rgb("6a3a2a"), curve=6),
+    "mirage_fangs": lambda: daggers(rgb("fff4d8"), rgb("d0a060"), rgb("f07a4a"), rgb("4a2a3a"), curve=8,
+                                    glow=rgb("ffd890", 0.5)),
+    "icicle_shivs": lambda: daggers(rgb("f4feff"), rgb("8ac8f0"), rgb("bff4ff"), rgb("6a5a4a")),
+    "frostbite_fangs": lambda: daggers(rgb("e0f4ff"), rgb("5a9ad8"), rgb("c8d8f0"), rgb("2a3a5a"), curve=7,
+                                       glow=rgb("bff4ff", 0.6)),
     "gale_saber": lambda: sword(rgb("dff2ff"), rgb("7fa6cf"), rgb("5bc0e8"), rgb("2a4a7a"), width=8, curve=7,
                                glow=rgb("9fe2ff", 0.8)),
     "anchor_broadsword": lambda: sword(STEEL, STEEL_SH, rgb("c49a48"), rgb("6a3a2a"), length=64, width=19),

@@ -172,3 +172,63 @@ func test_gear_bought_in_a_shop_is_rolled_and_costs_more_than_it_sells_for() -> 
 		rolled += 1 if slot.has("bonus") else 0
 	# A roll can land exactly on the base values (then nothing is stored); eight in a row almost never do.
 	assert_gt(rolled, 0, "bought pieces are rolled")
+
+
+func _all_weapons() -> Array[ItemData]:
+	var out: Array[ItemData] = []
+	for file: String in DirAccess.get_files_at("res://data/items/"):
+		var item: ItemData = load("res://data/items/" + file.trim_suffix(".remap"))
+		if item.kind == ItemData.Kind.EQUIP and item.slot == ItemData.Slot.WEAPON:
+			out.append(item)
+	return out
+
+
+func _only(item: ItemData, job: StringName) -> bool:
+	return item.jobs.size() == 1 and item.jobs[0] == job
+
+
+func test_thieves_wield_daggers_not_swords() -> void:
+	assert_eq(ItemData.wear_problem(ItemData.find(&"driftwood_shivs"), 1, &"thief"), "")
+	assert_ne(ItemData.wear_problem(ItemData.find(&"driftwood_sword"), 1, &"thief"), "", "swords are not for Thieves")
+	assert_ne(ItemData.wear_problem(ItemData.find(&"driftwood_shivs"), 1, &"blade"), "", "daggers are Thief only")
+	for item: ItemData in _all_weapons():
+		if &"thief" in item.jobs:
+			assert_true(_only(item, &"thief"), "%s: Thief weapons are daggers" % item.id)
+
+
+func test_every_bow_has_a_dagger_pair_at_the_same_level_and_rarity() -> void:
+	var daggers: Dictionary = {}
+	for item: ItemData in _all_weapons():
+		if _only(item, &"thief"):
+			daggers["%d/%d/%d" % [item.required_level, item.rarity, item.attack]] = item.id
+	for item: ItemData in _all_weapons():
+		if _only(item, &"wind"):
+			var key: String = "%d/%d/%d" % [item.required_level, item.rarity, item.attack]
+			assert_true(daggers.has(key), "a dagger pair matches %s (level/rarity/attack %s)" % [item.id, key])
+
+
+func test_every_dagger_drops_somewhere() -> void:
+	var dropped: Dictionary = {}
+	for file: String in DirAccess.get_files_at("res://data/loot/"):
+		var table: LootTable = load("res://data/loot/" + file.trim_suffix(".remap"))
+		for item_id: StringName in table.item_ids:
+			dropped[item_id] = true
+	for item: ItemData in _all_weapons():
+		if &"thief" in item.jobs:
+			assert_true(dropped.has(item.id), "%s drops from a creature" % item.id)
+
+
+func test_a_thief_save_with_a_sword_puts_the_sword_in_the_bag() -> void:
+	var data: Dictionary = state.to_dict()
+	data["job"] = "thief"
+	data["equipped"] = {ItemData.SLOT_NAMES[ItemData.Slot.WEAPON]: "driftwood_sword"}
+	state.from_dict(data)
+	assert_false(state.equipped.has(ItemData.Slot.WEAPON), "the old sword comes off")
+	assert_eq(state.inventory.count_of(&"driftwood_sword"), 1, "and goes in the bag")
+
+
+func test_thieves_strike_with_a_dagger_stab() -> void:
+	assert_eq(Jobs.attack_effect(&"thief"), &"stab")
+	assert_eq(Jobs.attack_effect(&"blade"), &"slash")
+	var frames: SpriteFrames = load("res://assets/sprites/slash/slash_frames.tres")
+	assert_true(frames.has_animation(&"stab") and frames.has_animation(&"slash"))

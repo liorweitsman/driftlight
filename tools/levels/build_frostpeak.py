@@ -52,7 +52,7 @@ def hollowfrost() -> FieldMap:
         "Cocoa! Cordial! Mittens! You look cold. Everyone looks cold. Buy mittens.",
         "Fluff, horn, crystals... the mountain gives, and I knit, carve and sell. That's the deal.",
     ], ("hot_cocoa", "berry_cordial", "date_cake", "mint_tea", "knit_beanie", "fur_parka", "woolly_mittens",
-        "snowshoe_boots", "icicle_blade", "frostfeather_quill", "pinebough_bow", "scroll_weapon_60", "scroll_hat_60",
+        "snowshoe_boots", "icicle_blade", "frostfeather_quill", "pinebough_bow", "icicle_shivs", "scroll_weapon_60", "scroll_hat_60",
         "scroll_coat_60", "scroll_gloves_60", "scroll_shoes_60"))
     m.npc("Halden", "halden", 1180, "TALK", [
         "Come in out of the wind. Sit by the fire. Mountains are patient, and so am I.",

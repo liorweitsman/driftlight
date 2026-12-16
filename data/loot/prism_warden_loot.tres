@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_script")
-item_ids = Array[StringName]([&"warden_core", &"glow_tonic", &"crystal_dew", &"wardenglass_crown", &"warden_edge", &"aurora_quill", &"heartglass_bow", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10", &"scroll_weapon_60", &"scroll_coat_60", &"prism_mail", &"crystal_gauntlets", &"aurora_blade", &"aurora_mantle", &"mothsilk_gloves", &"aurora_striders", &"prism_visor"])
-chances = Array[float]([1.0, 1.0, 1.0, 0.3, 0.25, 0.25, 0.25, 0.3, 0.3, 0.3, 0.3, 0.3, 0.6, 0.6, 0.35, 0.35, 0.2, 0.08, 0.08, 0.15, 0.15])
-max_counts = Array[int]([1, 5, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1])
+item_ids = Array[StringName]([&"warden_core", &"glow_tonic", &"crystal_dew", &"wardenglass_crown", &"warden_edge", &"aurora_quill", &"heartglass_bow", &"scroll_weapon_10", &"scroll_hat_10", &"scroll_coat_10", &"scroll_gloves_10", &"scroll_shoes_10", &"scroll_weapon_60", &"scroll_coat_60", &"prism_mail", &"crystal_gauntlets", &"aurora_blade", &"aurora_mantle", &"mothsilk_gloves", &"aurora_striders", &"prism_visor", &"heartshard_fangs"])
+chances = Array[float]([1.0, 1.0, 1.0, 0.3, 0.25, 0.25, 0.25, 0.3, 0.3, 0.3, 0.3, 0.3, 0.6, 0.6, 0.35, 0.35, 0.2, 0.08, 0.08, 0.15, 0.15, 0.25])
+max_counts = Array[int]([1, 5, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1])

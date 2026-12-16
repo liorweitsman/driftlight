@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/items/icicle_shivs.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"icicle_shivs"
+display_name = "Icicle Shivs"
+description = "Two clear icicles with fur-wrapped grips. They never melt, but they do drip menacingly."
+kind = 0
+icon = ExtResource("2_icon")
+max_stack = 1
+rarity = 1
+slot = 1
+required_level = 51
+jobs = Array[StringName]([&"thief"])
+upgrade_slots = 7
+attack = 126
+finesse = 7
+price = 300
+buy_price = 1500

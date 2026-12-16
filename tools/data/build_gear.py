@@ -14,9 +14,11 @@ COMMON, UNCOMMON, RARE, EPIC, LEGENDARY = 0, 1, 2, 3, 4
 # Upgrade slots (how many scrolls a piece can take): by slot, plus a little more for rarer gear.
 UPGRADE_SLOTS = {WEAPON: 7, HAT: 5, COAT: 7, GLOVES: 5, SHOES: 5}
 RARITY_EXTRA_SLOTS = {COMMON: 0, UNCOMMON: 0, RARE: 1, EPIC: 1, LEGENDARY: 2}
-SWORDS = ["wanderer", "blade", "thief"]
-# Swords and greatswords for Warriors; Thieves can wield them too (their daggers are drawn with the hero).
-BLADES = ["blade", "thief"]
+SWORDS = ["wanderer", "blade"]
+# Greatswords: Warriors only.
+BLADES = ["blade"]
+# Paired daggers: Thieves only (Finesse, like bows, at the same attack for the level).
+DAGGERS = ["thief"]
 BUY_MARKUP = 5  # a shop asks this many times what it pays for a piece
 
 # id, name, slot, rarity, level, jobs, bonuses, sell price, description
@@ -31,6 +33,14 @@ GEAR = [
      "A brush cut from sky-reeds. Its ink glows faintly blue."),
     ("willow_bow", "Willow Bow", WEAPON, UNCOMMON, 10, ["wind"], {"attack": 26, "finesse": 2}, 45,
      "Bends like a willow in a gale and snaps back just as fast."),
+    ("driftwood_shivs", "Driftwood Shivs", WEAPON, COMMON, 1, DAGGERS, {"attack": 15}, 6,
+     "Two short pegs of driftwood, whittled to a point. Quick hands make them dangerous."),
+    ("tern_talon_daggers", "Tern-Talon Daggers", WEAPON, RARE, 6, DAGGERS, {"attack": 21, "finesse": 2}, 40,
+     "Hooked like a tern's claws. They seem to find gaps all on their own."),
+    ("gullwing_daggers", "Gullwing Daggers", WEAPON, UNCOMMON, 10, DAGGERS, {"attack": 26, "finesse": 2}, 45,
+     "A pair of swept-back blades with white grips, light as a gull's wing."),
+    ("squall_fangs", "Squall Fangs", WEAPON, RARE, 10, DAGGERS, {"attack": 30, "finesse": 3}, 70,
+     "Storm-grey daggers that strike twice before the thunder of the first."),
     ("sailcloth_cap", "Sailcloth Cap", HAT, COMMON, 1, [], {"defense": 1, "max_hp": 5}, 4,
      "Stitched from an old sail. Keeps the sun and the odd Hush off your head."),
     ("tern_feather_hat", "Tern-Feather Hat", HAT, RARE, 6, [], {"defense": 2, "finesse": 2, "speed": 3}, 36,
@@ -67,6 +77,8 @@ GEAR = [
      "A blade of clear crystal. Light bends around its edge, and so do Shardlings."),
     ("aurora_blade", "Aurora Blade", WEAPON, EPIC, 18, BLADES, {"attack": 48, "might": 4, "finesse": 2}, 320,
      "Grown in the deep Glass Wood under the northern lights. Its edge shimmers green and violet."),
+    ("shardglass_shivs", "Shardglass Shivs", WEAPON, UNCOMMON, 14, DAGGERS, {"attack": 38, "finesse": 3}, 80,
+     "Thin slivers of clear crystal set in leather grips. They catch the light right before they strike."),
     ("shardglass_brush", "Shardglass Brush", WEAPON, UNCOMMON, 14, ["ink"], {"attack": 38, "focus": 3}, 80,
      "Its bristles are threads of spun glass. The ink it leaves glows for hours."),
     ("lumen_bow", "Lumen Bow", WEAPON, UNCOMMON, 14, ["wind"], {"attack": 38, "finesse": 3}, 80,
@@ -98,6 +110,10 @@ GEAR = [
      "A steel blade with a handle of living bark. Moss keeps creeping up the guard."),
     ("thornheart_greatsword", "Thornheart Greatsword", WEAPON, RARE, 26, BLADES, {"attack": 74, "might": 5, "vitality": 2}, 260,
      "Its edge is lined with Thornback bristles. It bites twice."),
+    ("bramble_shivs", "Bramble Shivs", WEAPON, UNCOMMON, 21, DAGGERS, {"attack": 56, "finesse": 4}, 120,
+     "Blackened blades with briar-wrapped handles. They never make a sound in the undergrowth."),
+    ("thornfang_daggers", "Thornfang Daggers", WEAPON, RARE, 26, DAGGERS, {"attack": 70, "finesse": 6}, 260,
+     "Curved like a Thornback's spines, and nearly as eager to bite."),
     ("briarwood_brush", "Briarwood Brush", WEAPON, UNCOMMON, 21, ["ink"], {"attack": 56, "focus": 4}, 120,
      "A brush cut from briar, its bristles dipped in green sap. The ink smells of rain on leaves."),
     ("spore_quill", "Spore Quill", WEAPON, RARE, 26, ["ink"], {"attack": 70, "focus": 6}, 260,
@@ -130,6 +146,10 @@ GEAR = [
      "A curved blade with a guard of pink coral. It never rusts, however long it lies in the surf."),
     ("tidebreaker", "Tidebreaker", WEAPON, RARE, 36, BLADES, {"attack": 102, "might": 6, "vitality": 3}, 380,
      "A heavy greatsword forged from an old anchor. Each swing sounds like a wave breaking."),
+    ("coral_kris", "Coral Kris", WEAPON, UNCOMMON, 31, DAGGERS, {"attack": 78, "finesse": 5}, 180,
+     "A pair of wavy blades with coral guards. They ripple like water when they move."),
+    ("undertow_fangs", "Undertow Fangs", WEAPON, RARE, 36, DAGGERS, {"attack": 96, "finesse": 8}, 380,
+     "Deep-blue daggers that pull at whatever they touch, like the tide going out."),
     ("shellfin_brush", "Shellfin Brush", WEAPON, UNCOMMON, 31, ["ink"], {"attack": 78, "focus": 5}, 180,
      "A brush with a mother-of-pearl handle. Its ink shimmers like the inside of a shell."),
     ("squidink_quill", "Squid-ink Quill", WEAPON, RARE, 36, ["ink"], {"attack": 96, "focus": 8}, 380,
@@ -162,6 +182,10 @@ GEAR = [
      "A wide curved blade with a brass hilt, polished by years of blowing sand."),
     ("sunforged_glaive", "Sunforged Glaive", WEAPON, RARE, 46, BLADES, {"attack": 130, "might": 8, "vitality": 4}, 500,
      "Left on the hottest rock for a hundred noons. The edge is still warm to the touch."),
+    ("sandviper_kris", "Sandviper Kris", WEAPON, UNCOMMON, 41, DAGGERS, {"attack": 100, "finesse": 6}, 240,
+     "Brass-hilted blades shaped like two coiled desert snakes."),
+    ("mirage_fangs", "Mirage Fangs", WEAPON, RARE, 46, DAGGERS, {"attack": 124, "finesse": 10}, 500,
+     "Look at them too long and there seem to be four. That is exactly the point."),
     ("reedpen_staff", "Reedpen Staff", WEAPON, UNCOMMON, 41, ["ink"], {"attack": 100, "focus": 6}, 240,
      "A tall oasis reed with a pen nib at the top. It writes in the air with sunlight."),
     ("starchart_quill", "Starchart Quill", WEAPON, RARE, 46, ["ink"], {"attack": 124, "focus": 10}, 500,
@@ -194,6 +218,10 @@ GEAR = [
      "A long, clear blade that never melts. It rings like a glass when it strikes."),
     ("glacier_cleaver", "Glacier Cleaver", WEAPON, RARE, 56, BLADES, {"attack": 162, "might": 10, "vitality": 5}, 640,
      "Hewn from the heart of a glacier. Heavy, cold and very, very patient."),
+    ("icicle_shivs", "Icicle Shivs", WEAPON, UNCOMMON, 51, DAGGERS, {"attack": 126, "finesse": 7}, 300,
+     "Two clear icicles with fur-wrapped grips. They never melt, but they do drip menacingly."),
+    ("frostbite_fangs", "Frostbite Fangs", WEAPON, RARE, 56, DAGGERS, {"attack": 154, "finesse": 12}, 640,
+     "Pale blue daggers so cold that frost spreads along whatever they cut."),
     ("frostfeather_quill", "Frostfeather Quill", WEAPON, UNCOMMON, 51, ["ink"], {"attack": 126, "focus": 7}, 300,
      "A white owl feather pen. Its ink freezes into tiny patterns as it dries."),
     ("aurora_scribe", "Aurora Scribe", WEAPON, RARE, 56, ["ink"], {"attack": 154, "focus": 12}, 640,
@@ -229,6 +257,8 @@ GEAR = [
      "A great blade cut from the Warden's crystal fist. It never chips."),
     ("aurora_quill", "Aurora Quill", WEAPON, EPIC, 20, ["ink"], {"attack": 54, "focus": 5}, 400,
      "A brush whose bristles are threads of aurora light. Its ink shifts from green to violet."),
+    ("heartshard_fangs", "Heartshard Fangs", WEAPON, EPIC, 20, DAGGERS, {"attack": 54, "finesse": 5}, 400,
+     "Two shards of the Warden's core, honed to a point. They pulse faintly, like a heartbeat."),
     ("heartglass_bow", "Heartglass Bow", WEAPON, EPIC, 20, ["wind"], {"attack": 54, "finesse": 5}, 400,
      "Strung with a strand of the Warden's core. Its arrows glow like falling stars."),
 ]

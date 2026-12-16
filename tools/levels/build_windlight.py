@@ -54,7 +54,7 @@ NPCS = [
         "Fresh tonics, brewed this morning! Need anything for the road?",
         "Kelp Tonic mends wounds; Skyberry Juice clears the mind. Stock up before you head out.",
         "Bring me anything the Hush drop. I'll pay good embers for it.",
-    ], ["kelp_tonic", "skyberry_juice", "driftwood_sword", "sailcloth_cap", "patched_vest", "sailmaker_mitts", "kelp_boots", "scroll_weapon_100", "scroll_hat_100", "scroll_coat_100",
+    ], ["kelp_tonic", "skyberry_juice", "driftwood_sword", "driftwood_shivs", "sailcloth_cap", "patched_vest", "sailmaker_mitts", "kelp_boots", "scroll_weapon_100", "scroll_hat_100", "scroll_coat_100",
         "scroll_gloves_100", "scroll_shoes_100"]),
     ("Mirror", "mirror", 760, "MIRROR", [
         "A tall mirror in a driftwood frame. The glass ripples like water when you lean close.",

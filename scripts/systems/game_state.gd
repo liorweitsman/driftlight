@@ -442,7 +442,7 @@ func _gear_changed() -> void:
 	stats_changed.emit()
 
 
-## Takes off gear the current class can't wear (after choosing a class).
+## Takes off gear the current class can't wear (after choosing a class, or loading an old save).
 func _remove_unwearable_gear() -> void:
 	for worn_slot: int in equipped.keys():
 		if ItemData.wear_problem(ItemData.find(equipped[worn_slot]), level, job) != "":
@@ -774,6 +774,8 @@ func from_dict(data: Dictionary) -> void:
 				if equipped.has(at):
 					_set_worn_extra(at, Upgrades.clean(saved_upgrades[slot_name]))
 		_gear_changed()
+		# Gear the class can no longer wear goes back in the bag (Thieves' swords from before their daggers).
+		_remove_unwearable_gear()
 	var saved_slots: Variant = data.get("quick_slots")
 	if saved_slots is Array:
 		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):

@@ -167,7 +167,7 @@ display_name = "Leyla"
 role = 1
 frames = ExtResource("npc_leyla")
 lines = Array[String](["Date cakes, mint tea, linen against the sun! Come, come, look, no charge for looking.", "Shells, flowers, scales... bring me what the desert gives you and I'll pay fair."])
-shop_items = Array[StringName]([&"date_cake", &"mint_tea", &"coconut_milk", &"mango_nectar", &"linen_wrap", &"nomad_robe", &"sandcloth_gloves", &"dunewalker_boots", &"dunecutter", &"reedpen_staff", &"caravan_bow", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
+shop_items = Array[StringName]([&"date_cake", &"mint_tea", &"coconut_milk", &"mango_nectar", &"linen_wrap", &"nomad_robe", &"sandcloth_gloves", &"dunewalker_boots", &"dunecutter", &"reedpen_staff", &"caravan_bow", &"sandviper_kris", &"scroll_weapon_60", &"scroll_hat_60", &"scroll_coat_60", &"scroll_gloves_60", &"scroll_shoes_60"])
 
 [node name="Tamsin" parent="Npcs" instance=ExtResource("npc")]
 position = Vector2(1180, 224)
