@@ -454,7 +454,7 @@ func add_stat_point(stat_name: StringName) -> bool:
 
 
 ## Lowest and highest damage of a normal hit with the current stats. Your class decides which
-## stat powers it (Might for Wanderers and Blades, Focus for Ink, Finesse for Wind).
+## stat powers it (Might for Wanderers and Warriors, Focus for Mages, Finesse for Archers and Thieves).
 func damage_range() -> Vector2i:
 	var power: float = 1.0 + might_damage_bonus * stat(Jobs.main_stat(job))
 	var high: int = int(round(attack_power() * power * (1.0 + bonus(&"damage") / 100.0)))
@@ -497,7 +497,7 @@ func can_choose_job() -> bool:
 	return job == Jobs.WANDERER and level >= Jobs.ADVANCE_LEVEL
 
 
-## Becomes a Blade, Ink or Wind. You get skill points for this level and any levels past it.
+## Becomes a Warrior (blade), Archer (wind), Thief or Mage (ink). You get skill points for this level and any levels past it.
 func choose_job(new_job: StringName) -> bool:
 	if not can_choose_job() or not new_job in Jobs.choosable():
 		return false

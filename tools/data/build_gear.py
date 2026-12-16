@@ -14,7 +14,9 @@ COMMON, UNCOMMON, RARE, EPIC, LEGENDARY = 0, 1, 2, 3, 4
 # Upgrade slots (how many scrolls a piece can take): by slot, plus a little more for rarer gear.
 UPGRADE_SLOTS = {WEAPON: 7, HAT: 5, COAT: 7, GLOVES: 5, SHOES: 5}
 RARITY_EXTRA_SLOTS = {COMMON: 0, UNCOMMON: 0, RARE: 1, EPIC: 1, LEGENDARY: 2}
-SWORDS = ["wanderer", "blade"]
+SWORDS = ["wanderer", "blade", "thief"]
+# Swords and greatswords for Warriors; Thieves can wield them too (their daggers are drawn with the hero).
+BLADES = ["blade", "thief"]
 BUY_MARKUP = 5  # a shop asks this many times what it pays for a piece
 
 # id, name, slot, rarity, level, jobs, bonuses, sell price, description
@@ -23,7 +25,7 @@ GEAR = [
      "Washed up on the Landing Isle and whittled sharp. Better than nothing, and a little better than that."),
     ("gale_saber", "Gale Saber", WEAPON, RARE, 6, SWORDS, {"attack": 21, "finesse": 2}, 40,
      "A thin curved blade that sings when it cuts the wind."),
-    ("anchor_broadsword", "Anchor-Iron Broadsword", WEAPON, UNCOMMON, 10, ["blade"], {"attack": 28, "might": 2}, 45,
+    ("anchor_broadsword", "Anchor-Iron Broadsword", WEAPON, UNCOMMON, 10, BLADES, {"attack": 28, "might": 2}, 45,
      "Forged from an old anchor chain. Heavy enough to stop a ship."),
     ("reed_brush", "Reed Brush", WEAPON, UNCOMMON, 10, ["ink"], {"attack": 26, "focus": 2}, 45,
      "A brush cut from sky-reeds. Its ink glows faintly blue."),
@@ -54,7 +56,7 @@ GEAR = [
      "Cork-soled sandals that never slip on wet planks."),
     ("gustgrip_gloves", "Gustgrip Gloves", GLOVES, RARE, 8, [], {"attack": 2, "finesse": 2}, 50,
      "Fingerless gloves stitched with a Gustling's whirl. Your grip feels lighter than air."),
-    ("tidebreaker", "Tidebreaker", WEAPON, RARE, 10, ["blade"], {"attack": 32, "might": 3}, 70,
+    ("tidebreaker", "Tidebreaker", WEAPON, RARE, 10, BLADES, {"attack": 32, "might": 3}, 70,
      "A wide sea-green blade. Waves are said to part around it."),
     ("stormcaller_brush", "Stormcaller Brush", WEAPON, RARE, 10, ["ink"], {"attack": 30, "focus": 3}, 70,
      "Its bristles crackle. Ink drawn with it smells of rain."),
@@ -63,7 +65,7 @@ GEAR = [
     # Glass Reach (levels 12-20)
     ("prism_edge", "Prism Edge", WEAPON, UNCOMMON, 12, SWORDS, {"attack": 34, "might": 2}, 70,
      "A blade of clear crystal. Light bends around its edge, and so do Shardlings."),
-    ("aurora_blade", "Aurora Blade", WEAPON, EPIC, 18, ["blade"], {"attack": 48, "might": 4, "finesse": 2}, 320,
+    ("aurora_blade", "Aurora Blade", WEAPON, EPIC, 18, BLADES, {"attack": 48, "might": 4, "finesse": 2}, 320,
      "Grown in the deep Glass Wood under the northern lights. Its edge shimmers green and violet."),
     ("shardglass_brush", "Shardglass Brush", WEAPON, UNCOMMON, 14, ["ink"], {"attack": 38, "focus": 3}, 80,
      "Its bristles are threads of spun glass. The ink it leaves glows for hours."),
@@ -94,7 +96,7 @@ GEAR = [
     # Deepwood (levels 20-30)
     ("mossbark_blade", "Mossbark Blade", WEAPON, UNCOMMON, 21, SWORDS, {"attack": 60, "might": 3}, 120,
      "A steel blade with a handle of living bark. Moss keeps creeping up the guard."),
-    ("thornheart_greatsword", "Thornheart Greatsword", WEAPON, RARE, 26, ["blade"], {"attack": 74, "might": 5, "vitality": 2}, 260,
+    ("thornheart_greatsword", "Thornheart Greatsword", WEAPON, RARE, 26, BLADES, {"attack": 74, "might": 5, "vitality": 2}, 260,
      "Its edge is lined with Thornback bristles. It bites twice."),
     ("briarwood_brush", "Briarwood Brush", WEAPON, UNCOMMON, 21, ["ink"], {"attack": 56, "focus": 4}, 120,
      "A brush cut from briar, its bristles dipped in green sap. The ink smells of rain on leaves."),
@@ -126,7 +128,7 @@ GEAR = [
     # Sunfall Isles (levels 30-40)
     ("coralfang_sabre", "Coralfang Sabre", WEAPON, UNCOMMON, 31, SWORDS, {"attack": 84, "might": 4}, 180,
      "A curved blade with a guard of pink coral. It never rusts, however long it lies in the surf."),
-    ("tidebreaker", "Tidebreaker", WEAPON, RARE, 36, ["blade"], {"attack": 102, "might": 6, "vitality": 3}, 380,
+    ("tidebreaker", "Tidebreaker", WEAPON, RARE, 36, BLADES, {"attack": 102, "might": 6, "vitality": 3}, 380,
      "A heavy greatsword forged from an old anchor. Each swing sounds like a wave breaking."),
     ("shellfin_brush", "Shellfin Brush", WEAPON, UNCOMMON, 31, ["ink"], {"attack": 78, "focus": 5}, 180,
      "A brush with a mother-of-pearl handle. Its ink shimmers like the inside of a shell."),
@@ -158,7 +160,7 @@ GEAR = [
     # Sandsea (levels 40-50)
     ("dunecutter", "Dunecutter", WEAPON, UNCOMMON, 41, SWORDS, {"attack": 108, "might": 5}, 240,
      "A wide curved blade with a brass hilt, polished by years of blowing sand."),
-    ("sunforged_glaive", "Sunforged Glaive", WEAPON, RARE, 46, ["blade"], {"attack": 130, "might": 8, "vitality": 4}, 500,
+    ("sunforged_glaive", "Sunforged Glaive", WEAPON, RARE, 46, BLADES, {"attack": 130, "might": 8, "vitality": 4}, 500,
      "Left on the hottest rock for a hundred noons. The edge is still warm to the touch."),
     ("reedpen_staff", "Reedpen Staff", WEAPON, UNCOMMON, 41, ["ink"], {"attack": 100, "focus": 6}, 240,
      "A tall oasis reed with a pen nib at the top. It writes in the air with sunlight."),
@@ -190,7 +192,7 @@ GEAR = [
     # Frostpeak (levels 50-60)
     ("icicle_blade", "Icicle Blade", WEAPON, UNCOMMON, 51, SWORDS, {"attack": 136, "might": 6}, 300,
      "A long, clear blade that never melts. It rings like a glass when it strikes."),
-    ("glacier_cleaver", "Glacier Cleaver", WEAPON, RARE, 56, ["blade"], {"attack": 162, "might": 10, "vitality": 5}, 640,
+    ("glacier_cleaver", "Glacier Cleaver", WEAPON, RARE, 56, BLADES, {"attack": 162, "might": 10, "vitality": 5}, 640,
      "Hewn from the heart of a glacier. Heavy, cold and very, very patient."),
     ("frostfeather_quill", "Frostfeather Quill", WEAPON, UNCOMMON, 51, ["ink"], {"attack": 126, "focus": 7}, 300,
      "A white owl feather pen. Its ink freezes into tiny patterns as it dries."),
@@ -223,7 +225,7 @@ GEAR = [
     ("wardenglass_crown", "Wardenglass Crown", HAT, LEGENDARY, 18, [],
      {"defense": 6, "might": 3, "finesse": 3, "focus": 3, "vitality": 3, "max_hp": 40}, 800,
      "Grown from the spires on the Prism Warden's back. It hums when danger is near."),
-    ("warden_edge", "Warden's Edge", WEAPON, EPIC, 20, ["blade"], {"attack": 58, "might": 5}, 400,
+    ("warden_edge", "Warden's Edge", WEAPON, EPIC, 20, BLADES, {"attack": 58, "might": 5}, 400,
      "A great blade cut from the Warden's crystal fist. It never chips."),
     ("aurora_quill", "Aurora Quill", WEAPON, EPIC, 20, ["ink"], {"attack": 54, "focus": 5}, 400,
      "A brush whose bristles are threads of aurora light. Its ink shifts from green to violet."),

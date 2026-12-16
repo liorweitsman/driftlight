@@ -1,6 +1,6 @@
 """Draws the class skill icons (96x96) and the projectiles that skills shoot, in the same style as
-the characters and items. Each icon sits on a rounded tile in its class colour (Blade crimson,
-Ink indigo, Wind green) with a gold rim.
+the characters and items. Each icon sits on a rounded tile in its class colour (Warrior crimson,
+Mage indigo, Archer green, Thief rose) with a gold rim.
 
 Writes assets/skills/<skill id>.png and assets/skills/<name>_shot.png.
 Run:  python3 tools/art/draw_skills.py
@@ -24,6 +24,7 @@ JOB_COLOURS = {
     "blade": (rgb("e0605a"), rgb("6a1424")),
     "ink": (rgb("7a68e0"), rgb("221450")),
     "wind": (rgb("5cc48a"), rgb("124a34")),
+    "thief": (rgb("d0609a"), rgb("3a1238")),
 }
 
 
@@ -234,11 +235,67 @@ def kite_arrow_shot() -> Paint:
     return p
 
 
+def twin_fang() -> Paint:
+    """Two daggers crossed."""
+    p = tile("thief")
+    blade_shape(p, (28, 72), (70, 26), 4)
+    blade_shape(p, (68, 72), (26, 26), 4)
+    p.outline(OUTLINE, 1.8)
+    return p
+
+
+def dagger_fan() -> Paint:
+    """Three knives flying out in a fan."""
+    p = tile("thief")
+    for tip in ((82, 22), (86, 48), (80, 74)):
+        blade_shape(p, (36, 48 + (tip[1] - 48) * 0.35), tip, 3.4)
+    p.outline(OUTLINE, 1.8)
+    return p
+
+
+def quickstep() -> Paint:
+    """Speed streaks and a light, pointed shoe."""
+    p = tile("thief")
+    for y, ln in ((30, 40), (46, 52), (62, 36)):
+        m = p.tapered(bezier((14, y), (14 + ln * 0.4, y - 4), (14 + ln * 0.8, y + 4), (14 + ln, y), 12), 1.5, 5)
+        p.glow(m, rgb("ffe0f0", 0.8), 2)
+        p.fill(m, rgb("fff4fa"))
+    shoe = p.poly(smooth_closed([(50, 46), (66, 44), (70, 60), (86, 66), (84, 74), (52, 74)], 8, 0.3))
+    part(p, shoe, rgb("8a5a46"), rgb("4a2a20"), rgb("c08a6a"), ink=1.4, sd=(2, 2), hd=(-1, -1))
+    p.outline(OUTLINE, 1.8)
+    return p
+
+
+def air_step() -> Paint:
+    """Two rising steps of light, one above the other."""
+    p = tile("thief")
+    for y, w in ((70, 30), (46, 24)):
+        m = p.tapered(bezier((48 - w, y), (48 - w / 2, y - 10), (48 + w / 2, y - 10), (48 + w, y), 16), 3, 3)
+        p.glow(m, rgb("ffe0f0", 0.8), 3)
+        p.fill(m, rgb("fff4fa"))
+    kite = p.poly([(48, 14), (58, 26), (48, 38), (38, 26)])
+    part(p, kite, rgb("ffcf6a"), rgb("c0701c"), rgb("fff2b8"), ink=1.3, sd=(2, 2), hd=(-1, -1))
+    p.outline(OUTLINE, 1.8)
+    return p
+
+
+def dagger_shot() -> Paint:
+    """A thrown knife (shown at 0.25), pointing right."""
+    p = Paint(120, 48)
+    streak = p.tapered([(4, 24), (40, 24)], 0.5, 4)
+    p.fill(streak, rgb("ffe0f0", 0.7))
+    blade_shape(p, (56, 24), (114, 24), 5)
+    p.outline(OUTLINE, 1.6)
+    return p
+
+
 ICONS = {
     "gale_cleave": gale_cleave, "rushing_edge": rushing_edge, "iron_resolve": iron_resolve,
     "ink_bolt": ink_bolt, "brush_storm": brush_storm, "deep_well": deep_well,
     "kite_arrow": kite_arrow, "twin_loose": twin_loose, "tailwind": tailwind,
     "kite_glide": kite_glide, "ink_step": ink_step,
+    "twin_fang": twin_fang, "dagger_fan": dagger_fan, "quickstep": quickstep, "air_step": air_step,
+    "dagger_shot": dagger_shot,
     "ink_bolt_shot": ink_bolt_shot, "kite_arrow_shot": kite_arrow_shot,
 }
 

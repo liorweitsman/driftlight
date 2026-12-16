@@ -22,7 +22,7 @@ static var _cache: Dictionary[StringName, SkillData] = {}
 @export var display_name: String = ""
 ## What the skill does, in a sentence (numbers are added by describe()).
 @export_multiline var description: String = ""
-## The class that learns it (&"blade", &"ink" or &"wind").
+## The class that learns it (&"blade", &"wind", &"thief" or &"ink").
 @export var job: StringName
 @export var icon: Texture2D
 @export var kind: Kind = Kind.STRIKE
@@ -69,7 +69,7 @@ static var _cache: Dictionary[StringName, SkillData] = {}
 ## Extra distance per rank above 1 (px).
 @export var blink_per_rank: float = 0.0
 @export_group("Bonus")
-## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed", &"jump" or &"max_mp" (percents), or &"glide" (Kite Glide strength, 100 = full).
+## What a buff or passive raises: &"damage", &"defense", &"crit", &"speed", &"jump" or &"max_mp" (percents), &"glide" (Kite Glide strength, 100 = full) or &"air_jump" (Air Step: the second jump's strength, percent of a normal jump).
 @export var bonus_stat: StringName
 ## Bonus at rank 1 (percent).
 @export var bonus_base: float = 0.0
@@ -159,4 +159,4 @@ func describe(rank: int) -> String:
 
 static func stat_label(stat: StringName) -> String:
 	return {&"damage": "Damage", &"defense": "Defense", &"crit": "Critical", &"speed": "Speed",
-		&"max_mp": "Max MP", &"glide": "Glide", &"jump": "Jump"}.get(stat, String(stat))
+		&"max_mp": "Max MP", &"glide": "Glide", &"jump": "Jump", &"air_jump": "Air jump"}.get(stat, String(stat))

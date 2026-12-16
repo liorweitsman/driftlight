@@ -154,3 +154,48 @@ func test_class_and_skills_survive_save() -> void:
 func test_every_class_has_an_outfit() -> void:
 	for job: StringName in [Jobs.WANDERER] + Jobs.choosable():
 		assert_true(ResourceLoader.exists(Player.outfit_path(job)), "%s outfit exists" % job)
+
+
+func test_every_class_has_one_way_to_move() -> void:
+	var moves: Dictionary = {&"blade": &"rushing_edge", &"ink": &"ink_step", &"wind": &"kite_glide",
+		&"thief": &"air_step"}
+	for job: StringName in Jobs.choosable():
+		assert_true(moves.has(job), "%s has a movement skill" % job)
+		assert_true(Jobs.skills_of(job).has(moves[job]), "%s learns %s" % [job, moves[job]])
+	assert_eq(SkillData.find(&"rushing_edge").kind, SkillData.Kind.DASH)
+	assert_eq(SkillData.find(&"ink_step").kind, SkillData.Kind.BLINK)
+	assert_eq(SkillData.find(&"kite_glide").bonus_stat, &"glide")
+	assert_eq(SkillData.find(&"air_step").bonus_stat, &"air_jump")
+
+
+func test_thief_air_step_and_quickstep() -> void:
+	_reach_level(Jobs.ADVANCE_LEVEL)
+	assert_true(state.choose_job(&"thief"))
+	assert_eq(state.bonus(&"air_jump"), 0.0, "no air jump before learning Air Step")
+	assert_true(state.add_skill_point(&"air_step"))
+	assert_gt(state.bonus(&"air_jump"), 0.0)
+	assert_lte(state.bonus(&"air_jump"), 100.0)
+	assert_eq(SkillData.find(&"quickstep").kind, SkillData.Kind.BUFF)
+	assert_gt(SkillData.find(&"quickstep").bonus_at(&"speed", 1), 0.0, "Quickstep is a speed buff")
+
+
+func test_air_jump_only_in_the_air_with_a_jump_left() -> void:
+	assert_true(Player.can_air_jump(false, 0.0, 1, 0.6))
+	assert_false(Player.can_air_jump(true, 0.0, 1, 0.6), "on the ground it's a normal jump")
+	assert_false(Player.can_air_jump(false, 0.05, 1, 0.6), "coyote time still gives a normal jump")
+	assert_false(Player.can_air_jump(false, 0.0, 0, 0.6), "air jump used up")
+	assert_false(Player.can_air_jump(false, 0.0, 1, 0.0), "Air Step not learned")
+
+
+func test_class_names() -> void:
+	assert_eq(Jobs.name_of(&"blade"), "Warrior")
+	assert_eq(Jobs.name_of(&"wind"), "Archer")
+	assert_eq(Jobs.name_of(&"thief"), "Thief")
+	assert_eq(Jobs.name_of(&"ink"), "Mage")
+
+
+func test_dash_key_uses_the_warrior_and_mage_moves() -> void:
+	assert_eq(Jobs.dash_skill(&"blade"), &"rushing_edge")
+	assert_eq(Jobs.dash_skill(&"ink"), &"ink_step")
+	assert_eq(Jobs.dash_skill(&"wind"), &"", "Archers glide with Jump")
+	assert_eq(Jobs.dash_skill(&"thief"), &"", "Thieves jump again with Jump")

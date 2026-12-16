@@ -1,6 +1,8 @@
 class_name Player
 extends CharacterBody2D
-## The player character, Pell: runs, jumps, strikes, gets hurt and (Wind class, Kite Glide skill) glides.
+## The player character, the hero Pell: runs, jumps, strikes and gets hurt. Each class adds one way to move:
+## Archers glide (Kite Glide), Thieves jump again in the air (Air Step), Warriors rush and Mages blink
+## (skills cast by SkillCaster).
 
 signal died
 
@@ -34,13 +36,18 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var jump_buffer_time: float = 0.12
 
 @export_group("Glide")
-## Falling speed while gliding at full Kite Glide strength (px/s). Gliding needs the Wind class's
+## Falling speed while gliding at full Kite Glide strength (px/s). Gliding needs the Archer's
 ## Kite Glide skill; its rank sets the strength (GameState.bonus(&"glide"), 100 = full).
 @export var glide_fall_speed: float = 40.0
 ## Falling speed while gliding at the lowest strength, rank 1 (px/s).
 @export var glide_fall_speed_weak: float = 110.0
 ## Extra sideways speed while gliding at full strength (fraction of run speed: 0.25 = +25%).
 @export var glide_air_speed_bonus: float = 0.25
+
+@export_group("Air jump")
+## Extra jumps in the air before landing, with the Thief's Air Step skill. Its rank sets how high the
+## extra jump goes (GameState.bonus(&"air_jump"), percent of a normal jump).
+@export var air_jumps: int = 1
 
 @export_group("Climb")
 ## Climbing speed on ropes (px/s).
@@ -111,6 +118,7 @@ var _cast_left: float = 0.0
 var _rush_left: float = 0.0
 var _rush_speed: float = 0.0
 var _regen_left: float = 0.0
+var _air_jumps_left: int = 0
 ## Ropes the player is touching, and the one being climbed (null when not climbing).
 var _ropes: Array[Rope] = []
 var _climbing: Rope = null
@@ -190,11 +198,20 @@ func _update_jump(delta: float) -> void:
 	else:
 		_jump_buffer_left = tick_timer(_jump_buffer_left, delta)
 
+	if is_on_floor():
+		_air_jumps_left = air_jumps
 	if should_jump(_jump_buffer_left, _coyote_left):
 		velocity.y = -jump_speed * GameState.jump_multiplier()
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
 		Audio.play_sfx(&"jump", -7.0)
+	elif Input.is_action_just_pressed("jump") \
+			and can_air_jump(is_on_floor(), _coyote_left, _air_jumps_left, air_jump_strength()):
+		velocity.y = -jump_speed * GameState.jump_multiplier() * air_jump_strength()
+		_air_jumps_left -= 1
+		_jump_buffer_left = 0.0
+		_sprite.play(&"jump")
+		Audio.play_sfx(&"jump", -4.0)
 	elif Input.is_action_just_released("jump"):
 		velocity.y = cut_jump(velocity.y)
 
@@ -208,6 +225,10 @@ func _update_items(delta: float) -> void:
 				(drop as ItemDrop).pick_up()
 				_pickup_cooldown_left = pickup_repeat_time
 				break
+	if Input.is_action_just_pressed("dash"):
+		var move_skill: StringName = Jobs.dash_skill(GameState.job)
+		if move_skill != &"":
+			skills.cast(move_skill)
 	for i: int in GameState.QUICK_SLOT_COUNT:
 		var action: StringName = StringName("quick_%d" % (i + 1))
 		var id: StringName = GameState.quick_slots[i]
@@ -257,6 +278,7 @@ func _try_grab_rope() -> void:
 	if grab == 0:
 		return
 	_climbing = rope
+	_air_jumps_left = air_jumps
 	velocity = Vector2.ZERO
 	global_position.x = rope.global_position.x
 	if grab < 0:  # climbing down from the ledge: start just below its edge
@@ -511,6 +533,17 @@ func _update_visuals() -> void:
 func is_gliding() -> bool:
 	return glide_strength() > 0.0 and not is_on_floor() and velocity.y > 0.0 \
 		and Input.is_action_pressed("jump")
+
+
+## Strength of the Air Step jump, 0 (can't) to 1 (as high as a normal jump), from the skill's rank.
+func air_jump_strength() -> float:
+	return clampf(GameState.bonus(&"air_jump") / 100.0, 0.0, 1.0)
+
+
+## True when a jump press in the air becomes an Air Step: off the ground, past the coyote time,
+## with an air jump left and the skill learned.
+static func can_air_jump(on_floor: bool, coyote_left: float, jumps_left: int, strength: float) -> bool:
+	return not on_floor and coyote_left <= 0.0 and jumps_left > 0 and strength > 0.0
 
 
 ## How well you glide, 0 (can't) to 1 (full), from the Kite Glide skill's rank.

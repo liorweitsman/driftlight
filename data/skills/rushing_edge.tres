@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"rushing_edge"
 display_name = "Rushing Edge"
-description = "Rush forward, striking everything in your path."
+description = "Rush forward, striking everything in your path. The Dash key uses it too."
 job = &"blade"
 icon = ExtResource("2_icon")
 kind = 2

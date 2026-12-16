@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/class_window.gd" id="1_script"]
 
 [node name="ClassWindow" type="NinePatchRect"]
-offset_left = 270.0
-offset_top = 150.0
-offset_right = 1650.0
-offset_bottom = 830.0
+offset_left = 110.0
+offset_top = 110.0
+offset_right = 1810.0
+offset_bottom = 860.0
 script = ExtResource("1_script")

@@ -52,7 +52,7 @@ func test_requirements_level_and_class() -> void:
 	assert_eq(state.equip(&"gale_saber"), "Needs level 6.")
 	_reach_level(10)
 	_give(&"reed_brush")
-	assert_eq(state.equip(&"reed_brush"), "Ink only.")
+	assert_eq(state.equip(&"reed_brush"), "Mage only.")
 	state.choose_job(&"ink")
 	assert_eq(state.equip(&"reed_brush"), "")
 
@@ -136,7 +136,7 @@ func test_details_text_lists_bonuses_and_needs() -> void:
 	assert_string_contains(text, "Uncommon Weapon")
 	assert_string_contains(text, "Attack 26")
 	assert_string_contains(text, "Focus +2")
-	assert_string_contains(text, "Ink")
+	assert_string_contains(text, "Mage")
 
 
 func test_every_area_drops_gear_for_every_slot() -> void:

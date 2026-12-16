@@ -1,13 +1,14 @@
 class_name ClassWindow
 extends GameWindow
-## The class choice at level 10: three cards (Blade, Ink, Wind) with what each does, its main stat
-## and its skills. Choosing asks once more, because a class can't be changed later.
+## The class choice at level 10: four cards (Warrior, Archer, Thief, Mage) with what each does, its main
+## stat and its skills. Choosing asks once more, because a class can't be changed later.
 
 const PANEL: Texture2D = preload("res://assets/ui/panel.png")
-const CARD_SIZE: Vector2 = Vector2(420, 560)
+const CARD_SIZE: Vector2 = Vector2(392, 650)
 ## Tint of each card's name.
 const CLASS_COLORS: Dictionary[StringName, Color] = {
 	&"blade": Color(1.0, 0.62, 0.55), &"ink": Color(0.75, 0.66, 1.0), &"wind": Color(0.6, 0.95, 0.72),
+	&"thief": Color(1.0, 0.72, 0.85),
 }
 
 var _confirm: Control
@@ -18,10 +19,10 @@ var _pending: StringName = &""
 func _ready() -> void:
 	window_title = "Choose your class"
 	super._ready()
-	var x: float = 36.0
+	var x: float = 30.0
 	for job: StringName in Jobs.choosable():
 		add_child(_make_card(job, Vector2(x, 70)))
-		x += CARD_SIZE.x + 26.0
+		x += CARD_SIZE.x + 18.0
 	_build_confirm()
 
 
@@ -41,35 +42,35 @@ func _make_card(job: StringName, at: Vector2) -> Control:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(name_label)
 	var role: Label = make_label("%s  -  powered by %s" % [info["role"], String(info["main_stat"]).capitalize()],
-		20, GOLD, 4)
+		18, GOLD, 4)
 	role.position = Vector2(0, 74)
 	role.size = Vector2(CARD_SIZE.x, 30)
 	role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(role)
 	var icons := HBoxContainer.new()
 	icons.alignment = BoxContainer.ALIGNMENT_CENTER
-	icons.add_theme_constant_override("separation", 16)
+	icons.add_theme_constant_override("separation", 10)
 	icons.position = Vector2(0, 118)
 	icons.size = Vector2(CARD_SIZE.x, 100)
 	for skill_id: StringName in Jobs.skills_of(job):
 		var skill: SkillData = SkillData.find(skill_id)
 		var icon := TextureRect.new()
 		icon.texture = skill.icon
-		icon.custom_minimum_size = Vector2(96, 96)
+		icon.custom_minimum_size = Vector2(84, 84)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.tooltip_text = "%s\n%s" % [skill.display_name, skill.description]
 		icons.add_child(icon)
 	card.add_child(icons)
 	var names: Label = make_label("\n".join(Jobs.skills_of(job).map(
 		func(id: StringName) -> String: return SkillData.find(id).display_name)), 20, Color.WHITE, 4)
-	names.position = Vector2(0, 226)
-	names.size = Vector2(CARD_SIZE.x, 90)
+	names.position = Vector2(0, 220)
+	names.size = Vector2(CARD_SIZE.x, 128)
 	names.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(names)
-	var blurb: Label = make_label(info["blurb"], 19, SOFT, 0)
+	var blurb: Label = make_label(info["blurb"], 18, SOFT, 0)
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blurb.position = Vector2(28, 330)
-	blurb.size = Vector2(CARD_SIZE.x - 56, 130)
+	blurb.position = Vector2(26, 360)
+	blurb.size = Vector2(CARD_SIZE.x - 52, 180)
 	card.add_child(blurb)
 	var choose: Button = make_button("Become %s %s" % [_article(info["name"]), info["name"]])
 	choose.position = Vector2(50, CARD_SIZE.y - 94)

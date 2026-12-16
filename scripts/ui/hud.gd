@@ -490,7 +490,7 @@ func _on_xp_changed(level: int, xp: int, needed: int) -> void:
 
 
 func _refresh_slots() -> void:
-	# The glide slot only shows once the Wind class's Kite Glide is learned.
+	# The glide slot only shows once the Archer's Kite Glide is learned.
 	($Root/Slot2 as Control).visible = GameState.bonus(&"glide") > 0.0
 	_glide_icon.modulate = Color.WHITE
 

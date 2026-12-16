@@ -1,7 +1,7 @@
 class_name AbilityShrine
 extends Area2D
 ## A shrine holding a relic. Touch it to take the relic for good (remembered as an ability).
-## The Kite Shrine's relic is lore: gliding itself is the Wind class's Kite Glide skill.
+## The Kite Shrine's relic is lore: gliding itself is the Archer's Kite Glide skill.
 
 ## The ability this shrine gives (see GameState.has_ability).
 @export var ability: StringName = &"kite_relic"

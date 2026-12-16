@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"ink_step"
 display_name = "Ink Step"
-description = "Melt into a splash of ink and step forward in an instant, even in mid-air."
+description = "Melt into a splash of ink and step forward in an instant, even in mid-air. The Dash key uses it too."
 job = &"ink"
 icon = ExtResource("2_icon")
 kind = 5

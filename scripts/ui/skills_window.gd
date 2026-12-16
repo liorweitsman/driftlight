@@ -43,7 +43,7 @@ func _refresh() -> void:
 		child.queue_free()
 	var skills: Array[StringName] = Jobs.skills_of(GameState.job)
 	if skills.is_empty():
-		_header.text = "You are a Wanderer.\nAt level %d, visit Corran the trainer in Windlight\nto choose a class: Blade, Ink or Wind." % Jobs.ADVANCE_LEVEL
+		_header.text = "You are a Wanderer.\nAt level %d, visit Corran the trainer in Windlight\nto choose a class: Warrior, Archer, Thief or Mage." % Jobs.ADVANCE_LEVEL
 		_header.size.y = 120
 	else:
 		_header.text = "%s - %s" % [Jobs.name_of(GameState.job), Jobs.INFO[GameState.job]["role"]]

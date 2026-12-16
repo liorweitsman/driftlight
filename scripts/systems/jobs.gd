@@ -1,7 +1,10 @@
 class_name Jobs
 extends RefCounted
 ## The classes. Everyone starts as a Wanderer; at ADVANCE_LEVEL you choose one of the others.
-## A class decides which stat powers your hits and which skills you can learn.
+## A class decides which stat powers your hits, which skills you can learn and the hero's outfit.
+## Each class has one movement skill: Warrior's Rush (DASH), Mage's Ink Step (BLINK), Archer's
+## Kite Glide (passive) and Thief's Air Step (passive double jump) with the Quickstep speed buff.
+## (The ids are kept from the first names, for old saves: blade = Warrior, ink = Mage, wind = Archer.)
 
 const WANDERER: StringName = &"wanderer"
 ## Level at which you choose a class.
@@ -10,20 +13,32 @@ const ADVANCE_LEVEL: int = 10
 const INFO: Dictionary = {
 	&"wanderer": {"name": "Wanderer", "role": "", "main_stat": &"might", "skills": [],
 		"blurb": "Every journey starts here."},
-	&"blade": {"name": "Blade", "role": "Close combat", "main_stat": &"might",
+	&"blade": {"name": "Warrior", "role": "Close combat", "main_stat": &"might",
 		"skills": [&"gale_cleave", &"rushing_edge", &"iron_resolve"],
-		"blurb": "Fights up close. Wide cleaves that hit whole groups, a rushing strike, and a stance that shrugs off blows. Powered by Might."},
-	&"ink": {"name": "Ink", "role": "Magic", "main_stat": &"focus",
-		"skills": [&"ink_bolt", &"brush_storm", &"deep_well", &"ink_step"],
-		"blurb": "Paints spells from a brush. Piercing ink bolts, a storm of strokes all around, a deep well of mana, and an ink step that blinks you forward. Powered by Focus."},
-	&"wind": {"name": "Wind", "role": "Ranged", "main_stat": &"finesse",
+		"blurb": "Plate armour and a broad sword. Wide cleaves that hit whole groups, a forward rush, and a stance that shrugs off blows. Powered by Might."},
+	&"wind": {"name": "Archer", "role": "Ranged", "main_stat": &"finesse",
 		"skills": [&"kite_arrow", &"twin_loose", &"tailwind", &"kite_glide"],
 		"blurb": "Shoots kite-tailed arrows from afar. Long shots, two arrows at once, a tailwind for speed and critical hits, and a kite glide that grows with practice. Powered by Finesse."},
+	&"thief": {"name": "Thief", "role": "Quick blades", "main_stat": &"finesse",
+		"skills": [&"twin_fang", &"dagger_fan", &"quickstep", &"air_step"],
+		"blurb": "Two daggers and light feet. A double stab, a fan of thrown knives, a burst of speed, and a second jump in the air. Powered by Finesse."},
+	&"ink": {"name": "Mage", "role": "Magic", "main_stat": &"focus",
+		"skills": [&"ink_bolt", &"brush_storm", &"deep_well", &"ink_step"],
+		"blurb": "Casts ink spells from a crystal staff. Piercing ink bolts, a storm of strokes all around, a deep well of mana, and an ink step that blinks you forward. Powered by Focus."},
 }
 
 
+## The skill the Dash key uses for each class: Warrior's Rush and Mage's Ink Step. (Archers glide by
+## holding Jump while falling and Thieves jump again in the air, so they need no key of their own.)
+const DASH_SKILLS: Dictionary[StringName, StringName] = {&"blade": &"rushing_edge", &"ink": &"ink_step"}
+
+
+static func dash_skill(job: StringName) -> StringName:
+	return DASH_SKILLS.get(job, &"")
+
+
 static func choosable() -> Array[StringName]:
-	return [&"blade", &"ink", &"wind"]
+	return [&"blade", &"wind", &"thief", &"ink"]
 
 
 static func name_of(job: StringName) -> String:

@@ -61,7 +61,7 @@ NPCS = [
         "Your reflection grins back. Fancy a new look?",
     ], []),
     ("Corran", "corran", 1230, "TRAINER", [
-        "The wind teaches three ways: the Blade, the Ink and the Wind. Each asks something different of you.",
+        "The wind teaches four ways: the Warrior, the Archer, the Thief and the Mage. Each asks something different of you.",
         "Patience. Strength comes from many small steps, like a kite climbing.",
     ], []),
 ]

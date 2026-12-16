@@ -160,7 +160,7 @@ position = Vector2(1230, 176)
 display_name = "Corran"
 role = 2
 frames = ExtResource("npc_corran")
-lines = Array[String](["The wind teaches three ways: the Blade, the Ink and the Wind. Each asks something different of you.", "Patience. Strength comes from many small steps, like a kite climbing."])
+lines = Array[String](["The wind teaches four ways: the Warrior, the Archer, the Thief and the Mage. Each asks something different of you.", "Patience. Strength comes from many small steps, like a kite climbing."])
 shop_items = Array[StringName]([])
 
 [node name="Enemies" type="Node2D" parent="."]

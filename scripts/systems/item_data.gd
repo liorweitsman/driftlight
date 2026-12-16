@@ -146,7 +146,7 @@ func shown_name(bonus: Dictionary = {}, extra: Dictionary = {}) -> String:
 	return text if wins <= 0 else "%s (+%d)" % [text, wins]
 
 
-## Empty when you can wear it; otherwise why not ("Needs level 10", "Blade only").
+## Empty when you can wear it; otherwise why not ("Needs level 10", "Warrior / Thief only").
 static func wear_problem(item: ItemData, at_level: int, job: StringName) -> String:
 	if item == null or not item.is_gear():
 		return "That isn't gear."
