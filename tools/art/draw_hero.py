@@ -1,0 +1,816 @@
+"""The hero: a small cloaked, masked figure with a kite of light, drawn as vector art (SVG).
+
+One look per class (wanderer, blade = Warrior, wind = Archer, thief = Thief, ink = Mage), in three
+layers so the look can be customised in game (see scripts/systems/looks.gd):
+
+  hero_body_<job>    everything but the front arm: cape, legs, body, back arm, hood, mask, kite
+  hero_tail_<style>  the hood's windsock tail, drawn behind the body (one per tail style)
+  hero_arm_<job>     the front arm with the class weapon, drawn over the body
+
+Technique: every shape is a bezier path. Cel shading with light from the upper left: each part is
+filled with its rim colour, then copies of the same path, shifted towards the light, are laid on top
+in deep, shadow and base tones (clipped to the part), so the shade bands follow the shape. A cool rim
+light sits on the right, and outlines use two fixed widths. Chromium (Playwright) renders each frame
+at 4x and Pillow scales it down to the 128x160 frame (shown at 0.25 in game).
+
+The rig: each part belongs to a group (legs, torso, arms, head, cape, tail, kite) with a pivot;
+a frame's pose rotates and moves the groups, and the kite's thread is recomputed to the hand.
+
+Tinted regions are painted in neutral greys, and each layer gets a mask sheet (<name>_mask.png:
+red = windsock tail, green = mask, blue = eyes) for the pell_tint shader.
+
+    python3 tools/art/draw_hero.py [preview]    -> assets/sprites/hero_*/ (or a preview sheet)
+    then python3 tools/art/make_spriteframes.py
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from contextlib import contextmanager
+
+from PIL import Image
+
+from paint import SPRITES, write_sheet
+
+W, H = 256, 320            # design units: 2x the 128x160 frame
+FW, FH = 128, 160
+SS = 4                     # frames are rendered at 4x (512x640) and scaled down
+DY = 3                     # moves the drawing down so the feet stand where Pell's did
+INK = "#14151d"
+LINE = 2.6                 # outer outline
+FINE = 1.3                 # inner detail lines
+RIM = "#9cc3da"            # cool rim light
+
+NAVY = dict(deep="#141722", shadow="#1d2130", base="#2a2f41", light="#3b4259")
+MOSS = dict(deep="#111c17", shadow="#18281f", base="#22382c", light="#31503f")
+PLUM = dict(deep="#1a1320", shadow="#251b2c", base="#33273c", light="#473853")
+INDIGO = dict(deep="#14132e", shadow="#1c1a42", base="#282659", light="#3a3878")
+RED = dict(deep="#3e1620", shadow="#5c222d", base="#82323d", light="#a84a55")
+PALE = dict(deep="#8e96a8", shadow="#b3bbca", base="#d8dde7", light="#f2f4f8")
+STEEL = dict(deep="#323946", shadow="#4a5260", base="#6b7584", light="#9aa5b3", spec="#e4ebf2")
+BRASS = dict(deep="#7a5a26", shadow="#a27b37", base="#cca253", light="#f0d283")
+LEATHER = dict(deep="#24170f", shadow="#33231a", base="#4a3426", light="#6a4c37")
+TAN = dict(deep="#3a2618", shadow="#563a25", base="#77533a", light="#9a7151")
+CRYSTAL = dict(deep="#3f8fb0", shadow="#62b4d0", base="#9fe0f0", light="#e6fbff")
+KITE_GOLD = dict(deep="#c9792a", shadow="#e39a3c", base="#f6bf55", light="#ffe39a")
+# Tinted regions, in neutral greys (keep in step with the references in assets/shaders/pell_tint.gdshader:
+# hair 0.722, skin 0.878, eyes 0.57). The first colours in Looks give back the designed look.
+MASK_N = dict(deep="#a6a6a6", shadow="#c4c4c4", base="#e0e0e0", light="#f5f5f5")
+TAIL_N = dict(deep="#5c5c5c", shadow="#808080", base="#b8b8b8", light="#ebebeb")
+TAIL_RIM = "#d6d6d6"
+EYE_N = "#262626"
+CHANNEL = {"hair": "#ff0000", "skin": "#00ff00", "eyes": "#0000ff"}
+
+# Pivots of the rig's groups (design units).
+PIVOT = {"legB": (113, 252), "legF": (135, 252), "torso": (124, 252), "armB": (100, 184),
+         "armF": (148, 182), "head": (124, 168), "cape": (124, 168), "tail": (90, 76)}
+
+
+class Fig:
+    """The drawing of one look, in one mode ("color" or "mask"), as (group, svg) pieces in z order."""
+
+    def __init__(self, mode: str):
+        self.mode, self.defs, self.items, self.n, self.group = mode, [], [], 0, "torso"
+        self.hand = ("armB", (90, 226))
+
+
+F = Fig("color")
+
+
+@contextmanager
+def g(name: str):
+    old = F.group
+    F.group = name
+    yield
+    F.group = old
+
+
+def put(svg: str) -> None:
+    F.items.append((F.group, svg))
+
+
+def mirror(d: str) -> str:
+    """Mirror a path written as absolute 'x,y' pairs around the centre line x = 124."""
+    out = []
+    for tok in d.split():
+        if "," in tok:
+            x, y = tok.split(",")
+            out.append(f"{248 - float(x):g},{y}")
+        else:
+            out.append(tok)
+    return " ".join(out)
+
+
+def _outline(d: str, line: float) -> str:
+    return (f'<path d="{d}" fill="none" stroke="{INK if F.mode == "color" else "#000"}" stroke-width="{line}" '
+            'stroke-linejoin="round" stroke-linecap="round"/>')
+
+
+def part(d, pal, shift=(5, 4), rim=True, line=LINE, extra="", spec=None, region=None, rimc=None):
+    """A filled path with banded cel shading, a rim light and an outline."""
+    if F.mode == "mask":
+        put(f'<path d="{d}" fill="{CHANNEL[region] if region else "#000"}"/>' + _outline(d, line))
+        return
+    F.n += 1
+    cid = f"c{F.n}"
+    F.defs.append(f'<clipPath id="{cid}"><path d="{d}"/></clipPath>')
+    sx, sy = shift
+    layers = [f'<path d="{d}" fill="{rimc or (RIM if rim else pal["deep"])}"/>',
+              f'<path d="{d}" fill="{pal["deep"]}" transform="translate(-1.6,-0.6)"/>',
+              f'<path d="{d}" fill="{pal["shadow"]}" transform="translate({-sx * .45:.2f},{-sy * .45:.2f})"/>',
+              f'<path d="{d}" fill="{pal["base"]}" transform="translate({-sx:.2f},{-sy:.2f})"/>']
+    if spec:
+        layers.append(spec)
+    put(f'<g clip-path="url(#{cid})">{"".join(layers)}{extra}</g>' + _outline(d, line))
+
+
+def detail(d, color=INK, width=FINE, fill="none", region=None):
+    if F.mode == "mask":
+        c = CHANNEL[region] if region else "#000"
+        color, fill = c, (c if fill != "none" else "none")
+    put(f'<path d="{d}" fill="{fill}" stroke="{color}" stroke-width="{width}" '
+        'stroke-linejoin="round" stroke-linecap="round"/>')
+
+
+def flat(d, color, region=None):
+    if F.mode == "mask":
+        color = CHANNEL[region] if region else "#000"
+    put(f'<path d="{d}" fill="{color}"/>')
+
+
+def raw(s: str, glow: bool = False) -> None:
+    """Literal SVG. In mask mode a glow is left out and anything else is drawn black."""
+    if F.mode == "mask":
+        if glow:
+            return
+        s = re.sub(r'(fill|stroke)="#[0-9a-fA-F]+"', r'\1="#000"', s)
+    put(s)
+
+
+def stroke_part(d, wood, width):
+    """A long thin piece (bow limb, staff) drawn as an outlined stroke with a lit edge."""
+    detail(d, INK, width + LINE * 2)
+    detail(d, wood["shadow"], width)
+    if F.mode == "color":
+        put(f'<path d="{d}" fill="none" stroke="{wood["light"]}" stroke-width="{width * .4:.2f}" '
+            f'stroke-linecap="round" transform="translate(-{width * .25:.2f},-{width * .2:.2f})"/>')
+
+
+def thread_here(group: str, point: tuple) -> None:
+    """Marks where the kite's thread is drawn; it runs from the kite to `point` on `group`."""
+    F.hand = (group, point)
+    F.items.append(("thread", None))
+
+
+# ---------------------------------------------------------------- shared pieces
+
+def kite_glow():
+    F.defs.append('<radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/>'
+                  '<stop offset=".45" stop-color="#ffc35c" stop-opacity=".18"/>'
+                  '<stop offset="1" stop-color="#ffc35c" stop-opacity="0"/></radialGradient>')
+    with g("kite"):
+        raw('<circle cx="38" cy="30" r="32" fill="url(#glow)"/>', glow=True)
+
+
+def kite():
+    with g("kite"):
+        raw('<g transform="rotate(-14 38 30)">')
+        part("M 38,8 L 53,28 L 38,52 L 23,28 Z", KITE_GOLD, shift=(5, 5), rim=False,
+             spec='<path d="M 38,8 L 23,28 L 38,28 Z" fill="#ffe7a4"/>')
+        detail("M 38,9 L 38,51 M 24,28 L 52,28", "#a8601f", 1.1)
+        raw('</g>')
+        detail("M 34,50 C 28,58 22,52 16,58 C 11,63 7,60 4,64", INK, 1.2)
+        for x, y in ((27, 55), (17, 57), (8, 62)):
+            detail(f"M {x},{y} L {x - 4},{y - 3} L {x - 4},{y + 3} Z M {x},{y} L {x + 4},{y - 3} L {x + 4},{y + 3} Z",
+                   INK, 0.9, "#f4c25f")
+        for x, y, r in ((14, 16, 1.4), (62, 12, 1.1), (60, 46, 1.2), (12, 40, 0.9)):
+            raw(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffe7a8" opacity=".9"/>', glow=True)
+
+
+TAILS = {  # tail style id (Looks.STYLES) -> path of the windsock and its ring strokes
+    "spiky": ("M 88,68 C 74,62 56,66 42,76 C 34,82 26,82 22,86 C 18,92 22,100 30,99 "
+              "C 44,98 56,92 70,96 C 76,98 80,100 84,102 Z",
+              "M 62,66 C 58,76 58,86 62,94 M 44,74 C 40,82 40,90 44,98"),
+    "neat": ("M 88,70 C 78,66 66,70 58,78 C 52,84 46,86 42,90 C 40,96 46,100 52,98 "
+             "C 62,96 72,96 84,102 Z",
+             "M 66,72 C 63,80 63,88 66,96"),
+    "ponytail": ("M 88,66 C 72,56 50,60 34,70 C 24,76 14,76 8,80 C 4,88 10,96 18,95 "
+                 "C 36,94 54,88 70,94 C 76,96 80,100 84,102 Z",
+                 "M 64,62 C 60,72 60,84 64,92 M 44,66 C 40,76 40,86 44,94 M 26,74 C 23,80 23,88 26,94"),
+    "long": ("M 84,70 C 70,72 56,84 48,98 C 40,110 32,118 24,122 C 16,128 22,138 32,134 "
+             "C 44,128 52,118 62,108 C 70,100 78,96 86,94 Z",
+             "M 60,82 C 63,88 66,94 68,100 M 42,104 C 45,110 48,116 50,122"),
+}
+HOOD = ("M 124,50 C 158,50 178,78 178,110 C 178,140 160,164 124,166 "
+        "C 88,164 70,140 70,110 C 70,78 90,50 124,50 Z")
+OPENING = ("M 124,74 C 150,74 162,96 160,120 C 158,144 142,158 124,158 "
+           "C 106,158 90,144 88,120 C 86,96 98,74 124,74 Z")
+MASK = ("M 124,82 C 145,82 153,99 152,118 C 151,137 139,149 124,154 "
+        "C 109,149 97,137 96,118 C 95,99 103,82 124,82 Z")
+EYES = {  # the viewer's-right eye; the other is its mirror
+    "stern": "M 131,113 L 148,107 C 150,116 146,124 139,124 C 133,124 130,119 131,113 Z",
+    "calm": "M 131,111 C 137,106 146,107 149,112 C 147,120 140,123 135,121 C 131,119 129,115 131,111 Z",
+    "slit": "M 130,115 L 150,108 C 150,114 146,118 139,119 C 134,119 130,118 130,115 Z",
+    "round": "M 139,106 C 144,106 147,110 147,115 C 147,120 144,124 139,124 "
+             "C 134,124 131,120 131,115 C 131,110 134,106 139,106 Z",
+}
+RIM_BAND = ("M 86,114 C 85,86 102,68 124,68 C 146,68 163,86 162,114 "
+            "L 155,114 C 155,92 142,78 124,78 C 106,78 93,92 93,114 Z")
+RIM_THIN = ("M 88,114 C 87,88 103,71 124,71 C 145,71 161,88 160,114 "
+            "L 156,114 C 156,92 143,76 124,76 C 105,76 92,92 92,114 Z")
+
+
+def tail(style: str):
+    d, rings = TAILS[style]
+    with g("tail"):
+        part(d, TAIL_N, shift=(3, 4), region="hair", rimc=TAIL_RIM)
+        if F.mode == "color":
+            put(f'<g clip-path="url(#c{F.n})"><path d="{rings}" fill="none" stroke="#e6ebf2" stroke-width="4.4"/></g>')
+        else:
+            detail(rings, width=4.4)
+
+
+def head(cloth, eyes="stern", rim=None, face_wrap=None):
+    with g("head"):
+        part(HOOD, cloth, shift=(12, 10),
+             spec=f'<path d="M 84,96 C 86,74 102,60 120,57" fill="none" stroke="{cloth["light"]}" '
+                  'stroke-width="3" stroke-linecap="round" opacity=".9"/>')
+        flat(OPENING, "#0b0c12")
+        detail(OPENING, INK, FINE)
+        part(MASK, MASK_N, shift=(6, 6), rim=False, region="skin",
+             spec=f'<path d="M 103,104 C 105,94 112,88 120,87" fill="none" stroke="{MASK_N["light"]}" '
+                  'stroke-width="3" stroke-linecap="round"/>')
+        for d in (EYES[eyes], mirror(EYES[eyes])):
+            flat(d, EYE_N, region="eyes")
+            detail(d, INK, FINE)
+        gy = 114.5 if eyes != "slit" else 113
+        for cx in (136.5, 111.5):
+            raw(f'<ellipse cx="{cx}" cy="{gy}" rx="1.9" ry="1.6" fill="#f4f6fa"/>')
+        detail("M 124,92 L 127,97 L 124,103 L 121,97 Z", "#9a9a9a", 1.0, "#c4c4c4", region="skin")
+        if face_wrap:
+            face_wrap()
+        if rim == "steel":
+            part(RIM_BAND, STEEL, shift=(4, 4),
+                 spec=f'<path d="M 92,96 C 96,84 106,74 118,72" fill="none" stroke="{STEEL["spec"]}" '
+                      'stroke-width="1.6" stroke-linecap="round"/>')
+            for x, y in ((96, 92), (124, 73), (152, 92)):
+                raw(f'<circle cx="{x}" cy="{y}" r="1.8" fill="{BRASS["light"]}" stroke="{BRASS["deep"]}" stroke-width=".8"/>')
+        elif rim == "brass":
+            part(RIM_THIN, BRASS, shift=(3, 3), line=FINE * 1.6)
+        elif rim:
+            part(RIM_THIN, rim, shift=(3, 3), line=FINE * 1.6)
+
+
+BOOT = "M 120,290 L 120,308 L 94,308 C 96,302 100,300 104,298 L 105,290 Z"
+LEG = "M 106,252 L 120,252 L 120,296 L 106,296 Z"
+
+
+def legs(cloth, boot, boot_spec=None):
+    with g("legB"):
+        part(LEG, cloth, shift=(4, 2), rim=False)
+        part(BOOT, boot, shift=(4, 3), rim=False, spec=boot_spec)
+    with g("legF"):
+        part(mirror(LEG), cloth, shift=(4, 2))
+        part(mirror(BOOT), boot, shift=(4, 3))
+
+
+CAPE = ("M 96,166 C 80,176 60,200 44,236 C 40,246 34,254 26,260 C 38,262 46,258 52,254 "
+        "C 52,264 54,272 62,276 C 64,268 70,262 76,260 C 78,270 84,278 94,280 "
+        "C 94,272 100,266 108,266 L 150,268 C 156,268 162,272 166,278 "
+        "C 170,268 170,256 166,246 C 162,218 160,190 152,166 Z")
+
+
+def cape(cloth):
+    with g("cape"):
+        part(CAPE, cloth, shift=(10, 6),
+             extra='<path d="M 70,214 C 64,234 60,250 62,270 M 90,206 C 86,232 84,252 86,272" '
+                   f'fill="none" stroke="{cloth["deep"]}" stroke-width="3" stroke-linecap="round"/>')
+
+
+# ---------------------------------------------------------------- the classes
+
+def wanderer():
+    kite_glow()
+    cape(NAVY)
+    legs(NAVY, LEATHER)
+    part("M 100,170 C 112,165 136,165 148,172 C 153,200 154,230 156,258 C 136,262 112,262 92,258 "
+         "C 94,230 95,200 100,170 Z", TAN, shift=(9, 7),
+         extra=f'<path d="M 124,172 L 124,226 M 108,240 L 106,258 M 140,240 L 142,258" fill="none" '
+               f'stroke="{TAN["deep"]}" stroke-width="1.6"/>')
+    part("M 96,226 C 114,229 134,229 152,226 L 153,236 C 134,239 114,239 95,236 Z", LEATHER, shift=(3, 3), rim=False)
+    part("M 119,225 L 129,225 L 129,237 L 119,237 Z", BRASS, shift=(2, 2), rim=False, line=FINE)
+    with g("armB"):
+        part("M 98,184 C 92,198 88,210 86,222 L 99,225 C 100,212 104,200 108,190 Z", NAVY, shift=(3, 3), rim=False)
+        thread_here("armB", (90, 226))
+        part("M 82,222 C 82,216 98,215 100,221 L 100,232 C 98,238 84,238 82,232 Z", LEATHER, shift=(4, 3), rim=False)
+    part("M 96,166 C 108,174 140,174 152,166 C 158,176 156,188 148,192 C 132,184 116,184 100,192 "
+         "C 92,188 90,176 96,166 Z", NAVY, shift=(6, 6))
+    head(NAVY, "calm")
+    with g("weapon"):
+        part("M 168,224 L 177,224 L 179,256 L 173,266 L 168,256 Z", STEEL, shift=(0, 0),
+             spec=f'<path d="M 168,224 L 172.5,224 L 173,266 L 168,256 Z" fill="{STEEL["light"]}"/>')
+        part("M 162,220 C 166,218 180,218 184,220 L 184,225 C 180,227 166,227 162,225 Z", BRASS, shift=(2, 2),
+             line=FINE * 1.6)
+    with g("armF"):
+        part("M 144,180 C 154,190 164,200 172,206 L 164,216 C 154,208 146,198 140,192 Z", NAVY, shift=(3, 4))
+        part("M 164,206 C 164,200 178,200 179,206 L 179,216 C 177,222 166,222 164,216 Z", LEATHER, shift=(4, 4))
+    kite()
+
+
+def warrior():
+    kite_glow()
+    cape(NAVY)
+    legs(NAVY, STEEL, boot_spec='<path d="M 104,296 L 116,296" stroke="#c7d0da" stroke-width="1.4"/>')
+    TASSET = "M 99,232 L 124,232 L 124,264 C 112,266 100,264 90,260 Z"
+    part(TASSET, STEEL, shift=(5, 4), rim=False,
+         spec='<path d="M 98,240 L 120,240" stroke="#b5c0cc" stroke-width="1.4"/>')
+    part(mirror(TASSET), STEEL, shift=(5, 4))
+    detail("M 96,246 C 104,248 114,249 124,249 C 134,249 144,248 152,246")
+    part("M 100,172 C 112,165 136,165 148,172 C 153,194 153,214 150,232 L 98,232 C 95,214 95,194 100,172 Z",
+         STEEL, shift=(9, 7),
+         spec='<path d="M 104,178 C 108,173 116,171 122,171 L 122,200 C 114,196 106,192 102,186 Z" '
+              f'fill="{STEEL["light"]}"/>'
+              '<path d="M 105,180 C 109,176 114,174 119,174" fill="none" stroke="#e4ebf2" '
+              'stroke-width="1.8" stroke-linecap="round"/>')
+    detail("M 124,168 L 124,226")
+    part("M 124,186 L 132,198 L 124,214 L 116,198 Z", BRASS, shift=(2.5, 2.5), rim=False, line=FINE)
+    detail("M 124,187 L 124,213 M 117,198 L 131,198", BRASS["deep"], 1.0)
+    part("M 96,226 C 114,229 134,229 152,226 L 153,236 C 134,239 114,239 95,236 Z", LEATHER, shift=(3, 3), rim=False)
+    part("M 124,225 L 131,231 L 124,238 L 117,231 Z", BRASS, shift=(2, 2), rim=False, line=FINE)
+    PAUL_LOW = "M 82,186 C 80,176 92,170 106,174 C 110,182 108,190 102,196 C 94,198 86,194 82,186 Z"
+    PAUL = "M 76,178 C 74,160 92,150 110,156 C 118,166 114,180 104,188 C 94,190 82,188 76,178 Z"
+    with g("armB"):
+        part("M 98,184 C 92,198 88,210 86,222 L 99,225 C 100,212 104,200 108,190 Z", NAVY, shift=(3, 3), rim=False)
+        thread_here("armB", (90, 226))
+        part("M 82,222 C 82,216 98,215 100,221 L 100,232 C 98,238 84,238 82,232 Z", STEEL, shift=(4, 3), rim=False)
+        detail("M 83,227 L 99,227")
+        part(PAUL_LOW, STEEL, shift=(4, 4), rim=False)
+        part(PAUL, STEEL, shift=(7, 6), rim=False,
+             spec=f'<path d="M 80,170 C 82,160 92,155 102,156" fill="none" stroke="{STEEL["spec"]}" '
+                  'stroke-width="2.2" stroke-linecap="round"/>')
+        detail("M 80,176 C 88,182 98,183 106,180", BRASS["base"], 2.2)
+    head(NAVY, "stern", rim="steel")
+    with g("weapon"):
+        part("M 187,196 L 205,196 L 204,296 L 196,308 L 188,296 Z", STEEL, shift=(0, 0),
+             spec=f'<path d="M 187,196 L 196,196 L 196,308 L 188,296 Z" fill="{STEEL["light"]}"/>'
+                  f'<path d="M 196,196 L 205,196 L 204,296 L 196,308 Z" fill="{STEEL["base"]}"/>'
+                  '<path d="M 190,200 L 190,292" stroke="#eef3f8" stroke-width="1.6" stroke-linecap="round"/>')
+        detail("M 196,202 L 196,288", STEEL["deep"], 1.4)
+        part("M 172,189 C 182,186 210,186 220,189 L 222,197 C 210,200 182,200 170,197 Z", BRASS, shift=(3, 3))
+        part("M 192,166 L 200,166 L 200,189 L 192,189 Z", LEATHER, shift=(2, 0), rim=False)
+        part("M 196,146 L 204,156 L 196,167 L 188,156 Z", BRASS, shift=(3, 3), line=FINE * 1.6)
+    with g("armF"):
+        part("M 144,182 C 158,178 172,172 186,170 L 189,184 C 174,186 160,192 150,198 Z", NAVY, shift=(3, 4))
+        part("M 160,176 C 168,173 176,171 184,170 L 186,184 C 178,185 170,188 163,191 Z", STEEL, shift=(3, 3),
+             line=FINE * 1.6)
+        part("M 186,168 C 186,162 206,162 208,168 L 208,182 C 206,188 188,188 186,182 Z", STEEL, shift=(4, 4))
+        detail("M 187,174 L 207,174 M 187,179 L 207,179")
+        part(mirror(PAUL_LOW), STEEL, shift=(4, 4))
+        part(mirror(PAUL), STEEL, shift=(7, 6),
+             spec=f'<path d="M 140,160 C 146,156 154,156 160,160" fill="none" stroke="{STEEL["light"]}" '
+                  'stroke-width="2.2" stroke-linecap="round"/>')
+        detail(mirror("M 80,176 C 88,182 98,183 106,180"), BRASS["base"], 2.2)
+    kite()
+
+
+def archer():
+    kite_glow()
+    with g("cape"):
+        for d in ("M 70,150 C 64,140 64,130 68,122 C 74,128 76,138 74,150 Z",
+                  "M 78,146 C 74,136 76,126 82,120 C 86,128 86,138 82,148 Z",
+                  "M 64,156 C 56,148 54,140 56,132 C 63,136 66,146 66,156 Z"):
+            part(d, PALE, shift=(2, 2), line=FINE * 1.6)
+        detail("M 72,150 L 78,162 M 80,148 L 84,162 M 66,156 L 74,166", "#6a4c37", 1.6)
+        part("M 68,156 L 86,150 L 108,236 L 92,242 Z", TAN, shift=(4, 3),
+             extra=f'<path d="M 72,170 L 90,164 M 86,222 L 102,216" stroke="{TAN["deep"]}" stroke-width="2.4"/>')
+    legs(MOSS, TAN)
+    with g("legB"):
+        detail("M 104,292 L 120,292", TAN["deep"], 1.6)
+    with g("legF"):
+        detail("M 128,292 L 144,292", TAN["deep"], 1.6)
+    part("M 100,196 L 148,196 L 154,254 C 134,258 114,258 94,254 Z", TAN, shift=(6, 5),
+         extra=f'<path d="M 124,200 L 124,254" stroke="{TAN["deep"]}" stroke-width="1.6"/>')
+    part("M 96,234 C 114,237 134,237 152,234 L 153,243 C 134,246 114,246 95,243 Z", LEATHER, shift=(3, 3), rim=False)
+    part("M 120,232 L 128,232 L 128,245 L 120,245 Z", BRASS, shift=(2, 2), rim=False, line=FINE)
+    with g("armB"):
+        part("M 96,200 C 92,210 88,218 86,226 L 99,229 C 100,220 102,212 106,204 Z", MOSS, shift=(3, 3), rim=False)
+        part("M 88,216 L 102,219 L 99,229 L 86,226 Z", TAN, shift=(2, 2), line=FINE * 1.6)
+        thread_here("armB", (90, 230))
+        part("M 82,226 C 82,220 98,219 100,225 L 100,236 C 98,242 84,242 82,236 Z", TAN, shift=(4, 3), rim=False)
+    CAPELET = ("M 96,160 C 84,170 76,190 80,210 C 90,218 100,214 110,220 C 116,214 120,214 124,222 "
+               "C 128,214 132,214 138,220 C 148,214 158,218 168,210 C 172,190 164,170 152,160 Z")
+    part(CAPELET, MOSS, shift=(9, 7),
+         extra=f'<path d="M 96,184 C 98,196 100,206 104,214 M 152,184 C 150,196 148,206 144,214" fill="none" '
+               f'stroke="{MOSS["deep"]}" stroke-width="2.4" stroke-linecap="round"/>')
+    part("M 114,160 C 120,164 128,164 134,160 L 132,172 C 128,174 120,174 116,172 Z", BRASS, shift=(2, 2), line=FINE)
+    head(MOSS, "calm", rim=TAN)
+    with g("weapon"):
+        detail("M 183,116 L 183,288", "#e9e2cf", 1.1)
+    with g("armF"):
+        part("M 150,198 C 164,196 178,194 190,193 L 191,207 C 178,209 164,212 152,214 Z", MOSS, shift=(3, 4))
+        part("M 168,195 L 186,193 L 187,207 L 170,210 Z", TAN, shift=(2, 2), line=FINE * 1.6)
+    with g("weapon"):
+        stroke_part("M 184,112 C 204,128 212,160 199,194", TAN, 4.6)
+        stroke_part("M 199,208 C 212,242 204,274 184,292", TAN, 4.6)
+        detail("M 184,112 C 180,110 178,114 180,118 M 184,292 C 180,294 178,290 180,286", INK, 2.4)
+        part("M 194,190 L 204,190 L 204,212 L 194,212 Z", LEATHER, shift=(2, 2), rim=False)
+    with g("armF"):
+        part("M 188,192 C 188,186 206,186 207,192 L 207,206 C 205,212 189,212 188,206 Z", TAN, shift=(4, 4))
+        detail("M 189,198 L 206,198")
+    kite()
+
+
+def thief():
+    kite_glow()
+    with g("cape"):
+        part("M 104,178 C 90,192 74,204 58,218 C 50,224 42,226 36,226 C 30,228 30,236 38,238 "
+             "C 48,238 58,232 66,226 C 80,214 94,204 106,192 Z", RED, shift=(4, 4))
+        part("M 104,164 C 86,168 66,170 46,180 C 36,186 28,186 20,184 C 12,184 12,194 20,196 "
+             "C 32,198 44,194 54,190 C 72,184 88,182 104,180 Z", RED, shift=(4, 4),
+             extra=f'<path d="M 34,190 C 48,188 62,182 76,178" fill="none" stroke="{RED["deep"]}" stroke-width="1.6"/>')
+    SHOE = "M 113,290 L 113,306 L 86,306 C 92,302 96,300 99,296 L 99,290 Z"
+    LEG_T = "M 104,250 L 118,250 L 113,296 L 99,296 Z"
+    WRAPS = "M 100,266 L 118,270 M 100,280 L 117,284"
+    with g("legB"):
+        part(LEG_T, PLUM, shift=(4, 2), rim=False,
+             extra=f'<path d="{WRAPS}" stroke="{PLUM["light"]}" stroke-width="1.6"/>')
+        part(SHOE, LEATHER, shift=(3, 3), rim=False)
+    with g("legF"):
+        part(mirror(LEG_T), PLUM, shift=(4, 2))
+        detail(mirror(WRAPS), PLUM["light"], 1.6)
+        part(mirror(SHOE), LEATHER, shift=(3, 3), rim=False)
+    part("M 100,230 L 148,230 L 158,258 L 138,252 L 124,264 L 110,252 L 90,258 Z", PLUM, shift=(6, 5))
+    part("M 104,168 C 116,164 132,164 144,168 L 148,236 L 100,236 Z", PLUM, shift=(8, 6),
+         extra=f'<path d="M 110,176 C 112,198 112,218 110,232" fill="none" stroke="{PLUM["light"]}" stroke-width="1.6"/>')
+    part("M 104,170 L 112,168 L 148,224 L 140,230 Z", LEATHER, shift=(2, 2), rim=False, line=FINE * 1.6)
+    part("M 98,228 C 114,231 134,231 150,228 L 151,238 C 134,241 114,241 97,238 Z", LEATHER, shift=(3, 3), rim=False)
+    for x in (102, 136):
+        part(f"M {x},236 L {x + 12},236 L {x + 12},248 C {x + 8},251 {x + 4},251 {x},248 Z", TAN,
+             shift=(3, 3), rim=False, line=FINE * 1.6)
+    thread_here("torso", (122, 234))
+    raw(f'<circle cx="122" cy="234" r="2.4" fill="#f3d48a" stroke="{INK}" stroke-width="{FINE}"/>')
+    with g("armB"):
+        part("M 102,176 C 94,188 88,198 82,206 L 92,214 C 98,204 104,194 108,184 Z", PLUM, shift=(3, 3), rim=False)
+    with g("weaponB"):
+        part("M 73,200 L 86,204 L 57,166 Z", STEEL, shift=(0, 0),
+             spec=f'<path d="M 73,200 L 79.5,202 L 57,166 Z" fill="{STEEL["light"]}"/>'
+                  '<path d="M 74,197 L 61,173" stroke="#eef3f8" stroke-width="1.3" stroke-linecap="round"/>')
+        part("M 72,198 L 88,206 L 86,210 L 70,202 Z", BRASS, shift=(2, 2), line=FINE * 1.6)
+    with g("armB"):
+        part("M 76,204 C 78,198 92,200 92,206 L 90,216 C 86,222 74,220 74,214 Z", LEATHER, shift=(4, 3), rim=False)
+
+    def wrap():
+        part("M 97,124 C 110,130 138,130 151,124 C 150,140 140,151 124,155 C 108,151 98,140 97,124 Z",
+             PLUM, shift=(4, 5),
+             extra=f'<path d="M 102,134 C 114,140 134,140 146,134 M 108,144 C 118,148 130,148 140,144" '
+                   f'fill="none" stroke="{PLUM["deep"]}" stroke-width="1.6"/>')
+    part("M 94,158 C 110,166 138,166 154,158 L 156,172 C 138,180 110,180 92,172 Z", RED, shift=(4, 4))
+    head(PLUM, "slit", face_wrap=wrap)
+    with g("armF"):
+        part("M 144,176 C 154,190 162,204 168,214 L 158,222 C 150,210 144,198 140,188 Z", PLUM, shift=(3, 4))
+    with g("weapon"):
+        part("M 163,230 L 173,230 L 176,262 L 168,272 L 164,262 Z", STEEL, shift=(0, 0),
+             spec=f'<path d="M 163,230 L 168,230 L 168,272 L 164,262 Z" fill="{STEEL["light"]}"/>'
+                  '<path d="M 165.5,236 L 166.5,260" stroke="#eef3f8" stroke-width="1.4" stroke-linecap="round"/>')
+        part("M 156,226 C 162,224 176,224 182,226 L 182,231 C 176,233 162,233 156,231 Z", BRASS, shift=(2, 2),
+             line=FINE * 1.6)
+    with g("armF"):
+        part("M 158,212 C 158,206 174,206 175,212 L 175,224 C 173,230 160,230 158,224 Z", LEATHER, shift=(4, 4))
+    with g("weapon"):
+        part("M 164,204 L 170,204 L 170,208 L 164,208 Z", LEATHER, shift=(1, 1), rim=False, line=FINE)
+    kite()
+
+
+def mage():
+    kite_glow()
+    with g("legB"):
+        part("M 116,296 L 116,308 L 96,308 C 100,302 104,300 106,296 Z", LEATHER, shift=(3, 3), rim=False)
+    with g("legF"):
+        part(mirror("M 116,296 L 116,308 L 96,308 C 100,302 104,300 106,296 Z"), LEATHER, shift=(3, 3), rim=False)
+    ROBE = ("M 98,166 C 112,160 136,160 150,166 C 160,200 170,250 180,298 "
+            "C 160,304 88,304 68,298 C 78,250 88,200 98,166 Z")
+    part(ROBE, INDIGO, shift=(12, 6),
+         extra=f'<path d="M 108,200 C 104,240 98,270 94,296 M 140,200 C 146,240 152,270 156,296" fill="none" '
+               f'stroke="{INDIGO["deep"]}" stroke-width="2.6" stroke-linecap="round"/>'
+               f'<path d="M 94,206 C 88,240 82,270 78,294" fill="none" stroke="{INDIGO["light"]}" '
+               'stroke-width="1.8" stroke-linecap="round"/>')
+    detail("M 124,170 L 124,300", INK, 5.2)
+    detail("M 124,170 L 124,300", BRASS["base"], 2.4)
+    detail("M 70,292 C 96,300 152,300 178,292", INK, 5.2)
+    detail("M 70,292 C 96,300 152,300 178,292", BRASS["base"], 2.4)
+    part("M 124,234 L 130,244 L 124,256 L 118,244 Z", BRASS, shift=(2, 2), rim=False, line=FINE)
+    part("M 100,224 C 116,228 132,228 148,224 L 149,233 C 132,236 116,236 99,233 Z", BRASS, shift=(3, 3), rim=False,
+         line=FINE * 1.6)
+    with g("armB"):
+        part("M 98,176 C 86,196 76,220 72,240 C 82,246 98,246 108,240 C 106,220 106,200 106,184 Z",
+             INDIGO, shift=(5, 5), rim=False,
+             extra=f'<path d="M 74,236 C 84,242 98,242 106,236" fill="none" stroke="{BRASS["base"]}" stroke-width="2.4"/>')
+        thread_here("armB", (90, 246))
+        part("M 84,242 C 84,238 96,238 97,242 L 97,250 C 95,255 86,255 84,250 Z", INDIGO, shift=(3, 3), rim=False)
+    part("M 92,160 C 100,172 148,172 156,160 C 166,176 162,194 150,198 C 132,190 116,190 98,198 "
+         "C 86,194 82,176 92,160 Z", INDIGO, shift=(8, 7),
+         extra=f'<path d="M 98,196 C 116,188 132,188 150,196" fill="none" stroke="{BRASS["base"]}" stroke-width="2.6"/>')
+    head(INDIGO, "round", rim="brass")
+    with g("weapon"):
+        F.defs.append('<radialGradient id="cglow"><stop offset="0" stop-color="#bff1ff" stop-opacity=".6"/>'
+                      '<stop offset=".5" stop-color="#8fdcf2" stop-opacity=".18"/>'
+                      '<stop offset="1" stop-color="#8fdcf2" stop-opacity="0"/></radialGradient>')
+        raw('<circle cx="196" cy="80" r="30" fill="url(#cglow)"/>', glow=True)
+        stroke_part("M 196,96 L 196,304", TAN, 5)
+        part("M 182,92 C 172,76 180,54 196,52 C 212,54 220,76 210,92 L 204,88 C 210,74 205,62 196,61 "
+             "C 187,62 182,74 188,88 Z", BRASS, shift=(3, 3), line=FINE * 1.6)
+        part("M 196,64 L 205,80 L 196,98 L 187,80 Z", CRYSTAL, shift=(4, 4), rim=False,
+             spec='<path d="M 196,64 L 187,80 L 196,80 Z" fill="#f4feff"/>')
+        part("M 189,98 L 203,98 L 203,104 L 189,104 Z", BRASS, shift=(2, 2), line=FINE * 1.6)
+    with g("armF"):
+        part("M 148,176 C 164,180 178,190 186,198 C 188,210 184,218 176,224 C 166,214 154,206 144,202 Z",
+             INDIGO, shift=(4, 5),
+             extra=f'<path d="M 186,200 C 186,210 182,218 176,222" fill="none" stroke="{BRASS["base"]}" stroke-width="2.4"/>')
+        part("M 188,192 C 188,186 205,186 206,192 L 206,206 C 204,212 190,212 188,206 Z", INDIGO, shift=(4, 4))
+        detail("M 189,199 L 205,199")
+    kite()
+
+
+CLASSES = {"wanderer": wanderer, "blade": warrior, "wind": archer, "thief": thief, "ink": mage}
+
+
+# ---------------------------------------------------------------- poses
+
+def pose(**kw) -> dict:
+    base = dict(bob=0.0, lean=0.0, legB=0.0, legF=0.0, armB=0.0, armF=0.0, armF_dx=0.0, armF_dy=0.0,
+                head=0.0, cape=0.0, cape_sy=1.0, tail=0.0, kite=(0.0, 0.0), hide_weapon=False)
+    base.update(kw)
+    return base
+
+
+def poses() -> tuple:
+    """The frames (pose dicts) and animations, in the same layout as Pell's sheets."""
+    frames, anims = [], {}
+
+    def add(name: str, ps: list, fps: float, loop: bool) -> None:
+        anims[name] = {"frames": list(range(len(frames), len(frames) + len(ps))), "fps": fps, "loop": loop}
+        frames.extend(ps)
+
+    add("idle", [pose(bob=b, cape=c, tail=t, kite=(0, k), armB=a)
+                 for b, c, t, k, a in ((0, 0, 0, 0, 0), (1, 1.5, -4, -2, -1), (2, 3, -6, -3, -2), (1, 1.5, -3, -1, -1))],
+        5, True)
+    run = []
+    for i in range(6):
+        s = math.sin(i / 6 * math.tau)
+        run.append(pose(bob=(0, -3, -1, 0, -3, -1)[i], lean=7, legB=26 * s, legF=-26 * s, armB=-14 * s,
+                        armF=6 * s, cape=16 + 4 * math.sin(2 * i / 6 * math.tau), cape_sy=0.95,
+                        tail=-12 + 5 * s, head=2, kite=(-10, -6 + 2 * s)))
+    add("run", run, 12, True)
+    add("jump", [pose(bob=-2, lean=4, legB=20, legF=-24, armB=-40, armF=-14, cape=8, cape_sy=0.9, tail=-16,
+                      kite=(-6, -8))], 1, False)
+    add("fall", [pose(legB=-10, legF=12, armB=-60, armF=-24, cape=-6, cape_sy=0.82, tail=8, kite=(-4, -12)),
+                 pose(legB=-13, legF=15, armB=-64, armF=-28, cape=-9, cape_sy=0.8, tail=11, kite=(-4, -13))], 8, True)
+    add("glide", [pose(legB=8, legF=-6, armB=160, armF=-20, cape=20, cape_sy=0.88, tail=-14, kite=(4, -4), head=-3),
+                  pose(legB=10, legF=-9, armB=165, armF=-24, cape=24, cape_sy=0.86, tail=-18, kite=(5, -7), head=-3)],
+        6, True)
+    add("attack", [pose(lean=-5, legB=-8, legF=6, armB=10, armF=-150, cape=6, tail=-6),
+                   pose(lean=9, legB=14, legF=-12, armB=-20, armF=-80, cape=18, tail=-14, kite=(-6, -2))], 20, False)
+    add("attack_up", [pose(lean=-4, armB=-20, armF=-175, head=-6, cape=6, tail=-8)], 1, False)
+    add("attack_down", [pose(bob=-2, legB=20, legF=-24, armB=-40, armF=-10, armF_dy=10, cape=-6, cape_sy=0.85,
+                             tail=6, kite=(-4, -8))], 1, False)
+    climb = []
+    for i in range(4):
+        up = i in (0, 1)
+        climb.append(pose(bob=(0, -2, 0, -2)[i], armB=150 if up else 120, armF=-50 if up else -72,
+                          legB=12 if up else -10, legF=-10 if up else 12, hide_weapon=True,
+                          kite=(0, (0, -2, -1, -3)[i]), cape=2, tail=-4))
+    add("climb", climb, 8, True)
+    add("hurt", [pose(bob=2, lean=-12, head=-10, armB=-50, armF=30, legB=-10, legF=10, cape=12, tail=10,
+                      kite=(-4, 4))], 1, False)
+    return frames, anims
+
+
+# Per class adjustments of the front arm for attacks (frame index -> overrides).
+ATTACKS = {
+    "wanderer": {19: dict(armF=-80), 20: dict(armF=-80), 21: dict(armF=-104), 22: dict(armF=-104),
+                 15: dict(armF=-160), 16: dict(armF=-75), 17: dict(armF=-190), 18: dict(armF=0, armF_dy=6)},
+    "blade": {15: dict(armF=-170, armF_dx=-6), 16: dict(armF=-82, armF_dx=-10, armF_dy=4),
+              17: dict(armF=-196, armF_dx=-14, armF_dy=6), 18: dict(armF=-4, armF_dx=-14, armF_dy=-30)},
+    "wind": {15: dict(armF=-4, armF_dx=-6), 16: dict(armF=-2, armF_dx=10), 17: dict(armF=-62, armF_dx=-8, armF_dy=-10),
+             18: dict(armF=40, armF_dx=-6, armF_dy=-4)},
+    "thief": {19: dict(armF=-96), 20: dict(armF=-96), 21: dict(armF=-120), 22: dict(armF=-120),
+              15: dict(armF=-140), 16: dict(armF=-70, armF_dx=6), 17: dict(armF=-170), 18: dict(armF=10, armF_dy=6)},
+    "ink": {15: dict(armF=12, armF_dx=-6), 16: dict(armF=-28, armF_dx=10), 17: dict(armF=-8, armF_dy=-18),
+            18: dict(armF=30, armF_dx=-4)},
+}
+
+
+# ---------------------------------------------------------------- the rig
+
+def mul(a: tuple, b: tuple) -> tuple:
+    """The affine matrix that applies b, then a ((a, b, c, d, e, f) as in SVG's matrix())."""
+    return (a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1],
+            a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
+            a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5])
+
+
+def move(x: float, y: float) -> tuple:
+    return (1, 0, 0, 1, x, y)
+
+
+def turn(deg: float, c: tuple) -> tuple:
+    r = math.radians(deg)
+    co, si = math.cos(r), math.sin(r)
+    return mul(move(*c), mul((co, si, -si, co, 0, 0), move(-c[0], -c[1])))
+
+
+def stretch(sy: float, c: tuple) -> tuple:
+    return mul(move(*c), mul((1, 0, 0, sy, 0, 0), move(-c[0], -c[1])))
+
+
+def apply(m: tuple, p: tuple) -> tuple:
+    return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
+
+
+def matrices(q: dict) -> dict:
+    root = move(0, DY)
+    torso = mul(root, mul(move(0, q["bob"]), turn(q["lean"], PIVOT["torso"])))
+    head_m = mul(torso, turn(q["head"], PIVOT["head"]))
+    arm_f = mul(torso, mul(move(q["armF_dx"], q["armF_dy"]), turn(q["armF"], PIVOT["armF"])))
+    arm_b = mul(torso, turn(q["armB"], PIVOT["armB"]))
+    return {
+        "torso": torso, "head": head_m, "armF": arm_f, "weapon": arm_f, "armB": arm_b, "weaponB": arm_b,
+        "legB": mul(root, turn(q["legB"], PIVOT["legB"])), "legF": mul(root, turn(q["legF"], PIVOT["legF"])),
+        "cape": mul(torso, mul(turn(q["cape"], PIVOT["cape"]), stretch(q["cape_sy"], PIVOT["cape"]))),
+        "tail": mul(head_m, turn(q["tail"], PIVOT["tail"])),
+        "kite": mul(root, move(*q["kite"])),
+    }
+
+
+LAYER_GROUPS = {"body": {"torso", "head", "armB", "weaponB", "legB", "legF", "cape", "kite", "thread"},
+                "arm": {"armF", "weapon"}, "tail": {"tail"}}
+
+
+def frame_svg(fig: Fig, q: dict, layer: str) -> str:
+    ms = matrices(q)
+    out, run_group, run = [], None, []
+
+    def flush():
+        if run:
+            m = ms[run_group]
+            hide = q["hide_weapon"] and run_group in ("weapon", "weaponB")
+            if not hide:
+                out.append(f'<g transform="matrix({",".join(f"{v:.4f}" for v in m)})">{"".join(run)}</g>')
+            run.clear()
+
+    for group, svg in fig.items:
+        if group not in LAYER_GROUPS[layer]:
+            continue
+        if group == "thread":
+            flush()
+            run_group = None
+            a = apply(ms["kite"], (41, 50))
+            hg, hp = fig.hand
+            b = apply(ms[hg], hp)
+            c1 = (a[0] + 1, a[1] + (b[1] - a[1]) * 0.4)
+            c2 = (b[0] - (b[0] - a[0]) * 0.35, b[1] - 46)
+            d = f"M {a[0]:.1f},{a[1]:.1f} C {c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {b[0]:.1f},{b[1]:.1f}"
+            if fig.mode == "color":
+                out.append(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/>'
+                           f'<path d="{d}" fill="none" stroke="#f3d48a" stroke-width="1.0" stroke-linecap="round"/>')
+            else:
+                out.append(f'<path d="{d}" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/>')
+            continue
+        if group != run_group:
+            flush()
+            run_group = group
+        run.append(svg)
+    flush()
+    bg = '<rect width="100%" height="100%" fill="#000"/>' if fig.mode == "mask" else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W * SS // 2}" height="{H * SS // 2}" '
+            f'viewBox="0 0 {W} {H}"><defs>{"".join(fig.defs)}</defs>{bg}{"".join(out)}</svg>')
+
+
+def build(fn, mode: str) -> Fig:
+    global F
+    F = Fig(mode)
+    fn()
+    return F
+
+
+def build_tail(style: str, mode: str) -> Fig:
+    global F
+    F = Fig(mode)
+    tail(style)
+    return F
+
+
+def render(svgs: list) -> list:
+    """Renders SVG strings with Chromium at 4x the frame; returns 128x160 frames."""
+    tmp = tempfile.mkdtemp()
+    jobs = []
+    for i, svg in enumerate(svgs):
+        sp = os.path.join(tmp, f"{i}.svg")
+        with open(sp, "w") as f:
+            f.write(svg)
+        jobs.append((sp, os.path.join(tmp, f"{i}.png")))
+    size = (FW * SS, FH * SS)
+    js = f"""
+const {{ chromium }} = require('playwright'); const fs = require('fs');
+(async () => {{
+  const b = await chromium.launch();
+  const p = await b.newPage({{ viewport: {{ width: {size[0]}, height: {size[1]} }} }});
+  for (const [svg, out] of {json.dumps(jobs)}) {{
+    await p.setContent('<html><body style="margin:0;background:transparent">' + fs.readFileSync(svg, 'utf8') + '</body></html>');
+    await p.screenshot({{ path: out, omitBackground: true, clip: {{ x: 0, y: 0, width: {size[0]}, height: {size[1]} }} }});
+  }}
+  await b.close();
+}})();
+"""
+    subprocess.run(["node", "-e", js], check=True)
+    return [Image.open(out).convert("RGBA").resize((FW, FH), Image.LANCZOS) for _, out in jobs]
+
+
+def poses_for(job: str) -> list:
+    frames, _ = poses()
+    out = []
+    for i, q in enumerate(frames):
+        q = dict(q)
+        q.update(ATTACKS.get(job, {}).get(i, {}))
+        out.append(q)
+    return out
+
+
+def mask_sheet(frames: list) -> list:
+    """Masks are opaque: RGB says how much of each pixel is tail (red), mask (green) and eyes (blue)."""
+    out = []
+    for m in frames:
+        bg = Image.new("RGBA", m.size, (0, 0, 0, 255))
+        bg.alpha_composite(m)
+        out.append(bg)
+    return out
+
+
+def write_mask(name: str, masks: list) -> None:
+    sheet = Image.new("RGBA", (FW * 8, FH * ((len(masks) + 7) // 8)), (0, 0, 0, 255))
+    for i, m in enumerate(masks):
+        sheet.paste(m, ((i % 8) * FW, (i // 8) * FH))
+    sheet.save(SPRITES / name / f"{name}_mask.png", optimize=True)
+
+
+def write_all() -> None:
+    _, anims = poses()
+    # one Chromium run per batch keeps it quick
+    batch, plan = [], []
+    for job, fn in CLASSES.items():
+        qs = poses_for(job)
+        color, mask = build(fn, "color"), build(fn, "mask")
+        for layer in ("body", "arm"):
+            plan.append((f"hero_{layer}_{job}", len(qs), layer == "body"))
+            batch += [frame_svg(color, q, layer) for q in qs]
+            if layer == "body":
+                batch += [frame_svg(mask, q, layer) for q in qs]
+    tail_q = poses_for("wanderer")
+    for style in TAILS:
+        color, mask = build_tail(style, "color"), build_tail(style, "mask")
+        plan.append((f"hero_tail_{style}", len(tail_q), True))
+        batch += [frame_svg(color, q, "tail") for q in tail_q]
+        batch += [frame_svg(mask, q, "tail") for q in tail_q]
+    images = render(batch)
+    i = 0
+    for name, n, has_mask in plan:
+        frames = images[i:i + n]
+        i += n
+        write_sheet(name, frames, 8, anims)
+        if has_mask:
+            write_mask(name, mask_sheet(images[i:i + n]))
+            i += n
+        else:
+            write_mask(name, [Image.new("RGBA", (FW, FH), (0, 0, 0, 255))] * n)
+
+
+def preview(path: str) -> None:
+    """All classes and frames on one sheet (tail, body and arm stacked), for checking the poses."""
+    qs_all = {job: poses_for(job) for job in CLASSES}
+    batch = []
+    for job, fn in CLASSES.items():
+        color, tl = build(fn, "color"), build_tail("spiky", "color")
+        for q in qs_all[job]:
+            batch += [frame_svg(tl, q, "tail"), frame_svg(color, q, "body"), frame_svg(color, q, "arm")]
+    images = render(batch)
+    n = len(poses()[0])
+    sheet = Image.new("RGBA", (FW * n, FH * len(CLASSES)), (232, 238, 242, 255))
+    k = 0
+    for r in range(len(CLASSES)):
+        for c in range(n):
+            for _ in range(3):
+                sheet.alpha_composite(images[k], (c * FW, r * FH))
+                k += 1
+    sheet.save(path)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["preview"]:
+        preview(sys.argv[2] if len(sys.argv) > 2 else "hero_preview.png")
+    else:
+        write_all()

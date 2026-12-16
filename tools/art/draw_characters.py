@@ -1,5 +1,5 @@
 """Draws Driftlight's characters in the smooth, hand-drawn 2D style: the Hush, the slash effect and embers,
-plus the poses, colours and weapons that draw_pell.py uses for Pell (the player). Each frame is posed from a few numbers (limb angles, bob, cloak
+plus the poses, colours and weapons that the first Pell used (the hero is now drawn by draw_hero.py). Each frame is posed from a few numbers (limb angles, bob, cloak
 flare), so animations stay consistent. Sprites are drawn at 4x world size (world_scale 4) and
 shown at scale 0.25 in Godot.
 
@@ -626,7 +626,7 @@ def ember(frame: int) -> Paint:
 
 
 if __name__ == "__main__":
-    # Pell himself is drawn by draw_pell.py (in layers, from these poses, colours and weapons).
+    # The hero (the player) is drawn by draw_hero.py.
     # The Hush (a creature) is written by draw_enemies.py, with its faces and poses.
     write_sheet("slash", [slash(i).result() for i in range(3)], 3, {"slash": {"frames": [0, 1, 2], "fps": 24, "loop": False}})
     write_sheet("ember", [ember(i).result() for i in range(4)], 4, {"glow": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}})

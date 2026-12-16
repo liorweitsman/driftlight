@@ -1,6 +1,6 @@
 class_name LookWindow
 extends GameWindow
-## Choose Pell's look: hairstyle, hair colour, skin tone and eye colour, with a live preview.
+## Choose the hero's look: windsock tail, windsock colour, mask colour and eye colour, with a live preview.
 ## Opens by itself when a new game starts, and from a mirror in town.
 
 const SWATCH_SIZE: Vector2 = Vector2(54, 54)
@@ -38,7 +38,7 @@ func _ready() -> void:
 		_layers.append(rect)
 	var x: float = 370.0
 	var y: float = 74.0
-	_add_heading("Hairstyle", Vector2(x, y))
+	_add_heading("Windsock", Vector2(x, y))
 	var previous: Button = make_button("<", 24)
 	previous.position = Vector2(x, y + 40)
 	previous.pressed.connect(func() -> void: _step_style(-1))
@@ -53,7 +53,7 @@ func _ready() -> void:
 	next.pressed.connect(func() -> void: _step_style(1))
 	add_child(next)
 	y += 110.0
-	for row: Array in [["hair", "Hair colour", Looks.HAIR_COLORS], ["skin", "Skin", Looks.SKIN_COLORS],
+	for row: Array in [["hair", "Windsock colour", Looks.HAIR_COLORS], ["skin", "Mask", Looks.SKIN_COLORS],
 			["eyes", "Eyes", Looks.EYE_COLORS]]:
 		_add_heading(row[1], Vector2(x, y))
 		_swatch_rows[row[0]] = _add_swatches(row[0], row[2], Vector2(x, y + 40))

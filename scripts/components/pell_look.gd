@@ -1,7 +1,8 @@
 class_name PellLook
 extends Node
-## Dresses an AnimatedSprite2D as Pell: the sprite shows the body layer for the class, and this adds
-## the head (hairstyle) and front arm (weapon) as layers on top that follow its animation and frame.
+## Dresses an AnimatedSprite2D as the hero: the sprite shows the body layer for the class, and this adds
+## the hood's windsock tail (behind) and the front arm with the weapon (on top) as layers that follow
+## its animation and frame.
 ## Colours come from GameState.look through the pell_tint shader. Add as a child of the sprite.
 
 ## Follow GameState (class and look) and update when they change. Off for previews that set their own.
@@ -23,6 +24,7 @@ func _ready() -> void:
 		layer.offset = _body.offset
 		_body.add_child.call_deferred(layer)
 	_head.name = "Head"
+	_head.show_behind_parent = true
 	_arm.name = "Arm"
 	_body.animation_changed.connect(_sync)
 	_body.frame_changed.connect(_sync)
