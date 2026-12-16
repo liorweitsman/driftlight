@@ -22,6 +22,8 @@ extends CanvasLayer
 @export var menu_button_size: Vector2 = Vector2(150, 60)
 ## Gap between menu buttons (HUD layout pixels).
 @export var menu_button_gap: float = 8.0
+## Top of the goal tracker (it sits under the menu bar, right-aligned with it).
+@export var goals_top: float = 96.0
 ## How far the place name moves right on touch screens, to make room for the Menu button (layout px).
 @export var touch_menu_room: float = 170.0
 @export_group("Boss bar")
@@ -36,6 +38,7 @@ const MENU_BUTTONS: Array[Array] = [
 	[&"inventory", "Items", &"inventory"], [&"equipment", "Gear", &"equip_window"],
 	[&"stats", "Stats", &"stats_window"], [&"map", "Map", &"world_map"],
 	[&"skills", "Skills", &"skills_window"], [&"quests", "Quests", &"quest_log"],
+	[&"journal", "Journal", &"journal"],
 	[&"keys", "Keys", &"keys_window"],
 	[&"pause", "Menu", &"pause"],
 ]
@@ -46,6 +49,7 @@ const KEYS_SCENE: PackedScene = preload("res://scenes/ui/key_bindings_window.tsc
 const SKILLS_SCENE: PackedScene = preload("res://scenes/ui/skills_window.tscn")
 const CLASS_SCENE: PackedScene = preload("res://scenes/ui/class_window.tscn")
 const PATH_SCENE: PackedScene = preload("res://scenes/ui/path_window.tscn")
+const JOURNAL_SCENE: PackedScene = preload("res://scenes/ui/journal_window.tscn")
 const DIALOGUE_SCENE: PackedScene = preload("res://scenes/ui/dialogue_window.tscn")
 const EQUIPMENT_SCENE: PackedScene = preload("res://scenes/ui/equipment_window.tscn")
 const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.tscn")
@@ -63,6 +67,9 @@ var keys_window: KeyBindingsWindow
 var skills_window: SkillsWindow
 var class_window: ClassWindow
 var path_window: PathWindow
+var journal_window: JournalWindow
+var goal_tracker: GoalTracker
+var banner: AchievementBanner
 var dialogue_window: DialogueWindow
 var equipment_window: EquipmentWindow
 var world_map_window: WorldMapWindow
@@ -129,6 +136,9 @@ func _ready() -> void:
 	$Root.add_child(class_window)
 	path_window = PATH_SCENE.instantiate()
 	$Root.add_child(path_window)
+	journal_window = JOURNAL_SCENE.instantiate()
+	$Root.add_child(journal_window)
+	_build_progress_ui()
 	dialogue_window = DIALOGUE_SCENE.instantiate()
 	$Root.add_child(dialogue_window)
 	shop_window = SHOP_SCENE.instantiate()
@@ -191,6 +201,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("quest_log"):
 		quest_log_window.toggle()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("journal"):
+		journal_window.toggle()
+		get_viewport().set_input_as_handled()
 
 
 func _refresh_key_labels() -> void:
@@ -246,11 +259,37 @@ func open_from_menu(target: StringName) -> void:
 		&"skills": skills_window.toggle()
 		&"keys": keys_window.toggle()
 		&"quests": quest_log_window.toggle()
+		&"journal": journal_window.toggle()
 		&"pause": get_tree().call_group("pause_menu", "toggle")
 
 
 ## For Thieves, a slot beside Strike (where the Archer's glide slot is) showing the throwing stars
 ## the Throw key uses and how many are left.
+## The goal tracker (top right, under the menu bar) and the achievement banner (top centre).
+func _build_progress_ui() -> void:
+	goal_tracker = GoalTracker.new()
+	goal_tracker.name = "Goals"
+	$Root.add_child(goal_tracker)
+	$Root.move_child(goal_tracker, 0)  # under the windows
+	goal_tracker.position = Vector2(menu_bar_right_top.x - goal_tracker.panel_width, goals_top)
+	goal_tracker.pressed.connect(func() -> void: journal_window.open())
+	banner = AchievementBanner.new()
+	banner.name = "Banner"
+	$Root.add_child(banner)
+	GameState.achievement_unlocked.connect(func(id: StringName) -> void:
+		var entry: Array = Achievements.find(id)
+		Audio.play_sfx(&"level_up", -4.0)
+		var rank_line: String = ""
+		if GameState.progress.unlocked.size() % Achievements.RENOWN_STEP == 0:
+			rank_line = "   Renown rank %d!" % GameState.renown_rank()
+		banner.announce("Achievement unlocked", Achievements.title(entry),
+			"Reward: " + Achievements.reward_text(entry) + rank_line))
+	GameState.daily_finished.connect(func(title: String, reward: String) -> void:
+		Audio.play_sfx(&"rare_find", -4.0)
+		banner.announce("Daily challenge", title, reward))
+	GameState.check_progress.call_deferred()
+
+
 func _build_star_slot() -> void:
 	star_slot = $Root/Slot1.duplicate()
 	star_slot.name = "StarSlot"
@@ -287,7 +326,7 @@ func _build_touch_controls() -> void:
 
 func _all_windows() -> Array[GameWindow]:
 	return [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
-			class_window, path_window, dialogue_window, shop_window, quest_log_window, look_window]
+			class_window, path_window, journal_window, dialogue_window, shop_window, quest_log_window, look_window]
 
 
 func any_window_open() -> bool:
@@ -356,6 +395,7 @@ func _rebuild_buffs() -> void:
 
 
 func _process(_delta: float) -> void:
+	goal_tracker.visible = not any_window_open()
 	if touch_controls.visible:
 		touch_controls.set_blocked(any_window_open())
 	for skill_id: StringName in _buff_labels:

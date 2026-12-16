@@ -155,3 +155,25 @@ func test_recovered_embers_do_not_count_as_earned() -> void:
 	state.drop_embers_on_death("room", Vector2.ZERO)
 	state.recover_lost_embers()
 	assert_eq(state.progress.count(&"embers_earned"), 10)
+
+
+func test_hud_has_the_journal_and_goals() -> void:
+	var hud: Node = load("res://scenes/ui/hud.tscn").instantiate()
+	add_child_autofree(hud)
+	assert_not_null(hud.journal_window)
+	assert_not_null(hud.goal_tracker)
+	for i: int in JournalWindow.TABS.size():
+		hud.journal_window.open()
+		hud.journal_window.show_tab(i)
+		assert_gt(hud.journal_window._list.get_child_count(), 0, "tab %d shows something" % i)
+	hud.journal_window.close()
+	var lines: Array[String] = GoalTracker.goal_lines()
+	assert_gt(lines.size(), 1)
+	assert_true(lines[0].length() > 0)
+
+
+func test_journal_is_on_a_key_and_in_the_touch_menu() -> void:
+	assert_true(InputMap.has_action(&"journal"))
+	assert_true(&"journal" in KeyBindings.action_names())
+	var targets: Array = TouchControls.MENU_ITEMS.map(func(entry: Array) -> StringName: return entry[0])
+	assert_true(&"journal" in targets)

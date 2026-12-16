@@ -26,7 +26,7 @@ const CLASS_ONLY: Dictionary[StringName, StringName] = {&"throw": Jobs.THIEF}
 ## The windows in the Menu grid: [target, label].
 const MENU_ITEMS: Array[Array] = [
 	[&"inventory", "Items"], [&"equipment", "Gear"], [&"stats", "Stats"], [&"skills", "Skills"],
-	[&"map", "Map"], [&"quests", "Quests"], [&"keys", "Keys"], [&"pause", "Pause"],
+	[&"map", "Map"], [&"quests", "Quests"], [&"journal", "Journal"], [&"keys", "Keys"], [&"pause", "Pause"],
 ]
 const BUTTON_SIZE: float = 160.0
 
@@ -94,7 +94,7 @@ func _build_grid() -> void:
 	shade.size = _grid.size
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_grid.add_child(shade)
-	var columns: int = 4
+	var columns: int = 5
 	var rows: int = ceili(MENU_ITEMS.size() / float(columns))
 	var width: float = columns * grid_button_size.x + (columns - 1) * grid_gap
 	var height: float = rows * grid_button_size.y + (rows - 1) * grid_gap

@@ -30,8 +30,8 @@ signal quests_changed
 signal quest_progressed(quest: QuestData, text: String)
 ## An achievement was unlocked (its reward is already given).
 signal achievement_unlocked(id: StringName)
-## A daily challenge (or the day's bonus chest) was finished; `text` says what and the reward.
-signal daily_finished(text: String)
+## A daily challenge (or the day's bonus chest) was finished: what it was and what it gave.
+signal daily_finished(title: String, reward: String)
 ## Counters, achievements or daily challenges moved.
 signal progress_changed
 
@@ -1255,8 +1255,8 @@ func _check_dailies() -> bool:
 		var gained_xp: int = int(xp_to_next(level) * daily_xp_share)
 		add_embers(gift, false)
 		add_xp(gained_xp)
-		daily_finished.emit("Daily challenge done: %s!  +%d embers, +%d EXP" % [
-			Dailies.text(entry, progress.daily_targets[i]), gift, gained_xp])
+		daily_finished.emit(Dailies.text(entry, progress.daily_targets[i]) + ": done!",
+			"+%d embers, +%d EXP" % [gift, gained_xp])
 	if not progress.daily_ids.is_empty() and progress.daily_done.size() == progress.daily_ids.size() \
 			and not progress.daily_chest:
 		progress.daily_chest = true
@@ -1269,6 +1269,6 @@ func _check_dailies() -> bool:
 		give_item(scroll, 1)
 		var tonic: ItemData = ItemData.find(&"forest_tonic" if level >= 25 else &"glow_tonic")
 		give_item(tonic, 5)
-		daily_finished.emit("All of today's challenges done! Bonus chest: %s and 5 x %s.  Streak: %d day%s" % [
+		daily_finished.emit("All three done! Bonus chest", "%s and 5 x %s.  Streak: %d day%s" % [
 			scroll.display_name, tonic.display_name, progress.streak, "" if progress.streak == 1 else "s"])
 	return found

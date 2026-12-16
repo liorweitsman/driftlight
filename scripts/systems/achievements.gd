@@ -51,6 +51,18 @@ const LIST: Array[Array] = [
 	[&"renown_5", "Renowned", "Reach Renown rank 5.", &"renown", 5, 3000, &"scroll_weapon_10", 1],
 ]
 
+## The field creatures by region, for the collection log (bosses are listed apart).
+const CREATURES: Array[Array] = [
+	["Windward Isles", [&"hush", &"gustling", &"tufthop"]],
+	["Glass Reach", [&"shardling", &"prism_moth", &"geodite"]],
+	["Deepwood", [&"mossling", &"thornback", &"sporepuff"]],
+	["Sunfall Isles", [&"nutling", &"snapclaw", &"jellybloom"]],
+	["Sandsea", [&"scarabite", &"cactling", &"duneray"]],
+	["Frostpeak", [&"snowbun", &"icehorn", &"frostwisp"]],
+]
+## Bosses: [kind id, name].
+const BOSSES: Array[Array] = [[&"prism_warden", "The Prism Warden"]]
+
 ## Unlocked achievements per Renown rank.
 const RENOWN_STEP: int = 3
 
@@ -104,3 +116,21 @@ static func reward_text(entry: Array) -> String:
 ## Renown rank for a number of unlocked achievements.
 static func renown_rank(unlocked: int) -> int:
 	return unlocked / RENOWN_STEP
+
+
+## A picture of a creature for the collection log (the first frame of its first animation).
+static func creature_picture(kind: StringName) -> Texture2D:
+	var path: String = "res://assets/sprites/%s/%s_frames.tres" % [kind, kind]
+	if not ResourceLoader.exists(path):
+		return null
+	var frames: SpriteFrames = load(path)
+	var names: PackedStringArray = frames.get_animation_names()
+	for wanted: String in ["crawl", "float"]:
+		if wanted in names:
+			return frames.get_frame_texture(wanted, 0)
+	return frames.get_frame_texture(names[0], 0) if not names.is_empty() else null
+
+
+## How far along an achievement is, 0..1.
+static func fraction(entry: Array, value: int) -> float:
+	return clampf(float(value) / float(target(entry)), 0.0, 1.0)
