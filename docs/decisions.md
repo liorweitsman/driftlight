@@ -576,3 +576,13 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   movement move of your own class.
 - **Pictures by a bot**: `tools/shots/ui_shots.tscn` builds sample characters and photographs every screen, at
   computer and phone size, so before/after comparisons are repeatable. It overwrites save slots 1-3: back them up.
+
+## Boss themes and the level 30 movement milestone (2026-12-17)
+- **Every boss its own theme**, written by `compose_music.py` like the area music, in the instruments of its area.
+- **Movement skills open at 30, not at the class choice**: they make the first 29 levels about the base run and
+  jump, and make level 30 (with the 2nd job) a big moment. Growth is by level, not by rank, so it keeps coming
+  without skill points: one stage every 5 levels, capped at stage 8 (level 65).
+- **Locked skills are refunded on load** rather than kept dormant: a character below 30 can't use the points, so
+  they go back to spend elsewhere, and quick slots holding those skills are cleared.
+- **A test checks that everything you need is reachable on foot** (chests, townspeople, lighthouses, shrines),
+  because maps were built when movement skills were available from level 10.

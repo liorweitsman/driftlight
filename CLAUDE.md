@@ -89,7 +89,11 @@ addons/gut GUT 9.7.1 (do not edit)
 - Movement: base `run_speed`/`jump_speed` in `player.gd`. Speed and jump rise only through buffs or gear
   (`GameState.speed_multiplier()`/`jump_multiplier()`, capped at `MAX_SPEED` 140% and `MAX_JUMP` 123%).
   Classes (`Jobs`; ids kept from the first names): `blade` = Warrior, `wind` = Archer, `thief` = Thief,
-  `ink` = Mage. Each has one movement skill: Warrior's Rushing Edge (DASH) and Mage's Ink Step (BLINK), both
+  `ink` = Mage. Movement skills open at level 30 (`Jobs.MOBILITY_LEVEL`, a skill's `unlock_level`; `GameState.skills_grew`
+  drives the milestone banner in `World`) and grow every 5 levels to stage 8 (SkillData "Unlock and growth" exports:
+  `blink_at`, `dash_time_at`, `cooldown_at`, `bonus_at(stat, rank, level)`, `extra_use_levels`). Saves below 30 get
+  those points back. So nothing before 30 may need one: `test_reachability.gd` also checks every chest, NPC,
+  lighthouse and shrine is reachable on foot. Each has one movement skill: Warrior's Rushing Edge (DASH) and Mage's Ink Step (BLINK), both
   also on the `dash` key (`Jobs.dash_skill`); Archer's Kite Glide passive (`GameState.bonus(&"glide")`, hold
   Jump while falling); Thief's Air Step passive (`GameState.bonus(&"air_jump")`, Jump again in the air) plus
   the Quickstep speed buff. Weapons per class (`tools/data/build_gear.py`): swords (Warrior, Wanderer), bows, ink
@@ -110,6 +114,7 @@ addons/gut GUT 9.7.1 (do not edit)
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.
   Every area has one boss (`AREA_BOSSES` in `tests/unit/test_boss.gd`). Each boss has its own attack lists
   (`calm_attacks`/`angry_attacks`: SLAM, SHARD_RAIN, CHARGE, VOLLEY (`BossBolt`), ERUPT (`GroundSpike`), SUMMON).
+  Each boss has its own theme, `boss_<id>` in `compose_music.py`, set by `build_arenas.py` (`test_boss.gd` checks).
   Scenes, hazards, loot and trophies come from `tools/data/build_bosses.py`; art and the `docs/bosses/` gallery from
   `tools/art/draw_bosses.py`; boss rooms from `tools/levels/build_arenas.py`. Each boss also has a quest
   (`boss_<id>` in build_quests.py) and an achievement (counter `boss:<id>`).

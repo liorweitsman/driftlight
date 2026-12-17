@@ -309,3 +309,12 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       Characters, and the controls as key badges for your own class and bindings), a phone Menu of big icon tiles,
       a starry stage behind the hero on the character cards and the creation screen, and an HP bar that shows how
       much a hit took and pulses when HP is low. Before and after pictures: `docs/ui/`.
+- [x] A theme for every boss (Lior, 2026-12-17): Galebrow (a fast barn dance), Hollowhart (a dark 6/8 forest drum
+      piece), Coralback (steel pans in a minor key), Sunscarab (oud and frame drums) and Rimeback (bells in a cold
+      waltz) join the two older boss tracks, so all seven fights sound different.
+- [x] Movement skills are a level 30 milestone (Lior, 2026-12-17): Ink Step, Rushing Edge, Kite Glide, Air Step,
+      Quickstep, Tailwind and Dusk Step open at level 30 with a banner and a burst of light, then grow every 5
+      levels (8 stages: farther blinks, longer rushes, shorter cooldowns, stronger glide and air jumps, bigger and
+      longer speed buffs; Air Step gets a second air jump at 50). The Skills window shows the lock and the next
+      upgrade. Old characters below 30 got those skill points back. Two big-map spots that needed a movement skill
+      (Gullwing's sod hollow, the Sunken Caravan's middle dunes and lookout) got a rope and a well shaft.
