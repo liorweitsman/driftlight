@@ -50,6 +50,13 @@ func test_animation_follows_state() -> void:
 	assert_eq(player.choose_animation(false, Vector2(0, 40), true, false, false), &"glide")
 	assert_eq(player.choose_animation(true, Vector2.ZERO, false, true, false), &"", "attack animation keeps playing")
 	assert_eq(player.choose_animation(true, Vector2.ZERO, false, true, true), &"hurt", "getting hit wins")
+	assert_eq(player.choose_animation(true, Vector2(30, 0), false, false, false), &"walk", "slow steps walk")
+	assert_eq(player.choose_animation(false, Vector2(0, -10), false, false, false), &"apex", "the top of a jump")
+	assert_eq(player.choose_animation(true, Vector2.ZERO, false, false, false, true), &"land", "knees give")
+	assert_eq(player.choose_animation(true, Vector2(90, 0), false, false, false, true), &"run",
+		"running on after a landing keeps the stride")
+	assert_almost_eq(player.stride_rate(player.stride_speed), 1.0, 0.001)
+	assert_eq(player.stride_rate(1000.0), player.stride_rate_max, "feet never blur")
 
 
 func test_slash_points_where_the_attack_goes() -> void:

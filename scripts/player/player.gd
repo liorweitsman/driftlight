@@ -35,6 +35,27 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## Seconds a jump press is remembered before landing.
 @export var jump_buffer_time: float = 0.12
 
+@export_group("Animation feel")
+## Below this ground speed the hero walks instead of running (px/s).
+@export var walk_below: float = 60.0
+## Walk and run cycles play at normal speed at this ground speed, faster or slower with it (px/s).
+@export var stride_speed: float = 100.0
+## Slowest and fastest the walk and run cycles may play (x normal), so feet don't slide.
+@export var stride_rate_min: float = 0.7
+@export var stride_rate_max: float = 1.45
+## Within this vertical speed of the top of a jump the weightless "apex" pose shows (px/s).
+@export var apex_speed: float = 40.0
+## How long the knees-give landing pose holds after a drop, when standing still (s).
+@export var land_time: float = 0.13
+## Landing faster than this squashes the hero and plays the landing pose (px/s).
+@export var land_min_speed: float = 150.0
+## The hero's shape at take-off: narrower and taller (x, y scale).
+@export var jump_stretch: Vector2 = Vector2(0.86, 1.16)
+## The hero's shape on the hardest landing: wider and shorter (x, y scale).
+@export var land_squash: Vector2 = Vector2(1.2, 0.82)
+## How fast squash and stretch spring back to normal (per second; higher is snappier).
+@export var squash_recover: float = 13.0
+
 @export_group("Glide")
 ## Falling speed while gliding at full Kite Glide strength (px/s). Gliding needs the Archer's
 ## Kite Glide skill; its rank sets the strength (GameState.bonus(&"glide"), 100 = full).
@@ -146,6 +167,9 @@ var _grounded_time: float = 0.0
 var _is_dead: bool = false
 var _was_on_floor: bool = true
 var _was_gliding: bool = false
+var _land_left: float = 0.0
+## Squash and stretch on top of the facing flip (1, 1 = normal shape).
+var _squash: Vector2 = Vector2.ONE
 var _rng := RandomNumberGenerator.new()
 var _pickup_cooldown_left: float = 0.0
 var _item_cooldown_left: float = 0.0
@@ -202,6 +226,8 @@ func _physics_process(delta: float) -> void:
 	_doorway_guard_left = tick_timer(_doorway_guard_left, delta)
 	_cast_left = tick_timer(_cast_left, delta)
 	_update_regen(delta)
+	_land_left = tick_timer(_land_left, delta)
+	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-squash_recover * delta))
 	if _rush_left > 0.0:
 		_rush_left = tick_timer(_rush_left, delta)
 		velocity = Vector2(_rush_speed, 0.0)
@@ -248,12 +274,15 @@ func _update_jump(delta: float) -> void:
 		velocity.y = -jump_speed * GameState.jump_multiplier()
 		_jump_buffer_left = 0.0
 		_coyote_left = 0.0
+		_squash = jump_stretch
+		_land_left = 0.0
 		Audio.play_sfx(&"jump", -7.0)
 	elif Input.is_action_just_pressed("jump") \
 			and can_air_jump(is_on_floor(), _coyote_left, _air_jumps_left, air_jump_strength()):
 		velocity.y = -jump_speed * GameState.jump_multiplier() * air_jump_strength()
 		_air_jumps_left -= 1
 		_jump_buffer_left = 0.0
+		_squash = jump_stretch
 		_sprite.play(&"jump")
 		Audio.play_sfx(&"jump", -4.0)
 	elif Input.is_action_just_released("jump"):
@@ -369,7 +398,9 @@ func _climb(delta: float) -> void:
 			_sprite.pause()
 		elif not _sprite.is_playing():
 			_sprite.play()
-		_body_visual.scale.x = facing
+		_sprite.speed_scale = 1.0
+		_squash = Vector2.ONE
+		_apply_squash()
 
 
 func let_go_of_rope() -> void:
@@ -592,6 +623,10 @@ func reset_fall() -> void:
 func _play_movement_sounds(fall_speed: float) -> void:
 	if is_on_floor() and not _was_on_floor and fall_speed > 120.0:
 		Audio.play_sfx(&"land", -8.0)
+	if is_on_floor() and not _was_on_floor and fall_speed > land_min_speed:
+		_land_left = land_time
+		var hard: float = clampf((fall_speed - land_min_speed) / maxf(max_fall_speed - land_min_speed, 1.0), 0.3, 1.0)
+		_squash = Vector2.ONE.lerp(land_squash, hard)
 	var gliding: bool = is_gliding()
 	if gliding and not _was_gliding:
 		Audio.play_sfx(&"glide", -6.0)
@@ -635,12 +670,14 @@ func _track_safe_ground(delta: float) -> void:
 
 
 func _update_visuals() -> void:
-	_body_visual.scale.x = facing
+	_apply_squash()
 	var attack_anim_playing: bool = _sprite.is_playing() and String(_sprite.animation).begins_with("attack")
 	var attacking: bool = _attack_active_left > 0.0 or _cast_left > 0.0 or attack_anim_playing
-	var wanted: StringName = choose_animation(is_on_floor(), velocity, is_gliding(), attacking, _stun_left > 0.0)
-	if wanted != &"" and wanted != _sprite.animation:
+	var wanted: StringName = choose_animation(is_on_floor(), velocity, is_gliding(), attacking, _stun_left > 0.0,
+		_land_left > 0.0)
+	if wanted != &"" and wanted != _sprite.animation and _sprite.sprite_frames.has_animation(wanted):
 		_sprite.play(wanted)
+	_sprite.speed_scale = stride_rate(velocity.x) if _sprite.animation in [&"walk", &"run"] else 1.0
 	if hurtbox.is_invincible() and not _is_dead:
 		var blink_on: bool = int(Time.get_ticks_msec() / 1000.0 * blink_rate) % 2 == 0
 		_body_visual.modulate.a = 0.35 if blink_on else 1.0
@@ -740,8 +777,16 @@ func attack_offset(direction: AttackDirection, facing_dir: float, reach: float) 
 	return Vector2(facing_dir * reach, -2.0)
 
 
+## Flips the body to face the way we go and squashes or stretches it from the feet (jumps and landings).
+func _apply_squash() -> void:
+	_body_visual.scale = Vector2(facing * _squash.x, _squash.y)
+	_body_visual.position.y = FEET_OFFSET * (1.0 - _squash.y)
+
+
 ## Picks the body animation for the current state. Returns "" to keep the attack animation playing.
-func choose_animation(on_floor: bool, vel: Vector2, gliding: bool, attacking: bool, stunned: bool) -> StringName:
+## `landing` is true just after a drop: standing still, the knees give before the idle pose.
+func choose_animation(on_floor: bool, vel: Vector2, gliding: bool, attacking: bool, stunned: bool,
+		landing: bool = false) -> StringName:
 	if stunned:
 		return &"hurt"
 	if attacking:
@@ -749,8 +794,18 @@ func choose_animation(on_floor: bool, vel: Vector2, gliding: bool, attacking: bo
 	if gliding:
 		return &"glide"
 	if not on_floor:
-		return &"jump" if vel.y < 0.0 else &"fall"
-	return &"run" if absf(vel.x) > 10.0 else &"idle"
+		if vel.y < -apex_speed:
+			return &"jump"
+		return &"apex" if vel.y < apex_speed else &"fall"
+	var speed: float = absf(vel.x)
+	if speed <= 10.0:
+		return &"land" if landing else &"idle"
+	return &"walk" if speed < walk_below else &"run"
+
+
+## How fast the walk or run cycle plays at a ground speed, so the feet keep pace with the ground.
+func stride_rate(speed_x: float) -> float:
+	return clampf(absf(speed_x) / stride_speed, stride_rate_min, stride_rate_max)
 
 
 ## Body animation for an attack in `direction`.
