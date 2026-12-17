@@ -3,6 +3,8 @@ extends "res://tools/shots/ui_shots.gd"
 ##   DISPLAY=:99 godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tools/shots/tooltip_shots.tscn -- tooltips
 ## Hovers a bag item (compared with the worn piece), a worn piece, a quick-bar potion, a shop row
 ## and a drop on the ground. It plays as a made-up Thief: back up user:// first.
+## With `-- <folder> text <tag>` it shoots plain text tips instead (a stat, a skill, a menu button,
+## a bag item) as text_<tag>_*.jpg: run it once per --resolution to check every screen size.
 
 
 func _run() -> void:
@@ -18,6 +20,11 @@ func _run() -> void:
 	await _f(5)
 	world._place_player(Vector2(700, 300))
 	await _f(60)
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.size() >= 3 and args[1] == "text":
+		await _text_tips(args[2])
+		get_tree().quit()
+		return
 	var inventory: InventoryWindow = hud.inventory_window
 	hud.open_from_menu(&"inventory")
 	inventory._show_tab(ItemData.Kind.EQUIP)
@@ -54,6 +61,44 @@ func _run() -> void:
 	await _f(10)
 	await _shot("tooltip_drop")
 	get_tree().quit()
+
+
+func _text_tips(tag: String) -> void:
+	hud.open_from_menu(&"stats")
+	await _f(25)
+	await _hover(_find_row(hud.stats_window, "Finesse"))
+	await _save_jpg("text_%s_stat" % tag)
+	hud.open_from_menu(&"stats")
+	hud.open_from_menu(&"skills")
+	await _f(25)
+	var card: Control = null
+	for node: Node in hud.skills_window.find_children("*", "Control", true, false):
+		if node.has_meta(&"skill_id"):
+			card = node
+			break
+	await _hover(card)
+	await _save_jpg("text_%s_skill" % tag)
+	hud.open_from_menu(&"skills")
+	await _f(20)
+	var button: Control = null
+	for node: Node in hud.find_children("*", "Control", true, false):
+		if node.has_meta(&"label") and (node as Control).is_visible_in_tree():
+			button = node
+	await _hover(button)
+	await _save_jpg("text_%s_button" % tag)
+	hud.open_from_menu(&"inventory")
+	hud.inventory_window._show_tab(ItemData.Kind.EQUIP)
+	await _f(25)
+	await _hover(_bag_slot(hud.inventory_window, &"heatwave_striders"))
+	await _save_jpg("text_%s_item" % tag)
+
+
+func _save_jpg(file: String) -> void:
+	await _f(25)
+	await RenderingServer.frame_post_draw
+	var path: String = "res://docs/ui/%s/%s.jpg" % [folder, file]
+	get_tree().root.get_texture().get_image().save_jpg(path, 0.88)
+	print("saved ", path)
 
 
 func _bag_slot(window: InventoryWindow, id: StringName) -> Control:

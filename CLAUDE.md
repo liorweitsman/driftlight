@@ -156,7 +156,10 @@ addons/gut GUT 9.7.1 (do not edit)
   `tools/art/draw_worn.py` renders each piece from its icon's drawing (weapons upright) to `assets/sprites/worn/<id>.png`
   plus `pieces.json` (per class and frame, where each mount sits: hat, coat, gloves, shoes, weapon, Thief's back
   dagger); `WornGear` reads it and `PellLook` places the pieces. Re-run it after changing a gear drawing or a hero pose.
-- Item hover cards: `ItemHover` (a layer the Hud adds) shows an `ItemTooltip` while the mouse rests on anything that
+- Hover cards: every tooltip goes through the `HoverCards` autoload (`ItemHover`): Godot's own tooltips are drawn in
+  view units and came out huge on big screens, so plain `tooltip_text` is taken over (moved to meta `ItemHover.TEXT_META`)
+  when hovered and shown in a small wrapped card at UI scale near the cursor, kept on screen. Keep using `tooltip_text`.
+  It shows an `ItemTooltip` while the mouse rests on anything that
   sets meta `ItemHover.META` (a Callable returning {item, bonus, extra, count, worn}; bag slots, equipment slots, quick
   slots, shop rows) or on an `ItemDrop` on the ground: name, rarity, type, requirements (red if unmet), stats with roll
   and scroll notes, and the change against the worn piece (`ItemTooltip.rows`/`compare_rows`; `test_item_tooltip.gd`).

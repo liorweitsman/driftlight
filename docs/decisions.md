@@ -644,3 +644,9 @@ show only plain text after a long delay, can't reach items lying in the world, a
 pieces just carry a meta Callable that says what item they hold, so new windows join with one line. The card is a
 solid dark panel (the translucent tooltip style let busy windows show through). Phones have no hover; there the
 inventory's details panel still shows the same facts when an item is tapped.
+
+## All tooltips in one hover card (2026-12-17)
+Godot's built-in tooltip popup is sized in view units (the 480x270 world), so with the canvas_items stretch its
+24 px font became ~96 px on a 4K screen, a full-width banner. Rather than give every control a custom tooltip
+script, the HoverCards autoload takes over any hovered `tooltip_text` (moving it to a meta so Godot's popup never
+opens) and shows it in the ItemTooltip card at the UI's own scale. Code keeps setting `tooltip_text` as before.

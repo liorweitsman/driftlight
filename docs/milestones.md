@@ -345,3 +345,6 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Item hover cards (Lior, 2026-12-17): resting the mouse on an item in the bag, equipment, quick bar, a shop or
       on the ground shows its name, rarity, type, required level and class (red when you don't meet them), every
       stat with its roll and scroll upgrades, and green/red changes compared with what you wear. Pictures: `docs/ui/tooltips/`.
+- [x] Small tooltips on every screen (Lior, 2026-12-17): stat, skill and button tooltips showed as a giant banner on big
+      screens. All tooltips now use the same small card as items, near the cursor, wrapped and kept on screen.
+      Checked at 1080p, 2K, 4K and ultrawide: `docs/ui/tooltips/tooltips_all_resolutions.jpg`.
