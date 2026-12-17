@@ -32,7 +32,7 @@ death_tilt = 0.25
 display_name = "Rimeback, the Glacier Bear"
 calm_attacks = Array[int]([1, 0, 4])
 angry_attacks = Array[int]([1, 0, 4, 2, 3])
-hazard_damage = 150
+hazard_damage = 359
 shockwave_scene = ExtResource("h_wave")
 shard_scene = ExtResource("h_rain")
 bolt_scene = ExtResource("h_bolt")
@@ -68,7 +68,7 @@ autoplay = "walk"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 36000
+max_health = 410000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -86,7 +86,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 190
+damage = 467
 knockback_force = 240.0
 knockback_lift = 180.0
 

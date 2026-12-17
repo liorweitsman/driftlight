@@ -53,7 +53,8 @@ func test_first_hunt_unlocks_with_its_reward() -> void:
 
 
 func test_level_and_class_achievements() -> void:
-	state.add_xp(999999)
+	for i: int in 12:
+		state.add_xp(999999)
 	assert_true(state.is_unlocked(&"lv_10"))
 	assert_false(state.is_unlocked(&"job_1"))
 	state.job = &"wind"

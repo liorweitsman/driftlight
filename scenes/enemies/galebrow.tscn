@@ -31,7 +31,7 @@ death_tilt = 0.25
 display_name = "Galebrow, the Mill Ram"
 calm_attacks = Array[int]([0, 3, 2])
 angry_attacks = Array[int]([0, 3, 2, 5])
-hazard_damage = 26
+hazard_damage = 45
 shockwave_scene = ExtResource("h_wave")
 bolt_scene = ExtResource("h_bolt")
 minion_scene = ExtResource("h_minion")
@@ -45,7 +45,7 @@ leap_speed = 300.0
 kind_id = &"galebrow"
 ember_drop = 120
 loot = ExtResource("6_loot")
-xp_reward = 380
+xp_reward = 45
 hurt_stun_time = 0.0
 knockback_taken = 0.05
 
@@ -64,7 +64,7 @@ autoplay = "walk"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 2200
+max_health = 10000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -82,7 +82,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 32
+damage = 58
 knockback_force = 240.0
 knockback_lift = 180.0
 

@@ -31,7 +31,7 @@ death_tilt = 0.25
 display_name = "Coralback, the Tide Hermit"
 calm_attacks = Array[int]([3, 0])
 angry_attacks = Array[int]([3, 0, 2, 1])
-hazard_damage = 86
+hazard_damage = 178
 shockwave_scene = ExtResource("h_wave")
 shard_scene = ExtResource("h_rain")
 bolt_scene = ExtResource("h_bolt")
@@ -65,7 +65,7 @@ autoplay = "walk"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 16000
+max_health = 160000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -83,7 +83,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 110
+damage = 231
 knockback_force = 240.0
 knockback_lift = 180.0
 

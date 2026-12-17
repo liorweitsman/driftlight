@@ -23,7 +23,7 @@ floor_snap_length = 4.0
 script = ExtResource("1_hush")
 kind_id = &"hush"
 loot = ExtResource("6_loot")
-xp_reward = 7
+xp_reward = 1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
@@ -43,7 +43,7 @@ target_position = Vector2(0, 14)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 40
+max_health = 96
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -62,6 +62,7 @@ monitoring = false
 script = ExtResource("4_hitbox")
 knockback_force = 180.0
 knockback_lift = 150.0
+damage = 10
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
 shape = SubResource("RectangleShape2D_contact")

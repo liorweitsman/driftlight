@@ -39,21 +39,23 @@ HAZARDS = {
     "frost_bolt": ("bolt", dict(gravity=0.0, spin=0.0, radius=6)),
 }
 
+# Health, contact, hazard and xp come from tools/balance/balance_probe.gd -- apply (bosses take about
+# 40 + level/2 normal hits; xp is the lower of the old reward and half the level's EXP bar).
 # id: name, level, frame (w, h), feet y in the frame, body (w, h) in px, health, contact damage,
 # hazard damage, EXP, embers, calm attacks, angry attacks, hazards {slam wave, rain, bolt, spike},
 # minion, trophy (id, name, description, price), potions, extra boss settings
 BOSSES = {
     "anchor_warden": dict(
-        name="The Anchor Warden", level=8, frame=(300, 300), feet=290, body=(40, 52), health=1600, contact=26,
-        hazard=20, xp=260, embers=90, calm=[SLAM, VOLLEY], angry=[SLAM, VOLLEY, CHARGE],
+        name="The Anchor Warden", level=8, frame=(300, 300), feet=290, body=(40, 52), health=4400, contact=44,
+        hazard=34, xp=22, embers=90, calm=[SLAM, VOLLEY], angry=[SLAM, VOLLEY, CHARGE],
         wave="foam_wave", bolt="anchor_rivet", extra=dict(walk_speed=26.0, angry_walk_speed=38.0, charge_speed=190.0,
                                                           bolt_speed=190.0, bolt_origin="Vector2(20, -56)"),
         trophy=("anchor_cog", "Anchor Warden's Cog", "A heavy brass cog from the old keeper machine. Its amber lamp-glass "
                 "still glows. Proof that you quieted the guardian of the Anchor Lighthouse.", 60),
         potions=["kelp_tonic", "skyberry_juice"]),
     "galebrow": dict(
-        name="Galebrow, the Mill Ram", level=12, frame=(360, 300), feet=294, body=(52, 48), health=2200, contact=32,
-        hazard=26, xp=380, embers=120, calm=[SLAM, VOLLEY, CHARGE], angry=[SLAM, VOLLEY, CHARGE, SUMMON],
+        name="Galebrow, the Mill Ram", level=12, frame=(360, 300), feet=294, body=(52, 48), health=10000, contact=58,
+        hazard=45, xp=45, embers=120, calm=[SLAM, VOLLEY, CHARGE], angry=[SLAM, VOLLEY, CHARGE, SUMMON],
         wave="meadow_wave", bolt="gust_bolt", minion="tufthop",
         extra=dict(walk_speed=34.0, angry_walk_speed=50.0, charge_speed=250.0, bolt_speed=150.0, bolt_spread=10.0,
                    bolt_origin="Vector2(40, -40)", leap_speed=300.0),
@@ -61,7 +63,7 @@ BOSSES = {
                 "through it and a breeze answers from far away.", 90),
         potions=["kelp_tonic", "skyberry_juice"]),
     "hollowhart": dict(
-        name="Hollowhart", level=30, frame=(400, 380), feet=370, body=(60, 60), health=9500, contact=78, hazard=60,
+        name="Hollowhart", level=30, frame=(400, 380), feet=370, body=(60, 60), health=74000, contact=111, hazard=85,
         xp=1150, embers=300, calm=[ERUPT, RAIN, SLAM], angry=[ERUPT, RAIN, CHARGE, SUMMON],
         wave="meadow_wave", rain="spore_bomb", spike="root_spike", minion="sporepuff",
         extra=dict(walk_speed=30.0, angry_walk_speed=46.0, charge_speed=260.0, shard_spread=170.0),
@@ -69,8 +71,8 @@ BOSSES = {
                 "in a ring of its heartwood. The whole Deepwood seems to breathe easier.", 260),
         potions=["forest_tonic", "nectar_draught"]),
     "coralback": dict(
-        name="Coralback, the Tide Hermit", level=40, frame=(400, 320), feet=308, body=(70, 52), health=16000,
-        contact=110, hazard=86, xp=1900, embers=390, calm=[VOLLEY, SLAM], angry=[VOLLEY, SLAM, CHARGE, RAIN],
+        name="Coralback, the Tide Hermit", level=40, frame=(400, 320), feet=308, body=(70, 52), health=160000,
+        contact=231, hazard=178, xp=1900, embers=390, calm=[VOLLEY, SLAM], angry=[VOLLEY, SLAM, CHARGE, RAIN],
         wave="tide_wave", rain="coral_chunk", bolt="bubble_bolt",
         extra=dict(walk_speed=28.0, angry_walk_speed=42.0, charge_speed=270.0, charge_time=1.4, bolt_speed=170.0,
                    bolt_origin="Vector2(60, -40)", bolts_per_volley=4, angry_bolts_per_volley=6),
@@ -78,8 +80,8 @@ BOSSES = {
                 "though nobody knows what feeds it.", 360),
         potions=["coconut_milk", "mango_nectar"]),
     "sunscarab": dict(
-        name="Sunscarab, the Dune Sovereign", level=50, frame=(360, 360), feet=348, body=(66, 58), health=24000,
-        contact=145, hazard=112, xp=2700, embers=480, calm=[RAIN, ERUPT, SLAM], angry=[RAIN, ERUPT, CHARGE, SUMMON],
+        name="Sunscarab, the Dune Sovereign", level=50, frame=(360, 360), feet=348, body=(66, 58), health=270000,
+        contact=380, hazard=292, xp=2700, embers=480, calm=[RAIN, ERUPT, SLAM], angry=[RAIN, ERUPT, CHARGE, SUMMON],
         wave="meadow_wave", rain="sun_spear", spike="sand_spike", minion="scarabite",
         extra=dict(walk_speed=26.0, angry_walk_speed=40.0, charge_speed=290.0, shards_per_rain=6,
                    angry_shards_per_rain=9),
@@ -87,8 +89,8 @@ BOSSES = {
                 "hand, even at night.", 480),
         potions=["date_cake", "mint_tea"]),
     "rimeback": dict(
-        name="Rimeback, the Glacier Bear", level=60, frame=(440, 400), feet=388, body=(80, 70), health=36000,
-        contact=190, hazard=150, xp=4000, embers=600, calm=[RAIN, SLAM, ERUPT], angry=[RAIN, SLAM, ERUPT, CHARGE, VOLLEY],
+        name="Rimeback, the Glacier Bear", level=60, frame=(440, 400), feet=388, body=(80, 70), health=410000,
+        contact=467, hazard=359, xp=4000, embers=600, calm=[RAIN, SLAM, ERUPT], angry=[RAIN, SLAM, ERUPT, CHARGE, VOLLEY],
         wave="frost_wave", rain="icicle", spike="ice_spike", bolt="frost_bolt",
         extra=dict(walk_speed=24.0, angry_walk_speed=38.0, charge_speed=280.0, bolt_speed=200.0, bolt_spread=12.0,
                    bolt_origin="Vector2(84, -50)", shards_per_rain=6, angry_shards_per_rain=9, spike_gap=50.0),

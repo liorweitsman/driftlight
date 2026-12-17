@@ -24,7 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"icehorn"
 ember_drop = 40
 loot = ExtResource("6_loot")
-xp_reward = 250
+xp_reward = 576
 walk_speed = 46
 gait = 2
 charge_speed = 175.0
@@ -49,7 +49,7 @@ target_position = Vector2(0, 14)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 2000
+max_health = 27000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -66,7 +66,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 115
+damage = 307
 knockback_force = 180.0
 knockback_lift = 150.0
 

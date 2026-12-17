@@ -61,6 +61,9 @@ const SAVE_VERSION: int = 1
 @export var xp_base: int = 12
 ## How much more experience each next level needs (1.2 = 20% more per level).
 @export var xp_growth: float = 1.2
+## Most of the next level's EXP bar a gain can leave filled after a level-up (0.99 = the bar stops at 99%).
+## One kill, quest or reward never gives more than one level (add_xp).
+@export var xp_carry_cap: float = 0.99
 ## Ability points gained per level, spent on stats in the stats window.
 @export var ability_points_per_level: int = 5
 ## Share of the current level's EXP bar lost when you die (0.1 = 10%). Never takes a level away.
@@ -779,10 +782,11 @@ func add_xp(amount: int) -> int:
 		return 0
 	xp += amount
 	var gained: int = 0
-	while xp >= xp_to_next(level):
-		xp -= xp_to_next(level)
+	# One gain gives at most one level; what's left over stops just short of the next one.
+	if xp >= xp_to_next(level):
+		xp = mini(xp - xp_to_next(level), carry_limit(level + 1))
 		level += 1
-		gained += 1
+		gained = 1
 		ability_points += ability_points_per_level
 		if job != Jobs.WANDERER and level >= Jobs.ADVANCE_LEVEL:
 			skill_points += skill_points_per_level
@@ -797,6 +801,11 @@ func add_xp(amount: int) -> int:
 			skills_changed.emit()
 		check_progress()
 	return gained
+
+
+## The most EXP a gain may leave on `at_level`'s bar (xp_carry_cap of it), so the next level needs more play.
+func carry_limit(at_level: int) -> int:
+	return int(floor(xp_to_next(at_level) * xp_carry_cap))
 
 
 func reset() -> void:

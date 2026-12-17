@@ -24,7 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"cactling"
 ember_drop = 32
 loot = ExtResource("6_loot")
-xp_reward = 170
+xp_reward = 115
 walk_speed = 30
 waddle_angle = 10.0
 
@@ -46,7 +46,7 @@ target_position = Vector2(0, 14)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 1300
+max_health = 16000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -63,7 +63,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 88
+damage = 176
 knockback_force = 180.0
 knockback_lift = 150.0
 

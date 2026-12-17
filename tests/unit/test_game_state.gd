@@ -90,8 +90,12 @@ func test_xp_fills_the_bar_and_levels_up() -> void:
 	assert_eq(state.level, 2)
 	assert_eq(state.xp, 0, "the leftover carries over")
 	var big: int = state.xp_to_next(2) + state.xp_to_next(3) + 2
-	assert_eq(state.add_xp(big), 2, "a big reward can give two levels")
-	assert_eq(state.xp, 2)
+	assert_eq(state.add_xp(big), 1, "a big reward gives one level at most")
+	assert_eq(state.level, 3)
+	assert_eq(state.xp, state.carry_limit(3), "the rest stops at 99% of the next bar")
+	assert_lt(state.xp, state.xp_to_next(3))
+	assert_eq(state.add_xp(1), 1, "one more point and it's the next level")
+	assert_eq(state.xp, 0)
 	assert_eq(state.mana, state.max_mana(), "leveling refills mana")
 
 

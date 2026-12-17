@@ -5,12 +5,23 @@
 
 Kinds: SLAY (defeat `count` creatures of kind `target`), COLLECT (bring `count` of item `target`;
 they're taken when you hand it in), DELIVER (carry the parcel to `turn_in`).
-Rewards are about one level's worth of EXP at the quest's level.
+A quest's EXP is the table's number, but never more than QUEST_XP_SHARE of the EXP bar at the quest's level
+(the curve in GameState: XP_BASE * XP_GROWTH^(level-1)), so quests help along without handing out levels.
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SLAY, COLLECT, DELIVER = 0, 1, 2
+# Most of the level's EXP bar one quest gives (0.35 = 35%), and GameState's xp_base / xp_growth.
+QUEST_XP_SHARE = 0.35
+XP_BASE, XP_GROWTH = 12, 1.2
+
+
+def quest_xp(q):
+    """The quest's EXP: its table number, capped at QUEST_XP_SHARE of the bar at its level."""
+    bar = XP_BASE * XP_GROWTH ** (q.get("level", 1) - 1)
+    return max(1, min(q["xp"], round(bar * QUEST_XP_SHARE)))
+
 
 # parcel id, name, description (icons are drawn by tools/art/draw_items.py)
 PARCELS = [
@@ -511,7 +522,7 @@ def quest_tres(q: dict) -> str:
         f'requires = &"{q.get("requires", "")}"', f"story = {'true' if q.get('story') else 'false'}",
         *(["needs_class = true"] if q.get("needs_class") else []), f'offer_text = "{esc(q["offer"])}"',
         f'progress_text = "{esc(q["progress"])}"', f'done_text = "{esc(q["done"])}"',
-        f"reward_xp = {q['xp']}", f"reward_embers = {q['embers']}",
+        f"reward_xp = {quest_xp(q)}", f"reward_embers = {q['embers']}",
         "reward_items = Array[StringName]([%s])" % ", ".join(f'&"{i}"' for i, _ in items),
         "reward_counts = Array[int]([%s])" % ", ".join(str(n) for _, n in items),
     ]

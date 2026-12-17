@@ -24,7 +24,7 @@ script = ExtResource("1_floater")
 kind_id = &"duneray"
 ember_drop = 31
 loot = ExtResource("6_loot")
-xp_reward = 160
+xp_reward = 135
 death_sound = &"glide"
 flight = 3
 
@@ -42,7 +42,7 @@ autoplay = "float"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 1200
+max_health = 17000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -59,7 +59,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 84
+damage = 178
 knockback_force = 180.0
 knockback_lift = 150.0
 

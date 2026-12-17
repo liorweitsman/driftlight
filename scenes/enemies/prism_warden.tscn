@@ -33,7 +33,7 @@ shard_scene = ExtResource("7_shard")
 kind_id = &"prism_warden"
 ember_drop = 150
 loot = ExtResource("6_loot")
-xp_reward = 500
+xp_reward = 192
 hurt_stun_time = 0.0
 knockback_taken = 0.05
 
@@ -52,7 +52,7 @@ autoplay = "walk"
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 3600
+max_health = 35000
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -70,7 +70,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 42
+damage = 83
 knockback_force = 240.0
 knockback_lift = 180.0
 

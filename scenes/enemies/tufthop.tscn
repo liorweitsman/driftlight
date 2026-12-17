@@ -24,7 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"tufthop"
 loot = ExtResource("6_loot")
 ember_drop = 5
-xp_reward = 12
+xp_reward = 1
 gait = 1
 walk_speed = 30.0
 hop_power = 210.0
@@ -49,7 +49,7 @@ target_position = Vector2(0, 14)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")
-max_health = 70
+max_health = 180
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0
@@ -66,7 +66,7 @@ collision_layer = 16
 collision_mask = 0
 monitoring = false
 script = ExtResource("4_hitbox")
-damage = 14
+damage = 16
 knockback_force = 180.0
 knockback_lift = 150.0
 
