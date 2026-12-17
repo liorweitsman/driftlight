@@ -143,6 +143,8 @@ addons/gut GUT 9.7.1 (do not edit)
   `draw_enemies.py` (creatures are drawn with `part()`'s RICH shading). `Enemy` plays them, the defeat
   animation and the life touches (blink, breathe; exports in the Life and Defeat groups). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
+  A creature you hit shows its name and a health bar over its head for a few seconds (`CreatureTag`, `Enemy.head_y`;
+  bosses keep the HUD bar). Pictures: `tools/shots/combat_shots.tscn -- <tag>` writes `docs/combat/`.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.
   Every area has one boss (`AREA_BOSSES` in `tests/unit/test_boss.gd`). Each boss has its own attack lists

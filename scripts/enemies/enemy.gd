@@ -361,6 +361,8 @@ func is_stunned() -> bool:
 
 
 func _on_hurt(hitbox: Hitbox) -> void:
+	if health.is_dead():
+		return
 	var dealt: int = health.take_damage(hitbox.damage)
 	if hitbox.critical:
 		DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(1.0, 0.45, 0.2), 1.45)
@@ -374,6 +376,21 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	_show_hurt_face()
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken
 	apply_element(hitbox.element, dealt)
+	if not self is Boss:
+		CreatureTag.show_on(self, head_y())
+
+
+## Height of the top of the creature's head above its origin (local px, negative is up), from its sprite.
+func head_y() -> float:
+	var sprite: AnimatedSprite2D = body_sprite()
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(sprite.animation):
+		return -16.0
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+	if texture == null:
+		return -16.0
+	var height: float = texture.get_height() * absf(sprite.scale.y) * absf(_visual.scale.y)
+	var centre: float = _visual.position.y + sprite.position.y * absf(_visual.scale.y) + sprite.offset.y * absf(sprite.scale.y * _visual.scale.y)
+	return centre - (height / 2.0 if sprite.centered else 0.0)
 
 
 ## The spark where the blow landed, a hit-pause and a camera kick (bigger for critical hits).
