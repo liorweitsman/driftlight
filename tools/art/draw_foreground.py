@@ -1,11 +1,13 @@
 """Paints each region's foreground layer: dark, slightly blurred silhouettes close to the camera
-(grass, ferns, rocks, crystals, snowy branches...) along the bottom of the screen, and for the
-forests a few vines or branches hanging from the top. In the game it sits in front of everything
-and slides past faster than the ground, which gives the maps depth (near / middle / far).
+(grass, ferns, rocks, crystals, snowy branches...) along the bottom, and for the forests a few vines or
+branches hanging from the top (no longer shown). In the game only the plant band is used: a row of dark
+bushes just behind the terrain (World._fit_foreground stands it on each room's main ground line), fixed
+to the world vertically and sliding a little slower than the ground sideways, so it never covers a cliff
+face or bobs when the camera moves (Lior, 2026-12-17).
 
     python3 tools/art/draw_foreground.py [area ...]
         -> assets/backdrops/<area>/foreground.png  (1920x540: 960 wide, 270 high in the world)
-        -> adds a "Foreground" layer to scenes/levels/backdrops/<area>_backdrop.tscn if it has none
+        -> writes the "Foreground" layer of scenes/levels/backdrops/<area>_backdrop.tscn
 
 Re-run tools/art/draw_map_looks.py afterwards: every map's look copies its region's backdrop scene.
 """
@@ -24,9 +26,10 @@ OUT_W, OUT_H = 1920, 540  # the texture; shown at scale 0.5 -> 960 x 270 world u
 SIZE = 0.66  # how big the pieces are: they are painted on a larger canvas, then scaled down by this
 W, H = round(OUT_W / SIZE), round(OUT_H / SIZE)
 
-# Parallax: moves 1.3x the camera sideways (closer than the ground), fixed to the screen vertically.
-SCROLL = "Vector2(1.3, 0)"
-Z_INDEX = 40  # in front of the ground, the player and enemies; the HUD is on its own layer
+# Parallax: 0.9x the camera sideways (just behind the ground), fixed to the world vertically.
+SCROLL = "Vector2(0.9, 1)"
+Z_INDEX = -20  # behind the terrain, buildings, decor, the player and creatures; in front of the far backdrop
+PLANT_BAND = "Rect2(0, 400, 1920, 140)"  # the texture's plant row (the hanging vines at the top are left out)
 
 
 def wrap(fn, x: float) -> None:
@@ -261,21 +264,31 @@ AREAS = {
 def add_to_scene(area: str) -> None:
     path = ROOT / "scenes/levels/backdrops" / f"{area}_backdrop.tscn"
     text = path.read_text()
-    if 'name="Foreground"' in text:
-        return
-    res = f'[ext_resource type="Texture2D" path="res://assets/backdrops/{area}/foreground.png" id="fg"]\n'
-    first_node = text.index("\n[node ")
-    text = text[:first_node] + "\n" + res.rstrip("\n") + text[first_node:]
+    if 'name="Foreground"' in text:  # rewrite the layer (it lasts to the end of the scene)
+        text = text[:text.index('[node name="Foreground"')].rstrip("\n") + "\n"
+    else:
+        res = f'[ext_resource type="Texture2D" path="res://assets/backdrops/{area}/foreground.png" id="fg"]\n'
+        first_node = text.index("\n[node ")
+        text = text[:first_node] + "\n" + res.rstrip("\n") + text[first_node:]
     text = text.rstrip("\n") + "\n\n" + "\n".join([
         '[node name="Foreground" type="Parallax2D" parent="."]', f"z_index = {Z_INDEX}", f"scroll_scale = {SCROLL}",
         "repeat_size = Vector2(960, 0)", "repeat_times = 3", "",
         '[node name="Sprite2D" type="Sprite2D" parent="Foreground"]', "scale = Vector2(0.5, 0.5)",
-        'texture = ExtResource("fg")', "centered = false", ""])
+        'texture = ExtResource("fg")', "centered = false", "region_enabled = true", f"region_rect = {PLANT_BAND}", ""])
     path.write_text(text)
+
+
+def scenes_only() -> None:
+    """Rewrites the Foreground layer of every region's backdrop scene without repainting."""
+    for area in AREAS:
+        add_to_scene(area)
 
 
 if __name__ == "__main__":
     import sys
+    if sys.argv[1:2] == ["scenes"]:
+        scenes_only()
+        sys.exit()
     for area in [a for a in sys.argv[1:] if a in AREAS] or list(AREAS):
         out = ROOT / "assets/backdrops" / area / "foreground.png"
         AREAS[area]().resize((OUT_W, OUT_H), Image.LANCZOS).save(out, optimize=True)

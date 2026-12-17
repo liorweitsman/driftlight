@@ -134,6 +134,30 @@ func _exit_tree() -> void:
 
 ## Rock tile for a cell whose open (air) sides are `open_mask`. Solid interior cells use one
 ## of five variants, chosen by `variant` (any whole number, e.g. a hash of the cell).
+## The room's main ground line (local y of the floor's top along the bottom of the map): for each column,
+## the top of the solid run that rises from the bottom row; the middle value of all columns. The row of
+## dark bushes behind the terrain (World._fit_foreground) stands on it.
+func ground_line_y() -> float:
+	var used: Rect2i = tiles.get_used_rect()
+	var tops: Array[int] = []
+	for x: int in range(used.position.x, used.end.x):
+		var y: int = used.end.y - 1
+		while y >= used.position.y and tiles.get_cell_source_id(Vector2i(x, y)) != -1 \
+				and not is_plank(tiles.get_cell_atlas_coords(Vector2i(x, y))):
+			y -= 1
+		tops.append(y + 1)
+	return tiles.map_to_local(Vector2i(0, middle_value(tops))).y - tiles.tile_set.tile_size.y / 2.0
+
+
+## The middle value of a list (the lower middle for an even count); 0 when empty.
+static func middle_value(values: Array[int]) -> int:
+	if values.is_empty():
+		return 0
+	var sorted: Array[int] = values.duplicate()
+	sorted.sort()
+	return sorted[(sorted.size() - 1) / 2]
+
+
 static func rock_atlas(open_mask: int, variant: int) -> Vector2i:
 	if open_mask == 0:
 		var pick: int = posmod(variant, 5)

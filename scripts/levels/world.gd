@@ -20,6 +20,9 @@ extends Node2D
 @export var milestone_burst_size: float = 96.0
 ## Seconds the burst lasts.
 @export var milestone_burst_time: float = 1.2
+@export_group("Backdrop")
+## How far the bushes behind the terrain sink below the ground line, so their roots stay hidden (px).
+@export var foreground_sink: float = 12.0
 @export_group("Level up")
 ## How much the camera pushes in for a moment when you level up (1.06 = 6% closer).
 @export var level_up_zoom_punch: float = 1.07
@@ -99,12 +102,17 @@ func _load_room(path: String) -> void:
 	Audio.play_music(current_room.music)
 
 
-## The backdrop's Foreground layer is fixed to the screen (one screen high at zoom 1); scale it back
-## by the camera zoom so its plants stay along the bottom edge of the screen.
+## The backdrop's Foreground layer is a row of dark bushes just behind the terrain, fixed to the world
+## vertically: stand it on the room's main ground line, its roots sunk out of sight behind the ground.
 func _fit_foreground() -> void:
 	var foreground: Node2D = current_room.find_child("Foreground", true, false) as Node2D
-	if foreground != null:
-		foreground.scale = Vector2.ONE / player.camera.zoom
+	var bushes: Sprite2D = foreground.get_child(0) as Sprite2D if foreground != null and foreground.get_child_count() > 0 else null
+	if bushes != null:
+		var ground: float = current_room.to_global(Vector2(0, current_room.ground_line_y())).y
+		var height: float = bushes.get_rect().size.y * bushes.scale.y
+		var parent: Node2D = foreground.get_parent() as Node2D
+		var local_ground: float = parent.to_local(Vector2(0, ground)).y if parent != null else ground
+		bushes.position.y = local_ground - foreground.position.y + foreground_sink - height
 	_fit_backdrop()
 
 
