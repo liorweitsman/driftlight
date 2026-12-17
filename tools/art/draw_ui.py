@@ -431,6 +431,12 @@ def menu_icon(name: str) -> Paint:
         tri = p.poly(smooth_closed([(14, 8), (40, 24), (14, 40)], 3, 0.25))
         p.glow(tri, rgb("8ad8a0", 0.6), 3)
         shape(tri, p.linear((0, 8), (0, 40), rgb("c8f8d8"), rgb("4aa870")))
+    elif name == "fullscreen":  # a screen with its corners pushed outwards
+        shape(p.poly(rounded_rect(10, 13, 38, 35, (3, 3, 3, 3))), p.linear((0, 13), (0, 35), rgb("8ac8ff"), rgb("3a5aa8")))
+        for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+            cx, cy = 24 + sx * 19, 24 + sy * 19
+            shape(p.poly([(cx, cy), (cx - sx * 10, cy), (cx - sx * 10, cy - sy * 3.5), (cx - sx * 3.5, cy - sy * 3.5),
+                          (cx - sx * 3.5, cy - sy * 10), (cx, cy - sy * 10)]), gold)
     elif name == "characters":  # two hooded heads
         for cx, cy, top, bot in ((31, 20, "c8d0f0", "6a74a8"), (18, 25, "fff4dc", "c8a070")):
             shape(p.poly(smooth_closed([(cx - 11, cy + 20), (cx - 10, cy - 4), (cx, cy - 12), (cx + 10, cy - 4), (cx + 11, cy + 20)], 4, 0.3)),
@@ -470,5 +476,5 @@ if __name__ == "__main__":
     save(text_field(False), "text_field")
     save(text_field(True), "text_field_focus")
     save(preview_stage(), "preview_stage")
-    for icon in ("inventory", "equipment", "stats", "map", "skills", "quests", "journal", "keys", "pause", "resume", "characters"):
+    for icon in ("inventory", "equipment", "stats", "map", "skills", "quests", "journal", "keys", "pause", "resume", "characters", "fullscreen"):
         save(menu_icon(icon), f"menu_{icon}")

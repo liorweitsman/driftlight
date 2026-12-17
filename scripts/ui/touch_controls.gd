@@ -66,9 +66,10 @@ func _ready() -> void:
 	set_blocked(false)
 
 
-## True on devices with a touch screen (phones, tablets, the browser on a phone).
+## True on devices with a touch screen (phones, tablets, the browser on a phone). Never in the
+## computer builds: a touch-screen laptop has a keyboard.
 static func wanted() -> bool:
-	return DisplayServer.is_touchscreen_available()
+	return DisplayServer.is_touchscreen_available() and not (OS.has_feature("pc") and not OS.has_feature("web"))
 
 
 func _make_button(icon: StringName, centre: Vector2) -> TouchScreenButton:

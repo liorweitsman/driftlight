@@ -68,8 +68,11 @@ func _ready() -> void:
 	buttons.size = Vector2(button_width, 300)
 	buttons.add_theme_constant_override("separation", 14)
 	panel.add_child(buttons)
-	for entry: Array in [["Resume", &"resume", resume], ["Key bindings", &"keys", open_key_bindings],
-			["Characters", &"characters", back_to_characters]]:
+	var entries: Array[Array] = [["Resume", &"resume", resume], ["Key bindings", &"keys", open_key_bindings]]
+	if WindowMode.available():
+		entries.append(["Fullscreen (F11)", &"fullscreen", WindowMode.toggle])
+	entries.append(["Characters", &"characters", back_to_characters])
+	for entry: Array in entries:
 		var button: Button = UiStyle.menu_button(entry[0], entry[1], 26, 40)
 		button.name = String(entry[0]).replace(" ", "")
 		button.custom_minimum_size = Vector2(button_width, 68)
@@ -78,7 +81,7 @@ func _ready() -> void:
 	var hint: Label = GameWindow.make_label("Your progress is saved when you go back to Characters.", 18,
 		Color(0.7, 0.72, 0.85))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.position = Vector2(panel_size.x - button_width - 36, 380)
+	hint.position = Vector2(panel_size.x - button_width - 36, 112 + entries.size() * 82 + 20)
 	hint.size = Vector2(button_width, 80)
 	panel.add_child(hint)
 
