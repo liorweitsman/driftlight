@@ -9,6 +9,8 @@ extends PanelContainer
 const THEME: Theme = preload("res://assets/ui/hud_theme.tres")
 ## Width of the card's text (layout pixels).
 const WIDTH: float = 470.0
+## Font size of plain text tips (layout pixels).
+const TEXT_SIZE: int = 22
 const WHITE: Color = Color(1, 0.98, 0.93)
 const SOFT: Color = Color(0.78, 0.8, 0.92)
 const DIM: Color = Color(0.62, 0.65, 0.8)
@@ -42,12 +44,30 @@ static func card_style() -> StyleBoxFlat:
 	return style
 
 
-## Fills the card for one item. `tip` is what ItemHover got from the hovered thing:
-## {"item": ItemData, "bonus": {}, "extra": {}, "count": int, "worn": bool}.
-func show_item(tip: Dictionary) -> void:
+## A plain text tip (a stat, a skill, a button), wrapped at WIDTH, the box no wider than the text.
+func show_text(text: String) -> void:
+	_clear()
+	var label: Label = _label(text, TEXT_SIZE, WHITE)
+	var font: Font = THEME.default_font
+	var widest: float = 0.0
+	for line: String in text.split("\n"):
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x)
+	label.custom_minimum_size.x = minf(WIDTH, ceilf(widest) + 4.0)
+	_box.add_child(label)
+	reset_size()
+
+
+func _clear() -> void:
 	for child: Node in _box.get_children():
 		_box.remove_child(child)
 		child.queue_free()
+	size = Vector2.ZERO
+
+
+## Fills the card for one item. `tip` is what ItemHover got from the hovered thing:
+## {"item": ItemData, "bonus": {}, "extra": {}, "count": int, "worn": bool}.
+func show_item(tip: Dictionary) -> void:
+	_clear()
 	var item: ItemData = tip.get("item") as ItemData
 	if item == null:
 		return

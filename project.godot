@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 GameState="*res://scripts/systems/game_state.gd"
 Audio="*res://scripts/systems/audio.gd"
 WindowMode="*res://scripts/systems/window_mode.gd"
+HoverCards="*res://scripts/ui/item_hover.gd"
 
 [display]
 

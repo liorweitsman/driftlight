@@ -84,3 +84,21 @@ func test_inventory_slots_and_quick_slots_offer_their_item() -> void:
 	var quick := QuickSlot.new()
 	assert_true(quick.has_meta(ItemHover.META))
 	quick.free()
+
+
+func test_plain_tooltips_move_to_the_hover_card() -> void:
+	var button := Button.new()
+	button.tooltip_text = "Finesse: Steadier hits and more critical hits."
+	assert_eq(ItemHover.take_text(button), "Finesse: Steadier hits and more critical hits.")
+	assert_eq(button.tooltip_text, "", "Godot's own (oversized) tooltip never opens")
+	assert_eq(ItemHover.take_text(button), "Finesse: Steadier hits and more critical hits.")
+	button.free()
+
+
+func test_text_card_is_small_and_wraps() -> void:
+	var card := ItemTooltip.new()
+	add_child_autofree(card)
+	card.show_text("Menu (Esc)")
+	assert_lt(card.get_combined_minimum_size().x, 250.0, "a short tip gets a small box")
+	card.show_text("Finesse: Steadier hits and more critical hits. Damage for Archers and Thieves. ".repeat(3))
+	assert_lt(card.get_combined_minimum_size().x, ItemTooltip.WIDTH + 60.0, "long tips wrap instead of running off screen")

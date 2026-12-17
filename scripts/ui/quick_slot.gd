@@ -48,6 +48,7 @@ func _init() -> void:
 
 func refresh() -> void:
 	_key.text = Hud.key_name(StringName("quick_%d" % (index + 1)))
+	remove_meta(ItemHover.TEXT_META)  # drop a skill's text the hover layer took over earlier
 	var id: StringName = GameState.quick_slots[index]
 	var skill: SkillData = SkillData.find(id)
 	if skill != null:
