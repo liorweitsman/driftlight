@@ -20,6 +20,11 @@ extends Node2D
 @export var milestone_burst_size: float = 96.0
 ## Seconds the burst lasts.
 @export var milestone_burst_time: float = 1.2
+@export_group("Level up")
+## How much the camera pushes in for a moment when you level up (1.06 = 6% closer).
+@export var level_up_zoom_punch: float = 1.07
+## Seconds the push-in takes to settle back.
+@export var level_up_zoom_time: float = 0.6
 @export_group("")
 ## Load the saved game on start. Turn off to always start fresh while testing.
 @export var load_save_on_start: bool = true
@@ -235,6 +240,19 @@ func _on_skills_grew(level: int, unlocked: Array[StringName], grown: Array[Strin
 
 func _on_leveled_up(level: int) -> void:
 	player.health.restore_full()
-	Audio.play_sfx(&"level_up", -4.0)
-	_hud.show_message("Level up!  You reached level %d.\n+%d ability points: press %s to spend them." % [
-		level, GameState.ability_points_per_level, Hud.key_name(&"stats_window")], 3.5)
+	Audio.play_sfx(&"level_up_fanfare", -2.0)
+	LevelUpBurst.spawn(player, level)
+	_punch_camera()
+	_hud.celebrate_level(level, "+%d ability points: press %s to spend them" % [
+		GameState.ability_points_per_level, Hud.key_name(&"stats_window")])
+
+
+## The camera pushes in a little and eases back (the level-up celebration).
+func _punch_camera() -> void:
+	var camera: Camera2D = player.camera
+	var settled: Vector2 = camera.zoom
+	var punch := camera.create_tween()
+	punch.tween_property(camera, "zoom", settled * level_up_zoom_punch, level_up_zoom_time * 0.25) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	punch.tween_property(camera, "zoom", settled, level_up_zoom_time * 0.75) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

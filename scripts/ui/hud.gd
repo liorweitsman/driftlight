@@ -46,6 +46,15 @@ extends CanvasLayer
 @export var boss_bar_rect: Rect2 = Rect2(560, 110, 800, 76)
 ## Colour of the boss's health.
 @export var boss_bar_color: Color = Color(0.86, 0.3, 0.55)
+@export_group("Level up")
+## Strength of the warm full-screen flash (0..1 alpha).
+@export var level_flash_alpha: float = 0.35
+## Seconds the flash takes to fade.
+@export var level_flash_time: float = 0.45
+## Top of the "LEVEL 12" splash, in 1920x1080 layout pixels.
+@export var level_splash_y: float = 292.0
+## Seconds the splash holds before fading.
+@export var level_splash_time: float = 1.8
 @export_group("")
 
 ## The menu buttons: window to open (or &"pause"), label, action whose key is shown.
@@ -573,6 +582,62 @@ func _build_boss_bar() -> void:
 	_boss_fill.add_theme_stylebox_override("background", back)
 	_boss_fill.add_theme_stylebox_override("fill", fill)
 	_boss_bar.add_child(_boss_fill)
+
+
+## The level-up splash in the middle of the screen: a warm flash, then "LEVEL 12" pops in with a glow,
+## the hint underneath, and both fade away (World calls it with the level-up burst on the hero).
+func celebrate_level(level: int, hint: String) -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(1.0, 0.9, 0.6, level_flash_alpha)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.size = $Root.size
+	$Root.add_child(flash)
+	$Root.move_child(flash, 0)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var fade_flash := flash.create_tween()
+	fade_flash.tween_property(flash, "color:a", 0.0, level_flash_time)
+	fade_flash.tween_callback(flash.queue_free)
+	var splash := Control.new()
+	splash.name = "LevelSplash"
+	splash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	splash.size = Vector2(1000, 176)
+	splash.position = Vector2((1920.0 - splash.size.x) / 2.0, level_splash_y)
+	splash.pivot_offset = splash.size / 2.0
+	var glow := TextureRect.new()
+	var shine := GradientTexture2D.new()
+	shine.fill = GradientTexture2D.FILL_RADIAL
+	shine.fill_from = Vector2(0.5, 0.5)
+	shine.fill_to = Vector2(0.5, 0.0)
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.8, 0.35, 0.6))
+	ramp.set_color(1, Color(1.0, 0.8, 0.35, 0.0))
+	shine.gradient = ramp
+	glow.texture = shine
+	glow.stretch_mode = TextureRect.STRETCH_SCALE
+	glow.size = splash.size
+	splash.add_child(glow)
+	var rows: Array[Array] = [["LEVEL UP!", 46, Color(1.0, 0.86, 0.42), 0.0],
+		["Level %s" % Fmt.num(level), 80, Color(1.0, 0.96, 0.78), 42.0], [hint, 26, Color(0.95, 0.97, 1.0), 134.0]]
+	for row: Array in rows:
+		var label: Label = GameWindow.make_label(row[0], row[1], row[2], 12 if row[1] > 40 else 7)
+		if row[1] > 40:
+			label.add_theme_color_override("font_outline_color", Color(0.42, 0.2, 0.04))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.position = Vector2(0, row[3])
+		label.size = Vector2(splash.size.x, row[1] + 16)
+		splash.add_child(label)
+	$Root.add_child(splash)
+	splash.scale = Vector2(0.3, 0.3)
+	splash.modulate.a = 0.0
+	var pop := splash.create_tween()
+	pop.tween_property(splash, "modulate:a", 1.0, 0.15)
+	pop.parallel().tween_property(splash, "scale", Vector2.ONE * 1.12, 0.22) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop.tween_property(splash, "scale", Vector2.ONE, 0.15)
+	pop.tween_interval(level_splash_time)
+	pop.tween_property(splash, "modulate:a", 0.0, 0.5)
+	pop.parallel().tween_property(splash, "position:y", splash.position.y - 40.0, 0.5)
+	pop.tween_callback(splash.queue_free)
 
 
 func show_message(text: String, seconds: float = 2.0) -> void:

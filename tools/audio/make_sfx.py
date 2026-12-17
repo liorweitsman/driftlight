@@ -134,6 +134,32 @@ def level_up() -> np.ndarray:
     return s.reverb(out * 0.8, size=1.0, damp=4500)
 
 
+def level_up_fanfare() -> np.ndarray:
+    """The level-up celebration: a rising whoosh of sparkle, a quick bright four-note run up the G major
+    chord (bells over plucks), a big sustained chord that blooms, and a high glitter that falls away."""
+    seconds = 3.0
+    out = np.zeros(int(seconds * s.SR))
+    t = s.time_axis(seconds)
+    rise = np.clip(t / 0.35, 0, 1) * (t < 0.45)
+    out += noise(len(t), 2500, 9000) * rise ** 2 * 0.18                     # the whoosh as the light gathers
+    for i, note in enumerate((67, 71, 74, 79)):                             # G4 B4 D5 G5, a quick run up
+        at = int((0.30 + i * 0.075) * s.SR)
+        bell_part, pluck_part = s.bell(note + 12, 0.9, ratio=2.0, index=0.8), s.pluck(note, 0.8, tone=1.4)
+        m = min(len(bell_part), len(pluck_part))
+        tone = bell_part[:m] * 0.5 + pluck_part[:m] * 0.6
+        out[at:at + len(tone)] += tone[: len(out) - at]
+    at = int(0.62 * s.SR)
+    for i, note in enumerate((43, 55, 62, 67, 71, 74)):                     # the big G major bloom
+        tone = s.pad(note, 2.0, bright=4.0) * (1.0 if note > 50 else 0.7)
+        start = at + int(i * 0.015 * s.SR)
+        out[start:start + len(tone)] += tone[: len(out) - start] * 0.55
+    for i in range(10):                                                     # glitter falling away
+        at = int((0.65 + i * 0.11) * s.SR)
+        tone = s.bell(91 - (i % 4) * 3, 0.5, ratio=3.0, index=0.5) * 0.12 * (1 - i / 12)
+        out[at:at + len(tone)] += tone[: len(out) - at]
+    return s.reverb(out, size=1.2, damp=6000)
+
+
 def rare_find() -> np.ndarray:
     """Picking up rare gear: a soft rising shimmer of three warm bell tones over a pad, in reverb.
     Brighter than a normal pickup, but still calm."""
@@ -232,7 +258,7 @@ SOUNDS = {
     "cleave": cleave, "dash": dash, "bolt": bolt, "arrow": arrow,
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
-    "portal": portal, "level_up": level_up, "rare_find": rare_find,
+    "portal": portal, "level_up": level_up, "level_up_fanfare": level_up_fanfare, "rare_find": rare_find,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
 }
 
