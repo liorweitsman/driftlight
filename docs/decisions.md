@@ -593,3 +593,10 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   quest's level, up to 5 more if you're higher, and only gear you can wear now.
 - **A full bag turns the prize into embers** (its shop price) rather than losing it or blocking the hand-in.
 - **One formatter (`Fmt.num`)** for every on-screen number, so commas are the same everywhere.
+
+## Windows build (2026-12-17)
+- **One moving "latest" release** rather than a release per push: the download link never changes.
+- **The .exe has the game packed inside** (`embed_pck`), so the zip is one program and a README.
+- **Not code-signed**: a certificate costs money, so Windows SmartScreen asks once ("More info" > "Run anyway").
+- **Browser and desktop saves are separate**: the browser keeps saves in its own storage, the desktop build in
+  %APPDATA%\Godot\app_userdata\Driftlight.

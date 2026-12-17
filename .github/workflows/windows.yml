@@ -1,0 +1,86 @@
+# Builds the Windows version of Driftlight on every push to main and publishes it as the
+# "latest" GitHub Release (Driftlight-Windows.zip). Tests run first; a failing test stops it.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Godot and Windows export templates
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-windows
+
+      - name: Install Godot and Windows export templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          unzip -q -j /tmp/templates.tpz 'templates/windows_*_x86_64*' 'templates/version.txt' -d "$dest"
+          ls "$dest"
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Run tests
+        run: ~/godot/godot --headless --path . -s res://addons/gut/gut_cmdln.gd
+
+      - name: Export for Windows
+        run: |
+          mkdir -p build/windows
+          ~/godot/godot --headless --path . --export-release "Windows Desktop" build/windows/Driftlight.exe
+          test -f build/windows/Driftlight.exe
+          cat > build/windows/README.txt <<'TXT'
+          Driftlight for Windows
+          ======================
+          1. Unzip this folder anywhere (for example your Desktop).
+          2. Double-click Driftlight.exe.
+          If Windows says "Windows protected your PC", click "More info", then "Run anyway"
+          (the game isn't signed with a paid certificate, so Windows doesn't know the publisher).
+
+          F11 or Alt+Enter switches fullscreen. Esc opens the menu.
+          Saves are kept in %APPDATA%\Godot\app_userdata\Driftlight
+          TXT
+          cd build/windows && zip -q -r ../Driftlight-Windows.zip .
+          ls -la ../
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: driftlight-windows
+          path: build/Driftlight-Windows.zip
+
+      - name: Publish the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Windows build of ${GITHUB_SHA::7} ($(date -u +'%Y-%m-%d %H:%M') UTC). Download Driftlight-Windows.zip, unzip it and double-click Driftlight.exe."
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest build/Driftlight-Windows.zip --target "$GITHUB_SHA" \
+            --title "Driftlight for Windows (latest)" --notes "$notes" --latest

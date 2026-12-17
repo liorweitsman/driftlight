@@ -191,6 +191,12 @@ so it stays smooth and sharp on any screen. Renderer: Compatibility.
 - Open the editor: `godot --path . --editor`
 - Web export (needs 4.8 export templates): `godot --headless --path . --export-release "Web" build/web/index.html`
 
+## Windows build
+`.github/workflows/windows.yml` runs the tests, exports the "Windows Desktop" preset (one .exe with the game packed in)
+and replaces the `latest` GitHub Release with `Driftlight-Windows.zip` on every push to `main`. On computers the
+`WindowMode` autoload switches fullscreen (F11 / Alt+Enter, the `fullscreen` action, or the pause menu), remembered in
+`user://settings.cfg`; touch buttons never show there (`TouchControls.wanted`).
+
 ## Browser build
 `.github/workflows/web.yml` runs the tests, exports the "Web" preset (`export_presets.cfg`) and
 publishes it to GitHub Pages on every push to `main`. If tests fail, nothing is published. Keep

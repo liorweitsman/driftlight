@@ -323,3 +323,5 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       for other classes is never given, since there's no trading.
 - [x] Thousands separators (Lior, 2026-12-17): EXP, embers, HP/MP, damage numbers, stats, prices and counts show
       commas (12,500).
+- [x] Windows download (Lior, 2026-12-17): every push to main builds Driftlight-Windows.zip and publishes it as the
+      "latest" GitHub Release. Fullscreen with F11, Alt+Enter or the pause menu (remembered).
