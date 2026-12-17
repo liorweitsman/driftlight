@@ -72,8 +72,10 @@ addons/gut GUT 9.7.1 (do not edit)
   Each map has its own look: `m.look` (sky, landmark and colours: `tools/art/draw_map_looks.py`),
   `m.weather` (particles: `tools/art/draw_weather.py`, the `Weather` scene), `m.tint` (light colour) and
   `m.music` (a track from `tools/audio/compose_music.py`).
-  Each region's backdrop also has a `Foreground` layer in front of everything (dark, blurred near plants, rocks,
-  crystals: `tools/art/draw_foreground.py`; re-run `draw_map_looks.py` after changing a region's backdrop scene).
+  Each region's backdrop also has a `Foreground` layer: a row of dark bushes just behind the terrain (z -20, fixed to
+  the world vertically, 0.9x sideways; `World._fit_foreground` stands it on `Room.ground_line_y()`), so it never covers
+  a cliff face or bobs with the camera (`tools/art/draw_foreground.py` [scenes]; re-run `draw_map_looks.py` after changing
+  a region's backdrop scene; `test_foreground.gd` checks every map).
   The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`. Scenery comes from the region's
   `DecorSet` (`assets/sprites/decor/*_decor.tres`): ground pieces, hanging pieces and big `trees` (`m.trees = False` in towns).
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.

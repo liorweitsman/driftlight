@@ -630,3 +630,10 @@ Spikes used to teleport the hero to the last safe ground, which was recorded whi
 could trap and drain you. Now they throw you out (towards their nearer edge) and grant a safe window; safe ground is
 never recorded on a hazard. Death costs 10% of the level's EXP bar (Lior's choice), floored at 0 so a level is
 never lost; it is not saved separately, so old saves need nothing.
+
+## Foreground bushes behind the terrain (2026-12-17)
+The near "foreground" layer (in front of everything, pinned to the bottom of the screen) read as a mistake: it
+covered cliff faces and bobbed with the camera. It now sits behind the terrain, fixed to the world vertically and
+slightly slower than the ground sideways, standing on each room's main ground line (the middle floor height). The
+hanging vines at the top of the forest textures are cropped off, since a world-fixed band can't hang from the screen
+top. The paintings are unchanged.

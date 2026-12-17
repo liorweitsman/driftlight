@@ -339,3 +339,6 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Fair spikes and a death cost (Lior, 2026-12-17): spikes hurt once and throw the hero up and out of them, with
       1.2 s of safety (they used to send you back to a "safe" spot that could be on the spikes, draining all HP).
       Dying now also costs 10% of the current level's EXP bar (shown on the death screen), never a whole level.
+- [x] Bushes stay behind the ground (Lior, 2026-12-17): the dark foreground plants were drawn over cliff faces and
+      followed the camera up and down. Now they are a row of bushes just behind the terrain on every map, standing on
+      the room's ground line and fixed to the world vertically. Pictures: `docs/foreground/`.
