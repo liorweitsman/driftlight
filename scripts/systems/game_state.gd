@@ -8,6 +8,9 @@ signal ability_unlocked(ability: StringName)
 signal lost_embers_changed
 signal xp_changed(level: int, xp: int, needed: int)
 signal leveled_up(level: int)
+## A level brought movement skills to a new stage: `unlocked` opened now (the Lv 30 milestone),
+## `grown` (learned ones) got stronger.
+signal skills_grew(level: int, unlocked: Array[StringName], grown: Array[StringName])
 signal mana_changed(current: int, maximum: int)
 signal quick_slots_changed
 ## Stats or ability points changed (HP, MP and damage may have too).
@@ -555,7 +558,7 @@ func bonus(stat_name: StringName) -> float:
 		if skill == null:
 			continue
 		if skill.kind == SkillData.Kind.PASSIVE or (skill.kind == SkillData.Kind.BUFF and buffs.has(skill_id)):
-			total += skill.bonus_at(stat_name, skill_ranks[skill_id])
+			total += skill.bonus_at(stat_name, skill_ranks[skill_id], level)
 	if stat_name == &"damage":
 		total += renown_rank() * renown_damage_percent
 	return total
@@ -615,7 +618,7 @@ func add_skill_point(skill_id: StringName) -> bool:
 	var skill: SkillData = SkillData.find(skill_id)
 	if skill == null or skill_points <= 0 or not skill_id in Jobs.learnable(job, job_path):
 		return false
-	if skill_rank(skill_id) >= skill.max_rank:
+	if skill.is_locked(level) or skill_rank(skill_id) >= skill.max_rank:
 		return false
 	skill_points -= 1
 	skill_ranks[skill_id] = skill_rank(skill_id) + 1
@@ -629,12 +632,52 @@ func add_skill_point(skill_id: StringName) -> bool:
 	return true
 
 
+## Extra jumps in the air from learned skills (Air Step gets one more at a high level).
+func extra_air_jumps() -> int:
+	var total: int = 0
+	for skill_id: StringName in skill_ranks:
+		var skill: SkillData = SkillData.find(skill_id)
+		if skill != null and skill_ranks[skill_id] > 0 and skill.bonus_stat == &"air_jump":
+			total += skill.extra_uses(level)
+	return total
+
+
+## Skills too high for the character's level give their points back (old saves from before movement
+## skills opened at Jobs.MOBILITY_LEVEL): the points return, the skill leaves the quick slots.
+func _refund_locked_skills() -> void:
+	for skill_id: StringName in skill_ranks.keys():
+		var skill: SkillData = SkillData.find(skill_id)
+		if skill == null or not skill.is_locked(level):
+			continue
+		skill_points += skill_ranks[skill_id]
+		skill_ranks.erase(skill_id)
+		buffs.erase(skill_id)
+		for i: int in QUICK_SLOT_COUNT:
+			if quick_slots[i] == skill_id:
+				quick_slots[i] = &""
+
+
+## Announces movement skills that open or grow at `new_level` (see skills_grew).
+func _announce_growth(new_level: int) -> void:
+	var unlocked: Array[StringName] = []
+	var grown: Array[StringName] = []
+	for skill_id: StringName in Jobs.mobility_skills(job, job_path):
+		var skill: SkillData = SkillData.find(skill_id)
+		if skill.unlock_level == new_level:
+			unlocked.append(skill_id)
+		elif skill_rank(skill_id) > 0 and (skill.growth_stage(new_level) > skill.growth_stage(new_level - 1)
+				or skill.extra_uses(new_level) > skill.extra_uses(new_level - 1)):
+			grown.append(skill_id)
+	if not unlocked.is_empty() or not grown.is_empty():
+		skills_grew.emit(new_level, unlocked, grown)
+
+
 ## Starts (or refreshes) a buff skill.
 func apply_buff(skill_id: StringName) -> void:
 	var skill: SkillData = SkillData.find(skill_id)
 	if skill == null or skill.kind != SkillData.Kind.BUFF:
 		return
-	buffs[skill_id] = skill.buff_duration
+	buffs[skill_id] = skill.duration_at(level)
 	buffs_changed.emit()
 	stats_changed.emit()
 
@@ -725,6 +768,7 @@ func add_xp(amount: int) -> int:
 			skill_points += skill_points_per_level
 		mana = max_mana()
 		leveled_up.emit(level)
+		_announce_growth(level)
 	xp_changed.emit(level, xp, xp_to_next(level))
 	if gained > 0:
 		mana_changed.emit(mana, max_mana())
@@ -903,7 +947,9 @@ func from_dict(data: Dictionary) -> void:
 	if saved_slots is Array:
 		for i: int in mini(QUICK_SLOT_COUNT, (saved_slots as Array).size()):
 			quick_slots[i] = StringName(str(saved_slots[i]))
-		quick_slots_changed.emit()
+	_refund_locked_skills()
+	quick_slots_changed.emit()
+	skills_changed.emit()
 	star_id = StringName(str(data.get("star", "")))
 	var saved_bosses: Variant = data.get("bosses")
 	if saved_bosses is Dictionary:

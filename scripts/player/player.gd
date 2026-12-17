@@ -48,6 +48,12 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## Extra jumps in the air before landing, with the Thief's Air Step skill. Its rank sets how high the
 ## extra jump goes (GameState.bonus(&"air_jump"), percent of a normal jump).
 @export var air_jumps: int = 1
+## Strongest the Air Step jump gets as it grows with level (1 = as high as a normal jump).
+@export var max_air_jump_strength: float = 1.15
+## Strongest Kite Glide gets as it grows with level (1 = full; above that it falls slower still).
+@export var max_glide_strength: float = 1.4
+## Slowest fall while gliding at the strongest glide (px/s).
+@export var glide_fall_speed_min: float = 16.0
 
 @export_group("Climb")
 ## Climbing speed on ropes (px/s).
@@ -237,7 +243,7 @@ func _update_jump(delta: float) -> void:
 		_jump_buffer_left = tick_timer(_jump_buffer_left, delta)
 
 	if is_on_floor():
-		_air_jumps_left = air_jumps
+		_air_jumps_left = air_jumps + GameState.extra_air_jumps()
 	if should_jump(_jump_buffer_left, _coyote_left):
 		velocity.y = -jump_speed * GameState.jump_multiplier()
 		_jump_buffer_left = 0.0
@@ -317,7 +323,7 @@ func _try_grab_rope() -> void:
 	if grab == 0:
 		return
 	_climbing = rope
-	_air_jumps_left = air_jumps
+	_air_jumps_left = air_jumps + GameState.extra_air_jumps()
 	velocity = Vector2.ZERO
 	global_position.x = rope.global_position.x
 	if grab < 0:  # climbing down from the ledge: start just below its edge
@@ -649,7 +655,7 @@ func is_gliding() -> bool:
 
 ## Strength of the Air Step jump, 0 (can't) to 1 (as high as a normal jump), from the skill's rank.
 func air_jump_strength() -> float:
-	return clampf(GameState.bonus(&"air_jump") / 100.0, 0.0, 1.0)
+	return clampf(GameState.bonus(&"air_jump") / 100.0, 0.0, max_air_jump_strength)
 
 
 ## True when a jump press in the air becomes an Air Step: off the ground, past the coyote time,
@@ -660,12 +666,13 @@ static func can_air_jump(on_floor: bool, coyote_left: float, jumps_left: int, st
 
 ## How well you glide, 0 (can't) to 1 (full), from the Kite Glide skill's rank.
 func glide_strength() -> float:
-	return clampf(GameState.bonus(&"glide") / 100.0, 0.0, 1.0)
+	return clampf(GameState.bonus(&"glide") / 100.0, 0.0, max_glide_strength)
 
 
 ## Falling speed cap while gliding at `strength` (0-1): slower as the skill ranks up.
 func glide_fall_cap(strength: float) -> float:
-	return lerpf(glide_fall_speed_weak, glide_fall_speed, clampf(strength, 0.0, 1.0))
+	# Past full strength (a high-level Archer's glide) the fall keeps slowing, down to glide_fall_speed_min.
+	return maxf(glide_fall_speed_min, lerpf(glide_fall_speed_weak, glide_fall_speed, clampf(strength, 0.0, max_glide_strength)))
 
 
 func is_dead() -> bool:

@@ -15,3 +15,6 @@ bonus_stat = &"air_jump"
 bonus_base = 70
 bonus_per_rank = 3
 effect_color = Color(1.0, 0.72, 0.85, 1)
+unlock_level = 30
+growth_bonus = 2
+extra_use_levels = Array[int]([50])

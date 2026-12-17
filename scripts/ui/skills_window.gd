@@ -12,6 +12,8 @@ const TAB_ON: Texture2D = preload("res://assets/ui/tab_on.png")
 const TAB_OFF: Texture2D = preload("res://assets/ui/tab_off.png")
 const MUTED: Color = Color(0.7, 0.72, 0.85)
 const LEARNED: Color = Color(0.6, 0.95, 0.7)
+const GROWTH: Color = Color(0.6, 0.85, 1.0)
+const LOCKED: Color = Color(0.95, 0.6, 0.5)
 const KIND_NAMES: Array[String] = ["Active - strike", "Active - shot", "Active - rush", "Buff", "Passive", "Active - step"]
 
 @export_group("Layout")
@@ -35,6 +37,7 @@ var _detail_kind: Label
 var _detail_about: Label
 var _detail_now: Label
 var _detail_next: Label
+var _detail_growth: Label
 var _slot_title: Label
 var _slot_buttons: Array[Button] = []
 
@@ -97,15 +100,21 @@ func _build_detail() -> void:
 	_detail_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_about)
 	_detail_now = make_label("", 22, LEARNED, 0)
-	_detail_now.position = Vector2(24, 274)
-	_detail_now.size = Vector2(inner, 90)
+	_detail_now.position = Vector2(24, 268)
+	_detail_now.size = Vector2(inner, 64)
 	_detail_now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_now)
 	_detail_next = make_label("", 22, Color(1.0, 0.85, 0.5), 0)
-	_detail_next.position = Vector2(24, 368)
-	_detail_next.size = Vector2(inner, 90)
+	_detail_next.position = Vector2(24, 336)
+	_detail_next.size = Vector2(inner, 64)
 	_detail_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_detail_next)
+	_detail_growth = make_label("", 21, GROWTH, 0)
+	_detail_growth.name = "Growth"
+	_detail_growth.position = Vector2(24, 408)
+	_detail_growth.size = Vector2(inner, box.size.y - 130 - 412)
+	_detail_growth.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_detail_growth)
 	_slot_title = make_label("Put on quick slot:", 22, MUTED, 0)
 	_slot_title.position = Vector2(24, box.size.y - 130)
 	box.add_child(_slot_title)
@@ -223,12 +232,15 @@ func _make_card(skill: SkillData, at: Vector2) -> Control:
 	var kind: Label = make_label(KIND_NAMES[skill.kind].get_slice(" - ", 0), 19, GOLD, 4)
 	kind.position = Vector2(136, 90)
 	card.add_child(kind)
-	var numbers: Label = make_label(skill.describe(rank), 19, LEARNED if rank > 0 else MUTED, 0)
+	var locked: bool = skill.is_locked(GameState.level)
+	var numbers: Label = make_label(skill.describe(rank, GameState.level), 19, LEARNED if rank > 0 else MUTED, 0)
 	numbers.position = Vector2(18, 134)
 	numbers.size = Vector2(card_size.x - 36, 56)
 	numbers.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(numbers)
-	var rank_label: Label = make_label("Rank %d / %d" % [rank, skill.max_rank], 24, GOLD, 5)
+	var rank_label: Label = make_label("Unlocks at Lv %d" % skill.unlock_level if locked
+		else "Rank %d / %d" % [rank, skill.max_rank], 24, LOCKED if locked else GOLD, 5)
+	rank_label.name = "Rank"
 	rank_label.position = Vector2(18, card_size.y - 118)
 	card.add_child(rank_label)
 	var pips := HBoxContainer.new()
@@ -250,10 +262,10 @@ func _make_card(skill: SkillData, at: Vector2) -> Control:
 	plus.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	plus.position = Vector2(card_size.x - plus_size - 14, card_size.y - plus_size - 14)
 	plus.size = Vector2(plus_size, plus_size)
-	var can_add: bool = GameState.skill_points > 0 and rank < skill.max_rank
+	var can_add: bool = GameState.skill_points > 0 and rank < skill.max_rank and not locked
 	plus.disabled = not can_add
 	plus.modulate = Color.WHITE if can_add else Color(0.4, 0.4, 0.45)
-	plus.tooltip_text = "Learn a rank of %s" % skill.display_name
+	plus.tooltip_text = "Opens at level %d" % skill.unlock_level if locked else "Learn a rank of %s" % skill.display_name
 	plus.pressed.connect(func() -> void:
 		selected = skill.id
 		if GameState.add_skill_point(skill.id):
@@ -281,12 +293,14 @@ func _refresh_detail() -> void:
 	_detail_icon.modulate = Color.WHITE if rank > 0 else Color(0.5, 0.5, 0.6)
 	_detail_name.text = skill.display_name
 	var kind_text: String = KIND_NAMES[skill.kind]
-	if skill.is_active() and skill.cooldown >= 1.0:
-		kind_text += "   Cooldown %ss" % String.num(skill.cooldown, 1).trim_suffix(".0")
+	if skill.is_active() and skill.cooldown_at(GameState.level) >= 1.0:
+		kind_text += "   Cooldown %ss" % String.num(skill.cooldown_at(GameState.level), 1).trim_suffix(".0")
 	_detail_kind.text = kind_text
 	_detail_about.text = skill.description
-	_detail_now.text = "Now (rank %d): %s" % [rank, skill.describe(rank)] if rank > 0 else "Not learned yet."
-	_detail_next.text = "Next (rank %d): %s" % [rank + 1, skill.describe(rank + 1)] if rank < skill.max_rank else "Mastered!"
+	var level: int = GameState.level
+	_detail_now.text = "Now (rank %d): %s" % [rank, skill.describe(rank, level)] if rank > 0 else "Not learned yet."
+	_detail_next.text = "Next (rank %d): %s" % [rank + 1, skill.describe(rank + 1, level)] if rank < skill.max_rank else "Mastered!"
+	_detail_growth.text = growth_line(skill, level)
 	var on_keys: bool = skill.is_active() and rank > 0
 	_slot_title.text = "Put on quick slot:" if on_keys else ("Always on once learned." if not skill.is_active() else "Learn it to put it on a key.")
 	for i: int in _slot_buttons.size():
@@ -309,13 +323,31 @@ func put_on_slot(index: int) -> void:
 
 ## Everything about a skill in a few lines, for a hover tooltip.
 static func skill_tooltip(skill: SkillData, rank: int) -> String:
+	var level: int = GameState.level
 	var lines: Array[String] = ["%s  (%s)" % [skill.display_name, KIND_NAMES[skill.kind]], skill.description]
-	lines.append("Now (rank %d): %s" % [rank, skill.describe(rank)] if rank > 0 else "Not learned yet.")
+	lines.append("Now (rank %d): %s" % [rank, skill.describe(rank, level)] if rank > 0 else "Not learned yet.")
 	if rank < skill.max_rank:
-		lines.append("Next (rank %d): %s" % [rank + 1, skill.describe(rank + 1)])
-	if skill.is_active() and skill.cooldown >= 1.0:
-		lines.append("Cooldown %ss" % String.num(skill.cooldown, 1).trim_suffix(".0"))
+		lines.append("Next (rank %d): %s" % [rank + 1, skill.describe(rank + 1, level)])
+	if skill.is_active() and skill.cooldown_at(level) >= 1.0:
+		lines.append("Cooldown %ss" % String.num(skill.cooldown_at(level), 1).trim_suffix(".0"))
+	if skill.grows():
+		lines.append(growth_line(skill, level))
 	return "\n".join(lines)
+
+
+## For movement skills: when it opens, or its growth stage and what the next one brings.
+static func growth_line(skill: SkillData, level: int) -> String:
+	if not skill.grows():
+		return ""
+	if skill.is_locked(level):
+		return "Movement skill: opens at level %d, then grows stronger every %d levels." % [
+			skill.unlock_level, SkillData.GROWTH_LEVELS]
+	var stage: int = skill.growth_stage(level)
+	var next: int = skill.next_growth_level(level)
+	if next == 0:
+		return "Grows with your level: stage %d of %d, fully grown." % [stage, SkillData.MAX_STAGE]
+	return "Grows with your level: stage %d of %d.\nAt level %d: %s." % [stage, SkillData.MAX_STAGE, next,
+		skill.growth_text(level, next)]
 
 
 ## A skill's icon in the window; drag it to a quick slot.

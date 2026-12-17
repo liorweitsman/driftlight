@@ -71,6 +71,7 @@ func _make_hero() -> void:
 		var item: ItemData = ItemData.find(id)
 		if item != null:
 			GameState.give_item(item, 5 if item.slot == ItemData.Slot.NONE else 1)
+	GameState.skill_points = GameState.skill_points_per_level * (1 + HERO_LEVEL - Jobs.ADVANCE_LEVEL)
 	for skill_id: StringName in Jobs.learnable(&"thief", &"dusk_runner"):
 		for i: int in 3:
 			GameState.add_skill_point(skill_id)

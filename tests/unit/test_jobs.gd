@@ -94,6 +94,8 @@ func test_buff_adds_bonus_then_wears_off() -> void:
 func test_tailwind_speed() -> void:
 	_reach_level(Jobs.ADVANCE_LEVEL)
 	state.choose_job(&"wind")
+	assert_false(state.add_skill_point(&"tailwind"), "Tailwind opens at level %d" % Jobs.MOBILITY_LEVEL)
+	_reach_level(Jobs.MOBILITY_LEVEL)
 	state.add_skill_point(&"tailwind")
 	state.apply_buff(&"tailwind")
 	assert_gt(state.speed_multiplier(), 1.0)
@@ -172,6 +174,8 @@ func test_thief_air_step_and_quickstep() -> void:
 	_reach_level(Jobs.ADVANCE_LEVEL)
 	assert_true(state.choose_job(&"thief"))
 	assert_eq(state.bonus(&"air_jump"), 0.0, "no air jump before learning Air Step")
+	assert_false(state.add_skill_point(&"air_step"), "Air Step opens at level %d" % Jobs.MOBILITY_LEVEL)
+	_reach_level(Jobs.MOBILITY_LEVEL)
 	assert_true(state.add_skill_point(&"air_step"))
 	assert_gt(state.bonus(&"air_jump"), 0.0)
 	assert_lte(state.bonus(&"air_jump"), 100.0)

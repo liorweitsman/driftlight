@@ -13,6 +13,14 @@ extends Node2D
 @export var arrival_grace: float = 1.5
 ## How far below a room's bottom edge the player can fall before being sent back (px).
 @export var fall_out_margin: float = 48.0
+@export_group("Movement milestone")
+## Colour of the burst of light when movement skills open (Lv 30) or grow.
+@export var milestone_color: Color = Color(1.0, 0.86, 0.45)
+## Size of that burst (px).
+@export var milestone_burst_size: float = 96.0
+## Seconds the burst lasts.
+@export var milestone_burst_time: float = 1.2
+@export_group("")
 ## Load the saved game on start. Turn off to always start fresh while testing.
 @export var load_save_on_start: bool = true
 
@@ -33,6 +41,7 @@ func _ready() -> void:
 	if load_save_on_start:
 		GameState.load_game()
 	GameState.leveled_up.connect(_on_leveled_up)
+	GameState.skills_grew.connect(_on_skills_grew)
 	player.died.connect(_on_player_died)
 	_hud.bind_player(player)
 	if GameState.location_room != "" and ResourceLoader.exists(GameState.location_room):
@@ -151,6 +160,22 @@ func _respawn() -> void:
 	player.respawn(spawn_position)
 	player.set_safe_position(spawn_position)
 	_death_screen.clear()
+
+
+## Movement skills opened (the Lv 30 milestone) or grew a stage: a banner and a burst of light.
+func _on_skills_grew(level: int, unlocked: Array[StringName], grown: Array[StringName]) -> void:
+	var names: Callable = func(ids: Array[StringName]) -> String:
+		return ", ".join(ids.map(func(id: StringName) -> String: return SkillData.find(id).display_name))
+	if not unlocked.is_empty():
+		_hud.banner.announce("Level %d milestone" % level, "Movement skills open!",
+			"%s: spend skill points on them (%s)" % [names.call(unlocked), Hud.key_name(&"skills_window")])
+	for skill_id: StringName in grown:
+		var skill: SkillData = SkillData.find(skill_id)
+		_hud.banner.announce("Level %d" % level, "%s grows stronger" % skill.display_name,
+			skill.growth_text(level - 1, level))
+	SkillEffect.spawn(player, Vector2(0, 4), SkillEffect.Style.RING, milestone_color,
+		Vector2.ONE * milestone_burst_size, player.facing, milestone_burst_time)
+	Audio.play_sfx(&"ability", -2.0)
 
 
 func _on_leveled_up(level: int) -> void:

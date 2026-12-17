@@ -78,9 +78,9 @@ func cooldown_left(skill_id: StringName) -> float:
 ## 1 just after use, falling to 0 when the skill is ready again.
 func cooldown_fraction(skill_id: StringName) -> float:
 	var skill: SkillData = SkillData.find(skill_id)
-	if skill == null or skill.cooldown <= 0.0:
+	if skill == null or skill.cooldown_at(GameState.level) <= 0.0:
 		return 0.0
-	return clampf(cooldown_left(skill_id) / skill.cooldown, 0.0, 1.0)
+	return clampf(cooldown_left(skill_id) / skill.cooldown_at(GameState.level), 0.0, 1.0)
 
 
 ## Tries to use a skill. Returns true if it was used.
@@ -101,7 +101,7 @@ func cast(skill_id: StringName) -> bool:
 				get_tree().call_group("hud", "show_message", "Not enough MP.", 1.0)
 			return false
 	GameState.spend_mana(skill.mp_at(rank))
-	_cooldowns[skill_id] = skill.cooldown
+	_cooldowns[skill_id] = skill.cooldown_at(GameState.level)
 	_global_left = global_cooldown
 	match skill.kind:
 		SkillData.Kind.STRIKE:
@@ -191,11 +191,12 @@ func _rush(player: Player, skill: SkillData, rank: int) -> void:
 	var hitbox: Hitbox = _make_hitbox(player, skill, offset)
 	_roll(skill, rank, hitbox)
 	hitbox.active = true
-	player.start_rush(player.facing * skill.dash_speed, skill.dash_time)
-	player.play_cast_animation(skill.dash_time)
+	var rush_time: float = skill.dash_time_at(GameState.level)
+	player.start_rush(player.facing * skill.dash_speed, rush_time)
+	player.play_cast_animation(rush_time)
 	SkillEffect.spawn(player, Vector2(0, hit_height), SkillEffect.Style.RUSH, skill.effect_color,
-		Vector2(40, 28), player.facing, skill.dash_time + 0.15)
-	await get_tree().create_timer(skill.dash_time, false, true).timeout
+		Vector2(40, 28), player.facing, rush_time + 0.15)
+	await get_tree().create_timer(rush_time, false, true).timeout
 	if is_instance_valid(hitbox):
 		hitbox.queue_free()
 
@@ -213,7 +214,7 @@ func _blink(player: Player, skill: SkillData, rank: int) -> void:
 	var start: Vector2 = player.global_position
 	var mask: int = player.collision_mask
 	player.collision_mask = WORLD_LAYER_MASK  # step through enemies, stop at walls
-	var reach: float = blink_reach(skill.blink_at(rank), blink_probe_step, func(d: float) -> bool:
+	var reach: float = blink_reach(skill.blink_at(rank, GameState.level), blink_probe_step, func(d: float) -> bool:
 		return player.test_move(player.global_transform, Vector2(player.facing * d, 0.0)))
 	player.collision_mask = mask
 	SkillEffect.spawn(player.get_parent(), start, SkillEffect.Style.AURA, skill.effect_color,

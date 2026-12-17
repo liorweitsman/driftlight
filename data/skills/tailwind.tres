@@ -26,3 +26,6 @@ bonus_3_base = 5
 bonus_3_per_rank = 1
 cast_sound = &"ability"
 effect_color = Color(0.6, 1.0, 0.8, 1)
+unlock_level = 30
+growth_bonus = 1
+growth_duration = 10

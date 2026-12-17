@@ -23,3 +23,6 @@ bonus_2_per_rank = 1
 buff_duration = 120
 cast_sound = &"ability"
 effect_color = Color(1.0, 0.72, 0.85, 1)
+unlock_level = 30
+growth_bonus = 1
+growth_duration = 10

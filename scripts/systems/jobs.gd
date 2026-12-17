@@ -13,6 +13,9 @@ const THIEF: StringName = &"thief"
 const ADVANCE_LEVEL: int = 10
 ## Level at which a class chooses one of its two paths (the 2nd job), after Corran's trial.
 const PATH_LEVEL: int = 30
+## Level at which every class's movement skills open (Rush, Ink Step, Kite Glide, Air Step, the speed
+## buffs and the paths' steps), as the first big milestone. They then grow every few levels.
+const MOBILITY_LEVEL: int = 30
 ## The trainer's quest that opens the path choice.
 const PATH_TRIAL: StringName = &"trial_second_path"
 
@@ -163,6 +166,16 @@ static func learnable(job: StringName, path: StringName = &"") -> Array[StringNa
 ## The name shown for a character: the path's name once chosen, else the class's.
 static func title_of(job: StringName, path: StringName = &"") -> String:
 	return path_name(path) if path_belongs(job, path) else name_of(job)
+
+
+## The movement skills a class (and path) has: the ones that open at MOBILITY_LEVEL and grow with level.
+static func mobility_skills(job: StringName, path: StringName = &"") -> Array[StringName]:
+	var out: Array[StringName] = []
+	for skill_id: StringName in learnable(job, path):
+		var skill: SkillData = SkillData.find(skill_id)
+		if skill != null and skill.grows():
+			out.append(skill_id)
+	return out
 
 
 static func skills_of(job: StringName) -> Array[StringName]:

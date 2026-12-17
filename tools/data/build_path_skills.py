@@ -63,7 +63,8 @@ SKILLS = [
     ]),
     ("dusk_runner", "thief", [
         ("dusk_step", "Dusk Step", "Vanish and step forward in an instant, even in mid-air. The Dash key uses it too.", BLINK,
-         dict(mp_cost=7, mp_cost_per_rank=-0.3, cooldown=0.5, blink_distance=60, blink_per_rank=4, cast_sound="dash")),
+         dict(mp_cost=7, mp_cost_per_rank=-0.3, cooldown=0.5, blink_distance=60, blink_per_rank=4, cast_sound="dash",
+              unlock_level=30, growth_blink=5, growth_cooldown=0.025)),
         ("nightcut_flurry", "Nightcut Flurry", "Five lightning-quick cuts at the enemies in front of you.", STRIKE,
          dict(mp_cost=18, mp_cost_per_rank=1.0, cooldown=0.8, damage_percent=85, damage_per_rank=6, hit_count=5,
               reach=22, area_size="Vector2(52, 34)", cast_sound="cleave")),
