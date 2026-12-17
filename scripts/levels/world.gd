@@ -99,6 +99,7 @@ func _load_room(path: String) -> void:
 		LostEmbers.spawn(current_room, GameState.lost_embers_position)
 	_exit_cooldown_left = exit_cooldown
 	_hud.show_room_title(current_room.room_title, current_room.area_name)
+	_hud.minimap.show_room(current_room, player)
 	Audio.play_music(current_room.music)
 
 

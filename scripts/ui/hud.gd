@@ -41,6 +41,9 @@ extends CanvasLayer
 @export var goals_top: float = 96.0
 ## How far the place name moves right on touch screens, to make room for the Menu button (layout px).
 @export var touch_menu_room: float = 170.0
+@export_group("Minimap")
+## Size of the minimap under the area name, legend included (1920x1080 layout pixels).
+@export var minimap_size: Vector2 = Vector2(380, 200)
 @export_group("Boss bar")
 ## Where the boss's name and health bar sit (HUD layout pixels, 1920x1080).
 @export var boss_bar_rect: Rect2 = Rect2(560, 110, 800, 76)
@@ -101,6 +104,7 @@ var shop_window: ShopWindow
 var quest_log_window: QuestLogWindow
 var look_window: LookWindow
 var touch_controls: TouchControls
+var minimap := Minimap.new()
 var _location_x: float = -1.0  # the location panel's x on a computer
 var star_slot: TextureRect
 var _quick_slots: Array[QuickSlot] = []
@@ -201,6 +205,7 @@ func _ready() -> void:
 		elif level == Jobs.PATH_LEVEL and GameState.job != Jobs.WANDERER and GameState.job_path == &"":
 			show_message.call_deferred("Corran in Windlight has a trial for you: pass it to choose your 2nd job.", 4.0))
 	_build_menu_bar()
+	_build_minimap()
 	_build_star_slot()
 	_build_touch_controls()
 	for gauge: String in ["HpLabel", "HpBar", "MpLabel", "MpBar", "XpLabel", "XpBar"]:
@@ -401,6 +406,28 @@ func close_open_windows() -> bool:
 			window.close()
 			any = true
 	return any
+
+
+## The minimap sits inside the location panel, under the area and room names, so the two never
+## overlap; the panel grows to hold it. Click the panel to fold the map away (and back).
+func _build_minimap() -> void:
+	var location: NinePatchRect = $Root/Location
+	var header: float = location.size.y
+	minimap.name = "Minimap"
+	minimap.position = Vector2((location.size.x - minimap_size.x) / 2.0, header - 6.0)
+	minimap.size = minimap_size
+	location.add_child(minimap)
+	location.size.y = header + minimap_size.y + 8.0
+	location.mouse_filter = Control.MOUSE_FILTER_STOP
+	location.tooltip_text = "Click to fold or unfold the minimap"
+	location.gui_input.connect(func(event: InputEvent) -> void:
+		var click: InputEventMouseButton = event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			minimap.set_folded(not minimap.folded)
+			location.accept_event())
+	minimap.folded_changed.connect(func(on: bool) -> void:
+		minimap.visible = not on
+		location.size.y = header if on else header + minimap_size.y + 8.0)
 
 
 func _build_quick_slots() -> void:
