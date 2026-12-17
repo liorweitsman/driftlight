@@ -16,9 +16,14 @@ const THEME: Theme = preload("res://assets/ui/hud_theme.tres")
 @export var row_font_size: int = 22
 ## Width of the buttons column on the right (HUD pixels).
 @export var button_width: float = 280.0
+## Size of the Display window (HUD pixels).
+@export var display_size: Vector2 = Vector2(760, 420)
 @export_group("")
 
 var panel: GameWindow
+## The Display settings window (window mode, window size, UI scale).
+var display_panel: GameWindow
+var _display_buttons: Dictionary[StringName, Button] = {}
 var _rows: VBoxContainer
 var _subtitle: Label
 
@@ -69,8 +74,7 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 14)
 	panel.add_child(buttons)
 	var entries: Array[Array] = [["Resume", &"resume", resume], ["Key bindings", &"keys", open_key_bindings]]
-	if WindowMode.available():
-		entries.append(["Fullscreen (F11)", &"fullscreen", WindowMode.toggle])
+	entries.append(["Display", &"fullscreen", open_display])
 	entries.append(["Characters", &"characters", back_to_characters])
 	for entry: Array in entries:
 		var button: Button = UiStyle.menu_button(entry[0], entry[1], 26, 40)
@@ -84,6 +88,8 @@ func _ready() -> void:
 	hint.position = Vector2(panel_size.x - button_width - 36, 112 + entries.size() * 82 + 20)
 	hint.size = Vector2(button_width, 80)
 	panel.add_child(hint)
+	_build_display(root)
+	UiFrame.track(root)
 
 
 ## Saves and returns to the character-select screen.
@@ -93,6 +99,79 @@ func back_to_characters() -> void:
 	GameState.autosave_enabled = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file.call_deferred(START_SCENE)
+
+
+## Opens the Display window over the pause panel.
+func open_display() -> void:
+	_refresh_display()
+	display_panel.open()
+	display_panel.move_to_front()
+
+
+func _build_display(root: Control) -> void:
+	display_panel = GameWindow.new()
+	display_panel.name = "Display"
+	display_panel.window_title = "Display"
+	display_panel.size = display_size
+	display_panel.position = ((Vector2(1920, 1080) - display_size) / 2.0).round()
+	display_panel.toggle_guard = 0.0
+	display_panel.visible = false
+	root.add_child(display_panel)
+	var rows := VBoxContainer.new()
+	rows.position = Vector2(40, 90)
+	rows.size = Vector2(display_size.x - 80, display_size.y - 130)
+	rows.add_theme_constant_override("separation", 18)
+	display_panel.add_child(rows)
+	var desktop: bool = WindowMode.available()
+	for entry: Array in [[&"mode", "Screen", desktop], [&"size", "Window size", desktop], [&"ui", "UI scale", true]]:
+		if not entry[2]:
+			continue
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 16)
+		var label: Label = GameWindow.make_label(entry[1], 26)
+		label.custom_minimum_size = Vector2(220, 64)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		line.add_child(label)
+		var button: Button = GameWindow.make_button("", 26)
+		button.custom_minimum_size = Vector2(display_size.x - 80 - 236, 64)
+		var key: StringName = entry[0]
+		button.pressed.connect(func() -> void: _cycle_display(key))
+		line.add_child(button)
+		_display_buttons[key] = button
+		rows.add_child(line)
+	var note: Label = GameWindow.make_label("Click a setting to change it. F11 or Alt+Enter: fullscreen." if desktop
+		else "Smaller UI leaves more of the world in view.", 20, Color(0.7, 0.72, 0.85))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(display_size.x - 80, 0)
+	rows.add_child(note)
+	WindowMode.changed.connect(func(_on: bool) -> void: _refresh_display())
+
+
+## Steps a Display setting to its next choice.
+func _cycle_display(key: StringName) -> void:
+	match key:
+		&"mode":
+			WindowMode.set_mode(((WindowMode.mode + 1) % WindowMode.Mode.size()) as WindowMode.Mode)
+		&"size":
+			var sizes: Array[Vector2i] = WindowMode.window_sizes()
+			if not sizes.is_empty():
+				var now: int = sizes.find(DisplayServer.window_get_size())
+				WindowMode.set_window_size(sizes[(now + 1) % sizes.size()])
+		&"ui":
+			var scales: Array[float] = WindowMode.UI_SCALES
+			var at: int = scales.find(WindowMode.ui_scale)
+			WindowMode.set_ui_scale(scales[(at + 1) % scales.size()])
+	_refresh_display()
+
+
+func _refresh_display() -> void:
+	if _display_buttons.has(&"mode"):
+		_display_buttons[&"mode"].text = WindowMode.MODE_NAMES[WindowMode.mode]
+	if _display_buttons.has(&"size"):
+		var size: Vector2i = DisplayServer.window_get_size()
+		_display_buttons[&"size"].text = "%d x %d" % [size.x, size.y] if WindowMode.mode == WindowMode.Mode.WINDOWED \
+			else "%d x %d (fullscreen)" % [size.x, size.y]
+	_display_buttons[&"ui"].text = "%d%%" % roundi(WindowMode.ui_scale * 100.0)
 
 
 ## Closes the menu and opens the key bindings window.
@@ -130,6 +209,7 @@ func toggle() -> void:
 		panel.open()
 	else:
 		panel.visible = false
+		display_panel.visible = false
 
 
 ## The panel's close button resumes the game.
