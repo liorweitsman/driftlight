@@ -149,7 +149,10 @@ addons/gut GUT 9.7.1 (do not edit)
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
   SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
   region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures).
-  Each creature sheet needs `hurt`, `blink`, `attack` (wind-up), `strike` (lunge) and `die` (knocked out) frames: add its eyes to `HURT_FACES` in
+  Each creature sheet needs `hurt` (3 frames), `blink`, `attack` (wind-up), `strike` (lunge) and `die` (7 frames) frames,
+  walkers also an `idle` cycle (`Hush.wants_idle`; hoppers keep hop frames); walk cycles are `WALK_FRAMES`/`FLOAT_FRAMES`
+  (`write_sheet` in draw_enemies.py makes the extra poses; `test_creature_animations.gd`; pictures:
+  `tools/art/creature_strips.py <tag>` writes `docs/creatures/`): add its eyes to `HURT_FACES` in
   `draw_enemies.py` (creatures are drawn with `part()`'s RICH shading). `Enemy` plays them, the defeat
   animation and the life touches (blink, breathe; exports in the Life and Defeat groups). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.

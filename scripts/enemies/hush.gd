@@ -365,10 +365,31 @@ func _animate(delta: float) -> void:
 	if _sprite != null:
 		var fast: bool = (gait == Gait.CHARGE and _phase == 2) or (gait == Gait.ROLL and absf(velocity.x) > walk_speed + 1.0)
 		var still: bool = _standing or _lunge == 1
-		_sprite.speed_scale = 0.0 if still else (2.2 if fast else 1.0)
+		_show_idle(wants_idle(still, _lunge == 1, gait, _hidden, _dying))
+		if _sprite.animation == &"idle":
+			_sprite.speed_scale = 1.0
+		else:
+			_sprite.speed_scale = 0.0 if still else (2.2 if fast else 1.0)
 		if gait == Gait.HOP and _sprite.animation == &"crawl":
 			_sprite.speed_scale = 0.0
 			_sprite.frame = hop_frame(is_on_floor(), velocity.y, hop_power)
+
+
+## Whether a walker should play its idle cycle (peering about, blinking): standing still, not winding up
+## a lunge, not hiding, not hopping (hoppers show their hop frames) and not going down.
+static func wants_idle(still: bool, winding_up: bool, how: Gait, hidden: bool, dying: bool) -> bool:
+	return still and not winding_up and how != Gait.HOP and not hidden and not dying
+
+
+## Swaps the walk cycle for the idle cycle while standing, and back when it moves (only those two:
+## hurt, attack and strike faces are left alone).
+func _show_idle(on: bool) -> void:
+	if _sprite == null or not _sprite.sprite_frames.has_animation(&"idle"):
+		return
+	if on and _sprite.animation == &"crawl":
+		_sprite.play(&"idle")
+	elif not on and _sprite.animation == &"idle":
+		_sprite.play(&"crawl")
 
 
 ## Which hop frame to show: 0 on the ground, 1 rising, 2 near the top, 3 coming down.

@@ -975,71 +975,95 @@ def stars(img: Image.Image, phase: int) -> Image.Image:
 
 def write_sheet(name: str, frames: list, columns: int, animations: dict) -> None:
     """Writes a creature's sheet with its extra poses, all made from its first frame:
-    hurt (eyes squeezed shut), blink (eyes closed), attack (angry, crouched back to wind up),
-    strike (stretched forward in a lunge, with speed arcs, then easing back) and die (hurt, then
-    knocked out with X eyes, tipping over with stars circling)."""
+    idle (walkers: peering forward, a blink, settling back), hurt (recoil, wince, recover), blink,
+    attack (angry, crouched back to wind up), strike (stretched forward in a lunge, with speed arcs,
+    then easing back) and die (a jolt, squashed, then knocked out with X eyes, tipping over and going
+    flat with stars circling)."""
     if name in HURT_FACES:
         draw, eyes, ink = HURT_FACES[name]
         n = len(frames)
+        base = frames[0]
         hurt = hurt_face(draw(), eyes, ink).result()
+        blink = blink_face(draw(), eyes, ink).result()
         angry = angry_face(draw(), eyes, ink).result()
         ko = ko_face(draw(), eyes, ink).result()
         extra = [
-            hurt,                                                    # n     hurt
-            blink_face(draw(), eyes, ink).result(),                  # n + 1 blink
-            posed(angry, 1.1, 0.88, shear=-0.12, dx=-0.03),          # n + 2 attack: wind-up
-            swoosh(posed(angry, 1.14, 0.94, shear=0.18, dx=0.05)),   # n + 3 strike
-            posed(angry, 1.04, 0.98, shear=0.06, dx=0.02),           # n + 4 strike: easing back
-            posed(hurt, 1.1, 0.9),                                   # n + 5 die
-            stars(posed(ko, 1.0, 0.95, tilt=10, fit=0.86), 0),                 # n + 6
-            stars(posed(ko, 1.05, 0.82, tilt=18, fit=0.84), 1),                # n + 7
-            stars(posed(ko, 1.1, 0.68, tilt=24, fit=0.82), 2),                 # n + 8
+            posed(hurt, 1.12, 0.86, shear=-0.1),                     # n     hurt: recoil
+            hurt,                                                    # n + 1 hurt: wince
+            posed(hurt, 1.03, 0.98, fit=0.98),                       # n + 2 hurt: recovering
+            blink,                                                   # n + 3 blink
+            posed(angry, 1.1, 0.88, shear=-0.12, dx=-0.03),          # n + 4 attack: wind-up
+            swoosh(posed(angry, 1.14, 0.94, shear=0.18, dx=0.05)),   # n + 5 strike
+            posed(angry, 1.04, 0.98, shear=0.06, dx=0.02),           # n + 6 strike: easing back
+            posed(hurt, 0.9, 1.12, shear=-0.06),                     # n + 7 die: jolt
+            posed(hurt, 1.12, 0.88),                                 # n + 8
+            stars(posed(ko, 1.0, 0.95, tilt=10, fit=0.86), 0),       # n + 9
+            stars(posed(ko, 1.05, 0.82, tilt=18, fit=0.84), 1),      # n + 10
+            stars(posed(ko, 1.1, 0.68, tilt=24, fit=0.82), 2),       # n + 11
+            stars(posed(ko, 1.16, 0.56, tilt=27, fit=0.8), 3),       # n + 12
+            stars(posed(ko, 1.2, 0.48, tilt=29, fit=0.78), 4),       # n + 13
         ]
+        anims = {"hurt": {"frames": [n, n + 1, n + 2], "fps": 12, "loop": False},
+                 "blink": {"frames": [n + 3], "fps": 1, "loop": True},
+                 "attack": {"frames": [n + 4], "fps": 1, "loop": True},
+                 "strike": {"frames": [n + 5, n + 6], "fps": 7, "loop": False},
+                 "die": {"frames": list(range(n + 7, n + 14)), "fps": 11, "loop": False}}
+        if "crawl" in animations:  # walkers stand about; flyers never stop floating
+            k = n + len(extra)
+            extra += [
+                posed(base, shear=0.04, fit=1.0),                    # k     idle: peering forward
+                posed(base, shear=0.075, fit=1.0),                   # k + 1
+                posed(blink, shear=0.06, fit=1.0),                   # k + 2 a blink
+                posed(base, shear=0.02, fit=1.0),                    # k + 3
+                posed(base, shear=-0.035, fit=1.0),                  # k + 4 settling back
+            ]
+            # Peers forward, blinks, eases back past upright and settles: 10 steps at 6 per second.
+            anims["idle"] = {"frames": [0, k, k + 1, k + 2, k + 1, k + 3, 0, k + 4, k + 4, 0], "fps": 6, "loop": True}
         frames = frames + extra
-        animations = {**animations, "hurt": {"frames": [n], "fps": 1, "loop": True},
-                      "blink": {"frames": [n + 1], "fps": 1, "loop": True},
-                      "attack": {"frames": [n + 2], "fps": 1, "loop": True},
-                      "strike": {"frames": [n + 3, n + 4], "fps": 7, "loop": False},
-                      "die": {"frames": [n + 5, n + 6, n + 7, n + 8], "fps": 8, "loop": False}}
+        animations = {**animations, **anims}
         columns = len(frames)
     _write_sheet(name, frames, columns, animations)
 
 
+WALK_FRAMES = 8   # frames in a walker's crawl cycle
+FLOAT_FRAMES = 6  # frames in a flyer's float cycle
+
 CREATURES = {
-    "hush": lambda: write_sheet("hush", [hush(i).result() for i in range(6)], 6,
-                                {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
-    "mossling": lambda: write_sheet("mossling", [mossling(i).result() for i in range(6)], 6,
-                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
-    "thornback": lambda: write_sheet("thornback", [thornback(i).result() for i in range(6)], 6,
-                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
-    "nutling": lambda: write_sheet("nutling", [nutling(i).result() for i in range(6)], 6,
-                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
-    "snapclaw": lambda: write_sheet("snapclaw", [snapclaw(i).result() for i in range(6)], 6,
-                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 10, "loop": True}}),
-    "jellybloom": lambda: write_sheet("jellybloom", [jellybloom(i).result() for i in range(4)], 4,
-                                      {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
+    "hush": lambda: write_sheet("hush", [hush(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 11, "loop": True}}),
+    "mossling": lambda: write_sheet("mossling", [mossling(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 11, "loop": True}}),
+    "thornback": lambda: write_sheet("thornback", [thornback(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 13, "loop": True}}),
+    "nutling": lambda: write_sheet("nutling", [nutling(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 12, "loop": True}}),
+    "snapclaw": lambda: write_sheet("snapclaw", [snapclaw(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 13, "loop": True}}),
+    "jellybloom": lambda: write_sheet("jellybloom", [jellybloom(i, FLOAT_FRAMES).result() for i in range(FLOAT_FRAMES)], FLOAT_FRAMES,
+                                      {"float": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
+    # Hoppers keep their hop frames: Hush.hop_frame picks 0-3 by height.
     "snowbun": lambda: write_sheet("snowbun", [snowbun(i).result() for i in range(6)], 6,
                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
-    "icehorn": lambda: write_sheet("icehorn", [icehorn(i).result() for i in range(6)], 6,
-                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
-    "frostwisp": lambda: write_sheet("frostwisp", [frostwisp(i).result() for i in range(4)], 4,
-                                     {"float": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}}),
-    "scarabite": lambda: write_sheet("scarabite", [scarabite(i).result() for i in range(6)]
-                                     + [scarabite_buried(i).result() for i in range(2)], 8,
-                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 11, "loop": True},
-                                      "hidden": {"frames": [6, 7], "fps": 2, "loop": True}}),
+    "icehorn": lambda: write_sheet("icehorn", [icehorn(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 12, "loop": True}}),
+    "frostwisp": lambda: write_sheet("frostwisp", [frostwisp(i, FLOAT_FRAMES).result() for i in range(FLOAT_FRAMES)], FLOAT_FRAMES,
+                                     {"float": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
+    "scarabite": lambda: write_sheet("scarabite", [scarabite(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)]
+                                     + [scarabite_buried(i).result() for i in range(2)], WALK_FRAMES + 2,
+                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 15, "loop": True},
+                                      "hidden": {"frames": [8, 9], "fps": 2, "loop": True}}),
     "tufthop": lambda: write_sheet("tufthop", [tufthop(i).result() for i in range(4)], 4,
                                    {"crawl": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}}),
-    "geodite": lambda: write_sheet("geodite", [geodite(i).result() for i in range(6)]
-                                   + [geodite(i, buried=True).result() for i in range(2)], 8,
-                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True},
-                                    "hidden": {"frames": [6, 7], "fps": 2, "loop": True}}),
-    "cactling": lambda: write_sheet("cactling", [cactling(i).result() for i in range(6)], 6,
-                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
-    "duneray": lambda: write_sheet("duneray", [duneray(i).result() for i in range(4)], 4,
-                                   {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
-    "sporepuff": lambda: write_sheet("sporepuff", [sporepuff(i).result() for i in range(4)], 4,
-                                     {"float": {"frames": [0, 1, 2, 3], "fps": 5, "loop": True}}),
+    "geodite": lambda: write_sheet("geodite", [geodite(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)]
+                                   + [geodite(i, buried=True).result() for i in range(2)], WALK_FRAMES + 2,
+                                   {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 11, "loop": True},
+                                    "hidden": {"frames": [8, 9], "fps": 2, "loop": True}}),
+    "cactling": lambda: write_sheet("cactling", [cactling(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                    {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 11, "loop": True}}),
+    "duneray": lambda: write_sheet("duneray", [duneray(i, FLOAT_FRAMES).result() for i in range(FLOAT_FRAMES)], FLOAT_FRAMES,
+                                   {"float": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
+    "sporepuff": lambda: write_sheet("sporepuff", [sporepuff(i, FLOAT_FRAMES).result() for i in range(FLOAT_FRAMES)], FLOAT_FRAMES,
+                                     {"float": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
     "prism_warden": lambda: write_sheet(
         "prism_warden", [prism_warden("walk", i).result() for i in range(4)]
         + [prism_warden("windup").result(), prism_warden("leap").result()], 3,
@@ -1051,12 +1075,12 @@ CREATURES = {
     "warden_shard": lambda: write_single("warden_shard", warden_shard()),
     "warden_glint": lambda: write_single("warden_glint", warden_glint()),
     "warden_shockwave": lambda: write_single("warden_shockwave", warden_shockwave()),
-    "shardling": lambda: write_sheet("shardling", [shardling(i).result() for i in range(6)], 6,
-                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5], "fps": 8, "loop": True}}),
-    "prism_moth": lambda: write_sheet("prism_moth", [prism_moth(i).result() for i in range(4)], 4,
-                                      {"float": {"frames": [0, 1, 2, 3], "fps": 8, "loop": True}}),
-    "gustling": lambda: write_sheet("gustling", [gustling(i).result() for i in range(4)], 4,
-                                    {"float": {"frames": [0, 1, 2, 3], "fps": 6, "loop": True}}),
+    "shardling": lambda: write_sheet("shardling", [shardling(i, WALK_FRAMES).result() for i in range(WALK_FRAMES)], WALK_FRAMES,
+                                     {"crawl": {"frames": [0, 1, 2, 3, 4, 5, 6, 7], "fps": 11, "loop": True}}),
+    "prism_moth": lambda: write_sheet("prism_moth", [prism_moth(i, FLOAT_FRAMES).result() for i in range(FLOAT_FRAMES)], FLOAT_FRAMES,
+                                      {"float": {"frames": [0, 1, 2, 3, 4, 5], "fps": 12, "loop": True}}),
+    "gustling": lambda: write_sheet("gustling", [gustling(i, FLOAT_FRAMES).result() for i in range(FLOAT_FRAMES)], FLOAT_FRAMES,
+                                    {"float": {"frames": [0, 1, 2, 3, 4, 5], "fps": 9, "loop": True}}),
 }
 
 if __name__ == "__main__":

@@ -60,8 +60,8 @@ extends CharacterBody2D
 @export var breathe_speed: float = 0.7
 
 @export_group("Defeat")
-## Seconds the defeat takes: pop up, tip over and fade away.
-@export var death_time: float = 0.6
+## Seconds the defeat takes: pop up, tip over and fade away (long enough for the 7 drawn "die" frames).
+@export var death_time: float = 0.8
 ## How high it pops when defeated (px).
 @export var death_pop: float = 8.0
 ## How far it tips over as it falls (radians).

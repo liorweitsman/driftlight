@@ -3,7 +3,7 @@
   112,
   112
  ],
- "columns": 13,
+ "columns": 20,
  "world_scale": 4,
  "animations": {
   "float": {
@@ -11,48 +11,55 @@
     0,
     1,
     2,
-    3
+    3,
+    4,
+    5
    ],
-   "fps": 5,
+   "fps": 8,
    "loop": true
   },
   "hurt": {
    "frames": [
-    4
+    6,
+    7,
+    8
    ],
-   "fps": 1,
-   "loop": true
+   "fps": 12,
+   "loop": false
   },
   "blink": {
    "frames": [
-    5
+    9
    ],
    "fps": 1,
    "loop": true
   },
   "attack": {
    "frames": [
-    6
+    10
    ],
    "fps": 1,
    "loop": true
   },
   "strike": {
    "frames": [
-    7,
-    8
+    11,
+    12
    ],
    "fps": 7,
    "loop": false
   },
   "die": {
    "frames": [
-    9,
-    10,
-    11,
-    12
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
    ],
-   "fps": 8,
+   "fps": 11,
    "loop": false
   }
  }

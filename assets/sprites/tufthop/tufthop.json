@@ -3,7 +3,7 @@
   120,
   128
  ],
- "columns": 13,
+ "columns": 23,
  "world_scale": 4,
  "animations": {
   "crawl": {
@@ -18,42 +18,63 @@
   },
   "hurt": {
    "frames": [
-    4
+    4,
+    5,
+    6
    ],
-   "fps": 1,
-   "loop": true
+   "fps": 12,
+   "loop": false
   },
   "blink": {
    "frames": [
-    5
+    7
    ],
    "fps": 1,
    "loop": true
   },
   "attack": {
    "frames": [
-    6
+    8
    ],
    "fps": 1,
    "loop": true
   },
   "strike": {
    "frames": [
-    7,
-    8
+    9,
+    10
    ],
    "fps": 7,
    "loop": false
   },
   "die": {
    "frames": [
-    9,
-    10,
     11,
-    12
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
    ],
-   "fps": 8,
+   "fps": 11,
    "loop": false
+  },
+  "idle": {
+   "frames": [
+    0,
+    18,
+    19,
+    20,
+    19,
+    21,
+    0,
+    22,
+    22,
+    0
+   ],
+   "fps": 6,
+   "loop": true
   }
  }
 }

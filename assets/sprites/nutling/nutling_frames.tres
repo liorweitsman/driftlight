@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=17 format=3]
+[gd_resource type="SpriteFrames" load_steps=29 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/nutling/nutling.png" id="1_sheet"]
 
@@ -62,5 +62,53 @@ region = Rect2(1456, 0, 112, 112)
 atlas = ExtResource("1_sheet")
 region = Rect2(1568, 0, 112, 112)
 
+[sub_resource type="AtlasTexture" id="frame_15"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1680, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_16"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1792, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_17"]
+atlas = ExtResource("1_sheet")
+region = Rect2(1904, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_18"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2016, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_19"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2128, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_20"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2240, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_21"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2352, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_22"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2464, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_23"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2576, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_24"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2688, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_25"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2800, 0, 112, 112)
+
+[sub_resource type="AtlasTexture" id="frame_26"]
+atlas = ExtResource("1_sheet")
+region = Rect2(2912, 0, 112, 112)
+
 [resource]
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}], "loop": true, "name": &"crawl", "speed": 9.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_6")}], "loop": true, "name": &"hurt", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}], "loop": true, "name": &"attack", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_9")}, {"duration": 1.0, "texture": SubResource("frame_10")}], "loop": false, "name": &"strike", "speed": 7.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_11")}, {"duration": 1.0, "texture": SubResource("frame_12")}, {"duration": 1.0, "texture": SubResource("frame_13")}, {"duration": 1.0, "texture": SubResource("frame_14")}], "loop": false, "name": &"die", "speed": 8.0}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_1")}, {"duration": 1.0, "texture": SubResource("frame_2")}, {"duration": 1.0, "texture": SubResource("frame_3")}, {"duration": 1.0, "texture": SubResource("frame_4")}, {"duration": 1.0, "texture": SubResource("frame_5")}, {"duration": 1.0, "texture": SubResource("frame_6")}, {"duration": 1.0, "texture": SubResource("frame_7")}], "loop": true, "name": &"crawl", "speed": 12.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_8")}, {"duration": 1.0, "texture": SubResource("frame_9")}, {"duration": 1.0, "texture": SubResource("frame_10")}], "loop": false, "name": &"hurt", "speed": 12.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_11")}], "loop": true, "name": &"blink", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_12")}], "loop": true, "name": &"attack", "speed": 1.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_13")}, {"duration": 1.0, "texture": SubResource("frame_14")}], "loop": false, "name": &"strike", "speed": 7.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_15")}, {"duration": 1.0, "texture": SubResource("frame_16")}, {"duration": 1.0, "texture": SubResource("frame_17")}, {"duration": 1.0, "texture": SubResource("frame_18")}, {"duration": 1.0, "texture": SubResource("frame_19")}, {"duration": 1.0, "texture": SubResource("frame_20")}, {"duration": 1.0, "texture": SubResource("frame_21")}], "loop": false, "name": &"die", "speed": 11.0}, {"frames": [{"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_22")}, {"duration": 1.0, "texture": SubResource("frame_23")}, {"duration": 1.0, "texture": SubResource("frame_24")}, {"duration": 1.0, "texture": SubResource("frame_23")}, {"duration": 1.0, "texture": SubResource("frame_25")}, {"duration": 1.0, "texture": SubResource("frame_0")}, {"duration": 1.0, "texture": SubResource("frame_26")}, {"duration": 1.0, "texture": SubResource("frame_26")}, {"duration": 1.0, "texture": SubResource("frame_0")}], "loop": true, "name": &"idle", "speed": 6.0}]
