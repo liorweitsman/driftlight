@@ -59,7 +59,7 @@ func open() -> void:
 	var found: PackedStringArray = []
 	if embers > 0:
 		GameState.add_embers(embers)
-		found.append("%d embers" % embers)
+		found.append("%s embers" % Fmt.num(embers))
 	for i: int in items.size():
 		var item: ItemData = ItemData.find(items[i])
 		if item == null:

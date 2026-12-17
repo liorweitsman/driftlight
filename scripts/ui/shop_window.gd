@@ -46,7 +46,7 @@ func open_shop(keeper: String, goods: Array[StringName]) -> void:
 func _refresh() -> void:
 	if not is_node_ready():
 		return
-	_embers.text = "Embers: %d" % GameState.embers
+	_embers.text = "Embers: %s" % Fmt.num(GameState.embers)
 	for child: Node in _buy_list.get_children() + _sell_list.get_children():
 		child.queue_free()
 	for item_id: StringName in _goods:
@@ -57,7 +57,7 @@ func _refresh() -> void:
 				actions.append(["Buy 10", func() -> void: _buy(item, 10)])
 			if item.is_star():  # stars go fast: sold by the ten and the hundred
 				actions = [["Buy 10", func() -> void: _buy(item, 10)], ["Buy 100", func() -> void: _buy(item, 100)]]
-			_buy_list.add_child(_row(item, "%d embers" % item.buy_price, actions))
+			_buy_list.add_child(_row(item, "%s embers" % Fmt.num(item.buy_price), actions))
 	# Gear is listed piece by piece (each has its own roll), everything else by kind.
 	for index: int in Inventory.SLOTS:
 		var content: Dictionary = GameState.inventory.slot(ItemData.Kind.EQUIP, index)
@@ -65,14 +65,14 @@ func _refresh() -> void:
 		if gear == null or gear.price <= 0:
 			continue
 		var at: int = index
-		_sell_list.add_child(_row(gear, "%d embers" % gear.price, [
+		_sell_list.add_child(_row(gear, "%s embers" % Fmt.num(gear.price), [
 			["Sell", func() -> void: _sell_piece(at)]], content.get("bonus", {}), content.get("extra", {})))
 	for item_id: StringName in GameState.inventory.item_ids():
 		var item: ItemData = ItemData.find(item_id)
 		if item == null or item.price <= 0 or item.kind == ItemData.Kind.EQUIP:
 			continue
 		var have: int = GameState.inventory.count_of(item_id)
-		_sell_list.add_child(_row(item, "x%d   %d each" % [have, item.price], [
+		_sell_list.add_child(_row(item, "x%s   %s each" % [Fmt.num(have), Fmt.num(item.price)], [
 			["Sell 1", func() -> void: _sell(item, 1)], ["Sell all", func() -> void: _sell(item, have)]]))
 
 

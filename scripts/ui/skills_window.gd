@@ -150,7 +150,7 @@ func _refresh() -> void:
 	for i: int in tabs.size():
 		_tab_row.add_child(_make_tab(i, tabs[i][0]))
 	var skills: Array = tabs[_tab][1]
-	_points.text = "Skill points: %d" % GameState.skill_points
+	_points.text = "Skill points: %s" % Fmt.num(GameState.skill_points)
 	if skills.is_empty():  # a locked advancement: say how to open it
 		_cards.visible = false
 		get_node("Detail").visible = false

@@ -33,6 +33,6 @@ func _physics_process(delta: float) -> void:
 		if body is Player and not (body as Player).is_dead():
 			var recovered: int = GameState.recover_lost_embers()
 			Audio.play_sfx(&"ember")
-			get_tree().call_group("hud", "show_message", "Recovered %d embers." % recovered, 2.0)
+			get_tree().call_group("hud", "show_message", "Recovered %s embers." % Fmt.num(recovered), 2.0)
 			queue_free()
 			return

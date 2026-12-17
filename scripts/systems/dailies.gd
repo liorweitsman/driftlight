@@ -7,14 +7,14 @@ extends RefCounted
 ## [id, text (%d = target), counter, base target, extra per level, needs]
 ## needs: "" anyone, "class" a hero with a class, "thief" Thieves only.
 const TEMPLATES: Array[Array] = [
-	[&"hunt", "Defeat %d creatures", &"kills", 40, 1.0, ""],
-	[&"elite", "Defeat %d elite creatures", &"elites", 2, 0.0, ""],
-	[&"gather", "Pick up %d items", &"pickups", 20, 0.2, ""],
-	[&"embers", "Earn %d embers", &"embers_earned", 100, 20.0, ""],
-	[&"quest", "Finish %d quest", &"quests", 1, 0.0, ""],
-	[&"skills", "Use skills %d times", &"casts", 40, 0.5, "class"],
-	[&"travel", "Enter %d maps", &"room_entries", 12, 0.0, ""],
-	[&"stars", "Throw %d stars", &"stars_thrown", 80, 1.0, "thief"],
+	[&"hunt", "Defeat %s creatures", &"kills", 40, 1.0, ""],
+	[&"elite", "Defeat %s elite creatures", &"elites", 2, 0.0, ""],
+	[&"gather", "Pick up %s items", &"pickups", 20, 0.2, ""],
+	[&"embers", "Earn %s embers", &"embers_earned", 100, 20.0, ""],
+	[&"quest", "Finish %s quest", &"quests", 1, 0.0, ""],
+	[&"skills", "Use skills %s times", &"casts", 40, 0.5, "class"],
+	[&"travel", "Enter %s maps", &"room_entries", 12, 0.0, ""],
+	[&"stars", "Throw %s stars", &"stars_thrown", 80, 1.0, "thief"],
 ]
 ## Challenges a day.
 const PER_DAY: int = 3
@@ -58,7 +58,7 @@ static func target_for(entry: Array, level: int) -> int:
 
 
 static func text(entry: Array, target: int) -> String:
-	var line: String = entry[1] % target
+	var line: String = entry[1] % Fmt.num(target)
 	return line + "s" if target > 1 and line.ends_with("quest") else line
 
 

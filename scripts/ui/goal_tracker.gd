@@ -81,7 +81,7 @@ static func goal_lines() -> Array[String]:
 	if done < daily.size():
 		for line: Array in daily:
 			if not line[3]:
-				lines.append("Daily %d/%d: %s (%d/%d)" % [done, daily.size(), line[0], line[1], line[2]])
+				lines.append("Daily %d/%d: %s (%s/%s)" % [done, daily.size(), line[0], Fmt.num(int(line[1])), Fmt.num(int(line[2]))])
 				break
 	else:
 		lines.append("Daily: all done! Streak %d. New ones tomorrow." % GameState.progress.streak)
@@ -171,5 +171,5 @@ static func nearest_achievement() -> String:
 			best = entry
 	if best.is_empty():
 		return ""
-	return "Achievement: %s (%d/%d)" % [Achievements.title(best),
-		mini(GameState.progress_value(Achievements.counter(best)), Achievements.target(best)), Achievements.target(best)]
+	return "Achievement: %s (%s/%s)" % [Achievements.title(best),
+		Fmt.num(mini(GameState.progress_value(Achievements.counter(best)), Achievements.target(best))), Fmt.num(Achievements.target(best))]

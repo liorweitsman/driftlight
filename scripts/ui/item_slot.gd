@@ -53,7 +53,7 @@ func refresh() -> void:
 	# Gear frames take the colour of their rarity, so good finds stand out in the grid.
 	var tinted: bool = item != null and item.is_gear() and item.rarity >= ItemData.Rarity.UNCOMMON
 	self_modulate = item.rarity_color().lerp(Color.WHITE, 0.25) if tinted else Color.WHITE
-	_count.text = str(content["count"]) if item != null and int(content["count"]) > 1 else ""
+	_count.text = Fmt.num(int(content["count"])) if item != null and int(content["count"]) > 1 else ""
 
 
 func set_selected(on: bool) -> void:

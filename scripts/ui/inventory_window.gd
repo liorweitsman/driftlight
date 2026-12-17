@@ -36,8 +36,8 @@ func _ready() -> void:
 		_slots.append(slot)
 	_build_info()
 	GameState.inventory.changed.connect(_refresh)
-	GameState.embers_changed.connect(func(amount: int) -> void: _embers.text = str(amount))
-	_embers.text = str(GameState.embers)
+	GameState.embers_changed.connect(func(amount: int) -> void: _embers.text = Fmt.num(amount))
+	_embers.text = Fmt.num(GameState.embers)
 	_show_tab(current_kind)
 
 

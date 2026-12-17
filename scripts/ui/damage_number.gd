@@ -27,7 +27,7 @@ static func spawn(parent: Node, at_position: Vector2, amount: int, color: Color 
 
 
 func show_amount(amount: int, color: Color) -> void:
-	_label.text = str(amount)
+	_label.text = Fmt.num(amount)
 	_label.modulate = color
 	_label.scale = Vector2.ONE * pop_scale
 	var tween: Tween = create_tween().set_parallel()

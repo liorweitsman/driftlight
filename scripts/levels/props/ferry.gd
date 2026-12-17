@@ -39,9 +39,9 @@ func try_travel() -> void:
 
 ## The prompt, e.g. "Sail to Glass Reach (30 embers)".
 static func sail_text(destination: String, cost: int) -> String:
-	return "Sail to %s (%d embers)" % [destination, cost] if cost > 0 else "Sail to %s" % destination
+	return "Sail to %s (%s embers)" % [destination, Fmt.num(cost)] if cost > 0 else "Sail to %s" % destination
 
 
 ## What the captain says when you can't pay.
 static func short_text(cost: int, have: int) -> String:
-	return "The ferry costs %d embers. You have %d." % [cost, have]
+	return "The ferry costs %s embers. You have %s." % [Fmt.num(cost), Fmt.num(have)]

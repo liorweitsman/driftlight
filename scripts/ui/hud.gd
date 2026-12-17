@@ -338,7 +338,7 @@ func refresh_star_slot() -> void:
 	var icon: TextureRect = star_slot.get_node("Icon")
 	icon.texture = star.icon if star != null else load("res://assets/items/tinwhirl_stars.png")
 	icon.modulate = Color.WHITE if star != null else Color(1, 1, 1, 0.3)
-	(star_slot.get_node("Name") as Label).text = "x%d" % GameState.inventory.count_of(star.id) if star != null else "No stars"
+	(star_slot.get_node("Name") as Label).text = "x%s" % Fmt.num(GameState.inventory.count_of(star.id)) if star != null else "No stars"
 
 
 ## On a touch screen: on-screen buttons, and a Menu button in place of the (small) menu bar.
@@ -464,7 +464,7 @@ func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	line.alignment = BoxContainer.ALIGNMENT_END
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var color: Color = item.rarity_color() if item.is_gear() else Color(1, 0.95, 0.8)
-	var label: Label = GameWindow.make_label("+%d %s" % [count, item.shown_name(bonus)], 24, color, 8)
+	var label: Label = GameWindow.make_label("+%s %s" % [Fmt.num(count), item.shown_name(bonus)], 24, color, 8)
 	line.add_child(label)
 	var icon := TextureRect.new()
 	icon.texture = item.icon
@@ -588,13 +588,13 @@ func show_room_title(title: String, area: String) -> void:
 
 ## Text for a gauge, e.g. "37 / 50".
 static func gauge_text(current: int, maximum: int) -> String:
-	return "%d / %d" % [current, maximum]
+	return "%s / %s" % [Fmt.num(current), Fmt.num(maximum)]
 
 
 ## Text for the EXP gauge, e.g. "6 / 15  [40.0%]".
 static func xp_text(xp: int, needed: int) -> String:
 	var percent: float = 100.0 * xp / maxf(1.0, needed)
-	return "%d / %d  [%.1f%%]" % [xp, needed, percent]
+	return "%s / %s  [%.1f%%]" % [Fmt.num(xp), Fmt.num(needed), percent]
 
 
 ## The first keyboard key bound to `action`, for slot labels ("X", "Space").
@@ -689,4 +689,4 @@ func _refresh_slots() -> void:
 
 
 func _on_embers_changed(amount: int) -> void:
-	_embers_label.text = str(amount)
+	_embers_label.text = Fmt.num(amount)

@@ -188,7 +188,7 @@ func details_text(bonus: Dictionary = {}, extra: Dictionary = {}) -> String:
 		var value: int = gear_value(entry[0], bonus)
 		var change: int = int(bonus.get(entry[0], 0))
 		if value != 0:
-			var line: String = ("%s %d" if entry[0] == &"attack" or entry[0] == &"defense" else "%s +%d") % [entry[1], value]
+			var line: String = ("%s %s" if entry[0] == &"attack" or entry[0] == &"defense" else "%s +%s") % [entry[1], Fmt.num(value)]
 			if change != 0:
 				line += " (%+d)" % change
 			parts.append(line)

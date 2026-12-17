@@ -120,7 +120,7 @@ func _row(title: String, about: String, value: int, goal: int, note: String, fin
 	fill.size = Vector2(240 * clampf(float(value) / maxf(1.0, goal), 0.0, 1.0), 22)
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(fill)
-	var count: Label = make_label("%d / %d" % [mini(value, goal), goal], 20, DONE if finished else SOFT, 4)
+	var count: Label = make_label("%s / %s" % [Fmt.num(mini(value, goal)), Fmt.num(goal)], 20, DONE if finished else SOFT, 4)
 	count.position = bar_at + Vector2(0, 30)
 	row.add_child(count)
 	var note_label: Label = make_label(note, 19, DONE if finished else GOLD, 0)
@@ -159,7 +159,7 @@ func _fill_daily() -> void:
 	var done: int = lines.filter(func(line: Array) -> bool: return line[3]).size()
 	_header.text = "Today (%s): %d of %d done.   Streak: %d day%s (best %d).   New challenges every day." % [
 		p.daily_date, done, lines.size(), p.streak, "" if p.streak == 1 else "s", p.count(&"best_streak")]
-	var pay: String = "+%d embers, +%d%% of a level's EXP" % [Dailies.reward_embers(GameState.level),
+	var pay: String = "+%s embers, +%d%% of a level's EXP" % [Fmt.num(Dailies.reward_embers(GameState.level)),
 		int(GameState.daily_xp_share * 100)]
 	for line: Array in lines:
 		_list.add_child(_row(line[0], "Daily challenge", line[1], line[2], "Done!" if line[3] else pay, line[3]))
@@ -206,7 +206,7 @@ func _fill_collection() -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.custom_minimum_size = Vector2.ONE * item_icon_size
-		icon.tooltip_text = "%s  (found %d)" % [item.display_name, int(p.items_found[id])]
+		icon.tooltip_text = "%s  (found %s)" % [item.display_name, Fmt.num(int(p.items_found[id]))]
 		items.add_child(icon)
 	if ids.is_empty():
 		_list.add_child(make_label("Pick things up to fill this page.", 22, MUTED, 0))
@@ -229,7 +229,7 @@ func _creature_card(kind: StringName, kills: int) -> Control:
 	name_label.size = Vector2(creature_size.x, 30)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(name_label)
-	var count: Label = make_label(("Defeated: %d" % kills) if kills > 0 else "Not met yet", 18, DONE if kills > 0 else MUTED, 0)
+	var count: Label = make_label(("Defeated: %s" % Fmt.num(kills)) if kills > 0 else "Not met yet", 18, DONE if kills > 0 else MUTED, 0)
 	count.position = Vector2(0, 158)
 	count.size = Vector2(creature_size.x, 26)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

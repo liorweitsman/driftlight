@@ -55,7 +55,7 @@ func refresh() -> void:
 	var item: ItemData = ItemData.find(id)
 	_icon.texture = item.icon if item != null else null
 	var have: int = GameState.inventory.count_of(item.id) if item != null else 0
-	_count.text = str(have) if item != null else ""
+	_count.text = Fmt.num(have) if item != null else ""
 	_icon.modulate = Color.WHITE if have > 0 or item == null else Color(0.35, 0.35, 0.35)
 	tooltip_text = item.display_name if item != null else ""
 

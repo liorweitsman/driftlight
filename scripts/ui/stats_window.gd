@@ -231,14 +231,14 @@ static func point_effect_text(before: Dictionary, after: Dictionary, job_name: S
 	var low: int = (after["damage"] as Vector2i).x - (before["damage"] as Vector2i).x
 	var high: int = (after["damage"] as Vector2i).y - (before["damage"] as Vector2i).y
 	if low != 0 or high != 0:
-		parts.append("Damage +%d" % high if low == high else "Damage +%d to +%d" % [mini(low, high), maxi(low, high)])
+		parts.append("Damage +%s" % Fmt.num(high) if low == high else "Damage +%s to +%s" % [Fmt.num(mini(low, high)), Fmt.num(maxi(low, high))])
 	var crit: float = (float(after["crit"]) - float(before["crit"])) * 100.0
 	if crit > 0.05:
 		parts.append("Critical +%s%%" % String.num(crit, 1).trim_suffix(".0"))
 	if int(after["max_hp"]) != int(before["max_hp"]):
-		parts.append("HP +%d" % (int(after["max_hp"]) - int(before["max_hp"])))
+		parts.append("HP +%s" % Fmt.num(int(after["max_hp"]) - int(before["max_hp"])))
 	if int(after["max_mp"]) != int(before["max_mp"]):
-		parts.append("MP +%d" % (int(after["max_mp"]) - int(before["max_mp"])))
+		parts.append("MP +%s" % Fmt.num(int(after["max_mp"]) - int(before["max_mp"])))
 	return "Next point: " + (", ".join(parts) if not parts.is_empty() else "does nothing for " + job_name)
 
 
@@ -254,22 +254,22 @@ func _refresh() -> void:
 	var needed: int = GameState.xp_to_next(GameState.level)
 	_xp_bar.max_value = maxi(1, needed)
 	_xp_bar.value = GameState.xp
-	_xp_text.text = "EXP  %d / %d  (%.1f%%)" % [GameState.xp, needed, 100.0 * GameState.xp / maxf(1.0, needed)]
+	_xp_text.text = "EXP  %s / %s  (%.1f%%)" % [Fmt.num(GameState.xp), Fmt.num(needed), 100.0 * GameState.xp / maxf(1.0, needed)]
 	var spread: Vector2i = GameState.damage_range()
 	var player: Node = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
-	_tiles[&"hp"].text = "%d / %d" % [(player as Player).health.current, GameState.max_hp()] if player is Player else str(GameState.max_hp())
-	_tiles[&"mp"].text = "%d / %d" % [GameState.mana, GameState.max_mana()]
-	_tiles[&"damage"].text = "%d - %d" % [spread.x, spread.y]
+	_tiles[&"hp"].text = "%s / %s" % [Fmt.num((player as Player).health.current), Fmt.num(GameState.max_hp())] if player is Player else Fmt.num(GameState.max_hp())
+	_tiles[&"mp"].text = "%s / %s" % [Fmt.num(GameState.mana), Fmt.num(GameState.max_mana())]
+	_tiles[&"damage"].text = "%s - %s" % [Fmt.num(spread.x), Fmt.num(spread.y)]
 	_tiles[&"crit"].text = "%d%%" % int(round(GameState.crit_chance() * 100.0))
 	_tiles[&"defense"].text = "%d%%" % int(round(GameState.defense() * 100.0))
 	_tiles[&"speed"].text = "%d%%" % int(round(GameState.speed_multiplier() * 100.0))
 	_tiles[&"jump"].text = "%d%%" % int(round(GameState.jump_multiplier() * 100.0))
-	_tiles[&"embers"].text = str(GameState.embers)
+	_tiles[&"embers"].text = Fmt.num(GameState.embers)
 	var main: StringName = Jobs.main_stat(GameState.job)
 	var has_points: bool = GameState.ability_points > 0
 	for stat_name: StringName in GameState.STAT_NAMES:
 		var from_gear: int = GameState.gear_total(stat_name)
-		_values[stat_name].text = str(GameState.stat(stat_name)) + (" (+%d)" % from_gear if from_gear != 0 else "")
+		_values[stat_name].text = Fmt.num(GameState.stat(stat_name)) + (" (+%s)" % Fmt.num(from_gear) if from_gear != 0 else "")
 		_main_marks[stat_name].visible = stat_name == main
 		var preview: Dictionary = GameState.preview_stat_point(stat_name)
 		_effects[stat_name].text = point_effect_text(preview["before"], preview["after"], Jobs.plural_of(GameState.job))

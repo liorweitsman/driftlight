@@ -118,8 +118,8 @@ func _refresh() -> void:
 		_info_name.text = ""
 		set_fitted_text(_info_text, "Double-click gear in your inventory (or drag it here) to wear it. Double-click a slot here to take it off.", [20, 18, 16, 15], 134.0)
 	var damage: Vector2i = GameState.damage_range()
-	_totals.text = "Attack %d    Damage %d-%d    Defense %d%%" % [
-		GameState.attack_power(), damage.x, damage.y, int(round(GameState.defense() * 100.0))]
+	_totals.text = "Attack %s    Damage %s-%s    Defense %d%%" % [
+		Fmt.num(GameState.attack_power()), Fmt.num(damage.x), Fmt.num(damage.y), int(round(GameState.defense() * 100.0))]
 
 
 func _on_slot_input(slot: int, event: InputEvent) -> void:

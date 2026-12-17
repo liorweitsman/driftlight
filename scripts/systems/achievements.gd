@@ -126,7 +126,7 @@ static func reward_count(entry: Array) -> int:
 static func reward_text(entry: Array) -> String:
 	var parts: PackedStringArray = []
 	if reward_embers(entry) > 0:
-		parts.append("%d embers" % reward_embers(entry))
+		parts.append("%s embers" % Fmt.num(reward_embers(entry)))
 	var item: ItemData = ItemData.find(reward_item(entry))
 	if item != null:
 		parts.append(("%d x %s" % [reward_count(entry), item.display_name]) if reward_count(entry) > 1 else item.display_name)
