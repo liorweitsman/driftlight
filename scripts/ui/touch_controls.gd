@@ -72,6 +72,23 @@ static func wanted() -> bool:
 	return DisplayServer.is_touchscreen_available() and not (OS.has_feature("pc") and not OS.has_feature("web"))
 
 
+## Follows the HUD's layout area (`area` layout pixels at `ui_scale_factor`, placed at `origin`):
+## buttons on the right half stay at the right edge, those low down stay at the bottom, and the
+## Menu grid stays centred, on any screen shape.
+func fit_to(area: Vector2, root_scale: float, origin: Vector2) -> void:
+	scale = Vector2(root_scale, root_scale)
+	position = origin
+	var extra: Vector2 = area - UiFrame.LAYOUT
+	for i: int in _action_buttons.size():
+		var centre: Vector2 = BUTTONS[i][2]
+		var shift := Vector2(extra.x if centre.x > UiFrame.LAYOUT.x / 2.0 else 0.0, extra.y if centre.y > UiFrame.LAYOUT.y / 2.0 else 0.0)
+		_action_buttons[i].position = centre + shift - Vector2.ONE * BUTTON_SIZE * 0.5
+	if _grid != null:
+		_grid.position = extra / 2.0
+		(_grid.get_child(0) as Control).position = -extra / 2.0
+		(_grid.get_child(0) as Control).size = area
+
+
 func _make_button(icon: StringName, centre: Vector2) -> TouchScreenButton:
 	var button := TouchScreenButton.new()
 	button.name = String(icon).capitalize()

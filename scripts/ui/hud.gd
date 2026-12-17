@@ -194,6 +194,10 @@ func _ready() -> void:
 	_build_menu_bar()
 	_build_star_slot()
 	_build_touch_controls()
+	for gauge: String in ["HpLabel", "HpBar", "MpLabel", "MpBar", "XpLabel", "XpBar"]:
+		get_node("Root/" + gauge).set_meta(&"ui_pin_x", 0.0)  # the gauges stay together at the left
+	UiFrame.track($Root)  # fill any screen shape: pieces stay at their edges
+	_refit_touch()
 	GameState.keys_changed.connect(_refresh_key_labels)
 	_message.modulate.a = 0.0
 	_title.modulate.a = 0.0
@@ -345,8 +349,18 @@ func refresh_star_slot() -> void:
 func _build_touch_controls() -> void:
 	touch_controls = TOUCH_SCENE.instantiate()
 	add_child(touch_controls)  # after Root, so the Menu grid shows above open windows
+	get_viewport().size_changed.connect(_refit_touch, CONNECT_DEFERRED)
+	WindowMode.ui_scale_changed.connect(func(_s: float) -> void: _refit_touch.call_deferred())
 	touch_controls.menu_chosen.connect(open_from_menu)
 	set_touch_layout(touch_controls.visible)
+
+
+## Keeps the touch buttons on the same layout area as the rest of the HUD.
+func _refit_touch() -> void:
+	var root: Control = $Root
+	UiFrame.fit(root)
+	if touch_controls != null:
+		touch_controls.fit_to(root.size, root.scale.x, root.position)
 
 
 ## Switches between the computer layout (menu bar) and the phone layout (on-screen buttons, and the

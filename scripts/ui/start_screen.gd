@@ -52,11 +52,13 @@ func _ready() -> void:
 	_select.add_child(heading)
 	_build_create_panel()
 	refresh_cards()
+	($Root/Sky as TextureRect).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED  # no stretching on wide screens
+	UiFrame.track(_root)
 
 
 func _process(delta: float) -> void:
 	_drift += drift_speed * delta
-	_islands.position.x = -fposmod(_drift, _islands.size.x / 2.0)
+	_islands.position.x = -fposmod(_drift, float(_islands.texture.get_width()))
 
 
 ## Rebuilds the slot cards from the save files.

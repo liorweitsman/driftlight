@@ -42,6 +42,7 @@ func _ready() -> void:
 		GameState.load_game()
 	GameState.leveled_up.connect(_on_leveled_up)
 	GameState.skills_grew.connect(_on_skills_grew)
+	get_viewport().size_changed.connect(_on_view_resized)
 	player.died.connect(_on_player_died)
 	_hud.bind_player(player)
 	if GameState.location_room != "" and ResourceLoader.exists(GameState.location_room):
@@ -99,10 +100,64 @@ func _fit_foreground() -> void:
 	var foreground: Node2D = current_room.find_child("Foreground", true, false) as Node2D
 	if foreground != null:
 		foreground.scale = Vector2.ONE / player.camera.zoom
+	_fit_backdrop()
+
+
+## Backdrops were painted for a 16:9 screen. On wider (or taller) screens, the fixed sky is scaled
+## up to cover the view (keeping its shape) and the scrolling layers repeat enough times to reach
+## both edges.
+func _fit_backdrop() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var cover: float = maxf(view.x / BASE_VIEW.x, view.y / BASE_VIEW.y)
+	for node: Node in current_room.find_children("*", "Parallax2D", true, false):
+		var layer: Parallax2D = node as Parallax2D
+		if layer.repeat_size.x > 0.0:
+			if not layer.has_meta(&"base_repeat_times"):
+				layer.set_meta(&"base_repeat_times", layer.repeat_times)
+			var needed: int = ceili(view.x / player.camera.zoom.x / layer.repeat_size.x / maxf(layer.scale.x, 0.01)) + 2
+			layer.repeat_times = maxi(int(layer.get_meta(&"base_repeat_times")), needed)
+			if layer.scroll_scale.y == 0.0:  # fixed to the screen's height: keep it on the bottom edge
+				if not layer.has_meta(&"base_scroll_offset"):
+					layer.set_meta(&"base_scroll_offset", layer.scroll_offset)
+				layer.scroll_offset = (layer.get_meta(&"base_scroll_offset") as Vector2) \
+					+ Vector2(0.0, (view.y - BASE_VIEW.y) / player.camera.zoom.y / maxf(layer.scale.y, 0.01))
+		elif layer.scroll_scale == Vector2.ZERO:
+			for child: Node in layer.get_children():
+				var sprite: Node2D = child as Node2D
+				if sprite == null:
+					continue
+				if not sprite.has_meta(&"base_scale"):
+					sprite.set_meta(&"base_scale", sprite.scale)
+				sprite.scale = (sprite.get_meta(&"base_scale") as Vector2) * maxf(1.0, cover)
+
+
+## The view the backdrops were painted for (view units, 16:9).
+const BASE_VIEW: Vector2 = Vector2(480, 270)
+
+
+## The camera zoom for a view of `view_size` units on a room of `room_size` units: the player's
+## usual zoom, or closer when the room is narrower (or shorter) than the view, so a very wide
+## screen never sees past a small room's edges.
+static func fit_zoom(base_zoom: float, view_size: Vector2, room_size: Vector2) -> float:
+	var zoom: float = base_zoom
+	if room_size.x > 0.0:
+		zoom = maxf(zoom, view_size.x / room_size.x)
+	if room_size.y > 0.0:
+		zoom = maxf(zoom, view_size.y / room_size.y)
+	return zoom
+
+
+## Refits the camera when the window changes shape.
+func _on_view_resized() -> void:
+	if current_room != null and is_instance_valid(current_room):
+		_apply_camera_limits(current_room.get_bounds())
+		_fit_foreground()
 
 
 func _apply_camera_limits(bounds: Rect2i) -> void:
 	var camera: Camera2D = player.camera
+	var zoom: float = fit_zoom(player.camera_zoom, get_viewport().get_visible_rect().size, Vector2(bounds.size))
+	camera.zoom = Vector2(zoom, zoom)
 	camera.limit_left = bounds.position.x
 	camera.limit_top = bounds.position.y
 	camera.limit_right = bounds.end.x
