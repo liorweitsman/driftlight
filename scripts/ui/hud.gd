@@ -515,7 +515,7 @@ func read_scroll(scroll_id: StringName) -> void:
 	if not result["ok"]:
 		show_message(result["message"], 2.0)
 		return
-	Audio.play_sfx(&"rare_find" if result["worked"] else &"hurt", -4.0 if result["worked"] else -10.0)
+	Audio.play_sfx(&"scroll_success" if result["worked"] else &"scroll_fail", -2.0)
 	show_message(result["message"], 2.5)
 
 

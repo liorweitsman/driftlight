@@ -13,6 +13,10 @@ const SCENE_PATH: String = "res://scenes/pickups/item_drop.tscn"
 @export var collect_delay: float = 0.35
 ## Seconds it stays on the ground before fading away.
 @export var lifetime: float = 90.0
+## Seconds an item the hero dropped from the bag lies on the ground before it fades.
+@export var hero_drop_lifetime: float = 180.0
+## Seconds before an item the hero dropped can be picked up again (so it doesn't jump straight back).
+@export var hero_drop_delay: float = 1.5
 ## Height of the idle bob (px).
 @export var bob_height: float = 1.5
 ## Bobs per second.
@@ -36,6 +40,11 @@ var item: ItemData
 var count: int = 1
 ## This piece's gear roll (GearRolls), rolled when it drops so its quality shows on the ground.
 var bonus: Dictionary = {}
+## This piece's scroll upgrades (Upgrades), kept when the hero drops upgraded gear.
+var extra: Dictionary = {}
+## Dropped by the hero from the bag: it lasts longer, waits before it can be picked up again, and
+## the Lantern Wisp leaves it alone.
+var from_hero: bool = false
 
 var _age: float = 0.0
 var _glow: Node2D = null
@@ -57,9 +66,12 @@ static func spawn(parent: Node, at_position: Vector2, what: ItemData, amount: in
 
 func _ready() -> void:
 	add_to_group("item_drops")
+	if from_hero:
+		lifetime = hero_drop_lifetime
+		collect_delay = maxf(collect_delay, hero_drop_delay)
 	if item != null:
 		_sprite.texture = item.icon
-		if item.is_gear() and bonus.is_empty():
+		if item.is_gear() and bonus.is_empty() and not from_hero:
 			bonus = GameState.roll_gear(item)
 		if tier() >= ItemData.Rarity.UNCOMMON:
 			_add_glow()
@@ -169,7 +181,7 @@ func can_be_picked_by(body: Node2D) -> bool:
 ## Puts the item into the inventory. Returns false if there was no room for any of it (and, when
 ## `complain`, says which tab is full).
 func pick_up(complain: bool = true) -> bool:
-	var left: int = GameState.inventory.add(item, count, bonus) if item.is_gear() else GameState.give_item(item, count)
+	var left: int = GameState.inventory.add(item, count, bonus, extra) if item.is_gear() else GameState.give_item(item, count)
 	if left == count:
 		if complain:
 			say_tab_full()

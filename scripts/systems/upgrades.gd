@@ -9,7 +9,7 @@ static func problem(scroll: ItemData, gear: ItemData, extra: Dictionary) -> Stri
 	if scroll == null or not scroll.is_scroll():
 		return "That isn't a scroll."
 	if gear == null:
-		return "Wear %s first, then use the scroll." % ItemData.SLOT_NAMES[scroll.scroll_for].to_lower()
+		return "Wear %s first, or drag the scroll onto one in your bag." % ItemData.SLOT_NAMES[scroll.scroll_for].to_lower()
 	if gear.slot != scroll.scroll_for:
 		return "This scroll is for %s." % ItemData.SLOT_NAMES[scroll.scroll_for].to_lower()
 	if slots_left(gear, extra) <= 0:

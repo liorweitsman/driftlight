@@ -3,7 +3,9 @@ extends GameWindow
 ## The inventory (I): Equip / Use / Etc tabs, a 6-wide grid of slots (4 rows show; it scrolls when a
 ## Bag Expansion has made the tab bigger), details of the selected item
 ## and your embers. Double-click a potion to drink it or gear to wear it; drag a potion onto a quick
-## slot for a hotkey, or gear onto the Equipment window.
+## slot for a hotkey, or gear onto the Equipment window. Drag an upgrade scroll over the Equip tab and
+## onto a piece to read it there. Right-click an item for its menu, or drag it out of the windows, to
+## drop it (DropDialog asks how many and confirms Rare or better pieces).
 
 const TAB_ON: Texture2D = preload("res://assets/ui/tab_on.png")
 const TAB_OFF: Texture2D = preload("res://assets/ui/tab_off.png")
@@ -22,6 +24,11 @@ var _info_icon := TextureRect.new()
 var _info_name: Label
 var _info_text: Label
 var _embers: Label
+var _menu := VBoxContainer.new()
+var _menu_panel := NinePatchRect.new()
+var _menu_slot: int = -1
+var _use_button: Button
+var drop_dialog := DropDialog.new()
 
 
 func _ready() -> void:
@@ -38,6 +45,12 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("v_separation", 8)
 	_scroll.add_child(_grid)
 	_build_info()
+	_build_menu()
+	drop_dialog.position = (size - drop_dialog.box_size) / 2.0
+	add_child(drop_dialog)
+	closed.connect(func() -> void:
+		drop_dialog.close()
+		_menu_panel.visible = false)
 	GameState.inventory.changed.connect(_refresh)
 	GameState.embers_changed.connect(func(amount: int) -> void: _embers.text = Fmt.num(amount))
 	_embers.text = Fmt.num(GameState.embers)
@@ -98,7 +111,7 @@ func _build_info() -> void:
 	_embers = make_label("0", 26, GOLD, 6)
 	_embers.position = Vector2(70, 708)
 	add_child(_embers)
-	var hint: Label = make_label("Double-click to use or wear", 19, Color(0.7, 0.72, 0.85), 0)
+	var hint: Label = make_label("Double-click: use or wear.  Right-click: drop", 19, Color(0.7, 0.72, 0.85), 0)
 	hint.position = Vector2(200, 714)
 	hint.size = Vector2(372, 30)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -114,6 +127,8 @@ func _fit_slots(kind: int) -> void:
 		slot.kind = kind
 		slot.selected.connect(_on_slot_selected)
 		slot.activated.connect(_on_slot_activated)
+		slot.menu_requested.connect(_on_slot_menu)
+		slot.dropped_outside.connect(func(from: ItemSlot) -> void: ask_drop(from.kind, from.index))
 		_grid.add_child(slot)
 		_slots.append(slot)
 	while _slots.size() > wanted:
@@ -149,6 +164,7 @@ func _refresh() -> void:
 
 
 func _on_slot_selected(slot: ItemSlot) -> void:
+	_menu_panel.visible = false
 	_selected = slot.index
 	_refresh()
 
@@ -170,3 +186,79 @@ func _on_slot_activated(slot: ItemSlot) -> void:
 			Audio.play_sfx(&"ui_click")
 		return
 	get_tree().call_group("player", "use_item", slot.item_id())
+
+
+## While something is dragged over a tab, that tab opens (so a scroll can reach the Equip tab).
+func _process(_delta: float) -> void:
+	if not visible or not get_viewport().gui_is_dragging():
+		return
+	for kind: int in _tabs.size():
+		var tab: NinePatchRect = _tabs[kind]
+		if kind != current_kind and tab.get_global_rect().has_point(tab.get_global_mouse_position()):
+			_show_tab(kind)
+
+
+func _build_menu() -> void:
+	_menu_panel.texture = PANEL
+	_menu_panel.patch_margin_left = 16
+	_menu_panel.patch_margin_top = 16
+	_menu_panel.patch_margin_right = 16
+	_menu_panel.patch_margin_bottom = 16
+	_menu_panel.visible = false
+	_menu_panel.z_index = 10
+	_menu_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_menu_panel)
+	_menu.position = Vector2(12, 12)
+	_menu.add_theme_constant_override("separation", 6)
+	_menu_panel.add_child(_menu)
+	_use_button = make_button("Use", 22)
+	_use_button.pressed.connect(func() -> void:
+		_menu_panel.visible = false
+		if _menu_slot >= 0 and _menu_slot < _slots.size():
+			_on_slot_activated(_slots[_menu_slot]))
+	var drop: Button = make_button("Drop", 22)
+	drop.pressed.connect(func() -> void:
+		_menu_panel.visible = false
+		ask_drop(current_kind, _menu_slot))
+	var cancel: Button = make_button("Cancel", 22)
+	cancel.pressed.connect(func() -> void: _menu_panel.visible = false)
+	for button: Button in [_use_button, drop, cancel]:
+		button.custom_minimum_size = Vector2(150, 46)
+		_menu.add_child(button)
+
+
+func _on_slot_menu(slot: ItemSlot) -> void:
+	var item: ItemData = ItemData.find(slot.item_id())
+	if item == null:
+		return
+	_menu_slot = slot.index
+	_use_button.text = "Wear" if item.is_gear() else ("Read" if item.is_scroll() else "Use")
+	_menu_panel.size = _menu.get_combined_minimum_size() + Vector2(24, 24)
+	var at: Vector2 = get_global_transform().affine_inverse() * slot.get_global_transform() * (slot.size * Vector2(0.75, 0.6))
+	_menu_panel.position = at.clamp(Vector2(10, 60), size - _menu_panel.size - Vector2(10, 10))
+	_menu_panel.visible = true
+
+
+## Drops the item in slot `index` of tab `kind` on the ground, asking how many for a stack and
+## "Are you sure?" for a Rare or better piece first.
+func ask_drop(kind: int, index: int) -> void:
+	_menu_panel.visible = false
+	var content: Dictionary = GameState.inventory.slot(kind, index)
+	var item: ItemData = ItemData.find(content.get("id", &""))
+	if item == null:
+		return
+	var problem: String = GameState.drop_problem(kind, index)
+	if problem != "":
+		get_tree().call_group("hud", "show_message", problem, 2.0)
+		return
+	var id: StringName = item.id
+	drop_dialog.ask(item, content.get("bonus", {}), int(content.get("count", 1)), func(count: int) -> void:
+		# The slot may have changed while the box was open: only drop if it still holds the same thing.
+		if GameState.inventory.slot(kind, index).get("id", &"") != id:
+			return
+		var taken: Dictionary = GameState.drop_from_bag(kind, index, count)
+		if taken.is_empty():
+			return
+		get_tree().call_group("world", "drop_from_hero", taken)
+		get_tree().call_group("hud", "show_message", "Dropped %s%s." % [item.shown_name(taken.get("bonus", {}), taken.get("extra", {})),
+			(" x%s" % Fmt.num(count)) if count > 1 else ""], 1.5))

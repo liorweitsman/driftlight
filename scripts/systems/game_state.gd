@@ -395,13 +395,67 @@ func use_scroll(scroll_id: StringName, roll: int = -1) -> Dictionary:
 	var why: String = Upgrades.problem(scroll, gear, before)
 	if why != "":
 		return {"ok": false, "message": why}
-	inventory.remove(scroll_id, 1)
-	var after: Dictionary = Upgrades.apply(scroll, before, roll if roll > 0 else _rng.randi_range(1, 100))
+	var after: Dictionary = _read_scroll(scroll, before, roll)
 	equipped_extra[scroll.scroll_for] = after
 	_gear_changed()
-	var worked: bool = Upgrades.worked(before, after)
-	if worked:
+	return _scroll_result(gear, before, after)
+
+
+## Why the item in bag slot `index` of tab `kind` can't be dropped ("" if it can): a parcel you're
+## carrying for a quest stays with you.
+func drop_problem(kind: int, index: int) -> String:
+	var item_id: StringName = inventory.slot(kind, index).get("id", &"")
+	if item_id == &"":
+		return "That slot is empty."
+	for quest_id: StringName in quests:
+		var quest: QuestData = QuestData.find(quest_id)
+		if quest != null and quest.parcel == item_id and quest_state(quest_id) == QUEST_ACTIVE:
+			return "You're carrying that for a quest."
+	return ""
+
+
+## Takes `count` of the item in a bag slot out to drop on the ground (World.drop_from_hero puts it
+## there). Returns the slot's contents with "count" set ({} if nothing could be dropped).
+func drop_from_bag(kind: int, index: int, count: int) -> Dictionary:
+	if drop_problem(kind, index) != "":
+		return {}
+	var taken: Dictionary = inventory.take_some(kind, index, count)
+	if not taken.is_empty():
+		record(&"items_dropped")
+	return taken
+
+
+## Reads an upgrade scroll from the bag onto the gear in bag slot `index` of tab `kind` (dragging a
+## scroll onto it). Returns what use_scroll returns.
+func use_scroll_on(scroll_id: StringName, kind: int, index: int, roll: int = -1) -> Dictionary:
+	var scroll: ItemData = ItemData.find(scroll_id)
+	if scroll == null or inventory.count_of(scroll_id) <= 0:
+		return {"ok": false, "message": "You don't have that scroll."}
+	if index < 0 or index >= inventory.size_of(kind):
+		return {"ok": false, "message": "Drop the scroll onto a piece of gear."}
+	var gear: ItemData = ItemData.find(inventory.slot(kind, index).get("id", &""))
+	if gear == null or not gear.is_gear():
+		return {"ok": false, "message": "Drop the scroll onto a piece of gear."}
+	var before: Dictionary = inventory.extra_at(kind, index)
+	var why: String = Upgrades.problem(scroll, gear, before)
+	if why != "":
+		return {"ok": false, "message": why}
+	var after: Dictionary = _read_scroll(scroll, before, roll)
+	inventory.set_extra(kind, index, after)
+	return _scroll_result(gear, before, after)
+
+
+## Uses up one scroll and rolls it onto `before` (a piece's upgrades). Returns the new upgrades.
+func _read_scroll(scroll: ItemData, before: Dictionary, roll: int) -> Dictionary:
+	inventory.remove(scroll.id, 1)
+	var after: Dictionary = Upgrades.apply(scroll, before, roll if roll > 0 else _rng.randi_range(1, 100))
+	if Upgrades.worked(before, after):
 		record(&"scroll_wins")
+	return after
+
+
+func _scroll_result(gear: ItemData, before: Dictionary, after: Dictionary) -> Dictionary:
+	var worked: bool = Upgrades.worked(before, after)
 	var left: int = Upgrades.slots_left(gear, after)
 	var message: String = ("The scroll worked! %s is now +%d." % [gear.display_name, int(after["wins"])]) if worked \
 		else "The scroll failed. Nothing happened to %s." % gear.display_name

@@ -32,6 +32,9 @@ extends Node2D
 @export var level_up_zoom_punch: float = 1.07
 ## Seconds the push-in takes to settle back.
 @export var level_up_zoom_time: float = 0.6
+@export_group("Dropping items")
+## How hard an item the hero drops is tossed: forwards and up (world px/s).
+@export var drop_toss: Vector2 = Vector2(70.0, 160.0)
 @export_group("")
 ## Load the saved game on start. Turn off to always start fresh while testing.
 @export var load_save_on_start: bool = true
@@ -239,6 +242,21 @@ func _place_player(at_position: Vector2) -> void:
 	player.snap_camera()
 	if pet != null:
 		pet.snap_to_hero()
+
+
+## Puts what the hero dropped from the bag (GameState.drop_from_bag) on the ground in front of them.
+## It keeps its roll and scroll upgrades, lasts ItemDrop.hero_drop_lifetime and the Wisp leaves it.
+func drop_from_hero(content: Dictionary) -> ItemDrop:
+	var item: ItemData = ItemData.find(content.get("id", &""))
+	if item == null or current_room == null:
+		return null
+	var drop: ItemDrop = ItemDrop.spawn(current_room, player.global_position + Vector2(0, -12), item, int(content.get("count", 1)))
+	drop.bonus = content.get("bonus", {})
+	drop.extra = content.get("extra", {})
+	drop.from_hero = true
+	drop.velocity = Vector2(player.facing * drop_toss.x, -drop_toss.y)
+	Audio.play_sfx(&"pickup", -8.0)
+	return drop
 
 
 ## Calls the Lantern Wisp when the hero owns one (GameState.pet), or sends it away.

@@ -140,7 +140,18 @@ static func rows(item: ItemData, bonus: Dictionary, extra: Dictionary, level: in
 			if not notes.is_empty():
 				text += "   (%s)" % ", ".join(notes)
 			out.append([text, ROLL if rolled > 0 or scrolled > 0 else (LOSS if rolled < 0 else WHITE), 22])
-		out.append(["Upgrades left: %d of %d" % [Upgrades.slots_left(item, extra), item.upgrade_slots], DIM, 19])
+		var used: int = int(extra.get("used", 0))
+		if used > 0:
+			var gains: Array[String] = []
+			for entry: Array in ItemData.BONUS_FIELDS:
+				var added: int = int(extra.get("scroll", {}).get(entry[0], 0))
+				if added != 0:
+					gains.append("%s %s" % [entry[1], _signed(added)])
+			out.append(["Scrolls: %d of %d worked%s" % [int(extra.get("wins", 0)), used,
+				(": " + ", ".join(gains)) if not gains.is_empty() else ""], ROLL, 19])
+		if item.upgrade_slots > 0:
+			out.append(["Upgrades left: %d of %d" % [Upgrades.slots_left(item, extra), item.upgrade_slots], DIM, 19,
+				{"pips": [used, int(extra.get("wins", 0)), item.upgrade_slots]}])
 	elif item.is_star():
 		out.append(["", SOFT, 8])
 		out.append(["Star attack: +%s" % Fmt.num(item.throw_attack), WHITE, 22])
@@ -156,6 +167,7 @@ static func rows(item: ItemData, bonus: Dictionary, extra: Dictionary, level: in
 				gains.append("%s %s" % [entry[1], _signed(value)])
 		if not gains.is_empty():
 			out.append(["On success: " + ", ".join(gains), GAIN, 20])
+		out.append(["Drag it onto %s to read it." % ItemData.SLOT_NAMES[item.scroll_for].to_lower(), DIM, 18])
 	if item.heal_hp > 0:
 		out.append(["Restores %s HP" % Fmt.num(item.heal_hp), WHITE, 22])
 	if item.heal_mp > 0:
@@ -208,7 +220,8 @@ static func compare_rows(item: ItemData, bonus: Dictionary, extra: Dictionary, w
 			return []
 		out.append(["Compared with %s:" % worn.display_name, GOLD, 20])
 		var change: int = item.throw_attack - worn.throw_attack
-		out.append(["Star attack %s" % _signed(change), _change_color(change), 22] if change != 0 else ["Same star attack", SOFT, 20])
+		out.append(["Star attack %s" % _signed(change), _change_color(change), 22,
+			{"arrow": signi(change), "from": worn.throw_attack, "to": item.throw_attack}] if change != 0 else ["Same star attack", SOFT, 20])
 		return out
 	if worn == null:
 		out.append(["Nothing worn in this slot: every stat is a gain.", GOLD, 20])
@@ -218,9 +231,12 @@ static func compare_rows(item: ItemData, bonus: Dictionary, extra: Dictionary, w
 	var theirs: Dictionary = ItemData.add_bonuses(worn_bonus, worn_extra.get("scroll", {}))
 	var any: bool = false
 	for entry: Array in ItemData.BONUS_FIELDS:
-		var change: int = item.gear_value(entry[0], mine) - worn.gear_value(entry[0], theirs)
+		var now: int = worn.gear_value(entry[0], theirs)
+		var then: int = item.gear_value(entry[0], mine)
+		var change: int = then - now
 		if change != 0:
-			out.append(["%s %s" % [entry[1], _signed(change)], _change_color(change), 22])
+			out.append(["%s %s" % [entry[1], _signed(change)], _change_color(change), 22,
+				{"arrow": signi(change), "from": now, "to": then}])
 			any = true
 	if not any:
 		out.append(["The same stats", SOFT, 20])
@@ -241,6 +257,26 @@ static func _change_color(change: int) -> Color:
 
 func _add_row(row: Array) -> void:
 	var label: Label = _label(row[0], int(row[2]), row[1])
+	var marks: Dictionary = row[3] if row.size() > 3 else {}
+	if marks.has("arrow"):
+		# A drawn arrow (green up, red down), the change, then "now -> with this" in grey.
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(ChangeArrow.make(int(marks["arrow"]), int(row[2])))
+		label.custom_minimum_size.x = 0
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.add_child(label)
+		line.add_child(_label("(%s -> %s)" % [Fmt.num(int(marks["from"])), Fmt.num(int(marks["to"]))], int(row[2]) - 4, DIM))
+		(line.get_child(2) as Label).custom_minimum_size.x = 0
+		(line.get_child(2) as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.get_child(2).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_box.add_child(line)
+		return
+	if marks.has("pips"):
+		_box.add_child(label)
+		_box.add_child(UpgradePips.make(marks["pips"][0], marks["pips"][1], marks["pips"][2]))
+		return
 	if row[0] == "":
 		label.custom_minimum_size.y = float(row[2])
 		label.add_theme_font_size_override("font_size", 4)
@@ -252,3 +288,55 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = WIDTH
 	return label
+
+
+
+## A small drawn triangle: up in green for a gain, down in red for a loss (the web font has no arrows).
+class ChangeArrow extends Control:
+	var up: bool = true
+
+	static func make(direction: int, font_size: int) -> ChangeArrow:
+		var arrow := ChangeArrow.new()
+		arrow.up = direction > 0
+		arrow.custom_minimum_size = Vector2(font_size * 0.8, font_size * 1.1)
+		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return arrow
+
+	func _draw() -> void:
+		var w: float = size.x
+		var h: float = minf(size.y, w)
+		var top: float = (size.y - h) / 2.0
+		var points: PackedVector2Array = PackedVector2Array([Vector2(w / 2.0, top), Vector2(w, top + h), Vector2(0, top + h)]) if up \
+			else PackedVector2Array([Vector2(0, top), Vector2(w, top), Vector2(w / 2.0, top + h)])
+		var outline: PackedVector2Array = points.duplicate()
+		outline.append(points[0])
+		draw_colored_polygon(points, GAIN if up else LOSS)
+		draw_polyline(outline, Color(0.05, 0.04, 0.1), 2.0, true)
+
+
+## A row of little gems, one per upgrade slot: gold for a scroll that worked, dark red for one that
+## failed (the slot is used up either way), hollow for one still free.
+class UpgradePips extends Control:
+	var used: int = 0
+	var wins: int = 0
+	var total: int = 0
+
+	static func make(used_slots: int, worked: int, slots: int) -> UpgradePips:
+		var pips := UpgradePips.new()
+		pips.used = used_slots
+		pips.wins = worked
+		pips.total = slots
+		pips.custom_minimum_size = Vector2(WIDTH, 20)
+		pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return pips
+
+	func _draw() -> void:
+		var step: float = minf(26.0, WIDTH / maxf(total, 1))
+		for i: int in total:
+			var at := Vector2(10 + i * step, 10)
+			var gem := PackedVector2Array([at + Vector2(0, -8), at + Vector2(7, 0), at + Vector2(0, 8), at + Vector2(-7, 0)])
+			var fill: Color = GOLD if i < wins else (Color(0.55, 0.16, 0.18) if i < used else Color(0.14, 0.13, 0.26))
+			draw_colored_polygon(gem, fill)
+			var rim: PackedVector2Array = gem.duplicate()
+			rim.append(gem[0])
+			draw_polyline(rim, Color(1, 1, 1, 0.55) if i >= used else Color(0.05, 0.04, 0.1), 1.5, true)

@@ -147,6 +147,34 @@ func extra_at(kind: int, index: int) -> Dictionary:
 	return _tabs[kind][index].get("extra", {})
 
 
+## Sets the scroll upgrades of the gear in a slot (reading a scroll onto it in the bag).
+func set_extra(kind: int, index: int, extra: Dictionary) -> void:
+	var content: Dictionary = _tabs[kind][index]
+	if content.is_empty():
+		return
+	if extra.is_empty():
+		content.erase("extra")
+	else:
+		content["extra"] = extra
+	changed.emit()
+
+
+## Takes up to `count` from one slot (dropping part of a stack). Returns what was taken: the slot's
+## contents with "count" set to the amount (an empty Dictionary if the slot was free).
+func take_some(kind: int, index: int, count: int) -> Dictionary:
+	var content: Dictionary = _tabs[kind][index]
+	if content.is_empty() or count <= 0:
+		return {}
+	var have: int = int(content["count"])
+	if count >= have:
+		return take(kind, index)
+	var part: Dictionary = content.duplicate(true)
+	part["count"] = count
+	content["count"] = have - count
+	changed.emit()
+	return part
+
+
 ## The slot at `index` of a tab (an empty Dictionary when it's free).
 func slot(kind: int, index: int) -> Dictionary:
 	return _tabs[kind][index]

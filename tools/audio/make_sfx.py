@@ -188,6 +188,42 @@ def quest_ready() -> np.ndarray:
     return s.reverb(out, size=0.7, damp=6000)
 
 
+def scroll_success() -> np.ndarray:
+    """A scroll worked: a paper swish, then a quick rising run of four bells and a bright shimmer
+    that rings out, so a good upgrade feels like a small win."""
+    out = np.zeros(int(1.9 * s.SR))
+    t = s.time_axis(0.25)
+    swish = noise(len(t), 1500, 6000) * env(t, 0.04, 14) * 0.25
+    out[: len(swish)] += swish
+    for i, note in enumerate((72, 76, 79, 84)):  # C5 E5 G5 C6
+        tone = s.bell(note, 1.1, ratio=2.0, index=0.6)
+        start = int((0.08 + i * 0.06) * s.SR)
+        out[start:start + len(tone)] += tone[: len(out) - start] * 0.33
+    t2 = s.time_axis(1.2)
+    shimmer = noise(len(t2), 5000, 11000) * env(t2, 0.3, 3) * 0.08
+    start = int(0.3 * s.SR)
+    out[start:start + len(shimmer)] += shimmer[: len(out) - start]
+    return s.reverb(out, size=0.85, damp=6500)
+
+
+def scroll_fail() -> np.ndarray:
+    """A scroll failed: the paper crumples (a dry crackle), a soft low thud and a falling two-note
+    sigh. Disappointing but not harsh."""
+    out = np.zeros(int(1.2 * s.SR))
+    t = s.time_axis(0.35)
+    crackle = noise(len(t), 800, 4000) * env(t, 0.005, 10) * (np.random.default_rng(7).random(len(t)) > 0.92) * 0.9
+    out[: len(crackle)] += crackle
+    t2 = s.time_axis(0.4)
+    thud = sweep(t2, 160, 60, 0.5) * env(t2, 0.005, 9) * 0.6
+    start = int(0.05 * s.SR)
+    out[start:start + len(thud)] += thud
+    for i, note in enumerate((62, 57)):  # D4 A3
+        tone = s.bell(note, 0.6, ratio=1.0, index=0.3)
+        start = int((0.18 + i * 0.16) * s.SR)
+        out[start:start + len(tone)] += tone[: len(out) - start] * 0.22
+    return s.reverb(out, size=0.5, damp=3000)
+
+
 def death() -> np.ndarray:
     t = s.time_axis(1.6)
     fall = sweep(t, 300, 55, 0.5) * env(t, 0.01, 2.2)
@@ -274,7 +310,7 @@ SOUNDS = {
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
     "portal": portal, "level_up": level_up, "level_up_fanfare": level_up_fanfare, "rare_find": rare_find,
-    "quest_ready": quest_ready,
+    "quest_ready": quest_ready, "scroll_success": scroll_success, "scroll_fail": scroll_fail,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
 }
 

@@ -217,6 +217,7 @@ func snapshot() -> Dictionary:
 		var item_drop: ItemDrop = drop as ItemDrop
 		if item_drop.item != null and not item_drop.is_queued_for_deletion():
 			drops.append({"item": item_drop.item, "count": item_drop.count, "bonus": item_drop.bonus.duplicate(),
+				"extra": item_drop.extra.duplicate(true), "from_hero": item_drop.from_hero,
 				"position": item_drop.global_position, "age": item_drop.age()})
 	var waiting: Array[Dictionary] = []
 	for entry: Dictionary in _pending:
@@ -252,6 +253,10 @@ func restore(state: Dictionary) -> void:
 		drop.item = saved["item"]
 		drop.count = int(saved["count"])
 		drop.bonus = saved["bonus"]
+		drop.extra = saved.get("extra", {})
+		drop.from_hero = bool(saved.get("from_hero", false))
+		if drop.from_hero:
+			drop.lifetime = drop.hero_drop_lifetime
 		if not drop.set_age(float(saved["age"]) + maxf(away, 0.0)):
 			drop.free()
 			continue

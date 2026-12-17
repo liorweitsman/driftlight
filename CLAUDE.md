@@ -192,6 +192,14 @@ addons/gut GUT 9.7.1 (do not edit)
   `tools/art/draw_worn.py` renders each piece from its icon's drawing (weapons upright) to `assets/sprites/worn/<id>.png`
   plus `pieces.json` (per class and frame, where each mount sits: hat, coat, gloves, shoes, weapon, Thief's back
   dagger); `WornGear` reads it and `PellLook` places the pieces. Re-run it after changing a gear drawing or a hero pose.
+- Item actions: drag an upgrade scroll onto gear in the bag (hovering a tab while dragging opens it) or on the Equipment
+  window (`GameState.use_scroll_on`/`use_scroll`); `ScrollBurst` plays the success or fail effect and its sound
+  (`scroll_success`/`scroll_fail` in `make_sfx.py`). Hover cards draw green/red arrows for changes against the worn piece
+  and upgrade pips (`ItemTooltip.ChangeArrow`/`UpgradePips`, a 4th row element). Drop from the bag by right-click > Drop or
+  by dragging out of every window (`ItemSlot.dropped_outside`); `DropDialog` asks how many and confirms Rare or better;
+  `GameState.drop_from_bag` + `World.drop_from_hero` put it down (`ItemDrop.from_hero`: lasts `hero_drop_lifetime`, keeps
+  roll and scrolls, the Wisp leaves it; quest parcels can't be dropped; `test_item_actions.gd`).
+  Pictures: `ui_shots.tscn -- <folder> items` (`docs/ui/items_before/`, `docs/ui/items_after/`).
 - Hover cards: every tooltip goes through the `HoverCards` autoload (`ItemHover`): Godot's own tooltips are drawn in
   view units and came out huge on big screens, so plain `tooltip_text` is taken over (moved to meta `ItemHover.TEXT_META`)
   when hovered and shown in a small wrapped card at UI scale near the cursor, kept on screen. Keep using `tooltip_text`.

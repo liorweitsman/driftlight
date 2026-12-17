@@ -95,7 +95,7 @@ func _find_item() -> ItemDrop:
 	var best_distance: float = reach
 	for node: Node in get_tree().get_nodes_in_group("item_drops"):
 		var drop := node as ItemDrop
-		if drop == null or drop.is_queued_for_deletion() or drop.age() < drop.collect_delay:
+		if drop == null or drop.is_queued_for_deletion() or drop.age() < drop.collect_delay or drop.from_hero:
 			continue
 		if _skip_until.get(drop.get_instance_id(), 0.0) > now:
 			continue

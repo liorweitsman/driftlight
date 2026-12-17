@@ -1,10 +1,16 @@
 class_name ItemSlot
 extends TextureRect
 ## One slot of the inventory grid: shows an item's icon and count. Click to select, double-click
-## to use, drag onto another slot to move it or onto a quick slot to put it on a hotkey.
+## to use, drag onto another slot to move it or onto a quick slot to put it on a hotkey. Drag an
+## upgrade scroll onto gear to read it there; drag an item out of the windows into the world, or
+## right-click it, to drop it (InventoryWindow asks how many and confirms good pieces).
 
 signal selected(slot: ItemSlot)
 signal activated(slot: ItemSlot)
+## Right-clicked: show the slot's menu (use, drop).
+signal menu_requested(slot: ItemSlot)
+## Dragged out of every window and let go over the world: drop it on the ground.
+signal dropped_outside(slot: ItemSlot)
 
 const FRAME: Texture2D = preload("res://assets/ui/slot.png")
 const RING: Texture2D = preload("res://assets/ui/slot_highlight.png")
@@ -16,6 +22,8 @@ var _icon := TextureRect.new()
 var _count: Label
 var _ring := TextureRect.new()
 var _glow := TierGlow.new()
+var _dragging: bool = false
+var _picked: bool = false
 
 
 func _init() -> void:
@@ -72,7 +80,15 @@ func refresh() -> void:
 
 
 func set_selected(on: bool) -> void:
+	_picked = on
 	_ring.visible = on
+	_ring.modulate = Color.WHITE
+
+
+## Lights the slot gold while a scroll that can be read onto it is held over it.
+func _show_scroll_target(on: bool) -> void:
+	_ring.visible = on or _picked
+	_ring.modulate = Color(1.0, 0.8, 0.3) if on else Color.WHITE
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -81,6 +97,10 @@ func _gui_input(event: InputEvent) -> void:
 		selected.emit(self)
 		if click.double_click:
 			activated.emit(self)
+	elif click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT and item_id() != &"":
+		accept_event()
+		selected.emit(self)
+		menu_requested.emit(self)
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
@@ -97,13 +117,44 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	preview.position = Vector2(-34, -34)
 	holder.scale = get_global_transform_with_canvas().get_scale()
 	set_drag_preview(holder)
+	_dragging = true
 	return {"item_id": id, "kind": kind, "index": index}
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_DRAG_END:
+		_show_scroll_target(false)
+	if what == NOTIFICATION_DRAG_END and _dragging:
+		_dragging = false
+		# Let go over no UI at all (the world): drop it.
+		if not get_viewport().gui_is_drag_successful() and get_viewport().gui_get_hovered_control() == null \
+				and item_id() != &"":
+			dropped_outside.emit(self)
+
+
+## True if `data` is an upgrade scroll dragged from the bag and this slot holds gear.
+func takes_scroll(data: Variant) -> bool:
+	if not data is Dictionary or not data.has("index") or int(data.get("kind", -1)) == kind:
+		return false
+	var scroll: ItemData = ItemData.find(data.get("item_id", &""))
+	var gear: ItemData = ItemData.find(item_id())
+	return scroll != null and scroll.is_scroll() and gear != null and gear.is_gear()
+
+
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.get("kind", -1) == kind and data.has("index")
+	if takes_scroll(data):
+		_show_scroll_target(true)
+		return true
+	return (data is Dictionary and data.get("kind", -1) == kind and data.has("index"))
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	if takes_scroll(data):
+		var result: Dictionary = GameState.use_scroll_on(StringName(data["item_id"]), kind, index)
+		get_tree().call_group("hud", "show_message", result["message"], 2.5)
+		if result["ok"]:
+			ScrollBurst.play(self, result["worked"])
+		selected.emit(self)
+		return
 	GameState.inventory.swap(kind, int(data["index"]), index)
 	selected.emit(self)

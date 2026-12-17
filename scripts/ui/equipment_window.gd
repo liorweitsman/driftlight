@@ -156,7 +156,10 @@ func _can_drop_on_slot(_at: Vector2, data: Variant, slot: int) -> bool:
 func _drop_on_slot(_at: Vector2, data: Variant, slot: int) -> void:
 	var dropped: ItemData = ItemData.find(data["item_id"])
 	if dropped != null and dropped.is_scroll():
-		get_tree().call_group("hud", "read_scroll", dropped.id)
+		var result: Dictionary = GameState.use_scroll(dropped.id)
+		get_tree().call_group("hud", "show_message", result["message"], 2.5)
+		if result["ok"]:
+			ScrollBurst.play(_slots[slot], result["worked"])
 		_selected = slot
 		_refresh()
 		return

@@ -5,6 +5,8 @@ extends Node
 ## (run it with a phone-shaped --resolution such as 2340x1080).
 ## With "quests" it only shoots the quest screens: tracker, ready notice, log, world map, minimap markers.
 ## With "keys" it only shoots the keyboard Key Bindings window and each class's Skills window (passives, buffs).
+## With "items" it only shoots the item screens: hover cards against worn gear, the equipment window,
+## scrolls dragged onto gear (success and fail) and dropping items from the bag.
 ## With "services" it only shoots the shop services (shop list, a stitched-out bag, the Lantern Wisp).
 ## It writes a mid-game Thief into all four character slots: back up user:// first if you care.
 
@@ -126,6 +128,10 @@ func _run() -> void:
 		return
 	if "quests" in OS.get_cmdline_user_args():
 		await _quest_screens()
+		get_tree().quit()
+		return
+	if "items" in OS.get_cmdline_user_args():
+		await _item_screens()
 		get_tree().quit()
 		return
 	if "keys" in OS.get_cmdline_user_args():
@@ -331,3 +337,162 @@ func _quest_screens() -> void:
 	world._place_player(Vector2(700, 300))
 	await _f(60)
 	await _shot("quests_town_minimap")
+
+
+## Item screens: a bag piece's hover card against the worn one, a worn piece's card in the
+## Equipment window, and (when the game has them) scrolls dragged onto gear and dropping items.
+func _item_screens() -> void:
+	GameState.equipped_extra[ItemData.Slot.WEAPON] = {"scroll": {&"attack": 6, &"dex": 2}, "used": 3, "wins": 2}
+	world = (load("res://scenes/levels/world.tscn") as PackedScene).instantiate()
+	world.load_save_on_start = false
+	add_child(world)
+	await _f(5)
+	hud = world._hud
+	world._load_room(TOWN)
+	await _f(5)
+	world._place_player(Vector2(700, 300))
+	await _f(60)
+	for item_id: StringName in [&"scroll_weapon_60", &"scroll_weapon_10", &"kelp_tonic"]:
+		GameState.give_item(ItemData.find(item_id), 12)
+	var weapon: ItemData = ItemData.find(GameState.equipped.get(ItemData.Slot.WEAPON, &""))
+	var rival: ItemData = null
+	for file: String in DirAccess.get_files_at("res://data/items/"):
+		var item: ItemData = load("res://data/items/" + file.trim_suffix(".remap")) as ItemData
+		if item != null and item.slot == ItemData.Slot.WEAPON and item != weapon and &"thief" in item.jobs \
+				and absi(item.required_level - HERO_LEVEL) <= 8:
+			rival = item
+			break
+	if rival != null:
+		GameState.give_item(rival)
+	hud.open_from_menu(&"inventory")
+	hud.inventory_window._show_tab(ItemData.Kind.EQUIP)
+	await _f(20)
+	var bag_slot: ItemSlot = _bag_slot_of(rival.id if rival != null else &"")
+	if bag_slot != null:
+		await _hover_control(bag_slot)
+		await _f(30)
+		await _shot("items_card_vs_worn")
+	hud.open_from_menu(&"equipment")
+	await _f(20)
+	var worn_slot: Control = _equipment_slot(ItemData.Slot.WEAPON)
+	if worn_slot != null:
+		await _hover_control(worn_slot)
+		await _f(30)
+		await _shot("items_equipment_card")
+	hud.open_from_menu(&"equipment")
+	await _f(20)
+	hud.inventory_window._show_tab(ItemData.Kind.USE)
+	var scroll_slot: ItemSlot = _bag_slot_of(&"scroll_weapon_60")
+	if scroll_slot != null:
+		hud.inventory_window._on_slot_selected(scroll_slot)
+		await _hover_control(scroll_slot)
+		await _f(30)
+		await _shot("items_scroll_in_bag")
+	if "items_before" not in folder:
+		await _item_screens_after(rival)
+
+
+func _bag_slot_of(item_id: StringName) -> ItemSlot:
+	for node: Node in hud.inventory_window.find_children("*", "ItemSlot", true, false):
+		var slot: ItemSlot = node as ItemSlot
+		if slot.item_id() == item_id and item_id != &"":
+			return slot
+	return null
+
+
+func _equipment_slot(slot: int) -> Control:
+	var slots: Variant = hud.equipment_window.get(&"_slots")
+	if slots is Dictionary and (slots as Dictionary).has(slot):
+		return slots[slot]
+	if slots is Array and slot < (slots as Array).size():
+		return slots[slot]
+	return null
+
+
+func _hover_control(control: Control) -> void:
+	var at: Vector2 = control.get_global_transform_with_canvas() * (control.size * 0.5)
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	get_viewport().warp_mouse(at)
+	get_viewport().push_input(motion)
+	await _f(5)
+
+
+## After pictures: a scroll dragged over a piece, a success and a failure, the right-click menu,
+## the "how many" box for a stack, the "are you sure" box for a rare piece, and the items on the ground.
+func _item_screens_after(rival: ItemData) -> void:
+	var window: InventoryWindow = hud.inventory_window
+	var scroll_slot: ItemSlot = _bag_slot_of(&"scroll_weapon_60")
+	var preview := TextureRect.new()
+	preview.texture = ItemData.find(&"scroll_weapon_60").icon
+	preview.size = Vector2(68, 68)
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.position = Vector2(-34, -34)
+	var holder := Control.new()
+	holder.add_child(preview)
+	holder.scale = scroll_slot.get_global_transform_with_canvas().get_scale()
+	scroll_slot.force_drag({"item_id": &"scroll_weapon_60", "kind": ItemData.Kind.USE, "index": scroll_slot.index}, holder)
+	window._show_tab(ItemData.Kind.EQUIP)
+	await _f(10)
+	var target: ItemSlot = _bag_slot_of(rival.id)
+	await _hover_control(target)
+	await _f(20)
+	await _shot("items_scroll_dragging")
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_RIGHT
+	release.pressed = false
+	get_viewport().push_input(release)
+	get_viewport().gui_cancel_drag()
+	await _f(10)
+	await _mouse_away()
+	for result: Array in [[1, "items_scroll_success"], [100, "items_scroll_fail"]]:
+		var outcome: Dictionary = GameState.use_scroll_on(&"scroll_weapon_60", ItemData.Kind.EQUIP, target.index, result[0])
+		hud.show_message(outcome["message"], 2.5)
+		ScrollBurst.play(target, outcome["worked"])
+		await get_tree().create_timer(0.3 if outcome["worked"] else 0.4).timeout
+		await RenderingServer.frame_post_draw
+		get_tree().root.get_texture().get_image().save_png("res://docs/ui/%s/%s.png" % [folder, result[1]])
+		print("saved ", result[1])
+		await _f(60)
+	await _hover_control(target)
+	await _f(30)
+	await _shot("items_card_after_scrolls")
+	window._show_tab(ItemData.Kind.USE)
+	await _f(5)
+	var tonic: ItemSlot = _bag_slot_of(&"kelp_tonic")
+	window._on_slot_selected(tonic)
+	window._on_slot_menu(tonic)
+	await _mouse_away()
+	await _shot("items_right_click_menu")
+	window.ask_drop(ItemData.Kind.USE, tonic.index)
+	window.drop_dialog._set_count(5)
+	await _shot("items_drop_how_many")
+	window.drop_dialog._agree()
+	await _f(10)
+	var rare: ItemData = null
+	for file: String in DirAccess.get_files_at("res://data/items/"):
+		var item: ItemData = load("res://data/items/" + file.trim_suffix(".remap")) as ItemData
+		if item != null and item.is_gear() and item.rarity == ItemData.Rarity.EPIC and &"thief" in item.jobs:
+			rare = item
+			break
+	if rare != null:
+		GameState.inventory.add(rare, 1, {})
+		window._show_tab(ItemData.Kind.EQUIP)
+		await _f(5)
+		window.ask_drop(ItemData.Kind.EQUIP, _bag_slot_of(rare.id).index)
+		await _shot("items_drop_are_you_sure")
+		window.drop_dialog._agree()
+	hud.open_from_menu(&"inventory")
+	await _f(80)
+	await _shot("items_dropped_on_ground")
+
+
+## Moves the mouse off every window so no hover card covers what is shot.
+func _mouse_away() -> void:
+	var away := InputEventMouseMotion.new()
+	away.position = Vector2(300, 760)
+	away.global_position = away.position
+	get_viewport().warp_mouse(away.position)
+	get_viewport().push_input(away)
+	await _f(5)
