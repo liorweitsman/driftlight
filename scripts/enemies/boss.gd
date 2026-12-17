@@ -169,6 +169,7 @@ func _physics_process(delta: float) -> void:
 				_attack_left = angry_attack_interval if is_angry() else attack_interval
 				_enter(State.WALK, 0.0)
 	move_and_slide()
+	keep_inside_room()
 	_update_animation()
 
 

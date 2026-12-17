@@ -54,7 +54,8 @@ const SAVE_PATH: String = "user://save.json"
 const SLOT_COUNT: int = 4
 ## Longest character name, in letters.
 const NAME_MAX_LENGTH: int = 14
-const SAVE_VERSION: int = 1
+## 2: adds "boss_times" (when each boss was last defeated); older saves start with none.
+const SAVE_VERSION: int = 2
 
 @export_group("Leveling")
 ## Experience needed to go from level 1 to level 2.
@@ -162,6 +163,8 @@ var _rng := RandomNumberGenerator.new()
 var quests: Dictionary = {}
 ## How many times each boss has been defeated (boss kind id -> count).
 var bosses_defeated: Dictionary = {}
+## When each boss was last defeated (boss kind id -> unix seconds): it comes back only after Room.boss_respawn_time.
+var boss_times: Dictionary = {}
 
 const QUEST_NONE: int = 0
 const QUEST_ACTIVE: int = 1
@@ -813,6 +816,7 @@ func reset() -> void:
 	progress = Progress.new()
 	quests.clear()
 	bosses_defeated.clear()
+	boss_times.clear()
 	quests_changed.emit()
 	level = 1
 	xp = 0
@@ -894,6 +898,7 @@ func to_dict() -> Dictionary:
 		"quick_slots": quick_slots.map(func(q: StringName) -> String: return String(q)),
 		"quests": _quests_to_dict(),
 		"bosses": bosses_defeated.duplicate(),
+		"boss_times": boss_times.duplicate(),
 		"star": String(star_id),
 		"progress": progress.to_dict(),
 	}
@@ -984,6 +989,10 @@ func from_dict(data: Dictionary) -> void:
 	if saved_bosses is Dictionary:
 		for boss_id: Variant in saved_bosses:
 			bosses_defeated[StringName(str(boss_id))] = maxi(0, int(saved_bosses[boss_id]))
+	var saved_times: Variant = data.get("boss_times")  # version 2 on; earlier saves: no boss is waiting
+	if saved_times is Dictionary:
+		for boss_id: Variant in saved_times:
+			boss_times[str(boss_id)] = float(saved_times[boss_id])
 	var saved_quests: Variant = data.get("quests")
 	if saved_quests is Dictionary:
 		for quest_id: Variant in saved_quests:
@@ -1047,8 +1056,21 @@ func record_boss(boss_id: StringName) -> void:
 	if boss_id == &"":
 		return
 	bosses_defeated[boss_id] = int(bosses_defeated.get(boss_id, 0)) + 1
+	boss_times[String(boss_id)] = Time.get_unix_time_from_system()
 	quests_changed.emit()
 	record(&"bosses")
+
+
+## Seconds until boss `boss_id` can be fought again, `period` seconds after its last defeat (0 = now).
+func boss_wait_left(boss_id: StringName, period: float) -> float:
+	return boss_wait(boss_times.get(String(boss_id), -1.0), period, Time.get_unix_time_from_system())
+
+
+## Wait left from a defeat at `defeated_at` (unix s, negative = never). A clock set back never makes it longer.
+static func boss_wait(defeated_at: float, period: float, now: float) -> float:
+	if defeated_at < 0.0:
+		return 0.0
+	return clampf(defeated_at + period - now, 0.0, period)
 
 
 func has_defeated(boss_id: StringName) -> bool:

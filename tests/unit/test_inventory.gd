@@ -81,3 +81,25 @@ func test_potions_heal_and_quick_slots_start_filled() -> void:
 	assert_eq(GameState.quick_slots[0], &"", "an item moves, it isn't on two slots")
 	assert_eq(GameState.quick_slots[3], &"kelp_tonic")
 	GameState.reset()
+
+
+## A full Equip tab blocks only gear: the tonic lying next to a sword still goes into the Use tab.
+func test_full_equip_tab_never_blocks_other_tabs() -> void:
+	var sword: ItemData = ItemData.find(&"driftwood_sword")
+	assert_not_null(sword)
+	for i: int in Inventory.SLOTS:
+		inventory.add(sword, 1, {"attack": 1})
+	assert_eq(inventory.free_slots(ItemData.Kind.EQUIP), 0)
+	var real: Inventory = GameState.inventory
+	GameState.inventory = inventory
+	var gear_drop: ItemDrop = (load(ItemDrop.SCENE_PATH) as PackedScene).instantiate()
+	gear_drop.item = sword
+	add_child_autofree(gear_drop)
+	var tonic_drop: ItemDrop = (load(ItemDrop.SCENE_PATH) as PackedScene).instantiate()
+	tonic_drop.item = tonic
+	tonic_drop.count = 2
+	add_child_autofree(tonic_drop)
+	assert_false(gear_drop.pick_up(false), "no room for gear")
+	assert_true(tonic_drop.pick_up(false), "the Use tab has room")
+	assert_eq(inventory.count_of(&"kelp_tonic"), 2)
+	GameState.inventory = real

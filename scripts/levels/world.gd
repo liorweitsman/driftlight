@@ -86,8 +86,14 @@ func _physics_process(delta: float) -> void:
 			player.return_to_safe_ground()
 
 
+## Rooms you have left this session, as Room.snapshot() gave them: creatures, respawn waits and items
+## on the ground are put back when you return (not saved to disk).
+var room_states: Dictionary[String, Dictionary] = {}
+
+
 func _load_room(path: String) -> void:
 	if current_room != null:
+		room_states[current_room_path] = current_room.snapshot()
 		_room_holder.remove_child(current_room)
 		current_room.queue_free()
 	current_room = (load(path) as PackedScene).instantiate()
@@ -95,6 +101,8 @@ func _load_room(path: String) -> void:
 	GameState.mark_visited(path)
 	GameState.record(&"room_entries")
 	_room_holder.add_child(current_room)
+	if room_states.has(path):
+		current_room.restore(room_states[path])
 	for exit: RoomExit in current_room.get_exits():
 		exit.player_entered.connect(_on_exit_entered)
 	_apply_camera_limits(current_room.get_bounds())

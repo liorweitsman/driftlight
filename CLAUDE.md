@@ -91,6 +91,12 @@ addons/gut GUT 9.7.1 (do not edit)
   `test_arrivals.gd`), arrivals give `World.arrival_grace` invincibility, and a hit never pushes you through a
   doorway (`Player.doorway_guard_time`). Surface lookups search from the top (`from_row=0` lands on the highest
   plank): pass `from_row` for things that belong on the ground.
+  Rooms remember: `World.room_states` keeps each left room's `Room.snapshot()` (creatures, respawn waits in real time,
+  items on the ground) and `restore`s it on return; a boss comes back `Room.boss_respawn_time` (10 min) after its last
+  defeat (`GameState.boss_times`, saved), never sooner (`test_room_memory.gd`). Down + Jump drops through planks, never
+  solid ground or the bottom row (`Player.can_drop_through`); knock-backs stop at the room's edges (`Enemy.keep_inside_room`).
+  Physics interpolation is on: bodies and the camera (physics process) are drawn between physics steps; nodes animated
+  every frame set `physics_interpolation_mode` OFF, and teleports call `Player.snap_camera()`/`reset_physics_interpolation()`.
   Training grounds (`tools/levels/build_training.py`, `scenes/levels/training/`): one per level range, one creature
   kind each, ~40 of them on a stepped three-tier hill; the Room "Training" exports make them tougher (health, damage,
   more elites, faster respawn, a little more EXP; `Room.toughen`). Reached from the Crossroads' east wing (`test_training.gd`).

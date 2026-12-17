@@ -35,6 +35,9 @@ extends Node2D
 @export var respawn_clear_distance: float = 72.0
 ## Seconds a respawned enemy takes to fade in.
 @export var respawn_fade_time: float = 0.5
+## Seconds after a boss is defeated before it can be fought again (kept in the save, so leaving the
+## room or reloading doesn't bring it back sooner).
+@export var boss_respawn_time: float = 600.0
 
 @export_group("Training")
 ## Training maps make their creatures tougher than the same kind elsewhere (1 = as usual).
@@ -61,6 +64,11 @@ const PLANK_TILES: Array[Vector2i] = [Vector2i(2, 0), Vector2i(4, 0), Vector2i(5
 
 ## Copies of the room's enemies as they were placed, used to bring them back.
 var _enemy_templates: Array[Node2D] = []
+## Copies of the room's bosses (under "Boss"), brought back boss_respawn_time after a defeat.
+var _boss_templates: Array[Node2D] = []
+## Creatures waiting to come back: {"index": template, "boss": bool, "due": unix seconds}. Real time, so
+## the wait goes on while you're in another room.
+var _pending: Array[Dictionary] = []
 ## Cells of fake rock, and the painted layer that shows them.
 var _secret_cells: Dictionary[Vector2i, bool] = {}
 var _secret_art: TileMapLayer = null
@@ -73,6 +81,23 @@ func _ready() -> void:
 	if decorate_tiles:
 		_decorate()
 	_track_enemies()
+	_track_bosses()
+
+
+func _physics_process(_delta: float) -> void:
+	if _pending.is_empty():
+		return
+	var now: float = Time.get_unix_time_from_system()
+	for entry: Dictionary in _pending.duplicate():
+		if now < float(entry["due"]):
+			continue
+		var boss: bool = bool(entry["boss"])
+		var template: Node2D = (_boss_templates if boss else _enemy_templates)[int(entry["index"])]
+		if not boss and _player_near(template.position):
+			entry["due"] = now + 1.0
+			continue
+		_pending.erase(entry)
+		_spawn_from(int(entry["index"]), boss, true)
 
 
 func _process(delta: float) -> void:
@@ -103,14 +128,34 @@ func _track_enemies() -> void:
 		return
 	for enemy: Node in holder.get_children():
 		if enemy is Node2D and enemy.has_node("Health"):
-			var template: Node2D = enemy.duplicate()
-			_enemy_templates.append(template)
+			enemy.set_meta(&"template", _enemy_templates.size())
+			_enemy_templates.append(enemy.duplicate())
 			toughen(enemy)
-			_watch(enemy, template)
+			_watch(enemy, false)
 
 
-## Applies this map's Training settings to a creature that has just appeared here.
-func toughen(enemy: Node) -> void:
+## Bosses under the "Boss" node come back boss_respawn_time after their last defeat, never sooner.
+func _track_bosses() -> void:
+	var holder: Node = get_node_or_null("Boss")
+	if holder == null:
+		return
+	for boss: Node in holder.get_children():
+		if not boss is Boss:
+			continue
+		var index: int = _boss_templates.size()
+		boss.set_meta(&"template", index)
+		_boss_templates.append(boss.duplicate())
+		var wait: float = GameState.boss_wait_left((boss as Boss).kind_id, boss_respawn_time)
+		if wait > 0.0:
+			_pending.append({"index": index, "boss": true, "due": Time.get_unix_time_from_system() + wait})
+			boss.free()
+		else:
+			_watch(boss, true)
+
+
+## Applies this map's Training settings to a creature that has just appeared here (`roll_elite` false
+## when it is brought back as it was).
+func toughen(enemy: Node, roll_elite: bool = true) -> void:
 	var creature: Enemy = enemy as Enemy
 	if creature == null:
 		return
@@ -122,27 +167,94 @@ func toughen(enemy: Node) -> void:
 		if blow != null:
 			blow.damage = maxi(1, roundi(blow.damage * creature_damage))
 	creature.xp_reward = maxi(1, roundi(creature.xp_reward * creature_xp))
-	if creature_elite_chance >= 0.0 and not creature.is_elite and randf() < creature_elite_chance:
+	if roll_elite and creature_elite_chance >= 0.0 and not creature.is_elite and randf() < creature_elite_chance:
 		creature.make_elite()
 
 
-func _watch(enemy: Node, template: Node2D) -> void:
+func _watch(enemy: Node, boss: bool) -> void:
 	var health: Health = enemy.get_node("Health")
-	health.died.connect(_respawn_later.bind(template), CONNECT_ONE_SHOT)
+	var index: int = int(enemy.get_meta(&"template"))
+	var wait: float = boss_respawn_time if boss else respawn_time
+	health.died.connect(func() -> void:
+		_pending.append({"index": index, "boss": boss, "due": Time.get_unix_time_from_system() + wait}),
+		CONNECT_ONE_SHOT)
 
 
-func _respawn_later(template: Node2D) -> void:
-	await get_tree().create_timer(respawn_time, false).timeout
-	while is_inside_tree() and _player_near(template.position):
-		await get_tree().create_timer(1.0, false).timeout
-	if not is_inside_tree():
-		return
+## A fresh creature from template `index`. `fade` fades it in; `elite` -1 rolls as usual, 0/1 forces it.
+func _spawn_from(index: int, boss: bool, fade: bool, elite: int = -1) -> Enemy:
+	var template: Node2D = (_boss_templates if boss else _enemy_templates)[index]
 	var enemy: Node2D = template.duplicate()
-	enemy.modulate.a = 0.0
-	get_node("Enemies").add_child(enemy)
-	toughen(enemy)
-	_watch(enemy, template)
-	create_tween().tween_property(enemy, "modulate:a", 1.0, respawn_fade_time)
+	enemy.set_meta(&"template", index)
+	if elite >= 0 and enemy is Enemy:
+		(enemy as Enemy).elite_chance = 0.0
+	if fade:
+		enemy.modulate.a = 0.0
+	get_node("Boss" if boss else "Enemies").add_child(enemy)
+	toughen(enemy, elite < 0)
+	if elite == 1 and enemy is Enemy:
+		(enemy as Enemy).make_elite()
+	_watch(enemy, boss)
+	if fade:
+		create_tween().tween_property(enemy, "modulate:a", 1.0, respawn_fade_time)
+	return enemy as Enemy
+
+
+## The room as it is now, to put back when the hero returns (World keeps it while you're elsewhere):
+## live creatures, creatures waiting to come back, and items on the ground.
+func snapshot() -> Dictionary:
+	var creatures: Array[Dictionary] = []
+	var holder: Node = get_node_or_null("Enemies")
+	if holder != null:
+		for enemy: Node in holder.get_children():
+			if enemy is Enemy and enemy.has_meta(&"template") and not (enemy as Enemy).health.is_dead():
+				var creature: Enemy = enemy as Enemy
+				creatures.append({"index": int(enemy.get_meta(&"template")), "position": creature.position,
+					"hp": creature.health.current, "elite": creature.is_elite})
+	var drops: Array[Dictionary] = []
+	for drop: Node in find_children("*", "ItemDrop", true, false):
+		var item_drop: ItemDrop = drop as ItemDrop
+		if item_drop.item != null and not item_drop.is_queued_for_deletion():
+			drops.append({"item": item_drop.item, "count": item_drop.count, "bonus": item_drop.bonus.duplicate(),
+				"position": item_drop.global_position, "age": item_drop.age()})
+	var waiting: Array[Dictionary] = []
+	for entry: Dictionary in _pending:
+		if not bool(entry["boss"]):
+			waiting.append(entry.duplicate())
+	return {"time": Time.get_unix_time_from_system(), "creatures": creatures, "pending": waiting, "drops": drops}
+
+
+## Puts back a snapshot() taken when the hero left: the same creatures where they were, their respawn
+## waits still running, and the items on the ground a little older.
+func restore(state: Dictionary) -> void:
+	var holder: Node = get_node_or_null("Enemies")
+	if holder != null:
+		for enemy: Node in holder.get_children():
+			if enemy.has_meta(&"template"):
+				holder.remove_child(enemy)
+				enemy.free()
+		for creature: Dictionary in state.get("creatures", []):
+			var index: int = int(creature["index"])
+			if index < 0 or index >= _enemy_templates.size():
+				continue
+			var enemy: Enemy = _spawn_from(index, false, false, 1 if bool(creature["elite"]) else 0)
+			if enemy == null:
+				continue
+			enemy.position = creature["position"]
+			enemy.health.current = clampi(int(creature["hp"]), 1, enemy.health.max_health)
+	for entry: Dictionary in state.get("pending", []):
+		if int(entry["index"]) < _enemy_templates.size():
+			_pending.append(entry.duplicate())
+	var away: float = Time.get_unix_time_from_system() - float(state.get("time", Time.get_unix_time_from_system()))
+	for saved: Dictionary in state.get("drops", []):
+		var drop: ItemDrop = (load(ItemDrop.SCENE_PATH) as PackedScene).instantiate()
+		drop.item = saved["item"]
+		drop.count = int(saved["count"])
+		drop.bonus = saved["bonus"]
+		if not drop.set_age(float(saved["age"]) + maxf(away, 0.0)):
+			drop.free()
+			continue
+		add_child(drop)
+		drop.global_position = saved["position"]
 
 
 func enemy_template_count() -> int:
@@ -157,9 +269,10 @@ func _player_near(local_position: Vector2) -> bool:
 
 
 func _exit_tree() -> void:
-	for template: Node2D in _enemy_templates:
+	for template: Node2D in _enemy_templates + _boss_templates:
 		template.free()
 	_enemy_templates.clear()
+	_boss_templates.clear()
 
 
 ## Rock tile for a cell whose open (air) sides are `open_mask`. Solid interior cells use one

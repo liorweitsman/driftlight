@@ -16,6 +16,8 @@ extends CharacterBody2D
 @export var hurt_stun_time: float = 0.3
 ## How much of a hit's knockback it takes (0 = none, 1 = full).
 @export var knockback_taken: float = 1.0
+## How close to the room's edges a knock-back can push it (px).
+@export var edge_margin: float = 12.0
 ## Seconds it flashes after being hit.
 @export var flash_time: float = 0.1
 ## Seconds it shows its hurt face after a hit (at least).
@@ -131,6 +133,7 @@ var _burn_wait: float = 0.0
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
+var _room_rect: Rect2 = Rect2()
 @onready var _visual: Node2D = $Visual
 
 
@@ -140,6 +143,37 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	if not self is Boss and _on_a_map() and _rng.randf() < elite_chance:
 		make_elite()
+
+
+## Keeps the creature inside its room's edges (a knock-back stops at the edge instead of throwing it
+## off the map). Call after move_and_slide().
+func keep_inside_room() -> void:
+	if _room_rect.size.x <= 0.0:
+		var room: Room = _find_room()
+		if room == null:
+			return
+		var bounds: Rect2i = room.get_bounds()
+		_room_rect = Rect2(Vector2(bounds.position), Vector2(bounds.size))
+	var inside: Vector2 = clamp_inside(global_position, _room_rect, edge_margin)
+	if inside.x != global_position.x:
+		velocity.x = 0.0
+	if inside != global_position:
+		global_position = inside
+
+
+## `at` moved inside `rect`, at least `margin` px from its sides and top and bottom.
+static func clamp_inside(at: Vector2, rect: Rect2, margin: float) -> Vector2:
+	return Vector2(clampf(at.x, rect.position.x + margin, maxf(rect.position.x + margin, rect.end.x - margin)),
+		clampf(at.y, rect.position.y + margin, maxf(rect.position.y + margin, rect.end.y - margin)))
+
+
+func _find_room() -> Room:
+	var node: Node = get_parent()
+	while node != null:
+		if node is Room:
+			return node as Room
+		node = node.get_parent()
+	return null
 
 
 ## True when it stands in a Room (a real map, not a test or a preview).

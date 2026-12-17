@@ -150,6 +150,7 @@ func _physics_process(delta: float) -> void:
 				_crawl(delta)
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
+	keep_inside_room()
 	if is_on_floor() and not _was_on_floor:
 		_squash = squash_amount  # landed
 	_was_on_floor = is_on_floor()

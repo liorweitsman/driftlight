@@ -69,3 +69,11 @@ func _assert_thief_progress(s: Node) -> void:
 	assert_true(s.bosses_defeated.has("coralback"))
 	assert_eq(s.progress.count(&"kills"), 500)
 	assert_true(s.look_chosen)
+
+
+func test_boss_times_load_and_old_saves_have_none() -> void:
+	assert_true(state.load_game(FIXTURES + "v2_boss_times.json"))
+	assert_eq(state.character_name, "Fixture Two")
+	assert_almost_eq(float(state.boss_times["coralback"]), 1797500000.0, 0.5)
+	assert_true(state.load_game(THIEF))
+	assert_true(state.boss_times.is_empty(), "a version 1 save: no boss is waiting")

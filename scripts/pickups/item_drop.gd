@@ -65,6 +65,18 @@ func _ready() -> void:
 			_add_glow()
 
 
+## Seconds it has lain on the ground.
+func age() -> float:
+	return _age
+
+
+## Makes it `seconds` old (put back in a room after time away). Returns false when it would already
+## have faded away.
+func set_age(seconds: float) -> bool:
+	_age = maxf(seconds, collect_delay)
+	return _age <= lifetime
+
+
 ## The quality tier this drop shows (its rarity lifted by a good roll; ItemData.tier).
 func tier() -> int:
 	return item.tier(bonus) if item != null else 0
@@ -154,11 +166,13 @@ func can_be_picked_by(body: Node2D) -> bool:
 	return _age >= collect_delay and body in _collector.get_overlapping_bodies()
 
 
-## Puts the item into the inventory. Returns false if there was no room for any of it.
-func pick_up() -> bool:
+## Puts the item into the inventory. Returns false if there was no room for any of it (and, when
+## `complain`, says which tab is full).
+func pick_up(complain: bool = true) -> bool:
 	var left: int = GameState.inventory.add(item, count, bonus) if item.is_gear() else GameState.give_item(item, count)
 	if left == count:
-		get_tree().call_group("hud", "show_message", "Your %s tab is full." % ItemData.kind_name(item.kind), 1.5)
+		if complain:
+			say_tab_full()
 		return false
 	get_tree().call_group("hud", "log_pickup", item, count - left, bonus)
 	GameState.record_pickup(item, count - left)
@@ -168,3 +182,7 @@ func pick_up() -> bool:
 		return true
 	queue_free()
 	return true
+
+
+func say_tab_full() -> void:
+	get_tree().call_group("hud", "show_message", "Your %s tab is full." % ItemData.kind_name(item.kind), 1.5)

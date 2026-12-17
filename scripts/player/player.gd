@@ -34,6 +34,10 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var coyote_time: float = 0.1
 ## Seconds a jump press is remembered before landing.
 @export var jump_buffer_time: float = 0.12
+## Down + Jump on a plank: how far the hero slips into it to fall through (px), and the speed they
+## start falling at (px/s). Solid ground and the bottom floor never let you through.
+@export var plank_drop_nudge: float = 4.0
+@export var plank_drop_speed: float = 60.0
 
 @export_group("Animation feel")
 ## Below this ground speed the hero walks instead of running (px/s).
@@ -315,6 +319,11 @@ func _update_jump(delta: float) -> void:
 
 	if is_on_floor():
 		_air_jumps_left = air_jumps + GameState.extra_air_jumps()
+	if Input.is_action_pressed("move_down") and Input.is_action_just_pressed("jump") and is_on_floor():
+		if _drop_through_plank():
+			_jump_buffer_left = 0.0
+			_coyote_left = 0.0
+			return
 	if should_jump(_jump_buffer_left, _coyote_left):
 		velocity.y = -jump_speed * GameState.jump_multiplier()
 		_jump_buffer_left = 0.0
@@ -341,11 +350,19 @@ func _update_items(delta: float) -> void:
 	_pickup_cooldown_left = tick_timer(_pickup_cooldown_left, delta)
 	_item_cooldown_left = tick_timer(_item_cooldown_left, delta)
 	if Input.is_action_pressed("pickup") and _pickup_cooldown_left <= 0.0:
+		var blocked: ItemDrop = null
 		for drop: Node in get_tree().get_nodes_in_group("item_drops"):
 			if drop is ItemDrop and (drop as ItemDrop).can_be_picked_by(self):
-				(drop as ItemDrop).pick_up()
-				_pickup_cooldown_left = pickup_repeat_time
-				break
+				# A full tab only blocks items of that tab: try the next drop underfoot.
+				if (drop as ItemDrop).pick_up(false):
+					blocked = null
+					_pickup_cooldown_left = pickup_repeat_time
+					break
+				if blocked == null:
+					blocked = drop as ItemDrop
+		if blocked != null:
+			blocked.say_tab_full()
+			_pickup_cooldown_left = pickup_repeat_time
 	if Input.is_action_just_pressed("dash"):
 		for move_skill: StringName in Jobs.dash_skills(GameState.job, GameState.job_path):
 			if GameState.skill_rank(move_skill) > 0:
@@ -535,6 +552,27 @@ func _update_attack(delta: float) -> void:
 	_throw_cooldown_left = tick_timer(_throw_cooldown_left, delta)
 	if Input.is_action_just_pressed("throw"):
 		throw_star()
+
+
+## Falls through the plank underfoot, if it is one (never solid ground, never the room's bottom row).
+func _drop_through_plank() -> bool:
+	for i: int in get_slide_collision_count():
+		var hit: KinematicCollision2D = get_slide_collision(i)
+		var tiles: TileMapLayer = hit.get_collider() as TileMapLayer
+		if tiles == null or hit.get_normal().y > -0.7:
+			continue
+		var cell: Vector2i = tiles.local_to_map(tiles.to_local(hit.get_position() + Vector2(0, 1)))
+		if not can_drop_through(tiles.get_cell_atlas_coords(cell), cell.y, tiles.get_used_rect().end.y - 1):
+			return false
+		global_position.y += plank_drop_nudge
+		velocity.y = plank_drop_speed
+		return true
+	return false
+
+
+## A plank (one-way tile) above the room's bottom row can be dropped through; nothing else can.
+static func can_drop_through(atlas: Vector2i, row: int, bottom_row: int) -> bool:
+	return Room.is_plank(atlas) and row < bottom_row
 
 
 ## Damage of one thrown star from a rolled hit (with the star's attack in it) and the throw percent.

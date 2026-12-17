@@ -117,6 +117,7 @@ func _physics_process(delta: float) -> void:
 			_:
 				_drift()
 	move_and_slide()
+	keep_inside_room()
 	if not is_stunned() and is_on_wall() and signf(get_wall_normal().x) == -direction:
 		direction = -direction
 		_diving = false

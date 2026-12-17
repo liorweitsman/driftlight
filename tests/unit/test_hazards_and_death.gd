@@ -61,3 +61,10 @@ func test_dying_costs_a_tenth_of_the_level_bar_but_never_a_level() -> void:
 	assert_eq(state.xp, 0)
 	assert_eq(state.level, 20, "never drops a level")
 	assert_eq(state.lose_death_xp(), 0)
+
+
+## Down + Jump drops through a plank, never through solid ground or the room's bottom row.
+func test_drop_through_only_planks_above_the_floor() -> void:
+	assert_true(Player.can_drop_through(Room.PLANK_TILES[0], 7, 35), "a plank in the air")
+	assert_false(Player.can_drop_through(Vector2i(0, 1), 7, 35), "solid ground")
+	assert_false(Player.can_drop_through(Room.PLANK_TILES[0], 35, 35), "the bottom row")

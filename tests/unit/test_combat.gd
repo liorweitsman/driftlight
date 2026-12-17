@@ -87,3 +87,11 @@ func test_hush_takes_a_few_strikes() -> void:
 	assert_false(hush.health.is_dead(), "still alive after three strong hits")
 	hush.health.take_damage(25)
 	assert_true(hush.health.is_dead(), "defeated by the fourth")
+
+
+## A creature knocked past the map's edge stops at the edge.
+func test_knockback_stops_at_the_room_edge() -> void:
+	var room := Rect2(0, 0, 640, 320)
+	assert_eq(Enemy.clamp_inside(Vector2(-40, 100), room, 12.0), Vector2(12, 100), "left edge")
+	assert_eq(Enemy.clamp_inside(Vector2(700, 100), room, 12.0), Vector2(628, 100), "right edge")
+	assert_eq(Enemy.clamp_inside(Vector2(300, 100), room, 12.0), Vector2(300, 100), "inside: untouched")
