@@ -572,6 +572,10 @@ journal={
 ]
 }
 
+[input_devices]
+
+buffering/agile_event_flushing=true
+
 [layer_names]
 
 2d_physics/layer_1="world"
@@ -580,6 +584,11 @@ journal={
 2d_physics/layer_4="player_attacks"
 2d_physics/layer_5="enemy_attacks"
 2d_physics/layer_6="interactables"
+
+[physics]
+
+common/physics_interpolation=true
+common/physics_jitter_fix=0.0
 
 [rendering]
 

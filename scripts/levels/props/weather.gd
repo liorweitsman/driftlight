@@ -19,6 +19,7 @@ var particles := CPUParticles2D.new()
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # follows the camera every frame
 	add_child(particles)
 	_build()
 

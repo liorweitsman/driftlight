@@ -162,6 +162,8 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export_group("Camera")
 ## How close the camera is: 1 shows 480x270 world units, 1.3 shows about 370x208 (bigger characters).
 @export var camera_zoom: float = 1.3
+## How quickly the camera catches up with the hero (per second): higher follows tighter, lower floats more.
+@export var camera_follow_speed: float = 10.0
 
 @export_group("Throwing stars")
 ## Seconds between throws.
@@ -241,6 +243,13 @@ func _ready() -> void:
 	tag.size.x = maxf(tag.size.x, tag.get_minimum_size().x)
 	tag.position.x = -tag.size.x / 2.0
 	camera.zoom = Vector2(camera_zoom, camera_zoom)
+	camera.position_smoothing_speed = camera_follow_speed
+	# With physics interpolation on, the camera moves on physics steps and the engine draws it (and the hero)
+	# smoothly between them at any screen refresh rate.
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+	# Lean, squash and stretch change the visual every frame; it still follows the smoothly drawn body.
+	_body_visual.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	snap_camera()
 	health.max_health = GameState.max_hp()
 	health.current = health.max_health
 	GameState.stats_changed.connect(func() -> void: health.set_max_health(GameState.max_hp()))
@@ -651,6 +660,13 @@ func _on_died() -> void:
 	died.emit()
 
 
+## After a jump to a new place (a doorway, a respawn): draw the hero there at once (no streak across the
+## screen) and put the camera on them.
+func snap_camera() -> void:
+	reset_physics_interpolation()
+	camera.reset_smoothing()
+
+
 ## Brings the player back to life at `at_position` with full health.
 func respawn(at_position: Vector2) -> void:
 	forget_motion()
@@ -661,7 +677,7 @@ func respawn(at_position: Vector2) -> void:
 	velocity = Vector2.ZERO
 	health.restore_full()
 	hurtbox.make_invincible(hurt_invincibility_time)
-	camera.reset_smoothing()
+	snap_camera()
 
 
 ## Moves the player to the last solid ground they stood on (after spikes or a fall).
@@ -670,7 +686,7 @@ func return_to_safe_ground() -> void:
 	global_position = _safe_position
 	_fall_top = global_position.y
 	velocity = Vector2.ZERO
-	camera.reset_smoothing()
+	snap_camera()
 
 
 ## Called when entering a room so hazards send the player back to the room's entrance.
@@ -910,6 +926,7 @@ func _spawn_afterimage(at: Vector2) -> void:
 		return
 	var ghost: Node2D = _body_visual.duplicate(0) as Node2D
 	parent.add_child(ghost)
+	ghost.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	ghost.global_position = at + _body_visual.position
 	ghost.z_index = z_index - 1
 	ghost.modulate = afterimage_tint

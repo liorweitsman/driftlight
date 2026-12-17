@@ -48,7 +48,7 @@ func _run() -> void:
 				player.global_position = Vector2(rope.global_position.x, (rope.top_y() + rope.bottom_y()) / 2.0)
 			else:
 				player.global_position = ground
-			player.camera.reset_smoothing()
+			player.snap_camera()
 			for k: int in sprite.sprite_frames.get_frame_count(anim):
 				sprite.play(anim)
 				sprite.pause()
@@ -68,7 +68,7 @@ func _run() -> void:
 	hud.visible = true
 	player.global_position = ground
 	player.set_physics_process(true)
-	player.camera.reset_smoothing()
+	player.snap_camera()
 	await _f(30)
 	GameState.add_xp(GameState.xp_to_next(GameState.level))
 	await _f(22)

@@ -19,6 +19,11 @@ var _time: float = 0.0
 @onready var _boat_rest: Vector2 = _boat.position
 
 
+func _ready() -> void:
+	super()
+	_boat.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # bobs every frame
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_boat.position = _boat_rest + Vector2(0, sin(_time * TAU * bob_speed) * bob_height)

@@ -227,6 +227,7 @@ func _blink(player: Player, skill: SkillData, rank: int) -> void:
 	SkillEffect.spawn(player.get_parent(), start, SkillEffect.Style.AURA, skill.effect_color,
 		Vector2(26, 30), player.facing, effect_time)
 	player.global_position = start + Vector2(player.facing * reach, 0.0)
+	player.reset_physics_interpolation()  # appear at once, not slide across
 	player.reset_fall()
 	player.velocity.y = minf(player.velocity.y, 0.0)
 	SkillEffect.spawn(player, Vector2(0, hit_height), SkillEffect.Style.AURA, skill.effect_color,

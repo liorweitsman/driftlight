@@ -25,6 +25,7 @@ const SCENE_PATH: String = "res://scenes/ui/damage_number.tscn"
 static func spawn(parent: Node, at_position: Vector2, amount: int, color: Color = Color.WHITE, size: float = 1.0) -> void:
 	var number: DamageNumber = (load(SCENE_PATH) as PackedScene).instantiate()
 	parent.add_child(number)
+	number.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # floats up every frame
 	number.global_position = at_position
 	number.scale = Vector2.ONE * size
 	number.show_amount(amount, color)

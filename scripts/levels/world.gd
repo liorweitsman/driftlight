@@ -217,7 +217,7 @@ func _place_player(at_position: Vector2) -> void:
 	player.global_position = at_position
 	player.forget_motion()
 	player.set_safe_position(at_position)
-	player.camera.reset_smoothing()
+	player.snap_camera()
 
 
 func _on_exit_entered(exit: RoomExit) -> void:

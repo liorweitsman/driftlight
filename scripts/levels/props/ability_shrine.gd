@@ -18,6 +18,7 @@ extends Area2D
 
 
 func _ready() -> void:
+	_relic.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # bobs every frame
 	body_entered.connect(_on_body_entered)
 	_relic.visible = not GameState.has_ability(ability)
 

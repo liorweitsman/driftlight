@@ -135,6 +135,7 @@ var _burn_wait: float = 0.0
 
 
 func _ready() -> void:
+	_visual.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # breathes and tweens every frame
 	hurtbox.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
 	if not self is Boss and _on_a_map() and _rng.randf() < elite_chance:

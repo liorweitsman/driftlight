@@ -50,3 +50,14 @@ func test_display_choices() -> void:
 	assert_true(WindowMode.UI_SCALES.has(1.0))
 	assert_eq(WindowMode.MODE_NAMES.size(), WindowMode.Mode.size())
 	assert_false(WindowMode.available(), "tests run headless: no window to change")
+
+
+## Bodies move 60 times a second; the screen may refresh 144 times. The engine draws them between steps,
+## and the camera follows where the hero is drawn, so nothing stutters.
+func test_movement_is_drawn_smoothly_between_physics_steps() -> void:
+	assert_true(ProjectSettings.get_setting("physics/common/physics_interpolation"), "physics interpolation on")
+	assert_eq(ProjectSettings.get_setting("physics/common/physics_jitter_fix"), 0.0, "no jitter fix with interpolation")
+	assert_true(ProjectSettings.get_setting("input_devices/buffering/agile_event_flushing"), "keys reach every step")
+	var player: Player = load("res://scenes/player/player.tscn").instantiate()
+	assert_eq(player.get_node("Camera2D").process_callback, Camera2D.CAMERA2D_PROCESS_PHYSICS, "camera steps with physics")
+	player.free()

@@ -24,6 +24,7 @@ func test_hit_pause_can_be_turned_off() -> void:
 
 func test_camera_kick_settles_back() -> void:
 	var camera := Camera2D.new()
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS  # as the hero's camera (physics interpolation)
 	add_child_autofree(camera)
 	Juice.kick(camera, 3.0, 0.1)
 	await wait_seconds(0.3)
