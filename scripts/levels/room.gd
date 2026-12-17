@@ -36,6 +36,17 @@ extends Node2D
 ## Seconds a respawned enemy takes to fade in.
 @export var respawn_fade_time: float = 0.5
 
+@export_group("Training")
+## Training maps make their creatures tougher than the same kind elsewhere (1 = as usual).
+## Their hit points are multiplied by this.
+@export var creature_health: float = 1.0
+## Their body blows hit this many times harder.
+@export var creature_damage: float = 1.0
+## They give this many times their usual EXP (for the extra effort).
+@export var creature_xp: float = 1.0
+## Chance that a creature here is an elite (0..1; below 0 = the creature's own chance).
+@export var creature_elite_chance: float = -1.0
+
 ## Open-side bits used to pick a rock tile (see tools/art/draw_tiles.py).
 const OPEN_UP: int = 1
 const OPEN_RIGHT: int = 2
@@ -94,7 +105,25 @@ func _track_enemies() -> void:
 		if enemy is Node2D and enemy.has_node("Health"):
 			var template: Node2D = enemy.duplicate()
 			_enemy_templates.append(template)
+			toughen(enemy)
 			_watch(enemy, template)
+
+
+## Applies this map's Training settings to a creature that has just appeared here.
+func toughen(enemy: Node) -> void:
+	var creature: Enemy = enemy as Enemy
+	if creature == null:
+		return
+	if not is_equal_approx(creature_health, 1.0):
+		creature.health.set_max_health(maxi(1, roundi(creature.health.max_health * creature_health)))
+		creature.health.restore_full()
+	if not is_equal_approx(creature_damage, 1.0):
+		var blow: Hitbox = creature.get_node_or_null("ContactHitbox") as Hitbox
+		if blow != null:
+			blow.damage = maxi(1, roundi(blow.damage * creature_damage))
+	creature.xp_reward = maxi(1, roundi(creature.xp_reward * creature_xp))
+	if creature_elite_chance >= 0.0 and not creature.is_elite and randf() < creature_elite_chance:
+		creature.make_elite()
 
 
 func _watch(enemy: Node, template: Node2D) -> void:
@@ -111,6 +140,7 @@ func _respawn_later(template: Node2D) -> void:
 	var enemy: Node2D = template.duplicate()
 	enemy.modulate.a = 0.0
 	get_node("Enemies").add_child(enemy)
+	toughen(enemy)
 	_watch(enemy, template)
 	create_tween().tween_property(enemy, "modulate:a", 1.0, respawn_fade_time)
 

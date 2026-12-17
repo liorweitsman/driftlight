@@ -93,6 +93,8 @@ class FieldMap:
     tint: str | None = None        # light colour over the whole map (hex), e.g. "a8b8e8" for moonlight
     trees: bool = True             # plant the region's big trees (towns turn this off)
     chests: list = field(default_factory=list)     # (chest_id, x_px, y_px of the ground, embers, items, counts)
+    training: dict = field(default_factory=dict)   # Room "Training" exports, e.g. {"creature_health": 1.4}
+    respawn: float | None = None   # seconds before a defeated creature comes back (default: Room's)
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -336,7 +338,9 @@ class FieldMap:
         name = Path(self.path).stem.title().replace("_", "")
         out += [f'[node name="{name}" type="Node2D"]', 'script = ExtResource("room")', 'art_tile_set = ExtResource("art")',
                 'decor = ExtResource("decor")', f'room_title = "{self.title}"', f'area_name = "{self.region.area_name}"',
-                'music = ExtResource("music")'] + ([] if self.trees else ["plant_trees = false"]) + ["",
+                'music = ExtResource("music")'] + ([] if self.trees else ["plant_trees = false"]) + \
+            [f"{k} = {v}" for k, v in self.training.items()] + \
+            ([f"respawn_time = {self.respawn}"] if self.respawn is not None else []) + ["",
                 '[node name="Backdrop" parent="." instance=ExtResource("backdrop")]', ""]
         if self.weather:
             out += ['[node name="Weather" parent="." instance=ExtResource("weather")]', 'style = ExtResource("weather_style")', ""]

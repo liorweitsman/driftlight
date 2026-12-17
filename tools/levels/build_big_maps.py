@@ -9,7 +9,8 @@ choose your way between areas:
   Rootdeep Tangle  (Deepwood, Lv 24-30)  Glowcap Hollow (bottom) <-> Rootdeep Tangle <-> Rootbound Ruins (top)
   Sunken Caravan   (Sandsea, Lv 44-50)   Palm Oasis <-> Sunken Caravan <-> Red Canyon
 
-  Waystone Crossroads: a portal from every town leads here; its waystones carry you to any town or
+  Waystone Crossroads: a portal from every town leads here; its east wing has a waystone to each training
+  ground (tools/levels/build_training.py), open to everyone; its waystones carry you to any town or
   big map you've already reached on foot (Portal.needs_visit), and to nowhere new.
 
 Every map keeps solid ground along its bottom (no pits) and every doorway reachable on foot
@@ -207,10 +208,11 @@ def sunken_caravan() -> FieldMap:
 def waystone_crossroads() -> FieldMap:
     """The hub: an island of old waystones adrift above the clouds. One waystone for each town and
     big map, each dark until you've reached that place on foot. Every town has a portal here."""
-    m = FieldMap(CROSSROADS, "Waystone Crossroads", HUB, 112, 26)
+    import build_training as training  # (it imports this file for CROSSROADS)
+    m = FieldMap(CROSSROADS, "Waystone Crossroads", HUB, 176, 26)
     m.look, m.weather, m.tint = "waystone_hub", "motes", "d8d0f0"
     m.trees = False
-    m.ground([(0, 22), (8, 21), (36, 20), (76, 21), (104, 22)])
+    m.ground([(0, 22), (8, 21), (36, 20), (76, 21), (104, 22), (110, 21)])
     m.plank(40, 72, 15)
     m.npc("Wayfarer Ilse", "tamsin", 120, "TALK", [
         "Lost? Good. Everyone who ends up here was lost once.",
@@ -221,6 +223,15 @@ def waystone_crossroads() -> FieldMap:
     for k, (name, path) in enumerate(stones):
         x = 14 + k * 10
         m.portal(STONE_IDS[name], x, path, "crossroads", name, from_row=16, needs_visit=True)
+    # The training wing, east of the stones: a waystone to each training ground, open from the start.
+    m.npc("Drillmaster Fen", "fennel", 116 * 16, "TALK", [
+        "Want to get stronger? Then fight. Lots. These stones go to the training grounds.",
+        "One kind of creature per ground, packed tight, tougher than out in the wild - and they come back fast.",
+        "Each stone says which levels it's meant for. Pick one at your level. Bring drinks.",
+    ])
+    for k, ground in enumerate(training.GROUNDS):
+        file_name, title, levels, stone = ground[0], ground[1], ground[2], ground[-1]
+        m.portal(stone, 122 + k * 9, training.path_of(file_name), "crossroads", f"{title} (Lv {levels})")
     m.lighthouse(6)
     m.player_start(10)
     return m

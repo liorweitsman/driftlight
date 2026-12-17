@@ -11,6 +11,8 @@ const CONTINENTS: Array[Dictionary] = [
 		"maps": [
 			{"path": "res://scenes/levels/windward_isles/windlight.tscn", "name": "Windlight", "town": true,
 				"at": Vector2(330, 300), "levels": "Town"},
+			{"path": "res://scenes/levels/training/train_01_tufthop_warren.tscn", "name": "Tufthop Warren (training)",
+				"at": Vector2(390, 330), "levels": "5-10"},
 			{"path": "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn", "name": "Landing Isle",
 				"at": Vector2(250, 408), "levels": "1-2"},
 			{"path": "res://scenes/levels/rope_shoals/shoals_02_frayed_bridge.tscn", "name": "Frayed Bridge",
@@ -50,6 +52,8 @@ const CONTINENTS: Array[Dictionary] = [
 		"maps": [
 			{"path": "res://scenes/levels/glass_reach/prism_hollow.tscn", "name": "Prism Hollow", "town": true,
 				"at": Vector2(905, 212), "levels": "Town"},
+			{"path": "res://scenes/levels/training/train_02_shardling_quarry.tscn", "name": "Shardling Quarry (training)",
+				"at": Vector2(940, 260), "levels": "10-15"},
 			{"path": "res://scenes/levels/glass_reach/glass_01_glimmer_path.tscn", "name": "Glimmer Path",
 				"at": Vector2(955, 214), "levels": "10-12"},
 			{"path": "res://scenes/levels/glass_reach/glass_02_shard_hollow.tscn", "name": "Shard Hollow",
@@ -71,6 +75,8 @@ const CONTINENTS: Array[Dictionary] = [
 		"maps": [
 			{"path": "res://scenes/levels/deepwood/mossbell.tscn", "name": "Mossbell", "town": true,
 				"at": Vector2(200, 505), "levels": "Town"},
+			{"path": "res://scenes/levels/training/train_03_thornback_thicket.tscn", "name": "Thornback Thicket (training)",
+				"at": Vector2(240, 560), "levels": "21-26"},
 			{"path": "res://scenes/levels/deepwood/deep_01_mossy_trail.tscn", "name": "Mossy Trail",
 				"at": Vector2(275, 502), "levels": "20-22"},
 			{"path": "res://scenes/levels/deepwood/deep_02_fallen_giant.tscn", "name": "Fallen Giant",
@@ -92,6 +98,8 @@ const CONTINENTS: Array[Dictionary] = [
 		"maps": [
 			{"path": "res://scenes/levels/sunfall/coralcove.tscn", "name": "Coralcove", "town": true,
 				"at": Vector2(690, 382), "levels": "Town"},
+			{"path": "res://scenes/levels/training/train_04_snapclaw_shallows.tscn", "name": "Snapclaw Shallows (training)",
+				"at": Vector2(720, 430), "levels": "30-35"},
 			{"path": "res://scenes/levels/sunfall/sun_01_palm_shore.tscn", "name": "Palm Shore",
 				"at": Vector2(745, 376), "levels": "30-32"},
 			{"path": "res://scenes/levels/sunfall/sun_02_lagoon_falls.tscn", "name": "Lagoon Falls",
@@ -111,6 +119,8 @@ const CONTINENTS: Array[Dictionary] = [
 		"maps": [
 			{"path": "res://scenes/levels/sandsea/dunehaven.tscn", "name": "Dunehaven", "town": true,
 				"at": Vector2(706, 140), "levels": "Town"},
+			{"path": "res://scenes/levels/training/train_05_scarabite_pits.tscn", "name": "Scarabite Pits (training)",
+				"at": Vector2(740, 205), "levels": "40-45"},
 			{"path": "res://scenes/levels/sandsea/sand_01_shimmer_dunes.tscn", "name": "Shimmer Dunes",
 				"at": Vector2(650, 146), "levels": "40-42"},
 			{"path": "res://scenes/levels/sandsea/sand_02_palm_oasis.tscn", "name": "Palm Oasis",
@@ -132,6 +142,8 @@ const CONTINENTS: Array[Dictionary] = [
 		"maps": [
 			{"path": "res://scenes/levels/frostpeak/hollowfrost.tscn", "name": "Hollowfrost", "town": true,
 				"at": Vector2(170, 92), "levels": "Town"},
+			{"path": "res://scenes/levels/training/train_06_icehorn_ridge.tscn", "name": "Icehorn Ridge (training)",
+				"at": Vector2(150, 175), "levels": "50-55"},
 			{"path": "res://scenes/levels/frostpeak/frost_01_powder_slopes.tscn", "name": "Powder Slopes",
 				"at": Vector2(330, 96), "levels": "50-52"},
 			{"path": "res://scenes/levels/frostpeak/frost_02_pinewood_hollow.tscn", "name": "Pinewood Hollow",

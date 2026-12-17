@@ -361,3 +361,9 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       always Legendary): coloured glow, pillar and twinkles on the ground, coloured pickup lines with a glow from Rare
       up, tinted and glowing bag and equipment slots, and the tooltip's name, rim and a "Shines Epic: a Superb roll"
       line. Pictures: `docs/ui/quality/quality_overview.jpg`.
+- [x] Balance pass (Lior, 2026-12-17): creatures take about 4 normal hits at the start rising to about 7 at level 50,
+      a blow takes 15-21% of your HP, bosses take 40-70 hits; one kill, quest or reward gives at most one level (the
+      rest stops at 99% of the next bar); boss EXP is at most half a level, quest EXP at most 35% of one.
+      Numbers: `tools/balance/balance_probe.gd`.
+- [x] Training grounds (Lior, 2026-12-17): six dense one-creature maps (Lv 5-10 Tufthop Warren .. Lv 50-55 Icehorn
+      Ridge), tougher than the field, reached from the Waystone Crossroads. Pictures: `docs/training/`.

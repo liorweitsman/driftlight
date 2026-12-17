@@ -91,6 +91,10 @@ addons/gut GUT 9.7.1 (do not edit)
   `test_arrivals.gd`), arrivals give `World.arrival_grace` invincibility, and a hit never pushes you through a
   doorway (`Player.doorway_guard_time`). Surface lookups search from the top (`from_row=0` lands on the highest
   plank): pass `from_row` for things that belong on the ground.
+  Training grounds (`tools/levels/build_training.py`, `scenes/levels/training/`): one per level range, one creature
+  kind each, ~40 of them on a stepped three-tier hill; the Room "Training" exports make them tougher (health, damage,
+  more elites, faster respawn, a little more EXP; `Room.toughen`). Reached from the Crossroads' east wing (`test_training.gd`).
+  Pictures: `tools/shots/training_shots.tscn` writes `docs/training/`.
   Big maps (`tools/levels/build_big_maps.py`: Gullwing Heights, Rootdeep Tangle, Sunken Caravan) use `m.secret()`
   (fake rock: a "Secret" layer with no collision that `Room` paints over the hero and fades while you're inside) and
   `m.chest()` (`Chest`, opens once per character, remembered as the Progress counter `chest:<room>:<id>`). The
@@ -140,6 +144,11 @@ addons/gut GUT 9.7.1 (do not edit)
   Scenes, hazards, loot and trophies come from `tools/data/build_bosses.py`; art and the `docs/bosses/` gallery from
   `tools/art/draw_bosses.py`; boss rooms from `tools/levels/build_arenas.py`. Each boss also has a quest
   (`boss_<id>` in build_quests.py) and an achievement (counter `boss:<id>`).
+- Balance (Lior, 2026-12-17): fights take several hits and levels come slowly. Field creatures' health, blow damage
+  and EXP come from targets by level in `tools/balance/balance_probe.gd` (run it to print hits-to-kill per class;
+  `-- apply` rewrites the creature scenes and prints boss numbers for `build_bosses.py`); `test_balance.gd` checks them.
+  `GameState.add_xp` gives at most one level per gain and stops the rest at `xp_carry_cap` (99%) of the next bar;
+  quest EXP is capped at `QUEST_XP_SHARE` of the level's bar in `build_quests.py`.
 - Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
   hunts count the enemy's `kind_id`; `story=True` puts a quest in the main story chain, each step
   requiring the last). `tests/unit/test_quests.gd` checks every name they use.

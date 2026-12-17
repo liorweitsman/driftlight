@@ -675,3 +675,23 @@ and every old save shows its gear in the right colours at once. The base rarity 
 ("Uncommon Hat", then "Shines Epic: a Superb roll"), so drop rates and shop prices keep meaning what they did.
 Drops now roll when they fall (not when picked up) so the ground glow can show the tier; drops on the ground
 aren't saved, so this doesn't touch the save format either.
+
+## Balance from targets, not hand-tuned numbers (2026-12-17)
+Creatures were tuned one by one when each area was made, while gear and stats kept growing, so from level 10 on
+nearly everything died in one hit (0.4 hits at level 50) and kills per level ran from 2 to 455. Now each creature's
+numbers come from targets at the level of the maps it lives on, measured against a typical hero (best gear for the
+level, points in the main stat): about 4 normal hits rising to about 7, a blow worth 15-21% of HP, about 8 + 3x level
+kills per level. `balance_probe.gd -- apply` writes them, so after new gear or creatures the pass is re-run, not redone.
+Skills hit 1.5-3x harder than a normal hit, so with skills a fight is 2-4 blows.
+
+## One level per gain, bar stops at 99% (2026-12-17)
+A boss or a big quest used to give several levels at once. `add_xp` now gives at most one and leaves at most 99%
+of the next bar, so the next level always needs more play. Saves hold level and EXP as before, so nothing to migrate:
+an old save loads exactly where it was. Boss EXP is the lower of the old reward and half the boss level's bar; quest
+EXP at most 35% of the quest level's bar.
+
+## Training grounds as their own maps (2026-12-17)
+Grinding spots are separate maps reached from the Crossroads (open to everyone, labelled with levels) rather than
+denser field maps, so exploring stays relaxed and grinding is a choice. One creature per ground so you learn its
+pattern; the Room "Training" exports (x1.5 health, x1.3 damage, 10% elites, 4 s respawn, x1.25 EXP) make it the
+harder, faster option.

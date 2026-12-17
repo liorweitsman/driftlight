@@ -45,7 +45,7 @@ func _probe() -> void:
 	state.progress_enabled = false
 	state.autosave_enabled = false
 	var apply: bool = "apply" in OS.get_cmdline_user_args()
-	print("kind              Lv     HP  hits(avg of classes)  blow%%HP  xp  kills/level")
+	print("kind              Lv     HP  hits(avg of classes)  blow%%HP  xp  kills/level   hits W/A/T/M")
 	for row: Array in creature_levels():
 		var kind: String = row[0]
 		var level: int = row[1]
@@ -78,12 +78,14 @@ func _probe() -> void:
 				xp = new_xp
 		hits = 0.0
 		share = 0.0
+		var each: Array[String] = []
 		for job: StringName in CLASSES:
 			setup_hero(state, job, level)
+			each.append("%.1f" % (hp / average_hit(state)))
 			hits += hp / average_hit(state) / CLASSES.size()
 			share += blow * (1.0 - state.defense()) / float(state.max_hp()) / CLASSES.size()
-		print("%-16s %3d %7d  %6.1f              %5.0f%%  %4d  %6.1f" % [kind, level, hp, hits, share * 100.0, xp,
-			float(state.xp_to_next(level)) / maxf(1.0, xp)])
+		print("%-16s %3d %7d  %6.1f              %5.0f%%  %4d  %6.1f       %s" % [kind, level, hp, hits, share * 100.0, xp,
+			float(state.xp_to_next(level)) / maxf(1.0, xp), "/".join(each)])
 		scene.free()
 	quit()
 
