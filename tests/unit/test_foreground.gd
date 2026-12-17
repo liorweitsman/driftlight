@@ -37,3 +37,20 @@ func test_the_ground_line_is_the_middle_floor_height() -> void:
 	assert_eq(Room.middle_value(even), 3)
 	var none: Array[int] = []
 	assert_eq(Room.middle_value(none), 0)
+
+
+## Hills, bushes and mist just behind the terrain used to scroll up and down at a fraction of the camera,
+## so they jumped with the hero. Anchored, they move with the world and still sit where they were painted.
+func test_ground_layers_move_with_the_world() -> void:
+	var painted_offset := Vector2(0, -40)
+	var painted_scroll := Vector2(0.6, 0.24)
+	var screen_offset: float = 300.0
+	var before: float = painted_offset.y + screen_offset * (1.0 - painted_scroll.y)
+	var anchored: Vector2 = World.anchored_offset(painted_offset, painted_scroll, screen_offset)
+	assert_almost_eq(anchored.y, before, 0.001, "same place when the hero stands on the ground")
+	assert_eq(anchored.x, painted_offset.x, "sideways parallax kept")
+	var world: World = load("res://scenes/levels/world.tscn").instantiate()
+	assert_true(world.ground_layers.has(&"Foliage"), "dark grass and bushes")
+	assert_true(world.ground_layers.has(&"MidIslands"), "dark rocks and hills")
+	assert_true(world.ground_layers.has(&"Fog"))
+	world.free()

@@ -23,6 +23,10 @@ extends Node2D
 @export_group("Backdrop")
 ## How far the bushes behind the terrain sink below the ground line, so their roots stay hidden (px).
 @export var foreground_sink: float = 12.0
+## Backdrop layers that reach down to the ground (hills, bushes, rocks, mist): fixed to the world up and down
+## so they never slide against the terrain when the camera rises or falls (a jump, a rope). Each keeps
+## the look it was painted with while you stand on the room's main ground line (_anchor_ground_layers).
+@export var ground_layers: Array[StringName] = [&"MidIslands", &"Foliage", &"Fog"]
 @export_group("Level up")
 ## How much the camera pushes in for a moment when you level up (1.06 = 6% closer).
 @export var level_up_zoom_punch: float = 1.07
@@ -114,7 +118,37 @@ func _fit_foreground() -> void:
 		var parent: Node2D = foreground.get_parent() as Node2D
 		var local_ground: float = parent.to_local(Vector2(0, ground)).y if parent != null else ground
 		bushes.position.y = local_ground - foreground.position.y + foreground_sink - height
+	_anchor_ground_layers()
 	_fit_backdrop()
+
+
+## Parallax2D places a layer at scroll_offset + screen_offset * (1 - scroll_scale), where screen_offset is
+## the camera's centre less half the view. A ground layer gets scroll 1 up and down (it moves with the world),
+## and the offset that puts it where it was painted to be when the camera frames the hero on the ground line.
+func _anchor_ground_layers() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var bounds: Rect2i = current_room.get_bounds()
+	var height: float = view.y / player.camera.zoom.y
+	var ground: float = current_room.to_global(Vector2(0, current_room.ground_line_y())).y
+	var centre: float = clampf(ground, bounds.position.y + height / 2.0, maxf(bounds.position.y + height / 2.0, bounds.end.y - height / 2.0))
+	var screen_offset: float = centre - view.y / 2.0
+	for name: StringName in ground_layers:
+		var layer: Parallax2D = current_room.find_child(String(name), true, false) as Parallax2D
+		if layer == null:
+			continue
+		if not layer.has_meta(&"painted_scroll"):
+			layer.set_meta(&"painted_scroll", layer.scroll_scale)
+			layer.set_meta(&"painted_offset", layer.scroll_offset)
+		var painted: Vector2 = layer.get_meta(&"painted_scroll")
+		var offset: Vector2 = layer.get_meta(&"painted_offset")
+		layer.scroll_scale = Vector2(painted.x, 1.0)
+		layer.scroll_offset = anchored_offset(offset, painted, screen_offset)
+
+
+## A ground layer's new scroll offset: with up-and-down scroll 1 it sits, when the camera frames the ground
+## line (screen offset `screen_offset_y`), exactly where its painted offset and scroll put it.
+static func anchored_offset(painted_offset: Vector2, painted_scroll: Vector2, screen_offset_y: float) -> Vector2:
+	return Vector2(painted_offset.x, painted_offset.y + screen_offset_y * (1.0 - painted_scroll.y))
 
 
 ## Backdrops were painted for a 16:9 screen. On wider (or taller) screens, the fixed sky is scaled
