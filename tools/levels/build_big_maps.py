@@ -86,6 +86,7 @@ def gullwing_heights() -> FieldMap:
     m.secret(104, 17, 124, 20)
     m.plank(124, 130, 20)
     m.chest("sod_hollow", 108, 400, ("stormweave_coat", "scroll_coat_60"), (1, 1), from_row=17)
+    m.rope(128, 20)  # from that plank down to the sky path, so no movement skill is needed to get in
     m.lighthouse(30, from_row=44)
     m.portal("kite", 6, KITE_HILL, "heights", "Kite Hill", from_row=44)
     m.portal("crossroads", 112, CROSSROADS, "heights", "Waystone Crossroads", from_row=48)
@@ -169,6 +170,10 @@ def sunken_caravan() -> FieldMap:
     for x0, x1, row in ((48, 58, 53), (74, 88, 52), (124, 130, 53), (146, 160, 52), (176, 186, 53)):
         m.plank(x0, x1, row)
     m.chest("road", 182, 500, ("cinderheart_stars", "scroll_shoes_60"), (1, 1), from_row=54)
+    # A well shaft from the dunes down to the road, with a rope: the way up to the wagons on foot.
+    m.fill(72, 40, 73, 44, ".")
+    m.plank(72, 73, 40)  # a board over its mouth: climb up through it, walk over it without falling in
+    m.rope(72, 40)
     # Sunken wagons on the dunes, planks of the caravan's awnings above them.
     for x0, x1, row in ((40, 54, 34), (88, 104, 33), (150, 166, 34), (184, 198, 33)):
         m.ledge(x0, x1, row, thick=3)
@@ -176,6 +181,7 @@ def sunken_caravan() -> FieldMap:
         m.plank(x0, x1, row)
     m.ledge(130, 146, 16)
     m.chest("lookout", 138, 600, ("sandsea_crown",), (1,), from_row=14)
+    m.rope(138, 24)  # the awning under the lookout, down to the dune
     # A wagon half-buried in a dune, climbed by its fallen boards: its cabin roof is fake sand you drop through.
     m.fill(216, 34, 232, 40)
     m.secret(220, 34, 232, 36)

@@ -256,3 +256,31 @@ func test_nowhere_you_can_reach_is_a_trap() -> void:
 					traps.append(s)
 		assert_eq(traps.size(), 0, "%s: once here you can't get out (tiles): %s" % [path.get_file(), traps.slice(0, 6)])
 		room.free()
+
+
+## Movement skills open only at Jobs.MOBILITY_LEVEL (Lior, 2026-12-17), so everything a hero below it
+## needs - chests, townspeople (quests, shops, trainers), lighthouses and relic shrines - must be
+## reachable with the base run and jump from where you arrive.
+func test_everything_you_need_can_be_reached_on_foot() -> void:
+	var checked: int = 0
+	for path: String in _room_paths():
+		var room: Node = (load(path) as PackedScene).instantiate()
+		var exits: Array[RoomExit] = []
+		var targets: Array[Node] = []
+		for node: Node in room.find_children("*", "", true, false):
+			if node is RoomExit:
+				exits.append(node)
+			elif node is Chest or node is Npc or node is Lighthouse or node is AbilityShrine:
+				targets.append(node)
+		if exits.is_empty() or targets.is_empty():
+			room.free()
+			continue
+		var grid: Grid = _grid(room)
+		var start: Vector2i = _stand_under(grid, _pos(exits[0], room) + exits[0].arrival_offset)
+		var seen: Dictionary = _reachable(grid, _ropes(room), start)
+		for target: Node in targets:
+			checked += 1
+			assert_true(_can_reach(seen, _pos(target, room)), "%s: %s can be reached on foot" % [
+				path.get_file(), target.name])
+		room.free()
+	assert_gt(checked, 40, "checked the chests, townspeople, lighthouses and shrines of every room")

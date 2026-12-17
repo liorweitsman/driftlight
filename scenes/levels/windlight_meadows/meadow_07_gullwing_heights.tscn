@@ -46,102 +46,106 @@ collision_enabled = false
 [node name="Ropes" type="Node2D" parent="."]
 
 [node name="Rope0" parent="Ropes" instance=ExtResource("rope")]
+position = Vector2(2056, 320)
+length = 128.0
+
+[node name="Rope1" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1672, 256)
 length = 64.0
 
-[node name="Rope1" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope2" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(168, 352)
 length = 96.0
 
-[node name="Rope2" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope3" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(3320, 352)
 length = 256.0
 
-[node name="Rope3" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope4" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(408, 416)
 length = 224.0
 
-[node name="Rope4" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope5" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(856, 416)
 length = 192.0
 
-[node name="Rope5" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope6" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1352, 416)
 length = 352.0
 
-[node name="Rope6" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope7" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(2200, 416)
 length = 192.0
 
-[node name="Rope7" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope8" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(2648, 416)
 length = 128.0
 
-[node name="Rope8" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope9" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(3096, 416)
 length = 224.0
 
-[node name="Rope9" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope10" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(648, 448)
 length = 160.0
 
-[node name="Rope10" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope11" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1080, 448)
 length = 176.0
 
-[node name="Rope11" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope12" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(2504, 448)
 length = 96.0
 
-[node name="Rope12" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope13" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(2952, 448)
 length = 192.0
 
-[node name="Rope13" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope14" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1464, 592)
 length = 176.0
 
-[node name="Rope14" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope15" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(776, 608)
 length = 176.0
 
-[node name="Rope15" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope16" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(2200, 608)
 length = 160.0
 
-[node name="Rope16" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope17" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(3288, 608)
 length = 192.0
 
-[node name="Rope17" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope18" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1032, 624)
 length = 128.0
 
-[node name="Rope18" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope19" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1816, 624)
 length = 128.0
 
-[node name="Rope19" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope20" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(424, 640)
 length = 128.0
 
-[node name="Rope20" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope21" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(2968, 640)
 length = 144.0
 
-[node name="Rope21" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope22" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(1368, 768)
 length = 80.0
 
-[node name="Rope22" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope23" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(792, 784)
 length = 48.0
 
-[node name="Rope23" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope24" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(152, 800)
 length = 64.0
 
-[node name="Rope24" parent="Ropes" instance=ExtResource("rope")]
+[node name="Rope25" parent="Ropes" instance=ExtResource("rope")]
 position = Vector2(3288, 800)
 length = 64.0
 
