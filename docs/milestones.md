@@ -325,3 +325,7 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       commas (12,500).
 - [x] Windows download (Lior, 2026-12-17): every push to main builds Driftlight-Windows.zip and publishes it as the
       "latest" GitHub Release. Fullscreen with F11, Alt+Enter or the pause menu (remembered).
+- [x] Every resolution (Lior, 2026-12-17): 1080p, 1440p and 4K render at full resolution; ultrawide (21:9, 32:9) and
+      16:10 show more of the world instead of black bars, with the HUD pinned to the screen edges and the sky stretched
+      to cover. A Display window in the pause menu sets the screen mode (window, borderless or exclusive fullscreen),
+      window size and UI scale (70-100%). Pictures: `docs/resolutions/`.

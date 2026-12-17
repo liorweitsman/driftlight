@@ -177,9 +177,15 @@ addons/gut GUT 9.7.1 (do not edit)
 - Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).
 
 ## Display
-The view is 480×270 world units (the camera shows the same area as before), rendered at the window's
-real resolution: `canvas_items` stretch mode, `fractional` scaling, linear filtering with mipmaps, no
-pixel snapping. Art is drawn at 4x (backdrops 2x) and shown scaled down (Sprite `scale = 0.25`),
+The view is 480×270 world units at 16:9, rendered at the window's real resolution: `canvas_items` stretch mode,
+`expand` aspect (wider screens see more world sideways, taller ones more upwards; no black bars), `fractional`
+scaling, linear filtering with mipmaps, no pixel snapping. UI layers built at 1920x1080 call `UiFrame.track(root)`
+(`scripts/ui/ui_frame.gd`): each child is pinned to the edge it was drawn near (left/right/centre by its gaps to the
+edges; full-width strips stretch; set meta `ui_pin_x`/`ui_pin_y` to force a side), and the root grows with the
+screen and the UI scale. Code that re-sets `position` on a right- or centre-pinned piece every frame breaks this.
+`World.fit_zoom` zooms in when a room is narrower than the view; `World._fit_backdrop` covers the screen with the
+fixed sky and adds parallax repeats. `WindowMode` (pause menu > Display) holds window mode, window size and UI scale.
+Pictures at 1080p..4K, 21:9, 32:9, 16:10 and phone: `tools/shots/resolution_shots.tscn` writes `docs/resolutions/`. Art is drawn at 4x (backdrops 2x) and shown scaled down (Sprite `scale = 0.25`),
 so it stays smooth and sharp on any screen. Renderer: Compatibility.
 
 ## Commands (run from the project folder; `godot` is the Godot 4.8 binary on PATH)
@@ -194,7 +200,7 @@ so it stays smooth and sharp on any screen. Renderer: Compatibility.
 ## Windows build
 `.github/workflows/windows.yml` runs the tests, exports the "Windows Desktop" preset (one .exe with the game packed in)
 and replaces the `latest` GitHub Release with `Driftlight-Windows.zip` on every push to `main`. On computers the
-`WindowMode` autoload switches fullscreen (F11 / Alt+Enter, the `fullscreen` action, or the pause menu), remembered in
+`WindowMode` autoload switches fullscreen (F11 / Alt+Enter, the `fullscreen` action, or pause menu > Display), remembered in
 `user://settings.cfg`; touch buttons never show there (`TouchControls.wanted`).
 
 ## Browser build

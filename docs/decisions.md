@@ -600,3 +600,11 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
 - **Not code-signed**: a certificate costs money, so Windows SmartScreen asks once ("More info" > "Run anyway").
 - **Browser and desktop saves are separate**: the browser keeps saves in its own storage, the desktop build in
   %APPDATA%\Godot\app_userdata\Driftlight.
+
+## Every screen shape (2026-12-17)
+- **Wider screens see more world, not bars** (`expand` aspect): the height stays 270 units, so a 32:9 player sees
+  twice as far sideways. Small rooms zoom in instead of showing past their walls.
+- **The HUD is pinned by position, not hand-placed per screen**: each piece stays at the edge it was drawn near,
+  so new pieces work without extra code. The HP/MP/EXP gauges are kept together at the left on purpose.
+- **Art stays at its 4x drawing size**: it is sharp up to 1440p and a little soft at 4K (text and UI are crisp at any
+  size). Redrawing everything at 8x would roughly quadruple the download, so it waits until it's asked for.
