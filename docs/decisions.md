@@ -695,3 +695,15 @@ Grinding spots are separate maps reached from the Crossroads (open to everyone, 
 denser field maps, so exploring stays relaxed and grinding is a choice. One creature per ground so you learn its
 pattern; the Room "Training" exports (x1.5 health, x1.3 damage, 10% elites, 4 s respawn, x1.25 EXP) make it the
 harder, faster option.
+
+## Hero feet planted by the art, not the code (2026-12-17)
+The feet floated up to 1.75 px because each pose was drawn on its own and its lowest sole landed wherever the rig
+put it. Rather than nudging the sprite in code per frame, `draw_hero.py` now shifts every grounded pose so its lowest
+sole touches the collision floor (`plant_shift`); the game needs no change and `test_hero_feet.gd` measures the real
+sheets. The hero became smaller (scale 0.22) with a smaller head, which reads more serious than the big-headed
+chibi, while keeping the cloak, mask and every worn piece (worn gear is re-rendered from the same rig).
+
+## Hero drops last 3 minutes and keep their roll (2026-12-17)
+Items you drop yourself keep their roll and scrolls (no re-roll, so dropping can't be used to fish for rolls), wait
+1.5 s before you can pick them up again, and fade after 3 minutes; the Wisp pet ignores them. Rare or better asks
+to confirm, so a misplaced drag never loses good gear. Quest parcels can't be dropped.

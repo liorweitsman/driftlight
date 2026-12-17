@@ -367,3 +367,24 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       Numbers: `tools/balance/balance_probe.gd`.
 - [x] Training grounds (Lior, 2026-12-17): six dense one-creature maps (Lv 5-10 Tufthop Warren .. Lv 50-55 Icehorn
       Ridge), tougher than the field, reached from the Waystone Crossroads. Pictures: `docs/training/`.
+- [x] Smooth movement (Lior, 2026-12-17): physics interpolation draws the hero, creatures and camera between physics
+      steps, so movement is smooth at 60, 120 or 144 Hz; backdrop hills, rocks and bushes move with the ground.
+- [x] Bug fixes (Lior, 2026-12-17): bag tabs, dropping through planks (never the floor), knock-backs stop at room
+      edges, and rooms remember their creatures, items on the ground and boss timers (a boss returns 10 min later).
+- [x] Build stamp (2026-12-17): the start screen shows the commit and date; browsers never keep an old build.
+- [x] Combat polish (Lior, 2026-12-17): a real 5-frame swing for every class, the creature's name and health bar over
+      its head while you fight it, shop services (bag space, Lantern Wisp pet, skill and stat reset tomes), rare
+      throwing-star drops.
+- [x] Living backgrounds (Lior, 2026-12-17): drifting clouds and fog, swaying plants, motes of light, slowly
+      shifting light.
+- [x] Class passives and buffs (Lior, 2026-12-17) for every class's 1st job; a whole-keyboard Key Bindings window (O)
+      where skills and items go on any key by drag and drop.
+- [x] Clearer quests (Lior, 2026-12-17): an on-screen tracker with counts and where-to-go hints, "!"/"?" on the
+      minimap and world map, a "ready to hand in" banner and sound, a card-style quest log.
+      Pictures: `docs/ui/quests_before/`, `docs/ui/quests_after/`.
+- [x] Item actions (Lior, 2026-12-17): drag an upgrade scroll onto gear in the bag or Equipment window (success/fail
+      effect and sound), stat cards with green/red arrows and upgrade pips, drop items by right-click or by dragging
+      them out (asks how many; asks again for Rare+). Pictures: `docs/ui/items_before/`, `docs/ui/items_after/`.
+- [x] Hero redesign (Lior, 2026-12-17): smaller, leaner and more menacing (smaller head, slanted eyes), same cloak,
+      mask and worn gear; feet stand exactly on the ground when standing, walking and running on every map.
+      Pictures: `docs/hero/before_*.png`, `docs/hero/after_*.png`.
