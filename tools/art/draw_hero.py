@@ -729,8 +729,15 @@ def poses() -> tuple:
     add("glide", [pose(legB=8, legF=-6, armB=160, armF=-20, cape=20, cape_sy=0.88, tail=-14, kite=(4, -4), head=-3),
                   pose(legB=10, legF=-9, armB=165, armF=-24, cape=24, cape_sy=0.86, tail=-18, kite=(5, -7), head=-3)],
         6, True)
-    add("attack", [pose(lean=-5, legB=-8, legF=6, armB=10, armF=-150, cape=6, tail=-6),
-                   pose(lean=9, legB=14, legF=-12, armB=-20, armF=-80, cape=18, tail=-14, kite=(-6, -2))], 20, False)
+    # A full swing: wind-up (weapon cocked back over the shoulder, weight on the back foot), the arc,
+    # the strike (lunge), the follow-through (weapon swept low, cape flung) and the recovery.
+    add("attack", [pose(lean=-8, bob=1, legB=-10, legF=8, armB=16, armF=-205, cape=4, tail=-4, head=-2),
+                   pose(lean=2, legB=2, legF=-2, armB=0, armF=-136, cape=10, tail=-8),
+                   pose(lean=10, legB=16, legF=-14, armB=-22, armF=-82, cape=18, tail=-14, kite=(-6, -2)),
+                   pose(lean=12, bob=2, legB=18, legF=-16, armB=-30, armF=-28, armF_dy=4, cape=24, tail=-18,
+                        kite=(-8, -1)),
+                   pose(lean=5, bob=1, legB=8, legF=-7, armB=-10, armF=-58, cape=12, tail=-10, kite=(-3, -1))],
+        24, False)
     add("attack_up", [pose(lean=-4, armB=-20, armF=-175, head=-6, cape=6, tail=-8)], 1, False)
     add("attack_down", [pose(bob=-2, legB=20, legF=-24, armB=-40, armF=-10, armF_dy=10, cape=-6, cape_sy=0.85,
                              tail=6, kite=(-4, -8))], 1, False)
@@ -754,21 +761,40 @@ def poses() -> tuple:
 
 # Per class adjustments of the arms for attacks: animation -> frame of it -> overrides.
 ATTACKS = {
-    "wanderer": {"attack": {0: dict(armF=-160), 1: dict(armF=-75)}, "attack_up": {0: dict(armF=-190)},
-                 "attack_down": {0: dict(armF=0, armF_dy=6)}},
-    "blade": {"attack": {0: dict(armF=-170, armF_dx=-6), 1: dict(armF=-82, armF_dx=-10, armF_dy=4)},
+    # The Wanderer swings with the shared frames above.
+    "wanderer": {"attack_up": {0: dict(armF=-190)}, "attack_down": {0: dict(armF=0, armF_dx=6)}},
+    # The Warrior's sword: cocked high behind the head, a wide arc, the cut, the blade swept down past the
+    # front knee, then back to guard.
+    "blade": {"attack": {0: dict(armF=-218, armF_dx=-12, armF_dy=-4),
+                         1: dict(armF=-142, armF_dx=-6),
+                         2: dict(armF=-84, armF_dx=-10, armF_dy=4),
+                         3: dict(armF=-22, armF_dx=-8, armF_dy=10),
+                         4: dict(armF=-60, armF_dx=-6, armF_dy=2)},
               "attack_up": {0: dict(armF=-196, armF_dx=-14, armF_dy=6)},
               "attack_down": {0: dict(armF=-4, armF_dx=-14, armF_dy=-30)}},
-    "wind": {"attack": {0: dict(armF=-4, armF_dx=-6), 1: dict(armF=-2, armF_dx=10)},
+    # The bow: draw, hold at full draw, release (bow arm forward), recoil, and lower.
+    "wind": {"attack": {0: dict(armF=-4, armF_dx=-6, legB=-6, legF=4, cape=2),
+                        1: dict(armF=-6, armF_dx=-8, legB=-6, legF=4, cape=2),
+                        2: dict(armF=-2, armF_dx=10, legB=6, legF=-6),
+                        3: dict(armF=-10, armF_dx=8, armF_dy=-2, legB=4, legF=-4, cape=14),
+                        4: dict(armF=-14, armF_dx=2, legB=2, legF=-2, cape=8)},
              "attack_up": {0: dict(armF=-62, armF_dx=-8, armF_dy=-10)},
              "attack_down": {0: dict(armF=40, armF_dx=-6, armF_dy=-4)}},
-    # Daggers: a crouched wind-up with the blade low at the hip, then a lunging stab with the off-hand
-    # dagger swung back; up and down strikes stab with the front dagger.
+    # Daggers: a crouched wind-up with the blade low at the hip, the coil, a lunging stab with the off-hand
+    # dagger swung back, the full reach, and the recovery; up and down strikes stab with the front dagger.
     "thief": {"attack": {0: dict(armF=25, armB=-60, legB=-10, legF=8, cape=2),
-                         1: dict(legB=24, legF=-20, armF=-92, armF_dx=16, armF_dy=-4, armB=60, cape=24, kite=(-10, -2))},
+                         1: dict(armF=8, armB=-48, legB=-2, legF=2, cape=8),
+                         2: dict(legB=24, legF=-20, armF=-92, armF_dx=16, armF_dy=-4, armB=60, cape=24, kite=(-10, -2)),
+                         3: dict(legB=28, legF=-24, armF=-96, armF_dx=22, armF_dy=-4, armB=70, cape=28, kite=(-12, -2)),
+                         4: dict(legB=10, legF=-8, armF=-44, armF_dx=6, armB=22, cape=14, kite=(-4, -1))},
               "attack_up": {0: dict(armF=-150, armF_dx=20, armF_dy=-24, armB=40)},
               "attack_down": {0: dict(armF=16, armF_dy=8, armB=-20)}},
-    "ink": {"attack": {0: dict(armF=12, armF_dx=-6), 1: dict(armF=-28, armF_dx=10)},
+    # The brush-staff: drawn back, a flourish up, the sweep forward, the reach, and back.
+    "ink": {"attack": {0: dict(armF=12, armF_dx=-6),
+                       1: dict(armF=-4, armF_dx=-2, armF_dy=-6),
+                       2: dict(armF=-28, armF_dx=10),
+                       3: dict(armF=-44, armF_dx=14, armF_dy=2),
+                       4: dict(armF=-16, armF_dx=4)},
             "attack_up": {0: dict(armF=-8, armF_dy=-18)}, "attack_down": {0: dict(armF=30, armF_dx=-4)}},
 }
 
@@ -1049,8 +1075,31 @@ def preview(path: str) -> None:
     sheet.save(path)
 
 
+def attack_sheet(path: str) -> None:
+    """Every class's attack frames in a row (forward swing, then up and down strikes), for docs/motion/."""
+    frames, anims = poses()
+    picks = [i for name in ("attack", "attack_up", "attack_down") for i in anims[name]["frames"]]
+    batch = []
+    for job, fn in CLASSES.items():
+        qs = poses_for(job)
+        color, tl, hd = build(fn, "color"), build_tail("spiky", "color"), build_head("oval", "color")
+        for i in picks:
+            batch += [frame_svg({"tail": tl, "head": hd}.get(layer, color), qs[i], layer) for layer in PREVIEW_ORDER]
+    images = render(batch)
+    sheet = Image.new("RGBA", (FW * len(picks), FH * len(CLASSES)), (232, 238, 242, 255))
+    k = 0
+    for r in range(len(CLASSES)):
+        for c in range(len(picks)):
+            for _ in PREVIEW_ORDER:
+                sheet.alpha_composite(images[k], (c * FW, r * FH))
+                k += 1
+    sheet.save(path)
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["preview"]:
+    if sys.argv[1:2] == ["attacks"]:
+        attack_sheet(sys.argv[2])
+    elif sys.argv[1:2] == ["preview"]:
         preview(sys.argv[2] if len(sys.argv) > 2 else "hero_preview.png")
     else:
         write_all()

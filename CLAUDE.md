@@ -119,7 +119,8 @@ addons/gut GUT 9.7.1 (do not edit)
   the Quickstep speed buff. Weapons per class (`tools/data/build_gear.py`): swords (Warrior, Wanderer), bows, ink
   brushes, and paired daggers (Thief, one matching each bow). A class's strike effect is `Jobs.attack_effect`
   (sword "slash", Thief "stab"); per-class attack poses are `ATTACKS` in `draw_hero.py` (animation -> frame ->
-  overrides), which may only change arm, leg, cape and kite keys (`CLASS_POSE_KEYS`).
+  overrides; the forward attack is a 5-frame swing: wind-up, arc, strike (`Player.STRIKE_FRAME`), follow-through,
+  recover; the hit lands after `attack_windup_time`; `draw_hero.py attacks <png>` draws them all), which may only change arm, leg, cape and kite keys (`CLASS_POSE_KEYS`).
   Hero animations (`draw_hero.poses()`): idle, walk and run (8-frame cycles from `stride()`: legs lift on the pass,
   the body dips after each step), jump (push-off, tuck), apex, fall, land, glide, attacks, climb, hurt. `Player.choose_animation`
   picks them (walk below `walk_below`, apex near the top of a jump, land after a drop), `stride_rate` keeps the

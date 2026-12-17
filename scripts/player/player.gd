@@ -124,7 +124,9 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var rope_grab_margin: float = 6.0
 
 @export_group("Attack")
-## Seconds the strike can hit.
+## Seconds from pressing Attack to the blade meeting the target (the wind-up frame of the swing).
+@export var attack_windup_time: float = 0.04
+## Seconds the strike can hit, after the wind-up.
 @export var attack_active_time: float = 0.12
 ## Seconds between strikes (counted from the start of a strike).
 @export var attack_cooldown: float = 0.32
@@ -195,6 +197,7 @@ var facing: float = 1.0
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _attack_active_left: float = 0.0
+var _windup_left: float = 0.0
 var _attack_cooldown_left: float = 0.0
 var _attack_direction: AttackDirection = AttackDirection.FORWARD
 var _stun_left: float = 0.0
@@ -228,6 +231,8 @@ var _climbing: Rope = null
 var _regrab_left: float = 0.0
 ## Distance from the body's centre down to the feet (px).
 const FEET_OFFSET: float = 10.0
+## The frame of the attack animation where the weapon meets the target (draw_hero.py: wind-up, arc, strike...).
+const STRIKE_FRAME: int = 2
 
 @onready var health: Health = $Health
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -540,6 +545,10 @@ func use_item(item_id: StringName) -> bool:
 
 func _update_attack(delta: float) -> void:
 	_attack_cooldown_left = tick_timer(_attack_cooldown_left, delta)
+	if _windup_left > 0.0:
+		_windup_left = tick_timer(_windup_left, delta)
+		if _windup_left <= 0.0:
+			_release_strike()
 	if _attack_active_left > 0.0:
 		_attack_active_left = tick_timer(_attack_active_left, delta)
 		if _attack_active_left <= 0.0:
@@ -600,14 +609,15 @@ func throw_star() -> bool:
 	Projectile.throw_star(get_parent(), global_position + Vector2(throw_offset.x * facing, throw_offset.y), facing, star,
 		throw_damage(hit[0], throw_damage_percent), hit[1], throw_speed, throw_range, pierce, star_spin)
 	_sprite.play(&"attack")
-	_sprite.frame = 1
+	_sprite.frame = STRIKE_FRAME
 	Audio.play_sfx(&"strike", -6.0)
 	return true
 
 
 func _start_attack(direction: AttackDirection) -> void:
 	_attack_direction = direction
-	_attack_active_left = attack_active_time
+	_attack_active_left = attack_active_time + attack_windup_time
+	_windup_left = attack_windup_time
 	_attack_cooldown_left = attack_cooldown
 	var hit: Array = GameState.roll_damage(_rng)
 	attack_hitbox.damage = hit[0]
@@ -619,15 +629,23 @@ func _start_attack(direction: AttackDirection) -> void:
 	_slash.rotation = slash_rotation(direction)
 	_slash.flip_v = direction != AttackDirection.FORWARD and facing < 0.0
 	_slash.flip_h = direction == AttackDirection.FORWARD and facing < 0.0
-	_slash.visible = true
-	_slash.play(Jobs.attack_effect(GameState.job))
 	_sprite.play(attack_animation(direction))
 	_sprite.frame = 0
+	if attack_windup_time <= 0.0:
+		_release_strike()
+
+
+## The blade meets the target: the hitbox turns on, the slash shows and the swing sounds.
+func _release_strike() -> void:
+	_windup_left = 0.0
+	_slash.visible = true
+	_slash.play(Jobs.attack_effect(GameState.job))
 	attack_hitbox.active = true
 	Audio.play_sfx(&"strike", -3.0)
 
 
 func _end_attack() -> void:
+	_windup_left = 0.0
 	attack_hitbox.active = false
 	_slash.visible = false
 
