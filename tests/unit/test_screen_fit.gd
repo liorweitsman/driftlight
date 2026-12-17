@@ -61,3 +61,9 @@ func test_movement_is_drawn_smoothly_between_physics_steps() -> void:
 	var player: Player = load("res://scenes/player/player.tscn").instantiate()
 	assert_eq(player.get_node("Camera2D").process_callback, Camera2D.CAMERA2D_PROCESS_PHYSICS, "camera steps with physics")
 	player.free()
+
+
+## The start screen shows which build is running ("dev" locally; CI writes the commit and date).
+func test_build_stamp_is_shown() -> void:
+	assert_true(BuildInfo.label().begins_with("Build "))
+	assert_ne(BuildInfo.STAMP, "", "never empty")

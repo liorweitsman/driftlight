@@ -51,6 +51,13 @@ func _ready() -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_select.add_child(heading)
 	_build_create_panel()
+	var stamp: Label = GameWindow.make_label(BuildInfo.label(), 18, GameWindow.SOFT, 4)
+	stamp.name = "BuildStamp"
+	stamp.position = Vector2(1500, 1040)
+	stamp.size = Vector2(400, 28)
+	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	stamp.modulate.a = 0.7
+	_root.add_child(stamp)
 	refresh_cards()
 	($Root/Sky as TextureRect).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED  # no stretching on wide screens
 	UiFrame.track(_root)

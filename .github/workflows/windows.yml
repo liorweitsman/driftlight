@@ -52,6 +52,9 @@ jobs:
       - name: Run tests
         run: ~/godot/godot --headless --path . -s res://addons/gut/gut_cmdln.gd
 
+      - name: Stamp the build (commit and date on the start screen)
+        run: bash tools/ci/stamp_build.sh
+
       - name: Export for Windows
         run: |
           mkdir -p build/windows

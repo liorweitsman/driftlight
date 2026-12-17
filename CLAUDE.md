@@ -261,6 +261,8 @@ and replaces the `latest` GitHub Release with `Driftlight-Windows.zip` on every 
 
 ## Browser build
 `.github/workflows/web.yml` runs the tests, exports the "Web" preset (`export_presets.cfg`) and
-publishes it to GitHub Pages on every push to `main`. If tests fail, nothing is published. Keep
+publishes it to GitHub Pages on every push to `main`. If tests fail, nothing is published. Before exporting, both workflows run
+`tools/ci/stamp_build.sh` (commit and date into `BuildInfo.STAMP`, shown on the start screen; "dev" locally), and web.yml
+runs `tools/ci/bust_web_cache.sh` (the .pck/.wasm get commit-tagged names, so browsers never keep a cached old build). Keep
 the Web preset single-threaded (`variant/thread_support=false`): GitHub Pages can't send the
 headers a multi-threaded build needs.

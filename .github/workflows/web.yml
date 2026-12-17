@@ -53,11 +53,18 @@ jobs:
       - name: Run tests
         run: ~/godot/godot --headless --path . -s res://addons/gut/gut_cmdln.gd
 
+      - name: Stamp the build (commit and date on the start screen)
+        run: bash tools/ci/stamp_build.sh
+
       - name: Export for the web
         run: |
           mkdir -p build/web
           ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.pck
+
+      # New file names each commit, so browsers never keep playing a cached old build.
+      - name: Tag the web files with the commit
+        run: bash tools/ci/bust_web_cache.sh build/web
 
       # A downloadable copy of every build, even while GitHub Pages is off.
       - uses: actions/upload-artifact@v7
