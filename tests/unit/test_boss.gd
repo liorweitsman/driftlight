@@ -196,3 +196,30 @@ func test_bolts_and_spikes_appear_in_a_real_arena() -> void:
 	assert_eq(spikes.size(), boss.spikes_per_erupt)
 	for spike: Node2D in spikes:
 		assert_almost_eq(spike.global_position.y, boss.global_position.y, 4.0, "spikes come out of the ground")
+
+
+## Every boss fights to its own theme (Lior, 2026-12-17): no two boss rooms share a track.
+const BOSS_ROOMS: Dictionary[String, String] = {
+	"anchor_warden": "res://scenes/levels/rope_shoals/shoals_08_anchor_deck.tscn",
+	"prism_warden": "res://scenes/levels/glass_reach/glass_07_aurora_heart.tscn",
+	"galebrow": "res://scenes/levels/windlight_meadows/meadow_06_mill_crown.tscn",
+	"hollowhart": "res://scenes/levels/deepwood/deep_06_heartwood_hollow.tscn",
+	"coralback": "res://scenes/levels/sunfall/sun_06_wreck_lagoon.tscn",
+	"sunscarab": "res://scenes/levels/sandsea/sand_06_sun_throne.tscn",
+	"rimeback": "res://scenes/levels/frostpeak/frost_07_glacier_crown.tscn",
+}
+
+
+func test_every_boss_has_its_own_theme() -> void:
+	var seen: Dictionary[String, String] = {}
+	for id: String in BOSS_ROOMS:
+		var state: SceneState = (load(BOSS_ROOMS[id]) as PackedScene).get_state()
+		var music: AudioStream = null
+		for i: int in state.get_node_property_count(0):  # the room's own settings, without building the room
+			if state.get_node_property_name(0, i) == &"music":
+				music = state.get_node_property_value(0, i)
+		assert_not_null(music, "%s's room has music" % id)
+		var path: String = music.resource_path if music != null else ""
+		assert_eq(path, "res://assets/audio/music/boss_%s.ogg" % id, "%s plays its own theme" % id)
+		assert_false(seen.has(path), "%s shares its theme with %s" % [id, seen.get(path, "")])
+		seen[path] = id

@@ -26,15 +26,15 @@ ARENAS = [
     ("res://scenes/levels/rope_shoals/shoals_08_anchor_deck.tscn", "Anchor Deck", SHOALS, "shoals_anchor", "feathers",
      "f0d0c8", "boss_anchor_warden", "anchor_warden", (SILENT_ANCHOR, "deck"), "exit"),
     (build_meadows.DIR + "meadow_06_mill_crown.tscn", "Mill Crown", build_meadows.REGION, "meadow_mill", "petals",
-     "f4ecf8", "boss_anchor_warden", "galebrow", (build_meadows.HOLLOW, "east"), "edge"),
+     "f4ecf8", "boss_galebrow", "galebrow", (build_meadows.HOLLOW, "east"), "edge"),
     (build_deepwood.DIR + "deep_06_heartwood_hollow.tscn", "Heartwood Hollow", build_deepwood.REGION, "deep_heart",
-     "spores", "b8d8c8", "boss_prism_warden", "hollowhart", (build_deepwood.ELDER, "east"), "edge"),
+     "spores", "b8d8c8", "boss_hollowhart", "hollowhart", (build_deepwood.ELDER, "east"), "edge"),
     (build_sunfall.DIR + "sun_06_wreck_lagoon.tscn", "Wreck Lagoon", build_sunfall.REGION, "sun_wreck", "sea_spray",
-     "c0d4e8", "boss_anchor_warden", "coralback", (build_sunfall.CAPE, "east"), "edge"),
+     "c0d4e8", "boss_coralback", "coralback", (build_sunfall.CAPE, "east"), "edge"),
     (build_sandsea.DIR + "sand_06_sun_throne.tscn", "Sun Throne", build_sandsea.REGION, "sand_throne", "motes",
-     "ffd8c0", "boss_prism_warden", "sunscarab", (build_sandsea.RUINS, "east"), "edge"),
+     "ffd8c0", "boss_sunscarab", "sunscarab", (build_sandsea.RUINS, "east"), "edge"),
     (build_frostpeak.DIR + "frost_07_glacier_crown.tscn", "Glacier Crown", build_frostpeak.REGION, "frost_crown",
-     "glass_snow", "c8dcf0", "boss_prism_warden", "rimeback", (build_frostpeak.SUMMIT, "east"), "edge"),
+     "glass_snow", "c8dcf0", "boss_rimeback", "rimeback", (build_frostpeak.SUMMIT, "east"), "edge"),
 ]
 
 

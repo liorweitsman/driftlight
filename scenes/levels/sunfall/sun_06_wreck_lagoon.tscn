@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/levels/room.gd" id="room"]
 [ext_resource type="Script" path="res://scripts/levels/room_exit.gd" id="exit"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/boss_anchor_warden.ogg" id="music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/boss_coralback.ogg" id="music"]
 [ext_resource type="TileSet" path="res://assets/tiles/rope_shoals_tileset.tres" id="tiles"]
 [ext_resource type="TileSet" path="res://assets/tiles/sunfall_art_tileset.tres" id="art"]
 [ext_resource type="Resource" path="res://assets/sprites/decor/sunfall_decor.tres" id="decor"]

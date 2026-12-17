@@ -323,6 +323,176 @@ def boss_prism_warden() -> None:
     sc.render("boss_prism_warden", 1.0, -17.0)
 
 
+def _boss_drums(sc, bar: int, kicks=(0, 2), snares=(1, 3), shakes: int = 8, kick_gain: float = 1.0) -> None:
+    """A boss track's drum bar: kicks, snares and a shaker line."""
+    for beat in kicks:
+        sc.mix.add(s.kick(kick_gain if beat in (0, 2) else kick_gain * 0.7), sc.t(bar, beat), wet=0.05)
+    for beat in snares:
+        sc.mix.add(s.snare(1.0), sc.t(bar, beat), wet=0.25)
+    for i in range(shakes):
+        sc.mix.add(s.shaker(1.1 if i % 2 else 0.6), sc.t(bar, i * sc.bpb / shakes), pan=0.3, wet=0.1)
+
+
+# --- Boss: "Galebrow" (Mill Crown, Meadows) — G mixolydian, 150 bpm. A wild barn dance in a gale:
+# galloping plucks, a stomping kick and a whirling flute, the windmill's sails turning too fast. --
+
+def boss_galebrow() -> None:
+    sc = Score(150, 4, 16)
+    prog = ["G", "F", "C", "G", "G", "F", "D", "D"] * 2
+    roots = {"G": 43, "F": 41, "C": 36, "D": 38}
+    voicings = {"G": [55, 59, 62, 67], "F": [53, 57, 60, 65], "C": [52, 55, 60, 64], "D": [54, 57, 62, 66]}
+    for bar, name in enumerate(prog):
+        for i, off in enumerate([0, 7, 12, 7, 0, 7, 10, 7]):  # galloping bass
+            sc.mix.add(s.bass(roots[name] + off, 0.4 * sc.beat), sc.t(bar, i * 0.5), gain=0.75, wet=0.05)
+        _boss_drums(sc, bar, kicks=(0, 1, 2, 3), snares=(1, 3))
+        for i in range(8):  # strummed plucks on the off-beats
+            if i % 2:
+                for j, note in enumerate(voicings[name]):
+                    sc.mix.add(s.pluck(note + 12, 0.4, tone=1.4), sc.t(bar, i * 0.5 + j * 0.012),
+                               pan=-0.4 + 0.27 * j, gain=0.22, wet=0.25)
+    theme = [
+        (0, 0, 0.5, 79), (0, 0.5, 0.5, 81), (0, 1, 1, 83), (0, 2, 0.5, 81), (0, 2.5, 0.5, 79), (0, 3, 1, 77),
+        (1, 0, 0.5, 77), (1, 0.5, 0.5, 79), (1, 1, 1, 81), (1, 2, 2, 77),
+        (2, 0, 0.5, 76), (2, 0.5, 0.5, 77), (2, 1, 1, 79), (2, 2, 1, 84), (2, 3, 1, 83),
+        (3, 0, 3, 79), (3, 3, 1, 74),
+        (4, 0, 0.5, 79), (4, 0.5, 0.5, 81), (4, 1, 1, 83), (4, 2, 1, 86), (4, 3, 1, 84),
+        (5, 0, 1, 83), (5, 1, 1, 81), (5, 2, 2, 77),
+        (6, 0, 0.5, 78), (6, 0.5, 0.5, 79), (6, 1, 1, 81), (6, 2, 2, 86), (7, 0, 2, 85), (7, 2, 2, 81),
+    ]
+    sc.melody(theme, lambda n, d: s.flute(n, d, breath=0.06, vibrato=0.2), gain=0.85, wet=0.3)
+    sc.melody(theme, lambda n, d: s.flute(n, d, breath=0.06, vibrato=0.2), gain=0.7, wet=0.3, bar_offset=8)
+    sc.melody(theme, s.lead, gain=0.35, wet=0.3, bar_offset=8, transpose=-12, pan=0.35)
+    sc.render("boss_galebrow", 0.8, -17.0, extra=s.wind_bed(sc.seconds, 400, 2200, (4, 9)) * 0.3)
+
+
+# --- Boss: "Hollowhart" (Heartwood Hollow, Deepwood) — C minor, 6/8, eighths at 204 bpm (felt in two).
+# Heavy wooden drums, a marimba ostinato like knocking roots, low pads: the old tree wakes. --------
+
+def boss_hollowhart() -> None:
+    sc = Score(204, 6, 16)  # six eighth-beats per bar (two big beats of 68 bpm)
+    prog = ["Cm", "Cm", "Ab", "Bb", "Cm", "Cm", "Fm", "G"] * 2
+    voicings = {"Cm": [48, 55, 60, 63], "Ab": [44, 51, 56, 60], "Bb": [46, 53, 58, 62], "Fm": [41, 53, 56, 60],
+                "G": [43, 50, 55, 59]}
+    for bar, name in enumerate(prog):
+        v = voicings[name]
+        sc.mix.add(s.pad(v[0] - 12, 6 * sc.beat, bright=2.5), sc.t(bar), gain=0.35, wet=0.4)
+        sc.mix.add(s.bass(v[0] - 12, 2.5 * sc.beat), sc.t(bar), gain=0.8, wet=0.05)
+        sc.mix.add(s.bass(v[0] - 12, 1.5 * sc.beat), sc.t(bar, 3), gain=0.65, wet=0.05)
+        for beat, slap, g in ((0, False, 1.0), (2, True, 0.6), (3, False, 0.85), (4, True, 0.5), (5, True, 0.7)):
+            sc.mix.add(s.frame_drum(g, slap), sc.t(bar, beat), pan=0.2 if slap else -0.1, gain=0.8, wet=0.25)
+        sc.mix.add(s.kick(1.0), sc.t(bar, 0), wet=0.05)
+        sc.mix.add(s.kick(0.8), sc.t(bar, 3), wet=0.05)
+        for i in range(6):  # knocking marimba
+            note = [v[1], v[2], v[3], v[2], v[1] + 12, v[2]][i] + 12
+            sc.mix.add(s.marimba(note, 0.35), sc.t(bar, i), pan=-0.5 + i * 0.2, gain=0.35, wet=0.3)
+    theme = [
+        (0, 0, 2, 72), (0, 2, 1, 75), (0, 3, 3, 79), (1, 0, 2, 77), (1, 2, 1, 75), (1, 3, 3, 74),
+        (2, 0, 2, 72), (2, 2, 1, 75), (2, 3, 2, 80), (2, 5, 1, 79), (3, 0, 6, 77),
+        (4, 0, 2, 79), (4, 2, 1, 80), (4, 3, 3, 84), (5, 0, 2, 82), (5, 2, 1, 80), (5, 3, 3, 79),
+        (6, 0, 2, 77), (6, 2, 1, 75), (6, 3, 3, 72), (7, 0, 3, 74), (7, 3, 3, 71),
+    ]
+    sc.melody(theme, s.lead, gain=0.7, wet=0.4)
+    sc.melody(theme, s.lead, gain=0.6, wet=0.4, bar_offset=8)
+    sc.melody(theme, lambda n, d: s.marimba(n, d), gain=0.5, wet=0.35, bar_offset=8, transpose=-12, pan=-0.3)
+    sc.render("boss_hollowhart", 1.3, -17.0)
+
+
+# --- Boss: "Coralback" (Wreck Lagoon, Sunfall) — F minor, 136 bpm. Steel pans turned stormy over a
+# rolling surf bass and crashing drums: the reef itself fights back. ------------------------------
+
+def boss_coralback() -> None:
+    sc = Score(136, 4, 16)
+    prog = ["Fm", "Fm", "Db", "Eb", "Fm", "Fm", "Bbm", "C"] * 2
+    roots = {"Fm": 41, "Db": 37, "Eb": 39, "Bbm": 34, "C": 36}
+    voicings = {"Fm": [53, 56, 60, 65], "Db": [53, 56, 61, 65], "Eb": [51, 55, 58, 63], "Bbm": [53, 58, 61, 65],
+                "C": [52, 55, 60, 64]}
+    for bar, name in enumerate(prog):
+        for i, off in enumerate([0, 0, 12, 0, 7, 0, 10, 12]):
+            sc.mix.add(s.bass(roots[name] + off, 0.42 * sc.beat), sc.t(bar, i * 0.5), gain=0.8, wet=0.05)
+        _boss_drums(sc, bar, kicks=(0, 0.75, 2, 2.75), snares=(1, 3), shakes=16)
+        for i in range(8):  # pan riff in syncopated eighths
+            if i in (0, 3, 4, 6, 7):
+                note = voicings[name][[0, 1, 2, 3, 2, 1, 3, 2][i]] + 12
+                sc.mix.add(s.steel_pan(note, 0.4), sc.t(bar, i * 0.5), pan=-0.3 + 0.08 * i, gain=0.4, wet=0.3)
+    theme = [
+        (0, 0, 1, 77), (0, 1, 0.5, 79), (0, 1.5, 1.5, 80), (0, 3, 1, 84), (1, 0, 2, 82), (1, 2, 2, 80),
+        (2, 0, 1, 77), (2, 1, 0.5, 79), (2, 1.5, 1.5, 80), (2, 3, 1, 87), (3, 0, 4, 84),
+        (4, 0, 1, 85), (4, 1, 1, 84), (4, 2, 2, 82), (5, 0, 1, 80), (5, 1, 1, 79), (5, 2, 2, 77),
+        (6, 0, 1, 77), (6, 1, 1, 80), (6, 2, 2, 82), (7, 0, 2, 79), (7, 2, 2, 76),
+    ]
+    sc.melody(theme, s.lead, gain=0.8, wet=0.35)
+    sc.melody(theme, lambda n, d: s.steel_pan(n, d), gain=0.6, wet=0.35, bar_offset=8)
+    sc.melody(theme, s.lead, gain=0.4, wet=0.35, bar_offset=8, transpose=-12, pan=0.4)
+    sc.render("boss_coralback", 1.0, -17.0, extra=s.wind_bed(sc.seconds, 200, 900, (2, 3)) * 0.35)
+
+
+# --- Boss: "Sunscarab" (Sun Throne, Sandsea) — D Phrygian dominant, 144 bpm. Fast oud runs and
+# pounding frame drums with jingles, a snake-charmer flute: an old sun god in a hurry. ------------
+
+def boss_sunscarab() -> None:
+    sc = Score(144, 4, 16)
+    prog = ["D", "D", "Eb", "D", "D", "D", "Cm", "Eb"] * 2
+    roots = {"D": 38, "Eb": 39, "Cm": 36}
+    for bar, name in enumerate(prog):
+        r = roots[name]
+        for i, off in enumerate([0, 0, 12, 0, 1, 0, 7, 0]):
+            sc.mix.add(s.bass(r + off, 0.4 * sc.beat), sc.t(bar, i * 0.5), gain=0.75, wet=0.05)
+        for beat, slap, g in ((0, False, 1.0), (0.5, True, 0.5), (1, True, 0.8), (2, False, 0.9), (2.5, False, 0.6),
+                              (3, True, 0.8), (3.5, True, 0.5)):
+            sc.mix.add(s.frame_drum(g, slap), sc.t(bar, beat), pan=0.25 if slap else -0.1, gain=0.85, wet=0.2)
+        sc.mix.add(s.kick(1.0), sc.t(bar, 0), wet=0.05)
+        sc.mix.add(s.kick(0.8), sc.t(bar, 2), wet=0.05)
+        for k in range(4):
+            sc.mix.add(s.jingle(0.6 + 0.3 * (k % 2)), sc.t(bar, k + 0.5), pan=0.5, gain=0.35, wet=0.2)
+        run = [0, 1, 4, 5, 7, 5, 4, 1]  # oud runs in the scale
+        for i, step in enumerate(run):
+            sc.mix.add(s.oud(r + 24 + step, 0.3), sc.t(bar, i * 0.5), pan=-0.3, gain=0.35, wet=0.25)
+    theme = [
+        (0, 0, 1, 74), (0, 1, 0.5, 75), (0, 1.5, 0.5, 78), (0, 2, 2, 79), (1, 0, 1, 81), (1, 1, 1, 79), (1, 2, 2, 78),
+        (2, 0, 0.5, 75), (2, 0.5, 0.5, 78), (2, 1, 1, 79), (2, 2, 1, 82), (2, 3, 1, 81), (3, 0, 4, 79),
+        (4, 0, 1, 86), (4, 1, 0.5, 84), (4, 1.5, 0.5, 82), (4, 2, 2, 81), (5, 0, 1, 79), (5, 1, 1, 78), (5, 2, 2, 75),
+        (6, 0, 1, 75), (6, 1, 1, 78), (6, 2, 2, 79), (7, 0, 2, 78), (7, 2, 2, 74),
+    ]
+    sc.melody(theme, lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.45), gain=0.8, wet=0.35)
+    sc.melody(theme, lambda n, d: s.oud(n, d), gain=0.7, wet=0.3, bar_offset=8)
+    sc.melody(theme, lambda n, d: s.flute(n, d, breath=0.1, vibrato=0.45), gain=0.45, wet=0.35, bar_offset=8,
+              transpose=12, pan=0.3)
+    sc.render("boss_sunscarab", 0.9, -17.0, extra=s.wind_bed(sc.seconds, 300, 1400, (3, 6)) * 0.25)
+
+
+# --- Boss: "Rimeback" (Glacier Crown, Frostpeak) — B minor, 126 bpm in 3/4. A cold waltz that won't
+# stop turning: glassy bells, a heavy kick on one, icy pads and howling wind. ---------------------
+
+def boss_rimeback() -> None:
+    sc = Score(126, 3, 24)
+    prog = ["Bm", "Bm", "G", "G", "Em", "Em", "F#", "F#"] * 3
+    voicings = {"Bm": [47, 54, 59, 62], "G": [43, 55, 59, 62], "Em": [40, 55, 59, 64], "F#": [42, 54, 58, 61]}
+    for bar, name in enumerate(prog):
+        v = voicings[name]
+        if bar % 2 == 0:
+            for j, note in enumerate(v):
+                sc.mix.add(s.pad(note, 6 * sc.beat, bright=4.0, detune=0.15), sc.t(bar), pan=-0.5 + j * 0.33,
+                           gain=0.25, wet=0.6)
+        sc.mix.add(s.bass(v[0] - 12, 0.9 * sc.beat), sc.t(bar), gain=0.85, wet=0.05)
+        sc.mix.add(s.kick(1.0), sc.t(bar, 0), wet=0.05)
+        sc.mix.add(s.snare(0.7), sc.t(bar, 1), wet=0.35)
+        sc.mix.add(s.snare(0.9), sc.t(bar, 2), wet=0.35)
+        for i in range(6):  # icy eighth-note bells
+            note = v[1:][[0, 1, 2, 1, 2, 1][i]] + 24
+            sc.mix.add(s.bell(note, 0.5, ratio=3.5, index=1.5), sc.t(bar, i * 0.5), pan=np.sin(i * 1.1) * 0.6,
+                       gain=0.25, wet=0.5)
+    theme = [
+        (0, 0, 2, 78), (0, 2, 1, 76), (1, 0, 3, 74), (2, 0, 1, 71), (2, 1, 1, 74), (2, 2, 1, 79),
+        (3, 0, 3, 78), (4, 0, 2, 76), (4, 2, 1, 74), (5, 0, 3, 71), (6, 0, 1, 73), (6, 1, 1, 74), (6, 2, 1, 76),
+        (7, 0, 3, 73),
+    ]
+    sc.melody(theme, s.lead, gain=0.75, wet=0.45)
+    sc.melody(theme, s.lead, gain=0.6, wet=0.45, bar_offset=8, transpose=12)
+    sc.melody(theme, lambda n, d: s.bell(n, d, ratio=2.0, index=1.0), gain=0.45, wet=0.55, bar_offset=16)
+    sc.melody(theme, s.lead, gain=0.55, wet=0.45, bar_offset=16, transpose=-12, pan=0.3)
+    sc.render("boss_rimeback", 1.4, -17.0, extra=s.wind_bed(sc.seconds, 300, 2600, (2, 6)) * 0.45)
+
+
 # --- Severed Span / Wind Hollow: "Snapped Lines" — D minor, 112 bpm. Rain, gusts and a driving pulse. --
 
 def shoals_storm() -> None:
@@ -831,6 +1001,11 @@ TRACKS = {
     "silent_tower": silent_tower,
     "boss_anchor_warden": boss_anchor_warden,
     "boss_prism_warden": boss_prism_warden,
+    "boss_galebrow": boss_galebrow,
+    "boss_hollowhart": boss_hollowhart,
+    "boss_coralback": boss_coralback,
+    "boss_sunscarab": boss_sunscarab,
+    "boss_rimeback": boss_rimeback,
     "shoals_storm": shoals_storm,
     "meadow_kites": meadow_kites,
     "meadow_dusk": meadow_dusk,
