@@ -173,6 +173,21 @@ def rare_find() -> np.ndarray:
     return s.reverb(out, size=0.9, damp=5000)
 
 
+def quest_ready() -> np.ndarray:
+    """A quest has all it needs: two quick plucked notes, then a held chord bell a fifth above,
+    like a small "ta-daa" from a music box. Shorter and plainer than the level-up fanfare."""
+    out = np.zeros(int(1.6 * s.SR))
+    for i, note in enumerate((67, 72)):  # G4 C5
+        tone = s.bell(note, 0.35, ratio=3.0, index=0.8)
+        start = int(i * 0.11 * s.SR)
+        out[start:start + len(tone)] += tone[: len(out) - start] * 0.35
+    start = int(0.24 * s.SR)
+    for note in (76, 79, 84):  # E5 G5 C6
+        tone = s.bell(note, 1.2, ratio=2.0, index=0.4)
+        out[start:start + len(tone)] += tone[: len(out) - start] * 0.28
+    return s.reverb(out, size=0.7, damp=6000)
+
+
 def death() -> np.ndarray:
     t = s.time_axis(1.6)
     fall = sweep(t, 300, 55, 0.5) * env(t, 0.01, 2.2)
@@ -259,6 +274,7 @@ SOUNDS = {
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
     "jump": jump, "land": land, "strike": strike, "hit": hit, "hush_die": hush_die, "hurt": hurt,
     "portal": portal, "level_up": level_up, "level_up_fanfare": level_up_fanfare, "rare_find": rare_find,
+    "quest_ready": quest_ready,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
 }
 

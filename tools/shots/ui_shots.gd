@@ -3,6 +3,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tools/shots/ui_shots.tscn -- <folder> [phone]
 ## <folder> is under res://docs/ui/ (e.g. "after"). With "phone" it shoots the phone layout instead
 ## (run it with a phone-shaped --resolution such as 2340x1080).
+## With "quests" it only shoots the quest screens: tracker, ready notice, log, world map, minimap markers.
 ## With "keys" it only shoots the keyboard Key Bindings window and each class's Skills window (passives, buffs).
 ## With "services" it only shoots the shop services (shop list, a stitched-out bag, the Lantern Wisp).
 ## It writes a mid-game Thief into all four character slots: back up user:// first if you care.
@@ -121,6 +122,10 @@ func _run() -> void:
 	GameState.slot = 1
 	if "services" in OS.get_cmdline_user_args():
 		await _service_screens()
+		get_tree().quit()
+		return
+	if "quests" in OS.get_cmdline_user_args():
+		await _quest_screens()
 		get_tree().quit()
 		return
 	if "keys" in OS.get_cmdline_user_args():
@@ -290,3 +295,39 @@ func _key_screens() -> void:
 	hud.keys_window._show_shelf(2)
 	await _shot("keys_keyboard_items")
 	hud.open_from_menu(&"keys")
+
+
+## Quests in three states (half done, ready to hand in, collecting) for the quest screens.
+func _quest_screens() -> void:
+	GameState.quests.clear()
+	for quest_id: StringName in [&"corran_test", &"corran_gusts", &"mira_dust"]:
+		GameState.quests[quest_id] = {"state": GameState.QUEST_ACTIVE, "kills": 0}
+	GameState.quests[&"corran_test"]["kills"] = 12
+	GameState.quests[&"corran_gusts"]["kills"] = 9
+	GameState.inventory.add(ItemData.find(&"hush_dust"), 4)
+	world = (load("res://scenes/levels/world.tscn") as PackedScene).instantiate()
+	world.load_save_on_start = false
+	add_child(world)
+	await _f(5)
+	hud = world._hud
+	world._load_room(FIELD)
+	await _f(5)
+	world._place_player(world.current_room.get_player_start())
+	await _f(60)
+	await _shot("quests_field_tracker")
+	GameState.record_kill(&"gustling")  # the 10th: ready to hand in
+	await _f(12)
+	await _shot("quests_ready_notice")
+	hud.open_from_menu(&"quests")
+	await _shot("quests_log")
+	hud.open_from_menu(&"quests")
+	await _f(20)
+	hud.open_from_menu(&"map")
+	await _shot("quests_world_map")
+	hud.open_from_menu(&"map")
+	await _f(20)
+	world._load_room(TOWN)
+	await _f(5)
+	world._place_player(Vector2(700, 300))
+	await _f(60)
+	await _shot("quests_town_minimap")

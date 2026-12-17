@@ -2,7 +2,9 @@ class_name WorldMapWindow
 extends GameWindow
 ## The World Map (M): the painted sky with its continents, a pin for every map you've found, the
 ## paths between them, and a marker where you are. Hover or tap a pin to see its name and levels.
-## Continents you haven't reached show as uncharted.
+## Continents you haven't reached show as uncharted. Quest marks (QuestPlaces): a gold "!" where a
+## townsperson has a quest for you, a green "?" where one waits for you to hand a quest in, and a red
+## target on the best hunting ground for each quest you're on.
 
 const MAP_TEXTURE: Texture2D = preload("res://assets/ui/world_map.png")
 ## Top-left of the painted map inside the window (window pixels).
@@ -19,6 +21,12 @@ const MAP_ORIGIN: Vector2 = Vector2(30, 64)
 @export var tap_distance: float = 44.0
 ## "You are here" pulses per second.
 @export var marker_pulse_speed: float = 1.2
+## Colour of a "!" (quest to take) on the map.
+@export var offer_color: Color = Color(1.0, 0.86, 0.35)
+## Colour of a "?" (quest to hand in) on the map.
+@export var ready_color: Color = Color(0.61, 0.96, 0.61)
+## Colour of a hunting-ground target on the map.
+@export var hunt_color: Color = Color(1.0, 0.45, 0.4)
 @export_group("")
 
 var _canvas := Control.new()
@@ -27,6 +35,8 @@ var _labels: Array[Label] = []
 var _links: Array[Array] = []
 var _hovered: Dictionary = {}
 var _time: float = 0.0
+## Map path -> its quest marks (quest_marks()), read when the window opens.
+var _quest_marks: Dictionary = {}
 
 
 func _ready() -> void:
@@ -47,6 +57,8 @@ func _ready() -> void:
 	_info = make_label("", 24, SOFT, 0)
 	_info.position = Vector2(34, 792)
 	_info.size = Vector2(1432, 34)
+	_info.clip_text = true
+	_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_info)
 	opened.connect(_rebuild)
 
@@ -61,6 +73,7 @@ func _process(delta: float) -> void:
 func _rebuild() -> void:
 	if _links.is_empty():
 		_links = WorldAtlas.links()
+	_quest_marks = quest_marks()
 	for label: Label in _labels:
 		label.queue_free()
 	_labels.clear()
@@ -121,6 +134,9 @@ func _draw_map() -> void:
 			_canvas.draw_string(get_theme_default_font(), at + Vector2(-5, 7), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 		if not _hovered.is_empty() and _hovered["path"] == map["path"]:
 			_canvas.draw_arc(at, radius + 7, 0, TAU, 32, Color(1, 1, 1, 0.9), 3.0)
+	for path: String in _quest_marks:
+		if maps.has(path):
+			_draw_quest_marks(_quest_marks[path], maps[path]["at"], maps[path].get("town", false))
 	var here: Dictionary = maps.get(_current_room(), {})
 	if not here.is_empty():
 		var pulse: float = 0.5 + 0.5 * sin(_time * TAU * marker_pulse_speed)
@@ -130,6 +146,60 @@ func _draw_map() -> void:
 		var arrow := PackedVector2Array([at + Vector2(-11, -42 + bob), at + Vector2(11, -42 + bob), at + Vector2(0, -24 + bob)])
 		_canvas.draw_colored_polygon(arrow, Color(1, 0.45, 0.35))
 		_canvas.draw_polyline(arrow + PackedVector2Array([arrow[0]]), Color(0.15, 0.08, 0.1), 3.0)
+
+
+## Map path -> {"offer": quest titles to take there, "ready": to hand in there, "hunt": to hunt or
+## gather there} for the quests that matter now.
+static func quest_marks() -> Dictionary:
+	var places: QuestPlaces = QuestPlaces.get_places()
+	var out: Dictionary = {}
+	var add: Callable = func(path: String, kind: String, text: String) -> void:
+		if path == "":
+			return
+		var entry: Dictionary = out.get(path, {"offer": [], "ready": [], "hunt": []})
+		if not text in entry[kind]:
+			entry[kind].append(text)
+		out[path] = entry
+	for quest: QuestData in QuestData.in_offer_order():
+		match GameState.quest_state(quest.id):
+			GameState.QUEST_ACTIVE:
+				if GameState.quest_ready(quest) or quest.kind == QuestData.Kind.DELIVER:
+					add.call(places.room_of_npc(quest.turn_in_name()), "ready", quest.title)
+				else:
+					var best: String = QuestPlaces.best_room(places.quest_rooms(quest), GameState.level)
+					var row: Array = QuestTracker.row_of(quest)
+					add.call(best, "hunt", "%s (%s)" % [quest.title, row[1]])
+			GameState.QUEST_NONE:
+				if GameState.can_take_quest(quest):
+					add.call(places.room_of_npc(quest.giver), "offer", quest.title)
+	return out
+
+
+## Draws a map's quest marks above its pin: "?" (hand in) before "!" (take), and a target ring for hunts.
+func _draw_quest_marks(entry: Dictionary, at: Vector2, town: bool) -> void:
+	var radius: float = town_pin_radius if town else pin_radius
+	var bob: float = sin(_time * TAU * 1.1) * 3.0
+	var font: Font = get_theme_default_font()
+	var x: float = 0.0
+	var marks: Array[Array] = []
+	if not entry["ready"].is_empty():
+		marks.append(["?", ready_color])
+	if not entry["offer"].is_empty():
+		marks.append(["!", offer_color])
+	x = -(marks.size() - 1) * 13.0
+	for mark: Array in marks:
+		var centre: Vector2 = at + Vector2(x, -radius - 20.0 + bob)
+		_canvas.draw_circle(centre, 13.0, Color(0.08, 0.06, 0.14, 0.95))
+		_canvas.draw_arc(centre, 13.0, 0.0, TAU, 24, mark[1], 3.0)
+		var width: float = font.get_string_size(mark[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		_canvas.draw_string(font, centre + Vector2(-width / 2.0, 8.5), mark[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, mark[1])
+		x += 26.0
+	if not entry["hunt"].is_empty():
+		var pulse: float = 0.5 + 0.5 * sin(_time * TAU * 0.9)
+		_canvas.draw_arc(at, radius + 9.0 + pulse * 3.0, 0.0, TAU, 32, Color(hunt_color, 0.9), 3.0)
+		for i: int in 4:
+			var dir: Vector2 = Vector2.RIGHT.rotated(i * TAU / 4.0)
+			_canvas.draw_line(at + dir * (radius + 6.0), at + dir * (radius + 16.0 + pulse * 3.0), hunt_color, 3.0)
 
 
 static func _shrink(points: PackedVector2Array, center: Vector2, factor: float) -> PackedVector2Array:
@@ -177,7 +247,8 @@ func select_pin_near(at: Vector2, reach: float) -> void:
 func _show_info(map: Dictionary) -> void:
 	if map.is_empty():
 		var here: Dictionary = WorldAtlas.find_map(_current_room())
-		_info.text = "You are in %s.   Hover or tap a pin to see its name." % here["name"] if not here.is_empty() else ""
+		_info.text = ("You are in %s.   " % here["name"] if not here.is_empty() else "") \
+			+ "Hover a pin for its name.   Quests: ! to take   ? to hand in   red ring = hunt here"
 		return
 	var continent: String = ""
 	for c: Dictionary in WorldAtlas.CONTINENTS:
@@ -185,3 +256,10 @@ func _show_info(map: Dictionary) -> void:
 			continent = c["name"]
 	var levels: String = "Town" if map.get("town", false) else "Levels " + map["levels"]
 	_info.text = "%s   -   %s   -   %s" % [map["name"], continent, levels]
+	var marks: Dictionary = _quest_marks.get(map["path"], {})
+	var notes: Array[String] = []
+	for kind: String in ["ready", "offer", "hunt"]:
+		for title: String in marks.get(kind, []):
+			notes.append({"ready": "Hand in ", "offer": "New quest ", "hunt": "Hunt: "}[kind] + title)
+	if not notes.is_empty():
+		_info.text += "   |   " + "; ".join(notes.slice(0, 2)) + (" ..." if notes.size() > 2 else "")

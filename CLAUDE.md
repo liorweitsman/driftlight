@@ -174,6 +174,12 @@ addons/gut GUT 9.7.1 (do not edit)
   On top of its fixed rewards every quest gives a random prize the hero's class can use (a class weapon, armour or
   upgrade scrolls, sized to the quest's level): `QuestRewards` (`scripts/systems/quest_rewards.gd`, tuned in
   `data/quest_rewards.tres`), shown as `GameState.last_quest_prize`; gear another class wears is never given.
+- Quest guidance: `QuestPlaces` (`data/quest_places.tres`, rebuilt by `tools/data/build_quest_places.gd` after changing maps,
+  creatures, loot or townspeople; `test_quest_ui.gd` checks it is current) knows where creatures live, what drops what and
+  where townspeople stand; `hint(quest)` says where to go. `QuestTracker` (child of the GoalTracker) shows each active quest's
+  bar and count and fires `became_ready` (HUD banner + `quest_ready` sound); the minimap marks "!"/"?" over townspeople and
+  "Quest area"; the world map marks "!", "?" and hunting grounds (`WorldMapWindow.quest_marks`); the Quest log (Q) shows cards.
+  Pictures: `ui_shots.tscn -- <folder> quests` (`docs/ui/quests_before/`, `docs/ui/quests_after/`).
 - Creature drops, drinks and loot tables for the biome continents (Sunfall Isles on) come from
   `tools/data/build_drops.py`; earlier ones are hand-written files in `data/items/` and `data/loot/`.
 - Equipment icons are vector art from `tools/art/draw_gear.py` (one function per item id; `sheets` writes the

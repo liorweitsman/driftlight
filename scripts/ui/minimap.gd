@@ -20,6 +20,12 @@ signal folded_changed(folded: bool)
 @export var npc_color: Color = Color(0.5, 0.95, 0.55)
 @export var shop_color: Color = Color(1.0, 0.8, 0.3)
 @export var hero_color: Color = Color(1.0, 0.35, 0.35)
+## Colour of "!" (a quest to take) and of the "Quest area" note.
+@export var quest_color: Color = Color(1.0, 0.86, 0.35)
+## Colour of "!" for a story quest.
+@export var story_color: Color = Color(0.56, 0.83, 1.0)
+## Colour of "?" (a quest ready to hand in).
+@export var ready_color: Color = Color(0.61, 0.96, 0.61)
 ## Smallest size of one tile on the map (layout pixels). Rooms too big to fit at this size scroll
 ## with the hero instead of shrinking to a thin strip.
 @export var min_cell: float = 3.2
@@ -47,6 +53,14 @@ var _markers: Array[Array] = []
 ## [top cell, bottom cell] of each rope.
 var _ropes: Array[Array] = []
 var _time: float = 0.0
+## Townspeople in the room, for their quest marks.
+var _npcs: Array[Npc] = []
+## Seconds until quest marks are looked up again.
+var _quest_left: float = 0.0
+## [mark ("!" or "?"), colour, cell position] of each townsperson with a quest for you.
+var _quest_marks: Array[Array] = []
+## True if creatures for a quest you're on live in this room.
+var _quest_area: bool = false
 
 
 func _ready() -> void:
@@ -60,6 +74,9 @@ func show_room(room: Room, player: Node2D) -> void:
 	_player = player
 	_markers.clear()
 	_ropes.clear()
+	_npcs.clear()
+	_quest_marks.clear()
+	_quest_left = 0.0
 	_terrain = null
 	if room == null:
 		queue_redraw()
@@ -75,6 +92,7 @@ func show_room(room: Room, player: Node2D) -> void:
 	for node: Node in room.find_children("*", "Npc", true, false):
 		var npc: Npc = node as Npc
 		_markers.append([&"shop" if npc.role == Npc.Role.SHOP else &"npc", to_cell(npc.global_position + Vector2(0, -8))])
+		_npcs.append(npc)
 	_fit()
 	queue_redraw()
 
@@ -136,6 +154,10 @@ func _area() -> Rect2:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_quest_left -= delta
+	if _quest_left <= 0.0:
+		_quest_left = 0.5
+		refresh_quests()
 	if visible and not folded:
 		queue_redraw()
 
@@ -157,6 +179,10 @@ func _draw() -> void:
 			draw_line(top, bottom, rope_color, 2.0)
 	for marker: Array in _markers:
 		_draw_marker(marker[0], _at(marker[1]))
+	for mark: Array in _quest_marks:
+		_draw_quest_mark(mark[0], mark[1], _at(mark[2]))
+	if _quest_area:
+		_draw_note("Quest area", quest_color, area.position + Vector2(6, 4))
 	if _player != null and is_instance_valid(_player):
 		_draw_marker(&"hero", _at(to_cell(_player.global_position + Vector2(0, -10))))
 	_draw_legend()
@@ -189,6 +215,53 @@ func _draw_marker(kind: StringName, at: Vector2, on_map: bool = true) -> void:
 			draw_circle(at, r + 2.5, outline)
 			draw_circle(at, r + 0.5, hero_color)
 			draw_circle(at, r * 0.4, Color(1, 0.95, 0.9))
+
+
+## Looks up which townspeople have a quest for you (! to take, ? to hand in) and whether a quest's
+## creatures live here.
+func refresh_quests() -> void:
+	_quest_marks.clear()
+	for npc: Npc in _npcs:
+		if not is_instance_valid(npc):
+			continue
+		var at: Vector2 = to_cell(npc.global_position + Vector2(0, -8))
+		var done: QuestData = npc.quest_to_complete()
+		if done != null:
+			_quest_marks.append(["?", ready_color, at])
+			continue
+		var offer: QuestData = npc.quest_to_offer()
+		if offer != null:
+			_quest_marks.append(["!", story_color if offer.story else quest_color, at])
+	_quest_area = false
+	if _room != null:
+		var places: QuestPlaces = QuestPlaces.get_places()
+		for quest: QuestData in QuestData.all():
+			if GameState.quest_state(quest.id) == GameState.QUEST_ACTIVE and not GameState.quest_ready(quest) \
+					and quest.kind != QuestData.Kind.DELIVER and QuestPlaces.here_path in places.quest_rooms(quest):
+				_quest_area = true
+				break
+
+
+## A quest mark above a townsperson's dot: a bobbing "!" or "?" in a dark bubble.
+func _draw_quest_mark(mark: String, colour: Color, at: Vector2) -> void:
+	var shown: Rect2 = _map_rect.intersection(_area())
+	at = at.clamp(shown.position, shown.end)
+	var font: Font = get_theme_font(&"font", &"Label")
+	var font_size: int = 26
+	var bob: float = sin(_time * TAU * 1.2) * 2.0
+	var centre: Vector2 = at + Vector2(0, -marker_radius - 12.0 + bob)
+	draw_circle(centre, 11.0, Color(0.02, 0.02, 0.06, 0.92))
+	draw_arc(centre, 11.0, 0.0, TAU, 20, colour, 2.0)
+	var width: float = font.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(font, centre + Vector2(-width / 2.0, font_size * 0.36), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+
+
+func _draw_note(text: String, colour: Color, at: Vector2) -> void:
+	var font: Font = get_theme_font(&"font", &"Label")
+	var font_size: int = 18
+	var base: Vector2 = at + Vector2(0, font_size)
+	draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color(0.02, 0.02, 0.06))
+	draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
 
 
 func _draw_legend() -> void:

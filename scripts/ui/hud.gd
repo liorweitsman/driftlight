@@ -99,6 +99,7 @@ var path_window: PathWindow
 var journal_window: JournalWindow
 var goal_tracker: GoalTracker
 var banner: AchievementBanner
+var quest_tracker: QuestTracker
 var dialogue_window: DialogueWindow
 var equipment_window: EquipmentWindow
 var world_map_window: WorldMapWindow
@@ -320,6 +321,11 @@ func _build_progress_ui() -> void:
 	$Root.move_child(goal_tracker, 0)  # under the windows
 	goal_tracker.position = Vector2(menu_bar_right_top.x - goal_tracker.panel_width, goals_top)
 	goal_tracker.pressed.connect(func() -> void: journal_window.open())
+	quest_tracker = QuestTracker.new()
+	quest_tracker.name = "Quests"
+	quest_tracker.panel_width = goal_tracker.panel_width
+	goal_tracker.add_child(quest_tracker)
+	quest_tracker.pressed.connect(func() -> void: quest_log_window.open())
 	banner = AchievementBanner.new()
 	banner.name = "Banner"
 	$Root.add_child(banner)
@@ -334,6 +340,9 @@ func _build_progress_ui() -> void:
 	GameState.daily_finished.connect(func(title: String, reward: String) -> void:
 		Audio.play_sfx(&"rare_find", -4.0)
 		banner.announce("Daily challenge", title, reward))
+	quest_tracker.became_ready.connect(func(quest: QuestData) -> void:
+		Audio.play_sfx(&"quest_ready", -2.0)
+		banner.announce("Quest ready to hand in", quest.shown_title(), QuestPlaces.get_places().hint(quest)))
 	GameState.check_progress.call_deferred()
 
 
