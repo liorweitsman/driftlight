@@ -68,6 +68,15 @@ TAIL_RIM = "#d6d6d6"
 EYE_N = "#262626"
 CHANNEL = {"hair": "#ff0000", "skin": "#00ff00", "eyes": "#0000ff"}  # mask sheet RGB; cloth goes in its alpha
 
+# Hand centres (design units, in the arm's own frame); draw_worn mounts gloves and weapons on them.
+HAND_B = {"wanderer": (91, 227), "blade": (91, 227), "wind": (91, 231), "thief": (83, 210), "ink": (90, 246)}
+HAND_F = {"wanderer": (171, 211), "blade": (197, 175), "wind": (197, 199), "thief": (166, 218), "ink": (197, 199)}
+# Where each weapon points from the hand (degrees, 90 = down): swords and daggers hang, bows and pens stand up.
+WEAPON_ANGLE = {"wanderer": 90, "blade": 90, "wind": -90, "thief": 90, "ink": -90}
+# Climbing (seen from behind) the weapon is slung across the back: the grip sits here, turned this much.
+SLING_AT = {"wanderer": (146, 190), "blade": (146, 186), "wind": (122, 212), "thief": (144, 196), "ink": (118, 196)}
+SLING_TURN = {"wanderer": 38, "blade": 38, "wind": 40, "thief": 45, "ink": 36}
+
 # Pivots of the rig's groups (design units).
 PIVOT = {"legB": (113, 252), "legF": (135, 252), "torso": (124, 252), "armB": (100, 184),
          "armF": (148, 182), "head": (124, 168), "cape": (124, 168), "tail": (90, 76)}
@@ -274,6 +283,14 @@ def head_shape(shape: str):
              spec=f'<path d="M 103,104 C 105,94 112,88 120,87" fill="none" stroke="{MASK_N["light"]}" '
                   'stroke-width="3" stroke-linecap="round"/>')
         detail("M 124,92 L 127,97 L 124,103 L 121,97 Z", "#9a9a9a", 1.0, "#c4c4c4", region="skin")
+    with g("head_back"):  # the same hood seen from behind (climbing): no opening, a seam down the middle
+        part(hood, CLOTH, shift=(-10, 10),
+             spec=f'<path d="M 162,96 C 160,74 146,60 128,57" fill="none" stroke="{CLOTH["light"]}" '
+                  'stroke-width="3" stroke-linecap="round" opacity=".9"/>',
+             extra=f'<path d="M 124,58 C 121,92 121,128 124,164" fill="none" stroke="{CLOTH["deep"]}" '
+                   'stroke-width="2.2" stroke-linecap="round"/>'
+                   f'<path d="M 92,138 C 104,154 144,154 156,138" fill="none" stroke="{CLOTH["shadow"]}" '
+                   'stroke-width="3" stroke-linecap="round"/>')
 
 
 FACE_WRAP = "M 88,124 C 104,131 144,131 160,124 C 158,146 142,158 124,158 C 106,158 90,146 88,124 Z"
@@ -331,6 +348,61 @@ def cape(cloth):
                    f'fill="none" stroke="{cloth["deep"]}" stroke-width="3" stroke-linecap="round"/>')
 
 
+BACK_CAPE = ("M 98,164 C 110,158 138,158 150,164 C 158,192 162,228 168,262 C 156,268 150,264 142,270 "
+             "C 134,264 116,264 106,270 C 98,264 92,268 80,262 C 86,228 90,192 98,164 Z")
+BACK_TUNIC = "M 96,200 L 152,200 L 158,262 C 136,266 112,266 90,262 Z"
+
+
+def back_view(tunic=None, cape_len=1.0, extra=None):
+    """The body seen from behind (climbing): the class's tunic under a cape hanging from the shoulders.
+    `extra` draws the class's own touches on top (pauldrons, a quiver, straps, trim)."""
+    with g("back"):
+        if tunic:
+            part(BACK_TUNIC, tunic, shift=(-6, 6), rim=False)
+        cape_d = BACK_CAPE if cape_len >= 1.0 else (
+            "M 98,164 C 110,158 138,158 150,164 C 156,190 158,212 160,232 C 146,238 136,234 124,240 "
+            "C 112,234 102,238 88,232 C 90,212 92,190 98,164 Z")
+        part(cape_d, CLOTH, shift=(-8, 6),
+             extra=f'<path d="M 112,176 C 110,206 108,232 110,262 M 136,176 C 138,206 140,232 138,262" '
+                   f'fill="none" stroke="{CLOTH["deep"]}" stroke-width="2.6" stroke-linecap="round"/>'
+                   f'<path d="M 101,170 C 110,165 138,165 147,170" fill="none" stroke="{CLOTH["light"]}" '
+                   'stroke-width="2" stroke-linecap="round"/>')
+        if extra:
+            extra()
+
+
+def back_warrior():
+    for cx in (100, 148):
+        part(f"M {cx - 16},178 C {cx - 16},164 {cx + 16},164 {cx + 16},178 C {cx + 16},186 {cx - 16},186 {cx - 16},178 Z",
+             STEEL, shift=(-3, 4), spec=f'<path d="M {cx - 10},172 C {cx - 4},168 {cx + 4},168 {cx + 10},172" '
+                                       f'fill="none" stroke="{STEEL["spec"]}" stroke-width="1.4"/>')
+    part("M 104,230 L 144,230 L 145,238 L 103,238 Z", LEATHER, shift=(2, 2), rim=False)
+
+
+def back_archer():
+    part("M 150,166 L 160,172 L 112,250 L 102,244 Z", LEATHER, shift=(2, 2), rim=False)   # the quiver strap
+    part("M 128,178 C 134,176 146,182 148,188 L 124,244 C 118,246 110,242 108,236 Z", TAN, shift=(-4, 4),
+         extra=f'<path d="M 120,196 L 138,204 M 114,214 L 132,222" stroke="{TAN["deep"]}" stroke-width="1.6"/>')
+    for x, y in ((132, 172), (140, 168), (146, 176)):  # fletchings over the shoulder
+        part(f"M {x},{y} L {x + 5},{y - 12} L {x + 9},{y - 2} Z", RED, shift=(1, 1), rim=False, line=FINE * 1.4)
+
+
+def back_thief():
+    for d in ("M 100,168 L 108,166 L 150,240 L 142,242 Z", "M 148,168 L 140,166 L 98,240 L 106,242 Z"):
+        part(d, LEATHER, shift=(2, 2), rim=False, line=FINE * 1.6)
+    part("M 120,198 L 128,198 L 128,206 L 120,206 Z", BRASS, shift=(1, 1), rim=False, line=FINE)
+
+
+def back_mage():
+    part("M 82,256 C 104,262 144,262 166,256 L 168,264 C 144,272 104,272 80,264 Z", BRASS, shift=(2, 2), rim=False)
+    part("M 124,190 L 130,204 L 144,206 L 132,214 L 136,228 L 124,220 L 112,228 L 116,214 L 104,206 L 118,204 Z",
+         BRASS, shift=(2, 2), rim=False, line=FINE * 1.4)
+
+
+def back_wanderer():
+    part("M 104,230 L 144,230 L 145,238 L 103,238 Z", LEATHER, shift=(2, 2), rim=False)
+
+
 # ---------------------------------------------------------------- the classes
 
 def wanderer():
@@ -360,6 +432,7 @@ def wanderer():
         part("M 144,180 C 154,190 164,200 172,206 L 164,216 C 154,208 146,198 140,192 Z", NAVY, shift=(3, 4))
     with g("handF"):
         part("M 164,206 C 164,200 178,200 179,206 L 179,216 C 177,222 166,222 164,216 Z", LEATHER, shift=(4, 4))
+    back_view(TAN, 0.9, back_wanderer)
     kite()
 
 
@@ -420,6 +493,7 @@ def warrior():
              spec=f'<path d="M 140,160 C 146,156 154,156 160,160" fill="none" stroke="{STEEL["light"]}" '
                   'stroke-width="2.2" stroke-linecap="round"/>')
         detail(mirror("M 80,176 C 88,182 98,183 106,180"), BRASS["base"], 2.2)
+    back_view(STEEL, 1.0, back_warrior)
     kite()
 
 
@@ -468,6 +542,7 @@ def archer():
     with g("handF"):
         part("M 188,192 C 188,186 206,186 207,192 L 207,206 C 205,212 189,212 188,206 Z", TAN, shift=(4, 4))
         detail("M 189,198 L 206,198")
+    back_view(TAN, 1.0, back_archer)
     kite()
 
 
@@ -524,6 +599,7 @@ def thief():
         part("M 158,212 C 158,206 174,206 175,212 L 175,224 C 173,230 160,230 158,224 Z", LEATHER, shift=(4, 4))
     with g("weapon"):
         part("M 164,204 L 170,204 L 170,208 L 164,208 Z", LEATHER, shift=(1, 1), rim=False, line=FINE)
+    back_view(LEATHER, 0.5, back_thief)
     kite()
 
 
@@ -576,6 +652,7 @@ def mage():
     with g("handF"):
         part("M 188,192 C 188,186 205,186 206,192 L 206,206 C 204,212 190,212 188,206 Z", INDIGO, shift=(4, 4))
         detail("M 189,199 L 205,199")
+    back_view(None, 1.0, back_mage)
     kite()
 
 
@@ -585,10 +662,33 @@ CLASSES = {"wanderer": wanderer, "blade": warrior, "wind": archer, "thief": thie
 # ---------------------------------------------------------------- poses
 
 def pose(**kw) -> dict:
-    base = dict(bob=0.0, lean=0.0, legB=0.0, legF=0.0, armB=0.0, armF=0.0, armF_dx=0.0, armF_dy=0.0,
-                head=0.0, cape=0.0, cape_sy=1.0, tail=0.0, kite=(0.0, 0.0), hide_weapon=False)
+    base = dict(bob=0.0, lean=0.0, legB=0.0, legF=0.0, legB_lift=0.0, legF_lift=0.0, legB_sy=1.0, legF_sy=1.0,
+                armB=0.0, armB_dy=0.0, armF=0.0, armF_dx=0.0, armF_dy=0.0, head=0.0, cape=0.0, cape_sy=1.0, tail=0.0,
+                kite=(0.0, 0.0), hide_weapon=False, back=False, reachF=None, reachB=None)
     base.update(kw)
     return base
+
+
+def stride(i: int, n: int, swing: float, lift: float, bob: float, arm: float, lean: float, cape: float,
+           tail: float, kite_dx: float) -> dict:
+    """One frame of a walk or run cycle of `n` frames. Each leg swings forward and back; the leg passing
+    under the body is lifted and shortened (a bent knee), the body dips just after a foot lands and rises
+    at the push-off, the arms swing against the legs and the cape and windsock stream behind."""
+    t = i / n * math.tau
+    fwd_f = -math.cos(t)          # 1 = front leg reaching forward (it lands at frame 0)
+    fwd_b = -fwd_f
+    lift_f = max(0.0, math.sin(t)) ** 1.5      # the front leg passes forward in the second quarter
+    lift_b = max(0.0, -math.sin(t)) ** 1.5
+    dip = math.cos(2 * t - 0.9)   # low just after each landing, high at each push-off
+    return pose(bob=bob * dip, lean=lean, head=-lean * 0.35,
+                # Seen three-quarters, the near (front) leg mostly reaches ahead and the far one mostly pushes
+                # back, so the legs scissor apart instead of crossing into an X.
+                legF=-swing * fwd_f * (1.0 if fwd_f > 0 else 0.35), legB=-swing * fwd_b * (0.35 if fwd_b > 0 else 1.0),
+                legF_lift=lift * lift_f, legB_lift=lift * lift_b,
+                legF_sy=1 - 0.16 * lift_f, legB_sy=1 - 0.16 * lift_b,
+                armF=arm * fwd_f - arm * 0.15, armB=-arm * fwd_f * 0.8 + arm * 0.25,
+                cape=cape + cape * 0.25 * math.sin(2 * t), cape_sy=0.95, tail=tail + 4 * math.sin(2 * t + 1),
+                kite=(kite_dx, -6 + 2 * math.sin(t)))
 
 
 def poses() -> tuple:
@@ -599,20 +699,33 @@ def poses() -> tuple:
         anims[name] = {"frames": list(range(len(frames), len(frames) + len(ps))), "fps": fps, "loop": loop}
         frames.extend(ps)
 
-    add("idle", [pose(bob=b, cape=c, tail=t, kite=(0, k), armB=a)
-                 for b, c, t, k, a in ((0, 0, 0, 0, 0), (1, 1.5, -4, -2, -1), (2, 3, -6, -3, -2), (1, 1.5, -3, -1, -1))],
-        5, True)
-    run = []
-    for i in range(6):
-        s = math.sin(i / 6 * math.tau)
-        run.append(pose(bob=(0, -3, -1, 0, -3, -1)[i], lean=7, legB=26 * s, legF=-26 * s, armB=-14 * s,
-                        armF=6 * s, cape=16 + 4 * math.sin(2 * i / 6 * math.tau), cape_sy=0.95,
-                        tail=-12 + 5 * s, head=2, kite=(-10, -6 + 2 * s)))
-    add("run", run, 12, True)
-    add("jump", [pose(bob=-2, lean=4, legB=20, legF=-24, armB=-40, armF=-14, cape=8, cape_sy=0.9, tail=-16,
-                      kite=(-6, -8))], 1, False)
-    add("fall", [pose(legB=-10, legF=12, armB=-60, armF=-24, cape=-6, cape_sy=0.82, tail=8, kite=(-4, -12)),
-                 pose(legB=-13, legF=15, armB=-64, armF=-28, cape=-9, cape_sy=0.8, tail=11, kite=(-4, -13))], 8, True)
+    # Idle: a slow breath (the body rises, the arms settle out and back, the cape and windsock sway).
+    add("idle", [pose(bob=b, cape=c, tail=t, kite=(0, k), armB=a, armF=-a * 0.6)
+                 for b, c, t, k, a in ((0, 0, 0, 0, 0), (0.6, 1, -2, -1, -1), (1.4, 2.5, -5, -2.5, -2.5),
+                                       (2, 3.5, -6, -3, -3), (1.4, 2.5, -4, -2, -2), (0.6, 1, -2, -1, -1))],
+        6, True)
+    add("walk", [stride(i, 8, swing=17, lift=5, bob=1.2, arm=12, lean=3, cape=7, tail=-6, kite_dx=-5)
+                 for i in range(8)], 10, True)
+    add("run", [stride(i, 8, swing=32, lift=9, bob=2.6, arm=30, lean=9, cape=18, tail=-14, kite_dx=-11)
+                for i in range(8)], 14, True)
+    # Jump: the push-off (stretched, legs trailing, arms thrown up), then knees tucked while rising.
+    add("jump", [pose(bob=-3, lean=4, legB=18, legF=10, legB_sy=1.04, legF_sy=1.04, armB=75, armF=-45,
+                      cape=-4, cape_sy=0.9, tail=6, kite=(-4, -2)),
+                 pose(bob=-2, lean=3, legB=6, legF=-26, legB_lift=7, legF_lift=10, legB_sy=0.86, legF_sy=0.8,
+                      armB=60, armF=-38, cape=-10, cape_sy=0.86, tail=10, kite=(-4, -6))], 12, False)
+    # The top of the arc: weightless, limbs loose, cape floating up.
+    add("apex", [pose(bob=-1, lean=1, legB=10, legF=-14, legB_lift=4, legF_lift=6, legB_sy=0.9, legF_sy=0.86,
+                      armB=40, armF=-38, cape=-4, cape_sy=0.8, tail=2, head=-2, kite=(-3, -9))], 1, False)
+    # Falling: legs reach down for the ground, arms up for balance, cape and windsock blown up.
+    add("fall", [pose(legB=-6, legF=10, legB_sy=1.02, legF_sy=1.02, armB=95, armF=-50, cape=-14, cape_sy=0.74,
+                      tail=14, head=3, kite=(-4, -13)),
+                 pose(legB=-8, legF=12, legB_sy=1.02, legF_sy=1.0, armB=104, armF=-56, cape=-17, cape_sy=0.72,
+                      tail=17, head=3, kite=(-4, -14))], 8, True)
+    # Landing: the knees give (the body sinks, legs bend out), then it springs back up.
+    add("land", [pose(bob=7, lean=6, legB=-16, legF=14, legB_sy=0.9, legF_sy=0.9, armB=28, armF=-24,
+                      cape=-6, cape_sy=0.86, tail=6, head=4, kite=(-2, -3)),
+                 pose(bob=3, lean=3, legB=-8, legF=7, legB_sy=0.95, legF_sy=0.95, armB=10, armF=-8,
+                      cape=2, cape_sy=0.95, tail=0, head=2, kite=(0, -1))], 16, False)
     add("glide", [pose(legB=8, legF=-6, armB=160, armF=-20, cape=20, cape_sy=0.88, tail=-14, kite=(4, -4), head=-3),
                   pose(legB=10, legF=-9, armB=165, armF=-24, cape=24, cape_sy=0.86, tail=-18, kite=(5, -7), head=-3)],
         6, True)
@@ -621,35 +734,42 @@ def poses() -> tuple:
     add("attack_up", [pose(lean=-4, armB=-20, armF=-175, head=-6, cape=6, tail=-8)], 1, False)
     add("attack_down", [pose(bob=-2, legB=20, legF=-24, armB=-40, armF=-10, armF_dy=10, cape=-6, cape_sy=0.85,
                              tail=6, kite=(-4, -8))], 1, False)
+    # Climbing, seen from behind: hand over hand up the rope beside the hood, one knee up at a time.
+    up, mid, low = 96.0, 126.0, 150.0
     climb = []
     for i in range(4):
-        up = i in (0, 1)
-        climb.append(pose(bob=(0, -2, 0, -2)[i], armB=150 if up else 120, armF=-50 if up else -72,
-                          legB=12 if up else -10, legF=-10 if up else 12, hide_weapon=True,
-                          kite=(0, (0, -2, -1, -3)[i]), cape=2, tail=-4))
+        f_up = {0: up, 1: mid, 2: low, 3: mid}[i]
+        b_up = {0: low, 1: mid, 2: up, 3: mid}[i]
+        climb.append(pose(back=True, bob=(0, -2, 0, -2)[i], reachF=(152, f_up), reachB=(96, b_up),
+                          armF_dy=(-18, -9, 0, -9)[i], armB_dy=(0, -9, -18, -9)[i],  # the reaching shoulder lifts
+                          legF=-6 if i == 0 else 0, legB=6 if i == 2 else 0,
+                          legF_lift=(10, 4, 0, 4)[i], legB_lift=(0, 4, 10, 4)[i],
+                          legF_sy=(0.82, 0.92, 1, 0.92)[i], legB_sy=(1, 0.92, 0.82, 0.92)[i],
+                          kite=(0, (0, -2, -1, -3)[i]), tail=(-3, -5, -3, -1)[i]))
     add("climb", climb, 8, True)
     add("hurt", [pose(bob=2, lean=-12, head=-10, armB=-50, armF=30, legB=-10, legF=10, cape=12, tail=10,
                       kite=(-4, 4))], 1, False)
     return frames, anims
 
 
-# Per class adjustments of the front arm for attacks (frame index -> overrides).
+# Per class adjustments of the arms for attacks: animation -> frame of it -> overrides.
 ATTACKS = {
-    "wanderer": {19: dict(armF=-80), 20: dict(armF=-80), 21: dict(armF=-104), 22: dict(armF=-104),
-                 15: dict(armF=-160), 16: dict(armF=-75), 17: dict(armF=-190), 18: dict(armF=0, armF_dy=6)},
-    "blade": {15: dict(armF=-170, armF_dx=-6), 16: dict(armF=-82, armF_dx=-10, armF_dy=4),
-              17: dict(armF=-196, armF_dx=-14, armF_dy=6), 18: dict(armF=-4, armF_dx=-14, armF_dy=-30)},
-    "wind": {15: dict(armF=-4, armF_dx=-6), 16: dict(armF=-2, armF_dx=10), 17: dict(armF=-62, armF_dx=-8, armF_dy=-10),
-             18: dict(armF=40, armF_dx=-6, armF_dy=-4)},
-    "thief": {19: dict(armF=-96), 20: dict(armF=-96), 21: dict(armF=-120), 22: dict(armF=-120),
-              # Daggers: a crouched wind-up with the blade low at the hip, then a lunging stab with the off-hand
-              # dagger swung back; up and down strikes stab with the front dagger.
-              15: dict(armF=25, armB=-60, legB=-10, legF=8, cape=2),
-              16: dict(legB=24, legF=-20, armF=-92, armF_dx=16, armF_dy=-4, armB=60, cape=24, kite=(-10, -2)),
-              17: dict(armF=-150, armF_dx=20, armF_dy=-24, armB=40),
-              18: dict(armF=16, armF_dy=8, armB=-20)},
-    "ink": {15: dict(armF=12, armF_dx=-6), 16: dict(armF=-28, armF_dx=10), 17: dict(armF=-8, armF_dy=-18),
-            18: dict(armF=30, armF_dx=-4)},
+    "wanderer": {"attack": {0: dict(armF=-160), 1: dict(armF=-75)}, "attack_up": {0: dict(armF=-190)},
+                 "attack_down": {0: dict(armF=0, armF_dy=6)}},
+    "blade": {"attack": {0: dict(armF=-170, armF_dx=-6), 1: dict(armF=-82, armF_dx=-10, armF_dy=4)},
+              "attack_up": {0: dict(armF=-196, armF_dx=-14, armF_dy=6)},
+              "attack_down": {0: dict(armF=-4, armF_dx=-14, armF_dy=-30)}},
+    "wind": {"attack": {0: dict(armF=-4, armF_dx=-6), 1: dict(armF=-2, armF_dx=10)},
+             "attack_up": {0: dict(armF=-62, armF_dx=-8, armF_dy=-10)},
+             "attack_down": {0: dict(armF=40, armF_dx=-6, armF_dy=-4)}},
+    # Daggers: a crouched wind-up with the blade low at the hip, then a lunging stab with the off-hand
+    # dagger swung back; up and down strikes stab with the front dagger.
+    "thief": {"attack": {0: dict(armF=25, armB=-60, legB=-10, legF=8, cape=2),
+                         1: dict(legB=24, legF=-20, armF=-92, armF_dx=16, armF_dy=-4, armB=60, cape=24, kite=(-10, -2))},
+              "attack_up": {0: dict(armF=-150, armF_dx=20, armF_dy=-24, armB=40)},
+              "attack_down": {0: dict(armF=16, armF_dy=8, armB=-20)}},
+    "ink": {"attack": {0: dict(armF=12, armF_dx=-6), 1: dict(armF=-28, armF_dx=10)},
+            "attack_up": {0: dict(armF=-8, armF_dy=-18)}, "attack_down": {0: dict(armF=30, armF_dx=-4)}},
 }
 
 
@@ -685,11 +805,18 @@ def matrices(q: dict) -> dict:
     torso = mul(root, mul(move(0, q["bob"]), turn(q["lean"], PIVOT["torso"])))
     head_m = mul(torso, turn(q["head"], PIVOT["head"]))
     arm_f = mul(torso, mul(move(q["armF_dx"], q["armF_dy"]), turn(q["armF"], PIVOT["armF"])))
-    arm_b = mul(torso, turn(q["armB"], PIVOT["armB"]))
+    arm_b = mul(torso, mul(move(0, q["armB_dy"]), turn(q["armB"], PIVOT["armB"])))
+    weapon = arm_f
+    if q["back"] and q.get("sling"):
+        weapon = mul(torso, q["sling"])
+
+    def leg(name: str) -> tuple:
+        lifted = mul(root, move(0, -q[name + "_lift"]))
+        return mul(lifted, mul(turn(q[name], PIVOT[name]), stretch(q[name + "_sy"], PIVOT[name])))
     return {
-        "torso": torso, "head": head_m, "acc": head_m, "helm": head_m, "armF": arm_f, "weapon": arm_f, "handF": arm_f,
-        "armB": arm_b, "weaponB": arm_b, "handB": arm_b,
-        "legB": mul(root, turn(q["legB"], PIVOT["legB"])), "legF": mul(root, turn(q["legF"], PIVOT["legF"])),
+        "torso": torso, "head": head_m, "head_back": head_m, "acc": head_m, "helm": head_m, "armF": arm_f,
+        "weapon": weapon, "handF": arm_f, "armB": arm_b, "weaponB": arm_b, "handB": arm_b, "back": torso,
+        "legB": leg("legB"), "legF": leg("legF"),
         "cape": mul(torso, mul(turn(q["cape"], PIVOT["cape"]), stretch(q["cape_sy"], PIVOT["cape"]))),
         "tail": mul(head_m, turn(q["tail"], PIVOT["tail"])),
         "kite": mul(root, move(*q["kite"])),
@@ -699,11 +826,22 @@ def matrices(q: dict) -> dict:
 # Each layer is its own sheet; the game stacks them (PellLook) with worn gear in between:
 # tail, body, [shoes, coat, back weapon], handb, [back glove], head, helm or [hat], arm, weapon or [weapon],
 # hand, [front glove]. The weapon, weaponb and helm sheets are the class's own kit, shown when that slot is empty.
-LAYER_GROUPS = {"body": {"torso", "armB", "legB", "legF", "cape", "kite", "thread"}, "handb": {"handB"},
-                "head": {"head"}, "helm": {"helm"}, "arm": {"acc", "armF"}, "weapon": {"weapon"},
+LAYER_GROUPS = {"body": {"torso", "armB", "legB", "legF", "cape", "kite", "thread", "back"}, "handb": {"handB"},
+                "head": {"head", "head_back"}, "helm": {"helm"}, "arm": {"acc", "armF"}, "weapon": {"weapon"},
                 "weaponb": {"weaponB"}, "hand": {"handF"}, "tail": {"tail"}}
 CLASS_LAYERS = ("body", "handb", "helm", "arm", "weapon", "weaponb", "hand")
 PREVIEW_ORDER = ("tail", "body", "weaponb", "handb", "head", "helm", "arm", "weapon", "hand")
+# Seen from behind (climbing) the face, the front of the body and the second dagger are hidden, both arms
+# reach up in front of the hood (arm layer) and both hands go on top (hand layer).
+BACK_GROUPS = {"body": {"legB", "legF", "kite", "thread", "back"}, "handb": set(), "head": {"head_back"},
+               "helm": set(), "arm": {"armF", "armB"}, "weapon": {"weapon"}, "weaponb": set(),
+               "hand": {"handF", "handB"}, "tail": {"tail"}}
+
+
+def layer_groups(layer: str, q: dict) -> set:
+    if q["back"]:
+        return BACK_GROUPS[layer]
+    return LAYER_GROUPS[layer] - {"back", "head_back"}
 
 
 def frame_svg(fig: Fig, q: dict, layer: str) -> str:
@@ -718,8 +856,9 @@ def frame_svg(fig: Fig, q: dict, layer: str) -> str:
                 out.append(f'<g transform="matrix({",".join(f"{v:.4f}" for v in m)})">{"".join(run)}</g>')
             run.clear()
 
+    shown = layer_groups(layer, q)
     for group, svg in fig.items:
-        if group not in LAYER_GROUPS[layer]:
+        if group not in shown:
             continue
         if group == "thread":
             flush()
@@ -808,14 +947,32 @@ def _node_path() -> str:
 CLASS_POSE_KEYS = {"armF", "armF_dx", "armF_dy", "armB", "legB", "legF", "cape", "cape_sy", "kite", "hide_weapon"}
 
 
+def reach(pivot: tuple, hand: tuple, target: tuple) -> float:
+    """The turn (degrees) that points an arm from its shoulder at `target`, given where its hand rests."""
+    rest = math.atan2(hand[1] - pivot[1], hand[0] - pivot[0])
+    want = math.atan2(target[1] - pivot[1], target[0] - pivot[0])
+    return math.degrees(want - rest)
+
+
 def poses_for(job: str) -> list:
-    frames, _ = poses()
+    frames, anims = poses()
+    owner = {i: (name, k) for name, a in anims.items() for k, i in enumerate(a["frames"])}
+    sling = mul(move(*SLING_AT[job]), mul(turn(SLING_TURN[job], (0, 0)), move(-HAND_F[job][0], -HAND_F[job][1])))
     out = []
-    for frame_overrides in ATTACKS.get(job, {}).values():
-        assert set(frame_overrides) <= CLASS_POSE_KEYS, f"{job}: {set(frame_overrides) - CLASS_POSE_KEYS}"
+    for per_anim in ATTACKS.get(job, {}).values():
+        for frame_overrides in per_anim.values():
+            assert set(frame_overrides) <= CLASS_POSE_KEYS, f"{job}: {set(frame_overrides) - CLASS_POSE_KEYS}"
     for i, q in enumerate(frames):
         q = dict(q)
-        q.update(ATTACKS.get(job, {}).get(i, {}))
+        name, k = owner[i]
+        q.update(ATTACKS.get(job, {}).get(name, {}).get(k, {}))
+        if q["reachF"]:
+            dy = q["armF_dy"]
+            q["armF"] = reach((PIVOT["armF"][0], PIVOT["armF"][1] + dy), (HAND_F[job][0], HAND_F[job][1] + dy), q["reachF"])
+        if q["reachB"]:
+            dy = q["armB_dy"]
+            q["armB"] = reach((PIVOT["armB"][0], PIVOT["armB"][1] + dy), (HAND_B[job][0], HAND_B[job][1] + dy), q["reachB"])
+        q["sling"] = sling
         out.append(q)
     return out
 

@@ -32,10 +32,13 @@ func test_every_class_has_every_mount_in_every_frame() -> void:
 	assert_false(WornGear.has_mount(&"blade", &"weapon_back"))
 
 
-func test_the_weapon_is_put_away_while_climbing() -> void:
+func test_climbing_shows_the_back_with_the_weapon_slung() -> void:
 	var climb: int = WornGear.sheet_frame(&"climb", 0)
-	assert_false(WornGear.weapon_shown(&"blade", climb))
-	assert_true(WornGear.weapon_shown(&"blade", WornGear.sheet_frame(&"attack", 1)))
+	assert_true(WornGear.from_behind(&"blade", climb), "climbing is seen from behind")
+	assert_false(WornGear.from_behind(&"blade", WornGear.sheet_frame(&"run", 0)))
+	assert_true(WornGear.shows_mount(&"blade", &"weapon", climb), "the weapon stays on, slung on the back")
+	assert_false(WornGear.shows_mount(&"thief", &"weapon_back", climb), "the second dagger is tucked away")
+	assert_true(WornGear.shows_mount(&"thief", &"weapon_back", WornGear.sheet_frame(&"attack", 1)))
 
 
 func test_worn_gear_replaces_the_class_kit_and_follows_the_frame() -> void:
@@ -67,8 +70,10 @@ func test_worn_gear_replaces_the_class_kit_and_follows_the_frame() -> void:
 	sprite.play(&"attack")
 	sprite.frame = 1
 	assert_ne(weapon.transform, standing, "the weapon moves with the arm")
+	var held: Transform2D = weapon.transform
 	sprite.play(&"climb")
-	assert_false(weapon.visible, "put away while climbing")
+	assert_true(weapon.visible, "slung on the back while climbing")
+	assert_ne(weapon.transform, held)
 	assert_true(hat.visible)
 
 

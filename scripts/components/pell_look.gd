@@ -183,11 +183,13 @@ func _sync() -> void:
 		sprite.frame = _body.frame
 		sprite.pause()
 	var index: int = WornGear.sheet_frame(_body.animation, _body.frame)
-	var weapon_out: bool = WornGear.weapon_shown(job, index)
+	var behind: bool = WornGear.from_behind(job, index)
+	# Seen from behind both arms reach up over the hood, so the back glove goes on top with them.
+	_pieces[&"glove_back"].z_index = 1 if behind else 0
 	for slot: int in WornGear.SLOT_MOUNTS:
 		var item_id: StringName = worn(slot)
 		for mount: StringName in WornGear.SLOT_MOUNTS[slot]:
 			var piece: Sprite2D = _pieces[mount]
-			piece.visible = piece.texture != null and (slot != ItemData.Slot.WEAPON or weapon_out)
+			piece.visible = piece.texture != null and (slot != ItemData.Slot.WEAPON or WornGear.shows_mount(job, mount, index))
 			if piece.visible:
 				piece.transform = WornGear.piece_transform(job, mount, index, item_id)

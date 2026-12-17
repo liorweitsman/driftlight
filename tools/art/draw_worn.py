@@ -52,10 +52,7 @@ GRAND_SIZE = 0.05           # each grandeur tier (draw_gear.grandeur) makes a wo
 
 # ---------------------------------------------------------------- where they go, per class
 # Hand centres (design units, in the arm's own frame) and the shoulder each arm turns about.
-HAND_B = {"wanderer": (91, 227), "blade": (91, 227), "wind": (91, 231), "thief": (83, 210), "ink": (90, 246)}
-HAND_F = {"wanderer": (171, 211), "blade": (197, 175), "wind": (197, 199), "thief": (166, 218), "ink": (197, 199)}
-# Where each weapon points from the hand (degrees, 90 = down): swords and daggers hang, bows and pens stand up.
-WEAPON_ANGLE = {"wanderer": 90, "blade": 90, "wind": -90, "thief": 90, "ink": -90}
+HAND_B, HAND_F, WEAPON_ANGLE = H.HAND_B, H.HAND_F, H.WEAPON_ANGLE   # kept in draw_hero (the climb rig uses them)
 BACK_DAGGER = {"thief": ((83, 210), math.degrees(math.atan2(166 - 205, 57 - 80)))}
 SOLE = {"wanderer": (107, 308, 141), "blade": (107, 308, 141), "wind": (107, 308, 141),
         "thief": (100, 306, 148), "ink": (106, 308, 142)}   # back x, sole y, front x
@@ -177,7 +174,7 @@ def mounts(job: str) -> dict:
         "shoe_front": ("legF", place((front_x, sole_y))),
         "glove_back": ("armB", place(HAND_B[job], toward(H.PIVOT["armB"], HAND_B[job]))),
         "glove_front": ("armF", place(HAND_F[job], toward(H.PIVOT["armF"], HAND_F[job]))),
-        "weapon": ("armF", place(HAND_F[job], WEAPON_ANGLE[job] + 90)),
+        "weapon": ("weapon", place(HAND_F[job], WEAPON_ANGLE[job] + 90)),  # slung on the back while climbing
     }
     if job in BACK_DAGGER:
         at, ang = BACK_DAGGER[job]
@@ -192,7 +189,8 @@ def rig() -> dict:
         frames = {}
         for name, (group, local) in mounts(job).items():
             frames[name] = [[round(v, 4) for v in mat_mul(H.matrices(q)[group], local)] for q in qs]
-        data[job] = {"mounts": frames, "hide_weapon": [bool(q["hide_weapon"]) for q in qs]}
+        data[job] = {"mounts": frames, "hide_weapon": [bool(q["hide_weapon"]) for q in qs],
+                     "back": [bool(q["back"]) for q in qs]}
     return data
 
 

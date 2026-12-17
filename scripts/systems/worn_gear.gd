@@ -70,10 +70,24 @@ static func sheet_frame(animation: StringName, frame: int) -> int:
 	return int(frames[clampi(frame, 0, frames.size() - 1)]) if not frames.is_empty() else 0
 
 
-## False on frames that put the weapon away (climbing).
+## False on frames that put the weapon away. Climbing (seen from behind) the weapon is slung on the back
+## instead, so it stays shown there; only the Thief's second dagger is put away (see shows_mount).
 static func weapon_shown(job: StringName, sheet_index: int) -> bool:
 	var hidden: Array = _class(job).get("hide_weapon", [])
 	return sheet_index >= hidden.size() or not bool(hidden[sheet_index])
+
+
+## True on frames that show the hero from behind (climbing a rope or ladder).
+static func from_behind(job: StringName, sheet_index: int) -> bool:
+	var back: Array = _class(job).get("back", [])
+	return sheet_index < back.size() and bool(back[sheet_index])
+
+
+## Whether a weapon mount is drawn on a frame: the second dagger is tucked away while seen from behind.
+static func shows_mount(job: StringName, mount: StringName, sheet_index: int) -> bool:
+	if mount == &"weapon_back" and from_behind(job, sheet_index):
+		return false
+	return weapon_shown(job, sheet_index)
 
 
 ## A piece's transform in the hero sprite's own space (its frame pixels, centred), for one mount and frame.

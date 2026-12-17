@@ -5,7 +5,7 @@ images) in a smooth, hand-drawn-looking 2D style. Run from the project folder:
 
     python3 tools/art/draw_characters.py   # attack effects (sword slash, Thief stab), embers
     python3 tools/art/draw_hero.py         # the hero (vector SVG, rendered by Chromium): body per class, windsock tail per style, arm+weapon; plus tint masks (~30 s)
-    python3 tools/art/draw_hero.py preview out.png   # every class and frame on one sheet, to check poses
+    python3 tools/art/draw_hero.py preview out.png   # every class and frame on one sheet, to check poses (walk/run strides, jumps, back-view climb)
     python3 tools/art/draw_npcs.py [names] # townspeople (Mira, Corran, Tali, Bram, Oren, Vessa)
     python3 tools/art/draw_props.py        # lighthouse, shrine, relic, Anchor Lighthouse, glow, cloud sea, spikes
     python3 tools/art/make_spriteframes.py # sheets + JSON -> Godot SpriteFrames (.tres)
