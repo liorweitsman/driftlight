@@ -5,7 +5,8 @@ extends GameWindow
 ## detail panel: what it does now and at the next rank, its MP and cooldown, and buttons to put it
 ## on a quick slot (1-6), which works on a phone where dragging is awkward. You can still drag an
 ## icon onto a quick slot. Before level 10 it says where to choose a class; a locked 2nd-job tab
-## says how to choose a path (Jobs.skill_tabs).
+## says how to choose a path. The movement skills (open at Lv 30) have their own Mobility tab
+## (Jobs.skill_tabs).
 
 const PLUS: Texture2D = preload("res://assets/ui/plus.png")
 const TAB_ON: Texture2D = preload("res://assets/ui/tab_on.png")
@@ -23,6 +24,8 @@ const KIND_NAMES: Array[String] = ["Active - strike", "Active - shot", "Active -
 @export var card_gap: float = 14.0
 ## Size of a card's "+" button (big enough for a thumb).
 @export var plus_size: float = 76.0
+## Width of a job tab (three fit: 1st job, 2nd job, Mobility).
+@export var tab_width: float = 262.0
 
 ## The skill shown in the detail panel.
 var selected: StringName = &""
@@ -49,7 +52,8 @@ func _ready() -> void:
 	add_child(_tab_row)
 	_points = make_label("", 30, GOLD, 6)
 	_points.position = Vector2(size.x - 330, 66)
-	_points.size = Vector2(300, 50)
+	_points.size = Vector2(300, 60)
+	_points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_points)
 	_cards.position = Vector2(28, 132)
@@ -150,7 +154,8 @@ func _refresh() -> void:
 	for i: int in tabs.size():
 		_tab_row.add_child(_make_tab(i, tabs[i][0]))
 	var skills: Array = tabs[_tab][1]
-	_points.text = "Skill points: %s" % Fmt.num(GameState.skill_points)
+	_points.text = points_text(GameState.skill_points, GameState.level)
+	_points.add_theme_font_size_override("font_size", 30 if GameState.level >= Jobs.ADVANCE_LEVEL else 22)
 	if skills.is_empty():  # a locked advancement: say how to open it
 		_cards.visible = false
 		get_node("Detail").visible = false
@@ -162,9 +167,14 @@ func _refresh() -> void:
 	for i: int in skills.size():
 		var at := Vector2((i % 2) * (card_size.x + card_gap), (i / 2) * (card_size.y + card_gap))
 		_cards.add_child(_make_card(SkillData.find(skills[i]), at))
-	if GameState.level < Jobs.ADVANCE_LEVEL:
-		_points.text = "Points from Lv %d" % Jobs.ADVANCE_LEVEL
 	_refresh_detail()
+
+
+## The skill-point counter: the count, or before the first point when they start coming.
+static func points_text(points: int, level: int) -> String:
+	if level < Jobs.ADVANCE_LEVEL and points <= 0:
+		return "No skill points yet:\n1 per level from Lv %d" % Jobs.ADVANCE_LEVEL
+	return "Skill points: %s" % Fmt.num(points)
 
 
 func _make_tab(index: int, title: String) -> Control:
@@ -173,10 +183,10 @@ func _make_tab(index: int, title: String) -> Control:
 	tab.patch_margin_left = 16
 	tab.patch_margin_right = 16
 	tab.patch_margin_top = 16
-	tab.position = Vector2(index * 330, 0)
-	tab.size = Vector2(320, 56)
+	tab.position = Vector2(index * (tab_width + 8.0), 0)
+	tab.size = Vector2(tab_width, 56)
 	tab.mouse_filter = Control.MOUSE_FILTER_STOP
-	var label: Label = make_label(title, 24, Color.WHITE, 6)
+	var label: Label = make_label(title, 22, Color.WHITE, 6)
 	label.size = tab.size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

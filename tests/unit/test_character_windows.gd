@@ -48,7 +48,8 @@ func test_every_class_has_a_skill_tab_and_wanderers_none() -> void:
 	for job: StringName in Jobs.choosable():
 		var tabs: Array[Array] = Jobs.skill_tabs(job)
 		assert_false(tabs.is_empty(), "%s has skills" % job)
-		assert_eq(tabs[0][1], Jobs.skills_of(job) as Array)
+		for skill_id: StringName in tabs[0][1]:
+			assert_true(skill_id in Jobs.skills_of(job))
 
 
 func test_skill_tooltips_show_now_and_next() -> void:

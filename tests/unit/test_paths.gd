@@ -117,12 +117,13 @@ func test_path_is_saved_and_checked_on_load() -> void:
 
 func test_skills_window_tabs() -> void:
 	var locked: Array[Array] = Jobs.skill_tabs(&"ink")
-	assert_eq(locked.size(), 2)
+	assert_eq(locked.size(), 3, "1st job, locked 2nd job, Mobility")
 	assert_true((locked[1][1] as Array).is_empty(), "the 2nd tab is locked before a path")
 	assert_true(str(locked[1][2]).contains("Inkwright") and str(locked[1][2]).contains("Glyphcaster"))
 	var open: Array[Array] = Jobs.skill_tabs(&"ink", &"glyphcaster")
 	assert_eq(open[1][0], "2nd job: Glyphcaster")
-	assert_eq(open[1][1], Jobs.skills_of_path(&"glyphcaster") as Array)
+	for skill_id: StringName in open[1][1]:
+		assert_true(skill_id in Jobs.skills_of_path(&"glyphcaster"))
 	assert_eq(Jobs.skill_tabs(&"ink", &"bulwark")[1][1], [] as Array[StringName], "a wrong path is ignored")
 
 
@@ -165,3 +166,28 @@ func test_goal_tracker_follows_the_road() -> void:
 	assert_string_contains(GoalTracker.main_goal(), "path")
 	GameState.progress_enabled = true
 	GameState.reset()
+
+
+func test_mobility_skills_have_their_own_tab() -> void:
+	for job: StringName in Jobs.choosable():
+		var tabs: Array[Array] = Jobs.skill_tabs(job)
+		var moves: Array[StringName] = Jobs.mobility_skills(job)
+		assert_false(moves.is_empty(), "%s has a movement skill" % job)
+		assert_eq(tabs[-1][0], "Mobility (Lv %d)" % Jobs.MOBILITY_LEVEL)
+		assert_eq(tabs[-1][1], moves as Array)
+		for skill_id: StringName in moves:
+			assert_false(skill_id in (tabs[0][1] as Array), "%s is not in the 1st-job tab" % skill_id)
+		var all: Array[StringName] = []
+		for tab: Array in tabs:
+			for skill_id: StringName in tab[1]:
+				all.append(skill_id)
+		assert_eq(all.size(), Jobs.learnable(job).size(), "every learnable skill shows once")
+	var path_tabs: Array[Array] = Jobs.skill_tabs(&"thief", &"dusk_runner")
+	assert_eq(path_tabs.size(), 3)
+	for skill_id: StringName in Jobs.mobility_skills(&"thief", &"dusk_runner"):
+		assert_false(skill_id in (path_tabs[1][1] as Array))
+
+
+func test_skill_points_counter_before_level_ten() -> void:
+	assert_eq(SkillsWindow.points_text(0, 5), "No skill points yet:\n1 per level from Lv %d" % Jobs.ADVANCE_LEVEL)
+	assert_eq(SkillsWindow.points_text(12, 34), "Skill points: 12")

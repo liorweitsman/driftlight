@@ -116,19 +116,32 @@ static func main_stat(job: StringName) -> StringName:
 
 ## The skills window's tabs for a class: [[tab title, Array[StringName] of skill ids, note], ...].
 ## A class without a path gets a locked 2nd-job tab (no skills) whose note names its two paths.
+## Each job tab holds only that job's own skills; the movement skills that open at MOBILITY_LEVEL
+## get their own "Mobility" tab after them.
 static func skill_tabs(job: StringName, path: StringName = &"") -> Array[Array]:
 	var tabs: Array[Array] = []
 	if skills_of(job).is_empty():
 		return tabs
-	tabs.append(["1st job: " + name_of(job), skills_of(job), ""])
+	var moves: Array[StringName] = mobility_skills(job, path)
+	tabs.append(["1st job: " + name_of(job), _without(skills_of(job), moves), ""])
 	if path_belongs(job, path):
-		tabs.append(["2nd job: " + path_name(path), skills_of_path(path), ""])
+		tabs.append(["2nd job: " + path_name(path), _without(skills_of_path(path), moves), ""])
 	else:
 		var names: PackedStringArray = PackedStringArray(paths_of(job).map(
 				func(p: StringName) -> String: return path_name(p)))
 		tabs.append(["2nd job (Lv %d)" % PATH_LEVEL, [] as Array[StringName],
 			"At level %d, finish Corran's trial in Windlight to choose a path: %s." % [PATH_LEVEL, " or ".join(names)]])
+	if not moves.is_empty():
+		tabs.append(["Mobility (Lv %d)" % MOBILITY_LEVEL, moves, ""])
 	return tabs
+
+
+static func _without(skills: Array[StringName], taken: Array[StringName]) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for skill_id: StringName in skills:
+		if not skill_id in taken:
+			out.append(skill_id)
+	return out
 
 
 ## The two paths a class can choose at PATH_LEVEL.
