@@ -41,6 +41,8 @@ W, H = 256, 320            # design units: 2x the 128x160 frame
 FW, FH = 128, 160
 SS = 4                     # frames are rendered at 4x (512x640) and scaled down
 DY = 3                     # moves the drawing down so the feet stand where Pell's did
+GROUND_Y = 308 + DY        # the ground line (design units): grounded frames stand their lowest boot sole on it
+HEAD_SCALE = 0.88          # the hood and mask, smaller than the old chibi head (scaled about the neck)
 INK = "#14151d"
 LINE = 2.6                 # outer outline
 FINE = 1.3                 # inner detail lines
@@ -247,13 +249,15 @@ HEADS = {  # head shape id (Looks.HEADS) -> (hood, mask); every mask fits the sa
               "M 124,84 C 148,84 157,100 157,116 C 157,134 148,146 136,150 L 112,150 "
               "C 100,146 91,134 91,116 C 91,100 100,84 124,84 Z"),
 }
-EYES = {  # the viewer's-right eye; the other is its mirror
-    "stern": "M 131,113 L 148,107 C 150,116 146,124 139,124 C 133,124 130,119 131,113 Z",
-    "calm": "M 131,111 C 137,106 146,107 149,112 C 147,120 140,123 135,121 C 131,119 129,115 131,111 Z",
-    "slit": "M 130,115 L 150,108 C 150,114 146,118 139,119 C 134,119 130,118 130,115 Z",
-    "round": "M 139,106 C 144,106 147,110 147,115 C 147,120 144,124 139,124 "
-             "C 134,124 131,120 131,115 C 131,110 134,106 139,106 Z",
+EYES = {  # the viewer's-right eye; the other is its mirror. Every shape has a hard, slanted upper lid
+    # (low at the nose, high at the temple), so the mask always looks out with a frown.
+    "stern": "M 131,115 L 149,106 C 150,114 146,121 139,121 C 133,121 130,118 131,115 Z",
+    "calm": "M 131,114 L 148,108 C 148,116 143,120 137,120 C 132,120 130,117 131,114 Z",
+    "slit": "M 130,116 L 150,108 C 149,113 145,116 139,117 C 134,117 130,117 130,116 Z",
+    "round": "M 131,113 L 147,108 C 148,112 147,118 143,121 C 138,124 132,121 131,116 Z",
 }
+# Where each eye shape's small highlight sits (design units, viewer's-right eye).
+GLINT = {"stern": (139.5, 116.5), "calm": (138.5, 115.5), "slit": (140.5, 113.0), "round": (140.0, 116.0)}
 RIM_BAND = ("M 86,114 C 85,86 102,68 124,68 C 146,68 163,86 162,114 "
             "L 155,114 C 155,92 142,78 124,78 C 106,78 93,92 93,114 Z")
 RIM_THIN = ("M 88,114 C 87,88 103,71 124,71 C 145,71 161,88 160,114 "
@@ -306,9 +310,9 @@ def head(cloth, eyes="stern", rim=None, face_wrap=False):
         for d in (EYES[eyes], mirror(EYES[eyes])):
             flat(d, EYE_N, region="eyes")
             detail(d, INK, FINE)
-        gy = 114.5 if eyes != "slit" else 113
-        for cx in (136.5, 111.5):
-            raw(f'<ellipse cx="{cx}" cy="{gy}" rx="1.9" ry="1.6" fill="#f4f6fa"/>')
+        gx, gy = GLINT[eyes]
+        for cx in (gx, 248 - gx - 2):
+            raw(f'<ellipse cx="{cx}" cy="{gy}" rx="1.3" ry="1.1" fill="#f4f6fa"/>')
     with g("helm"):
         if rim == "steel":
             part(RIM_BAND, STEEL, shift=(4, 4),
@@ -554,7 +558,7 @@ def thief():
         part("M 104,164 C 86,168 66,170 46,180 C 36,186 28,186 20,184 C 12,184 12,194 20,196 "
              "C 32,198 44,194 54,190 C 72,184 88,182 104,180 Z", RED, shift=(4, 4),
              extra=f'<path d="M 34,190 C 48,188 62,182 76,178" fill="none" stroke="{RED["deep"]}" stroke-width="1.6"/>')
-    SHOE = "M 113,290 L 113,306 L 86,306 C 92,302 96,300 99,296 L 99,290 Z"
+    SHOE = "M 113,290 L 113,308 L 88,308 C 92,303 96,300 99,296 L 99,290 Z"
     LEG_T = "M 104,250 L 118,250 L 113,296 L 99,296 Z"
     WRAPS = "M 100,266 L 118,270 M 100,280 L 117,284"
     with g("legB"):
@@ -609,17 +613,17 @@ def mage():
         part("M 116,296 L 116,308 L 96,308 C 100,302 104,300 106,296 Z", LEATHER, shift=(3, 3), rim=False)
     with g("legF"):
         part(mirror("M 116,296 L 116,308 L 96,308 C 100,302 104,300 106,296 Z"), LEATHER, shift=(3, 3), rim=False)
-    ROBE = ("M 98,166 C 112,160 136,160 150,166 C 160,200 170,250 180,298 "
-            "C 160,304 88,304 68,298 C 78,250 88,200 98,166 Z")
+    ROBE = ("M 98,166 C 112,160 136,160 150,166 C 160,200 170,248 178,292 "
+            "C 160,298 88,298 70,292 C 78,248 88,200 98,166 Z")
     part(ROBE, INDIGO, shift=(12, 6),
          extra=f'<path d="M 108,200 C 104,240 98,270 94,296 M 140,200 C 146,240 152,270 156,296" fill="none" '
                f'stroke="{INDIGO["deep"]}" stroke-width="2.6" stroke-linecap="round"/>'
                f'<path d="M 94,206 C 88,240 82,270 78,294" fill="none" stroke="{INDIGO["light"]}" '
                'stroke-width="1.8" stroke-linecap="round"/>')
-    detail("M 124,170 L 124,300", INK, 5.2)
-    detail("M 124,170 L 124,300", BRASS["base"], 2.4)
-    detail("M 70,292 C 96,300 152,300 178,292", INK, 5.2)
-    detail("M 70,292 C 96,300 152,300 178,292", BRASS["base"], 2.4)
+    detail("M 124,170 L 124,294", INK, 5.2)
+    detail("M 124,170 L 124,294", BRASS["base"], 2.4)
+    detail("M 72,286 C 96,294 152,294 176,286", INK, 5.2)
+    detail("M 72,286 C 96,294 152,294 176,286", BRASS["base"], 2.4)
     part("M 124,234 L 130,244 L 124,256 L 118,244 Z", BRASS, shift=(2, 2), rim=False, line=FINE)
     part("M 100,224 C 116,228 132,228 148,224 L 149,233 C 132,236 116,236 99,233 Z", BRASS, shift=(3, 3), rim=False,
          line=FINE * 1.6)
@@ -664,7 +668,7 @@ CLASSES = {"wanderer": wanderer, "blade": warrior, "wind": archer, "thief": thie
 def pose(**kw) -> dict:
     base = dict(bob=0.0, lean=0.0, legB=0.0, legF=0.0, legB_lift=0.0, legF_lift=0.0, legB_sy=1.0, legF_sy=1.0,
                 armB=0.0, armB_dy=0.0, armF=0.0, armF_dx=0.0, armF_dy=0.0, head=0.0, cape=0.0, cape_sy=1.0, tail=0.0,
-                kite=(0.0, 0.0), hide_weapon=False, back=False, reachF=None, reachB=None)
+                kite=(0.0, 0.0), hide_weapon=False, back=False, reachF=None, reachB=None, plant=False)
     base.update(kw)
     return base
 
@@ -680,7 +684,7 @@ def stride(i: int, n: int, swing: float, lift: float, bob: float, arm: float, le
     lift_f = max(0.0, math.sin(t)) ** 1.5      # the front leg passes forward in the second quarter
     lift_b = max(0.0, -math.sin(t)) ** 1.5
     dip = math.cos(2 * t - 0.9)   # low just after each landing, high at each push-off
-    return pose(bob=bob * dip, lean=lean, head=-lean * 0.35,
+    return pose(bob=bob * dip, lean=lean, head=lean * 0.25, plant=True,
                 # Seen three-quarters, the near (front) leg mostly reaches ahead and the far one mostly pushes
                 # back, so the legs scissor apart instead of crossing into an X.
                 legF=-swing * fwd_f * (1.0 if fwd_f > 0 else 0.35), legB=-swing * fwd_b * (0.35 if fwd_b > 0 else 1.0),
@@ -700,13 +704,14 @@ def poses() -> tuple:
         frames.extend(ps)
 
     # Idle: a slow breath (the body rises, the arms settle out and back, the cape and windsock sway).
-    add("idle", [pose(bob=b, cape=c, tail=t, kite=(0, k), armB=a, armF=-a * 0.6)
+    # The hero stands braced: leaning a little into the fight, chin down.
+    add("idle", [pose(bob=b, cape=c, tail=t, kite=(0, k), armB=a, armF=-a * 0.6, lean=3, head=4, plant=True)
                  for b, c, t, k, a in ((0, 0, 0, 0, 0), (0.6, 1, -2, -1, -1), (1.4, 2.5, -5, -2.5, -2.5),
                                        (2, 3.5, -6, -3, -3), (1.4, 2.5, -4, -2, -2), (0.6, 1, -2, -1, -1))],
         6, True)
-    add("walk", [stride(i, 8, swing=17, lift=5, bob=1.2, arm=12, lean=3, cape=7, tail=-6, kite_dx=-5)
+    add("walk", [stride(i, 8, swing=17, lift=5, bob=0.8, arm=8, lean=5, cape=7, tail=-6, kite_dx=-5)
                  for i in range(8)], 10, True)
-    add("run", [stride(i, 8, swing=32, lift=9, bob=2.6, arm=30, lean=9, cape=18, tail=-14, kite_dx=-11)
+    add("run", [stride(i, 8, swing=32, lift=9, bob=2.0, arm=24, lean=12, cape=18, tail=-14, kite_dx=-11)
                 for i in range(8)], 14, True)
     # Jump: the push-off (stretched, legs trailing, arms thrown up), then knees tucked while rising.
     add("jump", [pose(bob=-3, lean=4, legB=18, legF=10, legB_sy=1.04, legF_sy=1.04, armB=75, armF=-45,
@@ -756,6 +761,14 @@ def poses() -> tuple:
     add("climb", climb, 8, True)
     add("hurt", [pose(bob=2, lean=-12, head=-10, armB=-50, armF=30, legB=-10, legF=10, cape=12, tail=10,
                       kite=(-4, 4))], 1, False)
+    # Poses on the ground stand their lowest boot on the ground line (see matrices()).
+    # The shift is worked out here, on the shared poses, so every class and the shared head and windsock
+    # sheets move together (class attack overrides may bend the legs a little differently).
+    for name in ("land", "attack", "attack_up"):
+        for i in anims[name]["frames"]:
+            frames[i]["plant"] = True
+    for q in frames:
+        q["ground"] = plant_shift(q)
     return frames, anims
 
 
@@ -826,10 +839,30 @@ def apply(m: tuple, p: tuple) -> tuple:
     return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
 
 
-def matrices(q: dict) -> dict:
+# The bottom corners of each boot's sole (design units, before the leg's own turn and lift).
+SOLES = {"legB": ((94, 308), (120, 308)), "legF": ((248 - 94, 308), (248 - 120, 308))}
+
+
+def leg_matrix(q: dict, name: str, root: tuple) -> tuple:
+    lifted = mul(root, move(0, -q[name + "_lift"]))
+    return mul(lifted, mul(turn(q[name], PIVOT[name]), stretch(q[name + "_sy"], PIVOT[name])))
+
+
+def plant_shift(q: dict) -> float:
+    """How far a grounded pose must move down so its lowest boot sole stands exactly on GROUND_Y (a
+    swung or lifted leg would otherwise leave the hero floating a little in mid-stride)."""
+    if not q.get("plant") or q["back"]:
+        return 0.0
     root = move(0, DY)
+    low = max(apply(leg_matrix(q, name, root), p)[1] for name in SOLES for p in SOLES[name])
+    return GROUND_Y - low
+
+
+def matrices(q: dict) -> dict:
+    root = move(0, DY + q.get("ground", 0.0))
     torso = mul(root, mul(move(0, q["bob"]), turn(q["lean"], PIVOT["torso"])))
-    head_m = mul(torso, turn(q["head"], PIVOT["head"]))
+    head_m = mul(torso, mul(turn(q["head"], PIVOT["head"]), mul(move(*PIVOT["head"]),
+                 mul((HEAD_SCALE, 0, 0, HEAD_SCALE, 0, 0), move(-PIVOT["head"][0], -PIVOT["head"][1])))))
     arm_f = mul(torso, mul(move(q["armF_dx"], q["armF_dy"]), turn(q["armF"], PIVOT["armF"])))
     arm_b = mul(torso, mul(move(0, q["armB_dy"]), turn(q["armB"], PIVOT["armB"])))
     weapon = arm_f
@@ -837,8 +870,7 @@ def matrices(q: dict) -> dict:
         weapon = mul(torso, q["sling"])
 
     def leg(name: str) -> tuple:
-        lifted = mul(root, move(0, -q[name + "_lift"]))
-        return mul(lifted, mul(turn(q[name], PIVOT[name]), stretch(q[name + "_sy"], PIVOT[name])))
+        return leg_matrix(q, name, root)
     return {
         "torso": torso, "head": head_m, "head_back": head_m, "acc": head_m, "helm": head_m, "armF": arm_f,
         "weapon": weapon, "handF": arm_f, "armB": arm_b, "weaponB": arm_b, "handB": arm_b, "back": torso,

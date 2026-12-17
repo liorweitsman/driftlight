@@ -218,7 +218,11 @@ addons/gut GUT 9.7.1 (do not edit)
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).
 - The hero (still named Pell) is a cloaked, masked figure with a kite of light, drawn as vector art: SVG bezier
   paths with cel shading, rigged per frame and rendered at 4x by Chromium (`tools/art/draw_hero.py`; its
-  `preview` mode shows every class and frame). Layers: `hero_tail_<style>` (the hood's windsock, behind),
+  `preview` mode shows every class and frame). Proportions (Lior, 2026-12-17: smaller, leaner, more menacing): Sprite
+  `scale` 0.22, `HEAD_SCALE` 0.88 (head shrunk about the neck), slanted-lid eyes. Feet: poses with `plant=True` (idle,
+  walk, run, land, attacks) are shifted so the lowest sole touches `GROUND_Y` (`plant_shift`, `SOLES`), which is the
+  collision floor (`Player.FEET_OFFSET`); `test_hero_feet.gd` checks every class's grounded frames, and
+  `tools/shots/hero_shots.tscn -- <tag> [debug]` writes `docs/hero/` (feet on six maps; beside a creature). Layers: `hero_tail_<style>` (the hood's windsock, behind),
   `hero_body_<class>`, `hero_handb_<class>` (back hand), `hero_head_<shape>` (hood and mask), `hero_helm_<class>`,
   `hero_arm_<class>` (front arm and eyes), `hero_weapon_<class>`/`hero_weaponb_<class>` (the class's own weapon) and
   `hero_hand_<class>` (front hand, over the weapon). The class helm and weapon show only while no hat or weapon is worn;
