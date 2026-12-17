@@ -45,6 +45,12 @@ The owner is new to game development: briefly explain what you do and why, in pl
   `UPPER_SNAKE_CASE` constants.
 - Put game logic that can be tested in functions that take plain values (see
   `Player.next_horizontal_velocity`) so GUT can test it without simulating input.
+- Key Bindings window (O, `KeyBindingsWindow`): a whole keyboard. Actions keep their keys in `KeyBindings` (global,
+  `user://keys.json`; `NEEDED` actions always keep one; a key never does two things, `settle_shared_keys`). Skills and
+  items can go on any key per character (`GameState.key_slots`, save version 4; `Player._use_key_slots`). Drop rules
+  are `KeyBindingsWindow.place_on_key`/`take_off` (`test_key_map.gd`). Pictures: `ui_shots.tscn -- keys keys`.
+- Class passives and buffs: every class has a 1st-job passive and buff (`tools/data/build_class_skills.py`, icons
+  `tools/art/draw_class_skills.py`) besides the path ones; bonus stats include `max_hp` (percent).
 - Use the input actions (`move_left`, `move_right`, `move_up`, `move_down`, `jump`, `attack`,
   `dash`, `interact`, `pause`), never raw keys or buttons.
 
@@ -215,7 +221,7 @@ addons/gut GUT 9.7.1 (do not edit)
 - `GameState` (autoload, `scripts/systems/game_state.gd`) holds progress: name, class, embers, abilities,
   checkpoint, dropped embers; it saves to the current slot's file (`user://save_slot_N.json`).
 - Long-term goals: `Progress` (in the save) counts things through `GameState.record(counter)`; `Achievements.LIST`
-  (rewards, Renown), `Dailies` (three a day by date) and the collection log read it. The Journal window (L) shows
+  (rewards, Renown), `Dailies` (three a day by date) and the collection log read it. The Journal window (U) shows
   them, `GoalTracker` shows the next goals on screen, `AchievementBanner` announces unlocks. Elites: `Enemy.make_elite`
   (Elite exports). Tests of exact ember or item amounts set `progress_enabled = false` on their GameState.
 - Physics layers: 1 world, 2 player, 3 enemies, 4 player_attacks, 5 enemy_attacks, 6 interactables.

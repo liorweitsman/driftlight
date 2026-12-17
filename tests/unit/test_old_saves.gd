@@ -89,3 +89,14 @@ func test_bag_sizes_and_pet_load_and_old_saves_keep_24_slots() -> void:
 	assert_true(state.load_game(THIEF))
 	assert_eq(state.inventory.size_of(ItemData.Kind.USE), 24, "older saves: 24 slots a tab")
 	assert_eq(state.pet, &"", "older saves: no pet")
+
+
+func test_key_slots_load_and_old_saves_have_none() -> void:
+	assert_true(state.load_game(FIXTURES + "v4_key_slots.json"))
+	assert_eq(state.character_name, "Fixture Four")
+	assert_eq(state.key_slots.get(KEY_Q, &""), &"dagger_fan")
+	assert_eq(state.key_slots.get(KEY_V, &""), &"kelp_tonic")
+	assert_eq(state.key_slots.size(), 2, "unknown ids are dropped")
+	assert_eq(state.inventory.size_of(ItemData.Kind.USE), 32, "version 3 data still loads")
+	assert_true(state.load_game(FIXTURES + "v3_bag_sizes_pet.json"))
+	assert_true(state.key_slots.is_empty(), "older saves: nothing extra on keys")

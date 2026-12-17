@@ -32,6 +32,8 @@ var selected: StringName = &""
 var _tab: int = 0
 var _tab_row := Control.new()
 var _cards := Control.new()
+## Holds the cards; scrolls when a tab has more than four skills.
+var _card_scroll := ScrollContainer.new()
 var _points: Label
 var _wanderer: Label
 var _detail_icon: TextureRect
@@ -56,16 +58,19 @@ func _ready() -> void:
 	_points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_points.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_points)
-	_cards.position = Vector2(28, 132)
-	_cards.size = Vector2(card_size.x * 2 + card_gap, card_size.y * 2 + card_gap)
-	add_child(_cards)
+	_card_scroll.position = Vector2(28, 132)
+	_card_scroll.size = Vector2(card_size.x * 2 + card_gap + 12, card_size.y * 2 + card_gap)
+	_card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_card_scroll)
+	_cards.custom_minimum_size = Vector2(card_size.x * 2 + card_gap, card_size.y * 2 + card_gap)
+	_card_scroll.add_child(_cards)
 	_wanderer = make_label("", 28, SOFT, 0)
 	_wanderer.position = Vector2(40, 160)
 	_wanderer.size = Vector2(size.x - 80, 400)
 	_wanderer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_wanderer)
 	_build_detail()
-	var hint: Label = make_label("Tap a skill to see it here. Put it on a key with 1-6, or drag its icon to a quick slot.", 20, MUTED, 0)
+	var hint: Label = make_label("Tap a skill to see it here. Put it on 1-6, or on any key in Key Bindings (O).", 20, MUTED, 0)
 	hint.position = Vector2(30, size.y - 52)
 	add_child(hint)
 	GameState.skills_changed.connect(_refresh)
@@ -80,8 +85,8 @@ func _ready() -> void:
 
 
 func _build_detail() -> void:
-	var x: float = _cards.position.x + _cards.size.x + 20
-	var box: NinePatchRect = StatsWindow.make_panel(Vector2(x, 132), Vector2(size.x - x - 28, _cards.size.y))
+	var x: float = _card_scroll.position.x + _card_scroll.size.x + 12
+	var box: NinePatchRect = StatsWindow.make_panel(Vector2(x, 132), Vector2(size.x - x - 28, _card_scroll.size.y))
 	box.name = "Detail"
 	add_child(box)
 	var inner: float = box.size.x - 48
@@ -143,7 +148,7 @@ func _refresh() -> void:
 		child.queue_free()
 	var tabs: Array[Array] = Jobs.skill_tabs(GameState.job, GameState.job_path)
 	_wanderer.visible = tabs.is_empty()
-	_cards.visible = not tabs.is_empty()
+	_card_scroll.visible = not tabs.is_empty()
 	get_node("Detail").visible = not tabs.is_empty()
 	_points.visible = not tabs.is_empty()
 	if tabs.is_empty():
@@ -157,7 +162,7 @@ func _refresh() -> void:
 	_points.text = points_text(GameState.skill_points, GameState.level)
 	_points.add_theme_font_size_override("font_size", 22 if _points.text.contains("\n") else 30)
 	if skills.is_empty():  # a locked advancement: say how to open it
-		_cards.visible = false
+		_card_scroll.visible = false
 		get_node("Detail").visible = false
 		_wanderer.visible = true
 		_wanderer.text = tabs[_tab][2]
@@ -167,6 +172,9 @@ func _refresh() -> void:
 	for i: int in skills.size():
 		var at := Vector2((i % 2) * (card_size.x + card_gap), (i / 2) * (card_size.y + card_gap))
 		_cards.add_child(_make_card(SkillData.find(skills[i]), at))
+	var rows: int = (skills.size() + 1) / 2
+	_cards.custom_minimum_size = Vector2(card_size.x * 2 + card_gap, maxf(card_size.y * 2 + card_gap,
+		rows * (card_size.y + card_gap) - card_gap))
 	_refresh_detail()
 
 

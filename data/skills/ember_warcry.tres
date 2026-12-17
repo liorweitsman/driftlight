@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/ember_warcry.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ember_warcry"
+display_name = "Ember Warcry"
+description = "A roar that stokes the fire in you: more damage and more critical hits for a while."
+job = &"blade"
+icon = ExtResource("2_icon")
+kind = 3
+max_rank = 10
+mp_cost = 14
+mp_cost_per_rank = 0.8
+cooldown = 1.0
+bonus_stat = &"damage"
+bonus_base = 8
+bonus_per_rank = 0.8
+bonus_stat_2 = &"crit"
+bonus_2_base = 4
+bonus_2_per_rank = 0.4
+buff_duration = 120
+cast_sound = &"ability"
+effect_color = Color(1.0, 0.88, 0.6, 1)

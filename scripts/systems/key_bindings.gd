@@ -19,6 +19,46 @@ const ACTIONS: Array[Array] = [
 ]
 
 
+## Actions that must always keep at least one key (you'd be stuck without them).
+const NEEDED: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"jump", &"attack",
+	&"interact", &"keys_window"]
+## Short names for key caps.
+const SHORT: Dictionary[StringName, String] = {&"move_left": "Left", &"move_right": "Right", &"move_up": "Up",
+	&"move_down": "Down", &"jump": "Jump", &"attack": "Strike", &"dash": "Dash", &"throw": "Throw", &"interact": "Talk",
+	&"pickup": "Pick up", &"inventory": "Items", &"stats_window": "Stats", &"skills_window": "Skills",
+	&"equip_window": "Gear", &"world_map": "Map", &"quest_log": "Quests", &"journal": "Journal", &"keys_window": "Keys",
+	&"quick_1": "Slot 1", &"quick_2": "Slot 2", &"quick_3": "Slot 3", &"quick_4": "Slot 4", &"quick_5": "Slot 5",
+	&"quick_6": "Slot 6"}
+
+
+## The rebindable action that has `key` (&"" if none).
+static func action_on(key: Key) -> StringName:
+	for action: StringName in action_names():
+		if key in keys_of(action):
+			return action
+	return &""
+
+
+## Moves one of the action's keys, `from`, to `to` (in the same place in its list). If `to` belonged to another
+## action, that one gets `from` (they swap). Returns the action it swapped with, or &"".
+static func move_key(action: StringName, from: Key, to: Key) -> StringName:
+	if from == to:
+		return &""
+	var swapped: StringName = action_on(to)
+	if swapped == action:
+		_replace_key(action, to, KEY_NONE)
+		swapped = &""
+	elif swapped != &"":
+		_replace_key(swapped, to, from)
+	_replace_key(action, from, to)
+	return swapped
+
+
+## Takes `key` away from the action (it may be left with none: check NEEDED before).
+static func remove_key(action: StringName, key: Key) -> void:
+	_replace_key(action, key, KEY_NONE)
+
+
 static func action_names() -> Array[StringName]:
 	var names: Array[StringName] = []
 	for entry: Array in ACTIONS:
@@ -115,6 +155,40 @@ static func load_saved(path: String = SAVE_PATH) -> void:
 			for code: Variant in saved:
 				keys.append(int(code) as Key)
 			_set_keys(action, keys)
+	settle_shared_keys()
+
+
+## A key on two actions does both at once (old saved files had L on Dash and Journal): the action listed first
+## keeps it; one left with no key gets back its default keys that are free.
+static func settle_shared_keys() -> void:
+	var owner: Dictionary[int, StringName] = {}
+	var lost: Array[StringName] = []
+	for action: StringName in action_names():
+		for key: Key in keys_of(action):
+			if owner.has(key):
+				_replace_key(action, key, KEY_NONE)
+				if keys_of(action).is_empty():
+					lost.append(action)
+			else:
+				owner[key] = action
+	for action: StringName in lost:
+		for key: Key in default_keys(action):
+			if action_on(key) == &"":
+				var keys: Array[Key] = keys_of(action)
+				keys.append(key)
+				_set_keys(action, keys)
+
+
+## The keys the project gives `action`.
+static func default_keys(action: StringName) -> Array[Key]:
+	var keys: Array[Key] = []
+	var setting: Variant = ProjectSettings.get_setting("input/" + String(action))
+	if setting is Dictionary:
+		for event: Variant in setting.get("events", []):
+			var key_event: InputEventKey = event as InputEventKey
+			if key_event != null:
+				keys.append(key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode)
+	return keys
 
 
 ## Back to the keys set in the project, and forgets the saved file.

@@ -262,4 +262,4 @@ func describe(rank: int, level: int = 0) -> String:
 
 static func stat_label(stat: StringName) -> String:
 	return {&"damage": "Damage", &"defense": "Defense", &"crit": "Critical", &"speed": "Speed",
-		&"max_mp": "Max MP", &"glide": "Glide", &"jump": "Jump", &"air_jump": "Air jump"}.get(stat, String(stat))
+		&"max_mp": "Max MP", &"max_hp": "Max HP", &"glide": "Glide", &"jump": "Jump", &"air_jump": "Air jump"}.get(stat, String(stat))

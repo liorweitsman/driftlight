@@ -58,7 +58,9 @@ const SLOT_COUNT: int = 4
 const NAME_MAX_LENGTH: int = 14
 ## 2: adds "boss_times" (when each boss was last defeated); older saves start with none.
 ## 3: adds the inventory's "sizes" (Bag Expansions) and "pet"; older saves have 24 slots a tab and no pet.
-const SAVE_VERSION: int = 3
+## 4: adds "key_slots" (skills and items put on keyboard keys in the Key Bindings window); older saves have none,
+## so their keys work exactly as before (the six quick slots on 1-6).
+const SAVE_VERSION: int = 4
 
 @export_group("Leveling")
 ## Experience needed to go from level 1 to level 2.
@@ -170,6 +172,9 @@ var bosses_defeated: Dictionary = {}
 var boss_times: Dictionary = {}
 ## The auto-loot pet the hero owns (&"" = none): it follows and picks up items (LootPet).
 var pet: StringName = &""
+## Skills and items put straight on keyboard keys (Key Bindings window): physical key code -> skill or item id.
+## Actions (Jump, Strike...) keep their keys in KeyBindings; a key holds one or the other.
+var key_slots: Dictionary[int, StringName] = {}
 ## The service items shops sell (besides their own stock): Bag Expansions, the pet, resets.
 const SERVICE_ITEMS: Array[StringName] = [&"bag_expansion_equip", &"bag_expansion_use", &"bag_expansion_etc",
 	&"lantern_wisp", &"skill_reset_tome", &"stat_reset_tome"]
@@ -344,7 +349,8 @@ func max_mana() -> int:
 
 
 func max_hp() -> int:
-	return base_max_hp + hp_per_vitality * stat(&"vitality") + hp_per_level * (level - 1) + gear_total(&"max_hp")
+	var base: int = base_max_hp + hp_per_vitality * stat(&"vitality") + hp_per_level * (level - 1)
+	return int(round(base * (1.0 + bonus(&"max_hp") / 100.0))) + gear_total(&"max_hp")
 
 
 ## A stat with gear bonuses included.
@@ -648,6 +654,37 @@ func add_skill_point(skill_id: StringName) -> bool:
 	return true
 
 
+## The key slots as saved: {"<key code>": "<id>"}.
+func key_slots_to_save() -> Dictionary:
+	var out: Dictionary = {}
+	for key: int in key_slots:
+		out[str(key)] = String(key_slots[key])
+	return out
+
+
+## Reads saved key slots, keeping only real keys and skills or items that still exist.
+static func key_slots_from_save(saved: Variant) -> Dictionary[int, StringName]:
+	var out: Dictionary[int, StringName] = {}
+	if not saved is Dictionary:
+		return out
+	for code: Variant in saved:
+		var key: int = int(str(code)) if str(code).is_valid_int() else 0
+		var id := StringName(str(saved[code]))
+		if key > 0 and (SkillData.find(id) != null or ItemData.find(id) != null):
+			out[key] = id
+	return out
+
+
+## Puts a skill or item on keyboard key `key` (&"" clears it).
+func set_key_slot(key: int, id: StringName) -> void:
+	if id == &"":
+		key_slots.erase(key)
+	else:
+		key_slots[key] = id
+	keys_changed.emit()
+	request_save()
+
+
 ## Uses a service item (already taken from the bag by the caller). Returns "" when it worked, or why it
 ## can't be used (then the item should go back). Bag Expansions add slots, the pet comes along, the
 ## tomes give back every skill or ability point to spend again.
@@ -706,6 +743,9 @@ func reset_skills() -> int:
 		for i: int in QUICK_SLOT_COUNT:
 			if quick_slots[i] == skill_id:
 				quick_slots[i] = &""
+		for key: int in key_slots.keys():
+			if key_slots[key] == skill_id:
+				key_slots.erase(key)
 	skill_points += back
 	quick_slots_changed.emit()
 	skills_changed.emit()
@@ -906,6 +946,7 @@ func reset() -> void:
 	bosses_defeated.clear()
 	boss_times.clear()
 	pet = &""
+	key_slots.clear()
 	quests_changed.emit()
 	level = 1
 	xp = 0
@@ -989,6 +1030,7 @@ func to_dict() -> Dictionary:
 		"bosses": bosses_defeated.duplicate(),
 		"boss_times": boss_times.duplicate(),
 		"pet": String(pet),
+		"key_slots": key_slots_to_save(),
 		"star": String(star_id),
 		"progress": progress.to_dict(),
 	}
@@ -1079,6 +1121,7 @@ func from_dict(data: Dictionary) -> void:
 	if saved_bosses is Dictionary:
 		for boss_id: Variant in saved_bosses:
 			bosses_defeated[StringName(str(boss_id))] = maxi(0, int(saved_bosses[boss_id]))
+	key_slots = key_slots_from_save(data.get("key_slots", {}))  # version 4 on
 	pet = StringName(str(data.get("pet", "")))  # version 3 on
 	if pet != &"" and ItemData.find(pet) == null:
 		pet = &""

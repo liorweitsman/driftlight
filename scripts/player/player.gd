@@ -193,6 +193,7 @@ enum AttackDirection { FORWARD, UP, DOWN }
 @export var item_use_cooldown: float = 0.25
 
 var facing: float = 1.0
+var _keys_down: Dictionary[int, bool] = {}  # key slots held down last frame
 
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
@@ -382,6 +383,27 @@ func _update_items(delta: float) -> void:
 				use_quick_slot(i)
 		elif Input.is_action_just_pressed(action):
 			use_quick_slot(i)
+	_use_key_slots()
+
+
+## Skills and items put straight on keys (GameState.key_slots): skills repeat while the key is held,
+## items need a fresh press. Nothing while a text box has the keyboard.
+func _use_key_slots() -> void:
+	if GameState.key_slots.is_empty():
+		_keys_down.clear()
+		return
+	var typing: bool = get_viewport().gui_get_focus_owner() is LineEdit
+	for key: int in GameState.key_slots:
+		var down: bool = not typing and Input.is_physical_key_pressed(key as Key)
+		var id: StringName = GameState.key_slots[key]
+		if down and SkillData.find(id) != null:
+			skills.cast(id)
+		elif down and not _keys_down.has(key):
+			use_item(id)
+		if down:
+			_keys_down[key] = true
+		else:
+			_keys_down.erase(key)
 
 
 ## Uses whatever sits on a quick slot: a skill or a potion.

@@ -3,6 +3,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tools/shots/ui_shots.tscn -- <folder> [phone]
 ## <folder> is under res://docs/ui/ (e.g. "after"). With "phone" it shoots the phone layout instead
 ## (run it with a phone-shaped --resolution such as 2340x1080).
+## With "keys" it only shoots the keyboard Key Bindings window and each class's Skills window (passives, buffs).
 ## With "services" it only shoots the shop services (shop list, a stitched-out bag, the Lantern Wisp).
 ## It writes a mid-game Thief into all four character slots: back up user:// first if you care.
 
@@ -122,6 +123,10 @@ func _run() -> void:
 		await _service_screens()
 		get_tree().quit()
 		return
+	if "keys" in OS.get_cmdline_user_args():
+		await _key_screens()
+		get_tree().quit()
+		return
 	if not phone:
 		await _start_screens()
 	await _world_screens()
@@ -238,3 +243,50 @@ func _service_screens() -> void:
 		drop.set_age(0.0)
 	await _f(50)
 	await _shot("services_wisp_gathering")
+
+
+## The keyboard Key Bindings window with skills and items on keys, then every class's skills (1st job and
+## 2nd job tabs) with its passives and buffs learned.
+func _key_screens() -> void:
+	world = (load("res://scenes/levels/world.tscn") as PackedScene).instantiate()
+	world.load_save_on_start = false
+	add_child(world)
+	await _f(5)
+	hud = world._hud
+	world._load_room(TOWN)
+	await _f(5)
+	world._place_player(Vector2(700, 300))
+	await _f(40)
+	for job: StringName in Jobs.choosable():
+		GameState.job = job
+		GameState.job_path = Jobs.paths_of(job)[0]
+		GameState.skill_ranks.clear()
+		for skill_id: StringName in Jobs.learnable(job, GameState.job_path):
+			var skill: SkillData = SkillData.find(skill_id)
+			if skill != null and GameState.level >= skill.unlock_level:
+				GameState.skill_ranks[skill_id] = mini(5, skill.max_rank)
+		GameState.skills_changed.emit()
+		hud.open_from_menu(&"skills")
+		hud.skills_window.show_tab(0)
+		await _shot("skills_%s_1st_job" % job)
+		hud.skills_window.show_tab(1)
+		await _shot("skills_%s_2nd_job" % job)
+		hud.open_from_menu(&"skills")
+		await _f(20)
+	GameState.job = &"thief"
+	GameState.job_path = &"dusk_runner"
+	GameState.skill_ranks.clear()
+	for skill_id: StringName in Jobs.learnable(&"thief", &"dusk_runner"):
+		GameState.skill_ranks[skill_id] = 5
+	GameState.key_slots.clear()
+	for entry: Array in [[KEY_R, &"twin_fang"], [KEY_T, &"dagger_fan"], [KEY_F, &"nightcut_flurry"],
+			[KEY_Y, &"smoke_veil"], [KEY_V, &"kelp_tonic"], [KEY_B, &"skyberry_juice"]]:
+		GameState.key_slots[entry[0]] = entry[1]
+	GameState.skills_changed.emit()
+	hud.open_from_menu(&"keys")
+	await _shot("keys_keyboard_actions")
+	hud.keys_window._show_shelf(1)
+	await _shot("keys_keyboard_skills")
+	hud.keys_window._show_shelf(2)
+	await _shot("keys_keyboard_items")
+	hud.open_from_menu(&"keys")

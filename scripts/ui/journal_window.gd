@@ -1,6 +1,6 @@
 class_name JournalWindow
 extends GameWindow
-## Your journal (L): three tabs. Achievements (with Renown, what each pays and how far along you
+## Your journal (U): three tabs. Achievements (with Renown, what each pays and how far along you
 ## are), today's daily challenges (with the bonus chest and your streak) and the collection log
 ## (every creature you've defeated and every item you've found). Scrolls with the wheel or a drag.
 

@@ -1,0 +1,188 @@
+{
+ "abilities": [],
+ "ability_points": 325,
+ "boss_times": {
+  "coralback": 1797500000.0
+ },
+ "bosses": {
+  "coralback": true
+ },
+ "checkpoint_position": [
+  0.0,
+  0.0
+ ],
+ "checkpoint_room": "",
+ "embers": 123456,
+ "equipped": {
+  "Weapon": "gullwing_daggers"
+ },
+ "equipped_bonus": {
+  "Weapon": {
+   "attack": -4,
+   "focus": 1
+  }
+ },
+ "equipped_extra": {},
+ "hp": -1,
+ "inventory": {
+  "Equip": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "Etc": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "Use": [
+   [
+    "ember_stars",
+    50
+   ],
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   [
+    "kelp_tonic",
+    7
+   ],
+   null
+  ],
+  "sizes": {
+   "Use": 32
+  }
+ },
+ "job": "thief",
+ "key_slots": {
+  "81": "dagger_fan",
+  "86": "kelp_tonic",
+  "9999999": "gone_skill"
+ },
+ "level": 45,
+ "location_position": [
+  0.0,
+  0.0
+ ],
+ "location_room": "",
+ "look": {
+  "cloth": 3,
+  "eyes": 0,
+  "hair": 0,
+  "head": "oval",
+  "skin": 0,
+  "style": "spiky"
+ },
+ "look_chosen": true,
+ "lost_embers": 0,
+ "lost_embers_position": [
+  0.0,
+  0.0
+ ],
+ "lost_embers_room": "",
+ "mana": 201,
+ "name": "Fixture Four",
+ "path": "dusk_runner",
+ "pet": "lantern_wisp",
+ "progress": {
+  "counts": {
+   "embers_earned": 123456,
+   "kills": 500
+  },
+  "daily_chest": false,
+  "daily_date": "",
+  "daily_done": [],
+  "daily_ids": [],
+  "daily_starts": [],
+  "daily_targets": [],
+  "items": {},
+  "kills": {},
+  "last_full_day": "",
+  "streak": 0,
+  "unlocked": {}
+ },
+ "quests": {
+  "trial_second_path": {
+   "kills": 0,
+   "state": 2
+  }
+ },
+ "quick_slots": [],
+ "skill_points": 108,
+ "skill_ranks": {},
+ "star": "ember_stars",
+ "stats": {},
+ "version": 4,
+ "visited_rooms": [
+  "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"
+ ],
+ "xp": 1587421
+}

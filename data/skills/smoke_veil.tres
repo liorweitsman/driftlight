@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/skill_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/skills/smoke_veil.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"smoke_veil"
+display_name = "Smoke Veil"
+description = "Wrap yourself in drifting smoke: blows glance off and you move quicker for a while."
+job = &"thief"
+icon = ExtResource("2_icon")
+kind = 3
+max_rank = 10
+mp_cost = 14
+mp_cost_per_rank = 0.8
+cooldown = 1.0
+bonus_stat = &"defense"
+bonus_base = 10
+bonus_per_rank = 1.0
+bonus_stat_2 = &"speed"
+bonus_2_base = 4
+bonus_2_per_rank = 0.4
+buff_duration = 120
+cast_sound = &"ability"
+effect_color = Color(1.0, 0.72, 0.85, 1)
