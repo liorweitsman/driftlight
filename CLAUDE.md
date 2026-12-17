@@ -76,6 +76,10 @@ addons/gut GUT 9.7.1 (do not edit)
   the world vertically, 0.9x sideways; `World._fit_foreground` stands it on `Room.ground_line_y()`), so it never covers
   a cliff face or bobs with the camera (`tools/art/draw_foreground.py` [scenes]; re-run `draw_map_looks.py` after changing
   a region's backdrop scene; `test_foreground.gd` checks every map).
+  Backdrops live: `BackdropLife` (`scripts/components/backdrop_life.gd`, added by `World._load_room`) drifts the cloud and
+  fog layers (`autoscroll`), sways the Foliage/Foreground strips, floats motes of light and slowly warms and cools the
+  light; decor plants sway too (`Sway`, `assets/shaders/sway.gdshader`, by file name; `test_backdrop_life.gd`).
+  Pictures: `room_shots.tscn -- backgrounds <tag> <rooms...> motion` writes `docs/backgrounds/`.
   The hand-made Rope Shoals rooms get theirs from `tools/levels/apply_looks.py`. Scenery comes from the region's
   `DecorSet` (`assets/sprites/decor/*_decor.tres`): ground pieces, hanging pieces and big `trees` (`m.trees = False` in towns).
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.

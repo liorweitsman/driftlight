@@ -48,6 +48,8 @@ var _changing_room: bool = false
 @onready var _death_screen: DeathScreen = $DeathScreen
 
 
+## Backdrops drift, sway and shimmer (BackdropLife); off for still pictures.
+@export var living_backdrops: bool = true
 ## The Lantern Wisp following the hero, if they own one (null otherwise).
 var pet: LootPet = null
 
@@ -113,6 +115,8 @@ func _load_room(path: String) -> void:
 		exit.player_entered.connect(_on_exit_entered)
 	_apply_camera_limits(current_room.get_bounds())
 	_fit_foreground()
+	if living_backdrops:
+		BackdropLife.attach(current_room)
 	if GameState.has_lost_embers_in(path):
 		LostEmbers.spawn(current_room, GameState.lost_embers_position)
 	_exit_cooldown_left = exit_cooldown

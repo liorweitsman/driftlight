@@ -17,6 +17,8 @@ extends Node2D
 @export var art_tile_set: TileSet
 ## Scenery scattered along the platforms when the room loads (bushes, grass, vines).
 @export var decor: DecorSet
+## Plants in the decor (bushes, ferns, trees, vines) sway gently in the wind (Sway).
+@export var sway_plants: bool = true
 ## Plant the decor set's big trees (towns turn this off to keep their buildings clear).
 @export var plant_trees: bool = true
 
@@ -455,6 +457,8 @@ func _add_piece(holder: Node2D, tex: Texture2D, at: Vector2, standing: bool, cel
 	sprite.offset = Vector2(0, -tex.get_height() / 2.0 if standing else tex.get_height() / 2.0)
 	sprite.flip_h = cell_hash(cell, 6) % 2 == 0
 	sprite.position = at
+	if sway_plants and Sway.wanted(tex):
+		sprite.material = Sway.piece_material(not standing)
 	holder.add_child(sprite)
 
 
