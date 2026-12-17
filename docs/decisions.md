@@ -667,3 +667,11 @@ below `min_cell`, because a 300-tile field squeezed into 380 px was an unreadabl
 Hits felt soft: a short global hit-pause (Engine.time_scale for a few hundredths of a second, released on a real-time
 timer), a spark where the blow lands, a small camera kick, and a tilt away from the blow make each hit read. The
 effects are drawn in code (like SkillEffect), so no new art files were needed.
+
+## Quality tier = rarity lifted by the roll (2026-12-17)
+Good rolls were only a word before the name ("Superb"). Now a roll lifts the colour tier shown everywhere, so a great
+find stands out at a glance. It is computed from the saved roll each time (`ItemData.tier`), so nothing new is saved
+and every old save shows its gear in the right colours at once. The base rarity still shows on the card's type line
+("Uncommon Hat", then "Shines Epic: a Superb roll"), so drop rates and shop prices keep meaning what they did.
+Drops now roll when they fall (not when picked up) so the ground glow can show the tier; drops on the ground
+aren't saved, so this doesn't touch the save format either.

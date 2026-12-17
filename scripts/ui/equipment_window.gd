@@ -15,6 +15,7 @@ const SLOT_POSITIONS: Dictionary[int, Vector2] = {
 }
 
 var _slots: Dictionary[int, TextureRect] = {}
+var _glows: Dictionary[int, TierGlow] = {}
 var _icons: Dictionary[int, TextureRect] = {}
 var _rings: Dictionary[int, TextureRect] = {}
 var _selected: int = ItemData.Slot.NONE
@@ -55,6 +56,10 @@ func _add_slot(slot: int) -> void:
 	empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	empty.name = "Empty"
 	frame.add_child(empty)
+	var glow := TierGlow.new()
+	glow.visible = false
+	frame.add_child(glow)
+	_glows[slot] = glow
 	var icon := TextureRect.new()
 	icon.position = Vector2(10, 10)
 	icon.size = Vector2(84, 84)
@@ -110,12 +115,15 @@ func _refresh() -> void:
 	for slot: int in _slots:
 		var item: ItemData = ItemData.find(GameState.equipped.get(slot, &""))
 		_icons[slot].texture = item.icon if item != null else null
+		var shown: int = item.tier(GameState.worn_bonus(slot)) if item != null else 0
+		_slots[slot].self_modulate = ItemData.RARITY_COLORS[shown].lerp(Color.WHITE, 0.25) if shown >= ItemData.Rarity.UNCOMMON else Color.WHITE
+		_glows[slot].show_tier(shown)
 		(_slots[slot].get_node("Empty") as Label).visible = item == null
 		_rings[slot].visible = slot == _selected
 	var chosen: ItemData = ItemData.find(GameState.equipped.get(_selected, &""))
 	if chosen != null:
 		_info_name.text = chosen.shown_name(GameState.worn_bonus(_selected), GameState.worn_extra(_selected))
-		_info_name.add_theme_color_override("font_color", chosen.rarity_color())
+		_info_name.add_theme_color_override("font_color", chosen.tier_color(GameState.worn_bonus(_selected)))
 		set_fitted_text(_info_text, chosen.details_text(GameState.worn_bonus(_selected), GameState.worn_extra(_selected)), [20, 18, 16, 15], 134.0)
 	else:
 		_info_name.text = ""

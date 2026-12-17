@@ -31,8 +31,9 @@ func _init() -> void:
 	add_child(_box)
 
 
-## A solid dark card with a gold rim, so busy windows and scenery don't show through.
-static func card_style() -> StyleBoxFlat:
+## A solid dark card with a gold rim, so busy windows and scenery don't show through. Cards for
+## rare, epic and legendary pieces (`tier`, an ItemData.Rarity) take the tier's colour on the rim and a glow.
+static func card_style(tier: int = 0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.07, 0.08, 0.17, 0.96)
 	style.border_color = Color(0.85, 0.68, 0.32)
@@ -41,6 +42,10 @@ static func card_style() -> StyleBoxFlat:
 	style.set_content_margin_all(16)
 	style.shadow_color = Color(0, 0, 0, 0.45)
 	style.shadow_size = 10
+	if tier >= ItemData.Rarity.RARE:
+		style.border_color = ItemData.RARITY_COLORS[tier]
+		style.shadow_color = Color(ItemData.RARITY_COLORS[tier], 0.35)
+		style.set_border_width_all(4)
 	return style
 
 
@@ -58,6 +63,7 @@ func show_text(text: String) -> void:
 
 
 func _clear() -> void:
+	add_theme_stylebox_override("panel", card_style())
 	for child: Node in _box.get_children():
 		_box.remove_child(child)
 		child.queue_free()
@@ -82,7 +88,9 @@ func show_item(tip: Dictionary) -> void:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	header.add_child(icon)
-	var name_label: Label = _label(item.shown_name(bonus, extra), 26, item.rarity_color())
+	var shown: int = item.tier(bonus)
+	var name_label: Label = _label(item.shown_name(bonus, extra), 26, ItemData.RARITY_COLORS[shown])
+	add_theme_stylebox_override("panel", card_style(shown))
 	name_label.custom_minimum_size.x = WIDTH - 76.0
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(name_label)
@@ -103,6 +111,10 @@ static func rows(item: ItemData, bonus: Dictionary, extra: Dictionary, level: in
 		count: int = 1, worn: bool = false) -> Array[Array]:
 	var out: Array[Array] = []
 	out.append([type_line(item), DIM, 20])
+	var shown: int = item.tier(bonus)
+	if shown > item.rarity:
+		out.append(["Shines %s: a %s roll" % [ItemData.RARITY_NAMES[shown], GearRolls.get_default().quality_name(item, bonus)],
+			ItemData.RARITY_COLORS[shown], 20])
 	if worn:
 		out.append(["Equipped", GOLD, 20])
 	if item.is_gear() or item.is_star():

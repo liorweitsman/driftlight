@@ -86,7 +86,7 @@ func hovered_tip() -> Dictionary:
 		if distance < best_distance:
 			best = item_drop
 			best_distance = distance
-	return {"item": best.item, "count": best.count} if best != null else {}
+	return {"item": best.item, "count": best.count, "bonus": best.bonus} if best != null else {}
 
 
 ## A piece's plain tooltip text, taken over from Godot's own tooltip (see the class comment).

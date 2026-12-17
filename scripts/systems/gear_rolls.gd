@@ -34,6 +34,13 @@ static var _default: GearRolls
 @export var superb_score: float = 0.8
 ## Score at or below which a roll is "Chipped".
 @export var chipped_score: float = -0.34
+@export_group("Quality tier")
+## Rarity steps a "Fine" roll lifts a piece's shown tier (its name colour and glow), so good rolls stand out.
+@export var fine_step: int = 1
+## Rarity steps a "Superb" roll lifts the shown tier.
+@export var superb_step: int = 2
+## Rarity steps a "Flawless" roll lifts the shown tier (4 = always Legendary).
+@export var flawless_step: int = 4
 @export_group("")
 
 
@@ -100,6 +107,18 @@ func quality_name(item: ItemData, bonus: Dictionary) -> String:
 	if value >= fine_score:
 		return QUALITY_NAMES[2]
 	return QUALITY_NAMES[1]
+
+
+## How many rarity steps this roll lifts the piece's shown tier (0 for ordinary or chipped rolls).
+func tier_step(item: ItemData, bonus: Dictionary) -> int:
+	match quality_name(item, bonus):
+		"Fine":
+			return fine_step
+		"Superb":
+			return superb_step
+		"Flawless":
+			return flawless_step
+	return 0
 
 
 ## Every bonus the item has rolled to its best, plus an extra line: the rarest roll.

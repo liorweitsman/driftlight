@@ -147,6 +147,19 @@ func rarity_color() -> Color:
 	return RARITY_COLORS[rarity]
 
 
+## The quality tier this piece shows (a Rarity): its rarity, lifted by a good roll (GearRolls.tier_step),
+## so a Superb common sword shines like a rare one. Sets the name colour and the glow everywhere.
+func tier(bonus: Dictionary = {}) -> int:
+	if not is_gear() or bonus.is_empty():
+		return rarity
+	return mini(Rarity.LEGENDARY, rarity + GearRolls.get_default().tier_step(self, bonus))
+
+
+## The colour of the piece's quality tier.
+func tier_color(bonus: Dictionary = {}) -> Color:
+	return RARITY_COLORS[tier(bonus)]
+
+
 ## The value of one gear bonus (a name from BONUS_FIELDS), plus this piece's roll if given.
 func gear_value(field: StringName, bonus: Dictionary = {}) -> int:
 	return int(get(field)) + int(bonus.get(field, 0))

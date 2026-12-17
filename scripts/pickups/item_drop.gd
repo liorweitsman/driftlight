@@ -26,10 +26,16 @@ const SCENE_PATH: String = "res://scenes/pickups/item_drop.tscn"
 @export var pillar_width: float = 9.0
 ## Glow pulses per second.
 @export var glow_pulse_speed: float = 0.8
+## Pillar width multiplier for legendary-tier drops.
+@export var legendary_pillar_scale: float = 1.4
+## Twinkles per second around epic and legendary drops.
+@export var twinkle_rate: float = 6.0
 @export_group("")
 
 var item: ItemData
 var count: int = 1
+## This piece's gear roll (GearRolls), rolled when it drops so its quality shows on the ground.
+var bonus: Dictionary = {}
 
 var _age: float = 0.0
 var _glow: Node2D = null
@@ -53,17 +59,26 @@ func _ready() -> void:
 	add_to_group("item_drops")
 	if item != null:
 		_sprite.texture = item.icon
-		if item.rarity >= ItemData.Rarity.UNCOMMON:
+		if item.is_gear() and bonus.is_empty():
+			bonus = GameState.roll_gear(item)
+		if tier() >= ItemData.Rarity.UNCOMMON:
 			_add_glow()
 
 
-## A soft coloured glow (and, for rare and rarer finds, a pillar of light) so good drops stand out.
+## The quality tier this drop shows (its rarity lifted by a good roll; ItemData.tier).
+func tier() -> int:
+	return item.tier(bonus) if item != null else 0
+
+
+## A soft glow in the tier's colour; rare and better add a pillar of light, epic and legendary
+## twinkles, and legendary a wider pillar, so good drops stand out from across the map.
 func _add_glow() -> void:
 	_glow = Node2D.new()
 	_glow.z_index = -1
 	var additive := CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	var color: Color = item.rarity_color()
+	var shown: int = tier()
+	var color: Color = ItemData.RARITY_COLORS[shown]
 	var halo := Sprite2D.new()
 	halo.texture = _gradient_texture(GradientTexture2D.FILL_RADIAL, Vector2(0.5, 0.5), Vector2(1.0, 0.5))
 	halo.scale = Vector2.ONE * glow_radius * 2.0 / 64.0
@@ -71,14 +86,36 @@ func _add_glow() -> void:
 	halo.modulate = color
 	halo.material = additive
 	_glow.add_child(halo)
-	if item.rarity >= ItemData.Rarity.RARE:
+	if shown >= ItemData.Rarity.RARE:
 		var pillar := Sprite2D.new()
 		pillar.texture = _gradient_texture(GradientTexture2D.FILL_LINEAR, Vector2(0.5, 1.0), Vector2(0.5, 0.0))
-		pillar.scale = Vector2(pillar_width / 64.0, pillar_height / 64.0)
-		pillar.position = Vector2(0, -pillar_height / 2.0)
+		var wide: float = legendary_pillar_scale if shown >= ItemData.Rarity.LEGENDARY else 1.0
+		pillar.scale = Vector2(pillar_width * wide / 64.0, pillar_height * wide / 64.0)
+		pillar.position = Vector2(0, -pillar_height * wide / 2.0)
 		pillar.modulate = color
 		pillar.material = additive
 		_glow.add_child(pillar)
+	if shown >= ItemData.Rarity.EPIC:
+		var twinkles := CPUParticles2D.new()
+		twinkles.amount = maxi(2, roundi(twinkle_rate))
+		twinkles.lifetime = 1.0
+		twinkles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		twinkles.emission_rect_extents = Vector2(9, 12)
+		twinkles.position = Vector2(0, -12)
+		twinkles.direction = Vector2.UP
+		twinkles.spread = 20.0
+		twinkles.gravity = Vector2.ZERO
+		twinkles.initial_velocity_min = 6.0
+		twinkles.initial_velocity_max = 16.0
+		twinkles.scale_amount_min = 1.0
+		twinkles.scale_amount_max = 2.2
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 1))
+		fade.set_color(1, Color(1, 1, 1, 0))
+		twinkles.color_ramp = fade
+		twinkles.color = color.lerp(Color.WHITE, 0.4)
+		twinkles.material = additive
+		_glow.add_child(twinkles)
 	add_child(_glow)
 	move_child(_glow, 0)
 
@@ -119,14 +156,13 @@ func can_be_picked_by(body: Node2D) -> bool:
 
 ## Puts the item into the inventory. Returns false if there was no room for any of it.
 func pick_up() -> bool:
-	var bonus: Dictionary = GameState.roll_gear(item)
-	var left: int = GameState.inventory.add(item, count, bonus) if not bonus.is_empty() else GameState.give_item(item, count)
+	var left: int = GameState.inventory.add(item, count, bonus) if item.is_gear() else GameState.give_item(item, count)
 	if left == count:
 		get_tree().call_group("hud", "show_message", "Your %s tab is full." % ItemData.kind_name(item.kind), 1.5)
 		return false
 	get_tree().call_group("hud", "log_pickup", item, count - left, bonus)
 	GameState.record_pickup(item, count - left)
-	Audio.play_sfx(&"rare_find" if item.rarity >= ItemData.Rarity.RARE else &"pickup", -4.0)
+	Audio.play_sfx(&"rare_find" if tier() >= ItemData.Rarity.RARE else &"pickup", -4.0)
 	if left > 0:
 		count = left
 		return true

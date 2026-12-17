@@ -357,3 +357,7 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Livelier animations (Lior, 2026-12-17): hit sparks, hit-pause and camera kick; creatures tip away from blows and
       fidget when idle; the hero leans, kicks up dust, leaves afterimages when dashing; skills flash as they go off;
       damage numbers fan out. Pictures: `docs/motion/after_life.jpg`.
+- [x] Quality tiers (Lior, 2026-12-17): gear with a good roll shines a tier higher (Fine +1, Superb +2, Flawless
+      always Legendary): coloured glow, pillar and twinkles on the ground, coloured pickup lines with a glow from Rare
+      up, tinted and glowing bag and equipment slots, and the tooltip's name, rim and a "Shines Epic: a Superb roll"
+      line. Pictures: `docs/ui/quality/quality_overview.jpg`.

@@ -15,6 +15,7 @@ var index: int = 0
 var _icon := TextureRect.new()
 var _count: Label
 var _ring := TextureRect.new()
+var _glow := TierGlow.new()
 
 
 func _init() -> void:
@@ -23,6 +24,8 @@ func _init() -> void:
 	size = Vector2(84, 84)
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_glow.visible = false
+	add_child(_glow)
 	_icon.position = Vector2(8, 8)
 	_icon.size = Vector2(68, 68)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -60,9 +63,11 @@ func refresh() -> void:
 	var content: Dictionary = GameState.inventory.slot(kind, index)
 	var item: ItemData = ItemData.find(content.get("id", &""))
 	_icon.texture = item.icon if item != null else null
-	# Gear frames take the colour of their rarity, so good finds stand out in the grid.
-	var tinted: bool = item != null and item.is_gear() and item.rarity >= ItemData.Rarity.UNCOMMON
-	self_modulate = item.rarity_color().lerp(Color.WHITE, 0.25) if tinted else Color.WHITE
+	# Gear frames take the colour of their quality tier (rarity lifted by a good roll), and rare,
+	# epic and legendary pieces glow, so good finds stand out in the grid.
+	var shown: int = item.tier(content.get("bonus", {})) if item != null and item.is_gear() else 0
+	self_modulate = ItemData.RARITY_COLORS[shown].lerp(Color.WHITE, 0.25) if shown >= ItemData.Rarity.UNCOMMON else Color.WHITE
+	_glow.show_tier(shown)
 	_count.text = Fmt.num(int(content["count"])) if item != null and int(content["count"]) > 1 else ""
 
 

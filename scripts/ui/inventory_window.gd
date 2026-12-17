@@ -121,7 +121,7 @@ func _refresh() -> void:
 	var bonus: Dictionary = GameState.inventory.bonus_at(current_kind, _selected) if item != null else {}
 	var extra: Dictionary = GameState.inventory.extra_at(current_kind, _selected) if item != null else {}
 	_info_name.text = item.shown_name(bonus, extra) if item != null else ""
-	_info_name.add_theme_color_override("font_color", item.rarity_color() if item != null and item.is_gear() else GOLD)
+	_info_name.add_theme_color_override("font_color", item.tier_color(bonus) if item != null and item.is_gear() else GOLD)
 	set_fitted_text(_info_text, item.details_text(bonus, extra) if item != null else "Select an item to see what it does.", [21, 19, 17, 15], 138.0)
 
 

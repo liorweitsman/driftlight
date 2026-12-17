@@ -167,7 +167,10 @@ addons/gut GUT 9.7.1 (do not edit)
   and scroll notes, and the change against the worn piece (`ItemTooltip.rows`/`compare_rows`; `test_item_tooltip.gd`).
   Pictures: `tools/shots/tooltip_shots.tscn -- tooltips` writes `docs/ui/tooltips/`.
 - Gear found, bought or earned gets a random roll (`GearRolls`, tuned in `data/gear_rolls.tres`), kept
-  as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. Put items in the bag
+  as a "bonus" Dictionary in its inventory slot and in `GameState.equipped_bonus`. A good roll lifts the piece's shown quality tier
+  (`ItemData.tier(bonus)`/`tier_color`: rarity + `GearRolls` "Quality tier" steps, Flawless = Legendary), used for the
+  name colour everywhere, the ground glow (drops roll when they drop: `ItemDrop.bonus`), the pickup line, slot frames
+  and `TierGlow`, and the hover card's rim. Pictures: `tooltip_shots.tscn -- quality quality` (`docs/ui/quality/`). Put items in the bag
   with `GameState.give_item` so gear gets rolled. Thieves' throwing stars are Use items with `throw_attack` and an
   `element` (`tools/data/build_stars.py`, art `STARS` in `draw_items.py`); the Throw key uses `GameState.current_star()`. Upgrade scrolls (`tools/data/build_scrolls.py`, rules in
   `Upgrades`) add to a piece's "extra" ({scroll, used, wins}), kept the same way (`GameState.equipped_extra`).

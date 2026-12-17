@@ -15,6 +15,8 @@ extends CanvasLayer
 @export var pickup_log_time: float = 3.0
 ## Most lines the pickup log shows at once.
 @export var pickup_log_lines: int = 5
+## How strongly a rare-or-better pickup line's backing glows in its tier colour (0..1 alpha).
+@export var pickup_glow_alpha: float = 0.22
 @export_group("Health bar")
 ## Seconds the pale "damage trail" waits on the HP bar before draining to the new HP.
 @export var hp_trail_delay: float = 0.35
@@ -513,8 +515,20 @@ func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_END
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var color: Color = item.rarity_color() if item.is_gear() else Color(1, 0.95, 0.8)
-	var label: Label = GameWindow.make_label("+%s %s" % [Fmt.num(count), item.shown_name(bonus)], 24, color, 8)
+	var shown: int = item.tier(bonus)
+	var color: Color = ItemData.RARITY_COLORS[shown] if item.is_gear() or shown > 0 else Color(1, 0.95, 0.8)
+	var label: Label = GameWindow.make_label("+%s %s" % [Fmt.num(count), item.shown_name(bonus)], 24 if shown < ItemData.Rarity.RARE else 27, color, 8)
+	if shown >= ItemData.Rarity.RARE:
+		# Rare and better finds get a glowing backing in their tier colour, so they stand out in the log.
+		var backing := StyleBoxFlat.new()
+		backing.bg_color = Color(color, pickup_glow_alpha)
+		backing.set_corner_radius_all(10)
+		backing.set_content_margin_all(4)
+		backing.content_margin_left = 12
+		backing.content_margin_right = 12
+		backing.shadow_color = Color(color, pickup_glow_alpha * 1.6)
+		backing.shadow_size = 8
+		label.add_theme_stylebox_override("normal", backing)
 	line.add_child(label)
 	var icon := TextureRect.new()
 	icon.texture = item.icon
@@ -529,8 +543,8 @@ func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	fade.tween_interval(pickup_log_time)
 	fade.tween_property(line, "modulate:a", 0.0, 0.5)
 	fade.tween_callback(line.queue_free)
-	if item.rarity >= ItemData.Rarity.RARE:
-		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[item.rarity], item.shown_name(bonus)], 2.5)
+	if shown >= ItemData.Rarity.RARE:
+		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[shown], item.shown_name(bonus)], 2.5)
 
 
 ## Opens the dialogue box for a townsperson (called by Npc).
