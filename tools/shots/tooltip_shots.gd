@@ -3,6 +3,7 @@ extends "res://tools/shots/ui_shots.gd"
 ##   DISPLAY=:99 godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tools/shots/tooltip_shots.tscn -- tooltips
 ## Hovers a bag item (compared with the worn piece), a worn piece, a quick-bar potion, a shop row
 ## and a drop on the ground. It plays as a made-up Thief: back up user:// first.
+## With `-- <folder> skills` it shoots the Skills window's tabs (skills_*.jpg).
 ## With `-- <folder> text <tag>` it shoots plain text tips instead (a stat, a skill, a menu button,
 ## a bag item) as text_<tag>_*.jpg: run it once per --resolution to check every screen size.
 
@@ -21,6 +22,10 @@ func _run() -> void:
 	world._place_player(Vector2(700, 300))
 	await _f(60)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.size() >= 2 and args[1] == "skills":
+		await _skills_tabs()
+		get_tree().quit()
+		return
 	if args.size() >= 3 and args[1] == "text":
 		await _text_tips(args[2])
 		get_tree().quit()
@@ -91,6 +96,20 @@ func _text_tips(tag: String) -> void:
 	await _f(25)
 	await _hover(_bag_slot(hud.inventory_window, &"heatwave_striders"))
 	await _save_jpg("text_%s_item" % tag)
+
+
+## The Skills window: the 1st-job tab, the Mobility tab, and the counter of a low-level hero.
+func _skills_tabs() -> void:
+	hud.open_from_menu(&"skills")
+	var window: SkillsWindow = hud.skills_window
+	window.show_tab(0)
+	await _save_jpg("skills_job_tab")
+	window.show_tab(2)
+	await _save_jpg("skills_mobility_tab")
+	GameState.level = 8
+	GameState.skill_points = 0
+	window.show_tab(0)
+	await _save_jpg("skills_low_level")
 
 
 func _save_jpg(file: String) -> void:

@@ -123,6 +123,8 @@ addons/gut GUT 9.7.1 (do not edit)
   2nd job: at level 30, after Corran's trial quest (`Jobs.PATH_TRIAL`), each class picks one of two paths
   (`Jobs.PATHS`, saved as `GameState.job_path`), each adding 3 skills (`tools/data/build_path_skills.py`, icons
   `tools/art/draw_path_skills.py`). Skill points go only to `Jobs.learnable(job, path)`.
+  The Skills window's tabs (`Jobs.skill_tabs`): 1st job, 2nd job (each only that job's own skills) and Mobility (Lv 30),
+  which holds the movement skills that grow with level.
 - Enemies extend `Enemy` (`scripts/enemies/enemy.gd`): `Hush` walks, with a `gait` (CRAWL, HOP, CHARGE,
   SCUTTLE, AMBUSH, ROLL); `Floater` flies, with a `flight` (DRIFT, FLUTTER, PULSE, SWOOP, ORBIT). Within a
   region no two creatures move alike (`tests/unit/test_creatures.gd` lists each region's creatures).
@@ -200,6 +202,14 @@ addons/gut GUT 9.7.1 (do not edit)
   change a window's title with `title_label()`. `Hud.set_touch_layout(on)` switches to the phone layout.
   UI pictures: `godot --path . res://tools/shots/ui_shots.tscn -- <folder> [phone]` writes `docs/ui/<folder>/`
   (needs a display; it overwrites save slots 1-3, so back up `user://` first).
+- Minimap: `Minimap` (`scripts/ui/minimap.gd`) lives in the HUD's top-left Location panel under the area and room
+  names (`Hud._build_minimap`, `Hud.minimap_size`); `World._load_room` calls `show_room`. It draws the room's tiles
+  (secret rock as rock), ropes, doorways/portals, NPCs and shops, the hero's live position and a legend; rooms too
+  wide to read at `min_cell` scroll with the hero. Click the panel to fold it (`test_minimap.gd` runs it on every map).
+- Hit and motion feel: `Juice` (`scripts/systems/juice.gd`: `hit_pause`, camera `kick`), code-drawn `ImpactBurst`
+  sparks and `DustPuff`s (`scripts/effects/`). Enemies' Impact exports (spark, hit-pause, kick, tilt) and idle fidget;
+  the hero's lean, dust, afterimages and hurt pause are Animation feel exports; skills flash and pop (`SkillCaster`).
+  `Juice.pauses_enabled = false` turns hit-pauses off. Pictures: `tools/shots/life_shots.tscn -- <tag>`.
 - HUD messages from anywhere: `get_tree().call_group("hud", "show_message", text, seconds)`.
 - Show numbers on screen with `Fmt.num(n)` (thousands separators: 12,500), never bare `str(n)` or `%d`.
 - Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).

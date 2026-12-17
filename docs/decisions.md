@@ -650,3 +650,20 @@ Godot's built-in tooltip popup is sized in view units (the 480x270 world), so wi
 24 px font became ~96 px on a 4K screen, a full-width banner. Rather than give every control a custom tooltip
 script, the HoverCards autoload takes over any hovered `tooltip_text` (moving it to a meta so Godot's popup never
 opens) and shows it in the ItemTooltip card at the UI's own scale. Code keeps setting `tooltip_text` as before.
+
+## Mobility skills in their own tab (2026-12-17)
+The level-30 movement skills sat in the 1st-job tab, marked "Unlocks at Lv 30", which read as locked job skills.
+`Jobs.skill_tabs` now leaves them out of the job tabs and lists them in a Mobility tab; what a skill point can buy
+(`Jobs.learnable`) and the level-30 gate are unchanged, so saves and learned ranks are untouched.
+
+## Minimap inside the location panel (2026-12-17)
+The minimap goes under the area and room names in the same panel rather than in a second box, so the two can't
+collide on any screen shape and the panel keeps its UiFrame pin (top-left). It's drawn from the room's own tiles each
+time a room loads (one pixel per tile, scaled), so every map, generated or hand-made, gets one with no extra data.
+Secret rock is drawn as rock so the map doesn't give hidden passages away. Wide rooms scroll instead of shrinking
+below `min_cell`, because a 300-tile field squeezed into 380 px was an unreadable strip.
+
+## Hit-pause, sparks and dust (2026-12-17)
+Hits felt soft: a short global hit-pause (Engine.time_scale for a few hundredths of a second, released on a real-time
+timer), a spark where the blow lands, a small camera kick, and a tilt away from the blow make each hit read. The
+effects are drawn in code (like SkillEffect), so no new art files were needed.

@@ -155,7 +155,7 @@ func _refresh() -> void:
 		_tab_row.add_child(_make_tab(i, tabs[i][0]))
 	var skills: Array = tabs[_tab][1]
 	_points.text = points_text(GameState.skill_points, GameState.level)
-	_points.add_theme_font_size_override("font_size", 30 if GameState.level >= Jobs.ADVANCE_LEVEL else 22)
+	_points.add_theme_font_size_override("font_size", 22 if _points.text.contains("\n") else 30)
 	if skills.is_empty():  # a locked advancement: say how to open it
 		_cards.visible = false
 		get_node("Detail").visible = false

@@ -348,3 +348,12 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Small tooltips on every screen (Lior, 2026-12-17): stat, skill and button tooltips showed as a giant banner on big
       screens. All tooltips now use the same small card as items, near the cursor, wrapped and kept on screen.
       Checked at 1080p, 2K, 4K and ultrawide: `docs/ui/tooltips/tooltips_all_resolutions.jpg`.
+- [x] Skills window tabs (Lior, 2026-12-17): the level-30 movement skills moved out of the job tabs into their own
+      "Mobility (Lv 30)" tab for every class; below level 10 the counter says "No skill points yet: 1 per level from
+      Lv 10". Pictures: `docs/ui/skills/`.
+- [x] Minimap (Lior, 2026-12-17): every map shows a minimap in the top-left panel under the area name: ground,
+      planks, ropes, portals, NPCs, shops, the hero's live position and a legend; wide maps scroll. Pictures:
+      `docs/minimap/minimap_overview.jpg` (1080p, 2K, 4K, ultrawide).
+- [x] Livelier animations (Lior, 2026-12-17): hit sparks, hit-pause and camera kick; creatures tip away from blows and
+      fidget when idle; the hero leans, kicks up dust, leaves afterimages when dashing; skills flash as they go off;
+      damage numbers fan out. Pictures: `docs/motion/after_life.jpg`.
