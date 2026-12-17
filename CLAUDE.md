@@ -103,8 +103,18 @@ addons/gut GUT 9.7.1 (do not edit)
   Jump while falling); Thief's Air Step passive (`GameState.bonus(&"air_jump")`, Jump again in the air) plus
   the Quickstep speed buff. Weapons per class (`tools/data/build_gear.py`): swords (Warrior, Wanderer), bows, ink
   brushes, and paired daggers (Thief, one matching each bow). A class's strike effect is `Jobs.attack_effect`
-  (sword "slash", Thief "stab"); per-class attack poses are `ATTACKS` in `draw_hero.py`, which may only change
-  arm, leg, cape and kite keys (`CLASS_POSE_KEYS`).
+  (sword "slash", Thief "stab"); per-class attack poses are `ATTACKS` in `draw_hero.py` (animation -> frame ->
+  overrides), which may only change arm, leg, cape and kite keys (`CLASS_POSE_KEYS`).
+  Hero animations (`draw_hero.poses()`): idle, walk and run (8-frame cycles from `stride()`: legs lift on the pass,
+  the body dips after each step), jump (push-off, tuck), apex, fall, land, glide, attacks, climb, hurt. `Player.choose_animation`
+  picks them (walk below `walk_below`, apex near the top of a jump, land after a drop), `stride_rate` keeps the
+  feet in step with the speed, and the Animation feel exports squash and stretch the body from the feet on take-off
+  and landing. Climbing is drawn from behind (`back=True` poses: `back_view()` per class and the hood's `head_back`,
+  both hands over the hood; `BACK_GROUPS` says which groups show). The weapon is slung across the back then
+  (`SLING_AT`/`SLING_TURN`); worn gear follows through pieces.json's per-frame `back` flag (`WornGear.from_behind`,
+  `shows_mount`). Level-ups: `LevelUpBurst` (light pillar, rays, rings, sparks, flash) on the hero, `Hud.celebrate_level`
+  on screen, a camera push-in (`World` Level up exports) and the `level_up_fanfare` sound.
+  Pictures: `tools/shots/motion_shots.tscn -- <tag>` writes `docs/motion/` strips and the level-up screen.
   2nd job: at level 30, after Corran's trial quest (`Jobs.PATH_TRIAL`), each class picks one of two paths
   (`Jobs.PATHS`, saved as `GameState.job_path`), each adding 3 skills (`tools/data/build_path_skills.py`, icons
   `tools/art/draw_path_skills.py`). Skill points go only to `Jobs.learnable(job, path)`.

@@ -614,3 +614,13 @@ Lior's standing rule: every update keeps existing saves and progress, in the bro
 Format changes migrate old data in `GameState.from_dict` (missing keys get defaults, nothing is reset);
 `tests/fixtures/saves/` holds frozen real saves (an early Wanderer save from before 2nd job, stars and
 the progress log, and a level 45 Thief in the current format) that `test_old_saves.gd` must keep loading.
+
+## Hero motion (2026-12-17)
+The hero is drawn facing the viewer, so a side-on run looked like a scissor. The run now keeps the near leg mostly
+reaching forward and the far leg mostly pushing back (no X of crossed legs), lifts and shortens the passing leg (the
+rig has no knee) and times the dip and rise like a real stride. Squash and stretch live in code (`Player`), not in the
+art, so they stay exportable and can scale with the fall speed. The climb is a separate back view rather than a
+mirrored front: the face, chest and second dagger hide, both arms reach over the hood, and the weapon is slung (the same
+transform moves the class's own weapon and worn ones, so every piece follows). Coats and hats keep their one drawing
+from behind. Level-up effects are drawn in code (`_draw`, particles), with normal blending: additive light washed out
+on the bright skies.

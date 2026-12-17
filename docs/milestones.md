@@ -329,3 +329,10 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       16:10 show more of the world instead of black bars, with the HUD pinned to the screen edges and the sky stretched
       to cover. A Display window in the pause menu sets the screen mode (window, borderless or exclusive fullscreen),
       window size and UI scale (70-100%). Pictures: `docs/resolutions/`.
+- [x] Natural movement, a back-view climb and a real level-up (Lior, 2026-12-17): the hero walks at low speed and
+      runs with an 8-frame stride (knees lift, the body dips and rises, arms swing against the legs, cape and
+      windsock stream behind; the cycle speeds up with the run). Jumps push off, tuck, float at the top, reach down
+      while falling and land with a knee bend, with squash and stretch on take-off and landing. On ropes and ladders
+      the hero is seen from behind, climbing hand over hand, weapon slung across the back and worn gear still on.
+      Levelling up now fires a pillar of light, turning rays, rings and sparks around the hero, a warm flash, a
+      "LEVEL UP! Level N" splash, a camera push-in and a new fanfare. Pictures: `docs/motion/` (before/after).
