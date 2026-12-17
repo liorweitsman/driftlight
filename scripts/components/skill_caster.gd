@@ -31,6 +31,10 @@ enum Block { NONE, NOT_LEARNED, NO_MANA, COOLDOWN, BUSY }
 @export var knockback_force: float = 130.0
 ## Upward push given to enemies hit by a skill (px/s).
 @export var knockback_lift: float = 60.0
+## Size of the flash at the hero's hands when a skill is cast (1 = a normal hit spark).
+@export var cast_flash: float = 1.3
+## The hero's shape for a moment as a skill goes off (x, y scale), springing back.
+@export var cast_pop: Vector2 = Vector2(1.12, 0.92)
 ## Height (px) of skill hits and projectiles above the player's centre.
 @export var hit_height: float = -3.0
 ## Vertical gap (px) between projectiles shot together.
@@ -116,6 +120,9 @@ func cast(skill_id: StringName) -> bool:
 			GameState.apply_buff(skill_id)
 			SkillEffect.spawn(player, Vector2(0, 4), SkillEffect.Style.AURA, skill.effect_color,
 				Vector2(34, 34), player.facing, buff_effect_time)
+	ImpactBurst.spawn(player.get_parent(), player.global_position + Vector2(player.facing * 8.0, hit_height),
+		skill.effect_color, cast_flash, 0.26)
+	player.pop_shape(cast_pop)
 	Audio.play_sfx(skill.cast_sound, -3.0)
 	skill_used.emit(skill)
 	GameState.record(&"casts")

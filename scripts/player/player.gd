@@ -56,6 +56,27 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## How fast squash and stretch spring back to normal (per second; higher is snappier).
 @export var squash_recover: float = 13.0
 
+## How far the hero leans into a run at full speed (radians), and in the air.
+@export var run_lean: float = 0.1
+@export var air_lean: float = 0.05
+## How fast the lean follows the speed (per second).
+@export var lean_follow: float = 10.0
+## A puff of dust every this many px of running.
+@export var dust_step: float = 22.0
+## Size of the dust at take-off and on the hardest landing (1 = a running step).
+@export var jump_dust: float = 1.1
+@export var land_dust: float = 1.6
+## Above this ground speed (x run speed) the hero leaves afterimages (dashes, rushes).
+@export var afterimage_speed: float = 1.35
+## Seconds between afterimages, and how long each lasts.
+@export var afterimage_every: float = 0.035
+@export var afterimage_life: float = 0.22
+## Colour of the afterimages.
+@export var afterimage_tint: Color = Color(0.6, 0.85, 1.0, 0.55)
+## When hurt: the game holds still this long (s), and the camera kicks (px).
+@export var hurt_pause: float = 0.06
+@export var hurt_kick: float = 3.0
+
 @export_group("Hazards")
 ## Spikes throw you up and out (px/s): straight up...
 @export var hazard_bounce_speed: float = 240.0
@@ -178,6 +199,10 @@ var _is_dead: bool = false
 var _was_on_floor: bool = true
 var _was_gliding: bool = false
 var _land_left: float = 0.0
+var _lean: float = 0.0
+var _dust_run: float = 0.0
+var _ghost_left: float = 0.0
+var _last_spot := Vector2.INF
 ## Squash and stretch on top of the facing flip (1, 1 = normal shape).
 var _squash: Vector2 = Vector2.ONE
 var _rng := RandomNumberGenerator.new()
@@ -238,6 +263,7 @@ func _physics_process(delta: float) -> void:
 	_update_regen(delta)
 	_land_left = tick_timer(_land_left, delta)
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-squash_recover * delta))
+	_tick_motion_touches(delta)
 	if _rush_left > 0.0:
 		_rush_left = tick_timer(_rush_left, delta)
 		velocity = Vector2(_rush_speed, 0.0)
@@ -286,6 +312,8 @@ func _update_jump(delta: float) -> void:
 		_coyote_left = 0.0
 		_squash = jump_stretch
 		_land_left = 0.0
+		if is_on_floor() or _was_on_floor:
+			DustPuff.spawn(get_parent(), global_position + Vector2(0, FEET_OFFSET), jump_dust)
 		Audio.play_sfx(&"jump", -7.0)
 	elif Input.is_action_just_pressed("jump") \
 			and can_air_jump(is_on_floor(), _coyote_left, _air_jumps_left, air_jump_strength()):
@@ -294,6 +322,7 @@ func _update_jump(delta: float) -> void:
 		_jump_buffer_left = 0.0
 		_squash = jump_stretch
 		_sprite.play(&"jump")
+		DustPuff.spawn(get_parent(), global_position + Vector2(0, FEET_OFFSET), 0.9, 0.0, Color(0.85, 0.95, 1.0, 0.6))
 		Audio.play_sfx(&"jump", -4.0)
 	elif Input.is_action_just_released("jump"):
 		velocity.y = cut_jump(velocity.y)
@@ -571,6 +600,10 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	let_go_of_rope()
 	var dealt: int = health.take_damage(reduced_damage(hitbox.damage, GameState.defense()))
 	DamageNumber.spawn(get_parent(), global_position + Vector2(0, -14), dealt, Color(0.9, 0.45, 1.0))
+	ImpactBurst.spawn(get_parent(), global_position.lerp(hitbox.global_position, 0.3) + Vector2(0, -6),
+		Color(1.0, 0.4, 0.5), 1.2)
+	Juice.hit_pause(get_tree(), hurt_pause)
+	Juice.kick(camera, hurt_kick, 0.2)
 	Audio.play_sfx(&"hurt")
 	if health.is_dead():
 		return
@@ -620,6 +653,7 @@ func _on_died() -> void:
 
 ## Brings the player back to life at `at_position` with full health.
 func respawn(at_position: Vector2) -> void:
+	forget_motion()
 	_is_dead = false
 	global_position = at_position
 	_safe_position = at_position
@@ -632,6 +666,7 @@ func respawn(at_position: Vector2) -> void:
 
 ## Moves the player to the last solid ground they stood on (after spikes or a fall).
 func return_to_safe_ground() -> void:
+	forget_motion()
 	global_position = _safe_position
 	_fall_top = global_position.y
 	velocity = Vector2.ZERO
@@ -662,6 +697,7 @@ func _play_movement_sounds(fall_speed: float) -> void:
 		_land_left = land_time
 		var hard: float = clampf((fall_speed - land_min_speed) / maxf(max_fall_speed - land_min_speed, 1.0), 0.3, 1.0)
 		_squash = Vector2.ONE.lerp(land_squash, hard)
+		DustPuff.spawn(get_parent(), global_position + Vector2(0, FEET_OFFSET), lerpf(0.8, land_dust, hard))
 	var gliding: bool = is_gliding()
 	if gliding and not _was_gliding:
 		Audio.play_sfx(&"glide", -6.0)
@@ -822,7 +858,64 @@ func attack_offset(direction: AttackDirection, facing_dir: float, reach: float) 
 ## Flips the body to face the way we go and squashes or stretches it from the feet (jumps and landings).
 func _apply_squash() -> void:
 	_body_visual.scale = Vector2(facing * _squash.x, _squash.y)
+	_body_visual.rotation = _lean
 	_body_visual.position.y = FEET_OFFSET * (1.0 - _squash.y)
+
+
+## Lean into the motion, dust under running feet, afterimages at dash speeds and where a blink left from.
+func _tick_motion_touches(delta: float) -> void:
+	var running: bool = is_on_floor() and _climbing == null
+	var target: float = 0.0
+	if _climbing == null and _stun_left <= 0.0:
+		target = lean_angle(velocity.x, run_speed, run_lean if running else air_lean)
+	_lean = lerpf(_lean, target, 1.0 - exp(-lean_follow * delta))
+	if running and absf(velocity.x) > walk_below:
+		_dust_run += absf(velocity.x) * delta
+		if _dust_run >= dust_step:
+			_dust_run = 0.0
+			DustPuff.spawn(get_parent(), global_position + Vector2(-facing * 4.0, FEET_OFFSET), 0.75, -signf(velocity.x))
+	else:
+		_dust_run = dust_step * 0.6  # the first step after a stop puffs soon
+	var fast: bool = absf(velocity.x) > run_speed * afterimage_speed
+	var jumped: bool = _last_spot != Vector2.INF and _last_spot.distance_to(global_position) > 28.0 \
+		and _last_spot.distance_to(global_position) < 200.0
+	if jumped:  # a blink: leave a ghost where you were
+		_spawn_afterimage(_last_spot)
+	_ghost_left = tick_timer(_ghost_left, delta)
+	if fast and _ghost_left <= 0.0:
+		_ghost_left = afterimage_every
+		_spawn_afterimage(global_position)
+	_last_spot = global_position
+
+
+## Squashes or stretches the hero for a moment (a skill going off), springing back.
+func pop_shape(shape: Vector2) -> void:
+	_squash = shape
+
+
+## Forgets the last position, so being placed somewhere (a new room, a respawn) leaves no afterimage.
+func forget_motion() -> void:
+	_last_spot = Vector2.INF
+
+
+## How far to lean at a sideways speed: `most` at full run speed, a little more when faster.
+static func lean_angle(speed_x: float, full_speed: float, most: float) -> float:
+	return clampf(speed_x / maxf(full_speed, 1.0), -1.4, 1.4) * most
+
+
+## A see-through copy of the hero's current pose that fades where it stands.
+func _spawn_afterimage(at: Vector2) -> void:
+	var parent: Node = get_parent()
+	if parent == null:
+		return
+	var ghost: Node2D = _body_visual.duplicate(0) as Node2D
+	parent.add_child(ghost)
+	ghost.global_position = at + _body_visual.position
+	ghost.z_index = z_index - 1
+	ghost.modulate = afterimage_tint
+	var tween: Tween = ghost.create_tween()
+	tween.tween_property(ghost, "modulate:a", 0.0, afterimage_life)
+	tween.tween_callback(ghost.queue_free)
 
 
 ## Picks the body animation for the current state. Returns "" to keep the attack animation playing.

@@ -27,7 +27,27 @@ extends CharacterBody2D
 ## Sound played when it's defeated.
 @export var death_sound: StringName = &"hush_die"
 
+@export_group("Impact")
+## Seconds the game holds still when a hit lands (a "hit-pause"; 0 = none).
+@export var hit_pause: float = 0.035
+## Hit-pause for a critical hit (s).
+@export var crit_hit_pause: float = 0.07
+## Camera kick when a hit lands (px), and for a critical hit.
+@export var hit_kick: float = 1.2
+@export var crit_kick: float = 2.6
+## Seconds the camera kick lasts.
+@export var kick_time: float = 0.14
+## Size of the hit spark (1 = normal, about 14 px), and for a critical hit.
+@export var spark_size: float = 1.2
+@export var crit_spark_size: float = 1.9
+## How far it tips away from a hit (radians), springing back with the hit squash.
+@export var hit_tilt: float = 0.22
+
 @export_group("Life")
+## Seconds between idle fidgets (a little hop of the body while it stands), at random up to twice this.
+@export var fidget_interval: float = 3.5
+## How strong a fidget squash is (0.12 = 12%).
+@export var fidget_amount: float = 0.12
 ## Seconds between blinks, at random from this up to twice this.
 @export var blink_interval: float = 2.5
 ## Seconds a blink lasts.
@@ -101,6 +121,9 @@ var _blink_return: StringName = &""
 var _life_time: float = 0.0
 var _stun_left: float = 0.0
 var _flash_left: float = 0.0
+var _tilt_side: float = 0.0
+var _fidget: float = 0.0
+var _fidget_wait: float = 2.0
 var _frozen_left: float = 0.0
 var _burn_ticks_left: int = 0
 var _burn_damage: int = 0
@@ -186,6 +209,13 @@ func _tick_hurt(delta: float) -> void:
 ## the blink frame was drawn on, so the body doesn't jump.
 func _tick_life(delta: float) -> void:
 	_life_time += delta
+	if _fidget > 0.0:
+		_fidget = maxf(_fidget - delta * 2.5, 0.0)
+	elif _standing and not _dying:
+		_fidget_wait -= delta
+		if _fidget_wait <= 0.0:
+			_fidget = 1.0
+			_fidget_wait = _rng.randf_range(fidget_interval, fidget_interval * 2.0)
 	var sprite: AnimatedSprite2D = body_sprite()
 	if sprite == null or sprite.sprite_frames == null or _dying or not sprite.sprite_frames.has_animation(&"blink"):
 		return
@@ -203,12 +233,13 @@ func _tick_life(delta: float) -> void:
 		_blink_wait = _rng.randf_range(blink_interval, blink_interval * 2.0)
 
 
-## Scale for breathing while it stands still (1, 1 while moving).
+## Scale for breathing (and now and then a little fidget hop) while it stands still (1, 1 while moving).
 func life_scale() -> Vector2:
 	if not _standing:
 		return Vector2.ONE
 	var b: float = sin(_life_time * TAU * breathe_speed) * breathe_amount
-	return Vector2(1.0 - b * 0.5, 1.0 + b)
+	var f: float = sin(_fidget * PI * 2.0) * fidget_amount if _fidget > 0.0 else 0.0
+	return Vector2(1.0 - b * 0.5 + f * 0.6, 1.0 + b - f)
 
 
 ## Plays `anim` on the body sprite if it has it (and isn't showing its hurt face).
@@ -303,9 +334,26 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	_flash_left = flash_time
 	_stun_left = hurt_stun_time
 	_punch = 1.0
+	_tilt_side = signf(global_position.x - hitbox.global_position.x)
+	_show_impact(hitbox)
 	_show_hurt_face()
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken
 	apply_element(hitbox.element, dealt)
+
+
+## The spark where the blow landed, a hit-pause and a camera kick (bigger for critical hits).
+func _show_impact(hitbox: Hitbox) -> void:
+	var at: Vector2 = global_position.lerp(hitbox.global_position, 0.35) + Vector2(0, -8)
+	var crit: bool = hitbox.critical
+	var tint: Color = Color(1.0, 0.55, 0.25) if crit else Color(1.0, 0.88, 0.5)
+	ImpactBurst.spawn(get_parent(), at, tint, crit_spark_size if crit else spark_size)
+	Juice.hit_pause(get_tree(), crit_hit_pause if crit else hit_pause)
+	Juice.kick(Juice.player_camera(get_tree()), crit_kick if crit else hit_kick, kick_time)
+
+
+## Rotation that tips it away from the last hit, springing back with the hit squash.
+func hit_angle() -> float:
+	return _tilt_side * hit_tilt * _punch
 
 
 func _on_died() -> void:

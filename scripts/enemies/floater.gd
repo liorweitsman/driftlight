@@ -257,4 +257,4 @@ func _animate(delta: float) -> void:
 		angle = clampf(velocity.y / 300.0, -0.4, 0.4) * direction
 	var hit: Vector2 = hit_scale() * life_scale()
 	_visual.scale = Vector2(direction * sx * hit.x, sy * hit.y)  # the art faces right
-	_visual.rotation = angle
+	_visual.rotation = angle + hit_angle()

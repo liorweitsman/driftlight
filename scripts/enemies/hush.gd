@@ -360,7 +360,7 @@ func _animate(delta: float) -> void:
 		Gait.ROLL:
 			if _sprite != null:  # spin the sprite about its own middle
 				_sprite.rotation += velocity.x * delta / maxf(roll_radius, 1.0)
-	_visual.rotation = angle
+	_visual.rotation = angle + hit_angle()
 	if _sprite != null:
 		var fast: bool = (gait == Gait.CHARGE and _phase == 2) or (gait == Gait.ROLL and absf(velocity.x) > walk_speed + 1.0)
 		var still: bool = _standing or _lunge == 1
