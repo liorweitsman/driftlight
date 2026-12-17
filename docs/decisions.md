@@ -586,3 +586,10 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   they go back to spend elsewhere, and quick slots holding those skills are cleared.
 - **A test checks that everything you need is reachable on foot** (chests, townspeople, lighthouses, shrines),
   because maps were built when movement skills were available from level 10.
+
+## Quest prizes and number format (2026-12-17)
+- **Quest prizes are rolled at hand-in, not written into each quest**: the prize follows the class you are when
+  you hand it in, so a Wanderer who takes a quest and becomes a Mage gets a Mage prize. The prize level is the
+  quest's level, up to 5 more if you're higher, and only gear you can wear now.
+- **A full bag turns the prize into embers** (its shop price) rather than losing it or blocking the hand-in.
+- **One formatter (`Fmt.num`)** for every on-screen number, so commas are the same everywhere.

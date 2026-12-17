@@ -121,6 +121,9 @@ addons/gut GUT 9.7.1 (do not edit)
 - Quests are `QuestData` rows in `tools/data/build_quests.py` (giver and hand-in are NPC `display_name`s;
   hunts count the enemy's `kind_id`; `story=True` puts a quest in the main story chain, each step
   requiring the last). `tests/unit/test_quests.gd` checks every name they use.
+  On top of its fixed rewards every quest gives a random prize the hero's class can use (a class weapon, armour or
+  upgrade scrolls, sized to the quest's level): `QuestRewards` (`scripts/systems/quest_rewards.gd`, tuned in
+  `data/quest_rewards.tres`), shown as `GameState.last_quest_prize`; gear another class wears is never given.
 - Creature drops, drinks and loot tables for the biome continents (Sunfall Isles on) come from
   `tools/data/build_drops.py`; earlier ones are hand-written files in `data/items/` and `data/loot/`.
 - Equipment icons are vector art from `tools/art/draw_gear.py` (one function per item id; `sheets` writes the
@@ -170,6 +173,7 @@ addons/gut GUT 9.7.1 (do not edit)
   UI pictures: `godot --path . res://tools/shots/ui_shots.tscn -- <folder> [phone]` writes `docs/ui/<folder>/`
   (needs a display; it overwrites save slots 1-3, so back up `user://` first).
 - HUD messages from anywhere: `get_tree().call_group("hud", "show_message", text, seconds)`.
+- Show numbers on screen with `Fmt.num(n)` (thousands separators: 12,500), never bare `str(n)` or `%d`.
 - Keep on-screen text plain ASCII until a custom font exists (the web build's font lacks symbols).
 
 ## Display

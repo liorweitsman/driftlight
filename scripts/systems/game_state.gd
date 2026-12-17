@@ -1044,6 +1044,10 @@ func record_kill(enemy_kind: StringName) -> void:
 		quests_changed.emit()
 
 
+## The class prize the last handed-in quest gave: [ItemData, count] (empty if the bag was full).
+var last_quest_prize: Array = []
+
+
 ## Hands in a finished quest: takes the items it asked for and gives the rewards.
 func complete_quest(quest_id: StringName) -> bool:
 	var quest: QuestData = QuestData.find(quest_id)
@@ -1055,12 +1059,23 @@ func complete_quest(quest_id: StringName) -> bool:
 		QuestData.Kind.DELIVER:
 			inventory.remove(quest.parcel, 1)
 	quests[quest_id]["state"] = QUEST_DONE
+	last_quest_prize = []
 	for i: int in quest.reward_items.size():
 		var item: ItemData = ItemData.find(quest.reward_items[i])
-		if item != null:
+		# Gear this class can't wear is no use without trading, so it is left out.
+		if item != null and not (item.is_gear() and not item.jobs.is_empty() and not job in item.jobs):
 			var amount: int = quest.reward_counts[i] if i < quest.reward_counts.size() else 1
 			give_item(item, amount)
 			progress.note_item(item.id, amount)
+	var prize: Array = QuestRewards.get_default().pick(job, quest.min_level, level, _rng)
+	var prize_item: ItemData = prize[0]
+	if prize_item != null:
+		var left: int = give_item(prize_item, int(prize[1]))
+		if left < int(prize[1]):
+			progress.note_item(prize_item.id, int(prize[1]) - left)
+			last_quest_prize = [prize_item, int(prize[1]) - left]
+		if left > 0:
+			add_embers(prize_item.price * left)
 	add_embers(quest.reward_embers)
 	quests_changed.emit()
 	add_xp(quest.reward_xp)
@@ -1326,7 +1341,7 @@ func _check_dailies() -> bool:
 		add_embers(gift, false)
 		add_xp(gained_xp)
 		daily_finished.emit(Dailies.text(entry, progress.daily_targets[i]) + ": done!",
-			"+%d embers, +%d EXP" % [gift, gained_xp])
+			"+%s embers, +%s EXP" % [Fmt.num(gift), Fmt.num(gained_xp)])
 	if not progress.daily_ids.is_empty() and progress.daily_done.size() == progress.daily_ids.size() \
 			and not progress.daily_chest:
 		progress.daily_chest = true

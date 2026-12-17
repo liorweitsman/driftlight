@@ -114,16 +114,19 @@ func progress_line(progress: int) -> String:
 	return "Bring it to %s" % turn_in_name()
 
 
-## e.g. "120 EXP, 40 embers, Glow Tonic x3".
-func rewards_text() -> String:
+## e.g. "120 EXP, 40 embers, Glow Tonic x3, and a Thief prize (weapon, gear or scrolls)".
+## With `job`, gear that class can't wear is left out, as it is when the quest is handed in.
+func rewards_text(job: StringName = &"") -> String:
 	var parts: Array[String] = []
 	if reward_xp > 0:
-		parts.append("%d EXP" % reward_xp)
+		parts.append("%s EXP" % Fmt.num(reward_xp))
 	if reward_embers > 0:
-		parts.append("%d embers" % reward_embers)
+		parts.append("%s embers" % Fmt.num(reward_embers))
 	for i: int in reward_items.size():
 		var item: ItemData = ItemData.find(reward_items[i])
 		var n: int = reward_counts[i] if i < reward_counts.size() else 1
-		if item != null:
+		if item != null and not (job != &"" and item.is_gear() and not item.jobs.is_empty() and not job in item.jobs):
 			parts.append(item.display_name + (" x%d" % n if n > 1 else ""))
+	if job != &"":
+		parts.append("a random %s prize (weapon, gear or scrolls)" % Jobs.name_of(job))
 	return ", ".join(parts)

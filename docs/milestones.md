@@ -318,3 +318,8 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       longer speed buffs; Air Step gets a second air jump at 50). The Skills window shows the lock and the next
       upgrade. Old characters below 30 got those skill points back. Two big-map spots that needed a movement skill
       (Gullwing's sod hollow, the Sunken Caravan's middle dunes and lookout) got a rope and a well shaft.
+- [x] Quest prizes for your class (Lior, 2026-12-17): every quest now also gives a random prize the hero's class can
+      use: a class weapon, a piece of armour or upgrade scrolls, near the quest's level (rarer pieces by luck). Gear
+      for other classes is never given, since there's no trading.
+- [x] Thousands separators (Lior, 2026-12-17): EXP, embers, HP/MP, damage numbers, stats, prices and counts show
+      commas (12,500).

@@ -78,7 +78,7 @@ func talk_to(who: Npc) -> void:
 
 
 func _show_offer(quest: QuestData) -> void:
-	_say("%s\nReward: %s" % [quest.offer_text, quest.rewards_text()])
+	_say("%s\nReward: %s" % [quest.offer_text, quest.rewards_text(GameState.job)])
 	_clear_buttons()
 	_add_button("Accept", func() -> void:
 		if GameState.accept_quest(quest.id):
@@ -95,7 +95,14 @@ func _hand_in(quest: QuestData) -> void:
 		return
 	Audio.play_sfx(&"level_up", -6.0)
 	get_tree().call_group("hud", "show_message", "Quest complete: %s" % quest.shown_title(), 3.0)
-	_say("%s\nReward: %s" % [quest.done_text, quest.rewards_text()])
+	var reward: String = quest.rewards_text()
+	var prize: Array = GameState.last_quest_prize
+	if not prize.is_empty():
+		var prize_item: ItemData = prize[0]
+		var prize_name: String = prize_item.display_name + (" x%d" % int(prize[1]) if int(prize[1]) > 1 else "")
+		reward += (", " if reward != "" else "") + prize_name
+		get_tree().call_group("hud", "show_message", "Quest prize: %s" % prize_name, 4.0)
+	_say("%s\nReward: %s" % [quest.done_text, reward])
 	_clear_buttons()
 	if npc.quest_to_complete() != null or npc.quest_to_offer() != null or GameState.can_choose_path():
 		_add_button("More", func() -> void: talk_to(npc))
