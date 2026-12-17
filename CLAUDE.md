@@ -153,6 +153,10 @@ addons/gut GUT 9.7.1 (do not edit)
   `draw_enemies.py` (creatures are drawn with `part()`'s RICH shading). `Enemy` plays them, the defeat
   animation and the life touches (blink, breathe; exports in the Life and Defeat groups). A new creature is usually a new scene with the same script and its own art,
   numbers and loot table; add it to `ENEMY_SCENES` in `roomgen.py` to place it on maps.
+  Sizes: each field creature's drawn size is a share of the hero's height, growing region by region
+  (`tools/art/fit_creature_sizes.py` rescales the scene's sprite, shapes and rays; `data/creature_sizes.json`,
+  `test_creature_sizes.gd`; bosses are left big). Re-run it after redrawing a creature or the hero.
+  Pictures: `hero_shots.tscn -- <tag> sizes` writes `docs/hero/<tag>_sizes.png`.
   A creature you hit shows its name and a health bar over its head for a few seconds (`CreatureTag`, `Enemy.head_y`;
   bosses keep the HUD bar). Pictures: `tools/shots/combat_shots.tscn -- <tag>` writes `docs/combat/`.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with

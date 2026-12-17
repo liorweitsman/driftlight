@@ -8,13 +8,13 @@
 [ext_resource type="Resource" path="res://data/loot/snapclaw_loot.tres" id="6_loot"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(24, 14)
+size = Vector2(22.588, 13.176)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
-size = Vector2(28, 18)
+size = Vector2(26.353, 16.941)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
-size = Vector2(14, 10)
+size = Vector2(13.176, 9.412)
 
 [node name="Snapclaw" type="CharacterBody2D"]
 collision_layer = 4
@@ -37,15 +37,15 @@ shape = SubResource("RectangleShape2D_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
-position = Vector2(0.5, -4.5)
-scale = Vector2(0.25, 0.25)
+position = Vector2(0.471, -4.235)
+scale = Vector2(0.235, 0.235)
 sprite_frames = ExtResource("5_frames")
 animation = &"crawl"
 autoplay = "crawl"
 
 [node name="EdgeRay" type="RayCast2D" parent="."]
-position = Vector2(-12, 0)
-target_position = Vector2(0, 14)
+position = Vector2(-11.294, 0)
+target_position = Vector2(0, 13.176)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("2_health")

@@ -8,13 +8,13 @@
 [ext_resource type="Resource" path="res://data/loot/frostwisp_loot.tres" id="6_loot"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
-radius = 8.0
+radius = 8.73
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
-radius = 11.0
+radius = 12.003
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
-radius = 8.0
+radius = 8.73
 
 [node name="Frostwisp" type="CharacterBody2D"]
 collision_layer = 4
@@ -34,8 +34,8 @@ shape = SubResource("CircleShape2D_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="Sprite" type="AnimatedSprite2D" parent="Visual"]
-position = Vector2(-1, -1.5)
-scale = Vector2(0.25, 0.25)
+position = Vector2(-1.091, -1.637)
+scale = Vector2(0.273, 0.273)
 sprite_frames = ExtResource("5_frames")
 animation = &"float"
 autoplay = "float"

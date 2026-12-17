@@ -1,0 +1,25 @@
+{
+ "hero_height": 33.44,
+ "wide_weight": 0.7,
+ "alpha": 40,
+ "sizes": {
+  "hush": 0.55,
+  "gustling": 0.52,
+  "tufthop": 0.55,
+  "shardling": 0.58,
+  "prism_moth": 0.62,
+  "geodite": 0.62,
+  "mossling": 0.64,
+  "thornback": 0.64,
+  "sporepuff": 0.58,
+  "nutling": 0.62,
+  "snapclaw": 0.66,
+  "jellybloom": 0.68,
+  "scarabite": 0.62,
+  "cactling": 0.72,
+  "duneray": 0.7,
+  "snowbun": 0.68,
+  "icehorn": 0.82,
+  "frostwisp": 0.62
+ }
+}
