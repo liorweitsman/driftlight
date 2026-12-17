@@ -56,6 +56,16 @@ enum AttackDirection { FORWARD, UP, DOWN }
 ## How fast squash and stretch spring back to normal (per second; higher is snappier).
 @export var squash_recover: float = 13.0
 
+@export_group("Hazards")
+## Spikes throw you up and out (px/s): straight up...
+@export var hazard_bounce_speed: float = 240.0
+## ...and sideways, towards the nearer edge of the spikes.
+@export var hazard_push_speed: float = 160.0
+## Seconds you can't be hurt after touching spikes (they never hit twice in a row).
+@export var hazard_invincibility_time: float = 1.2
+## Seconds without control while being thrown out.
+@export var hazard_stun_time: float = 0.3
+
 @export_group("Glide")
 ## Falling speed while gliding at full Kite Glide strength (px/s). Gliding needs the Archer's
 ## Kite Glide skill; its rank sets the strength (GameState.bonus(&"glide"), 100 = full).
@@ -212,7 +222,7 @@ func _ready() -> void:
 	_safe_position = global_position
 	hurtbox.invincibility_time = hurt_invincibility_time
 	hurtbox.hurt.connect(_on_hurt)
-	hurtbox.hazard_touched.connect(func(_hitbox: Hitbox) -> void: return_to_safe_ground())
+	hurtbox.hazard_touched.connect(_bounce_off_hazard)  # still touching while safe: keep pushing out
 	attack_hitbox.landed_hit.connect(_on_attack_landed)
 	health.died.connect(_on_died)
 	_end_attack()
@@ -566,9 +576,34 @@ func _on_hurt(hitbox: Hitbox) -> void:
 		return
 	_stun_left = hurt_stun_time
 	_doorway_guard_left = doorway_guard_time
-	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift)
 	if hitbox.is_hazard:
-		return_to_safe_ground()
+		hurtbox.make_invincible(hazard_invincibility_time)
+		_bounce_off_hazard(hitbox)
+		return
+	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift)
+
+
+## Spikes hurt once, then throw the hero up and out towards their nearer edge (no teleport, so they
+## can't trap you). While still touching them during the safe time, this keeps pushing out, without damage.
+func _bounce_off_hazard(hitbox: Hitbox) -> void:
+	if _is_dead:
+		return
+	let_go_of_rope()
+	velocity = hazard_escape_velocity(global_position.x, hitbox.global_position.x, facing, hazard_push_speed,
+		hazard_bounce_speed)
+	_stun_left = maxf(_stun_left, hazard_stun_time)
+	_doorway_guard_left = maxf(_doorway_guard_left, doorway_guard_time)
+	_grounded_time = 0.0
+	reset_fall()  # the bounce isn't a fall
+
+
+## The throw out of spikes: up, and sideways away from their centre (backwards if dead centre).
+static func hazard_escape_velocity(hero_x: float, hazard_x: float, facing_dir: float, push: float,
+		bounce: float) -> Vector2:
+	var side: float = signf(hero_x - hazard_x)
+	if is_zero_approx(side):
+		side = -facing_dir
+	return Vector2(side * push, -bounce)
 
 
 ## True for a moment after a hit: doorways don't take you through while you're being knocked back.
@@ -661,7 +696,7 @@ static func fall_damage(drop: float, max_hp: int, safe: float, per_tile: float, 
 
 
 func _track_safe_ground(delta: float) -> void:
-	if is_on_floor() and _stun_left <= 0.0:
+	if is_on_floor() and _stun_left <= 0.0 and not _touching_hazard():
 		_grounded_time += delta
 		if _grounded_time > 0.25:
 			_safe_position = global_position
@@ -683,6 +718,13 @@ func _update_visuals() -> void:
 		_body_visual.modulate.a = 0.35 if blink_on else 1.0
 	else:
 		_body_visual.modulate.a = 1.0
+
+
+func _touching_hazard() -> bool:
+	for area: Area2D in hurtbox.get_overlapping_areas():
+		if area is Hitbox and (area as Hitbox).is_hazard:
+			return true
+	return false
 
 
 func is_gliding() -> bool:

@@ -10,6 +10,7 @@ extends CanvasLayer
 @export var max_darkness: float = 0.9
 
 var _tween: Tween = null
+var _base_text: String = ""
 
 @onready var _shade: ColorRect = $Shade
 @onready var _label: Label = $Label
@@ -20,7 +21,11 @@ func _ready() -> void:
 	_label.modulate.a = 0.0
 
 
-func play() -> void:
+## Fades out with the message; `note` adds a second line under it (what the death cost).
+func play(note: String = "") -> void:
+	if _base_text == "":
+		_base_text = _label.text
+	_label.text = _base_text + ("\n" + note if note != "" else "")
 	_restart_tween()
 	_tween.tween_property(_shade, "color:a", max_darkness, fade_in_time)
 	_tween.tween_property(_label, "modulate:a", 1.0, fade_in_time)

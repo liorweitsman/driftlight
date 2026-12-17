@@ -14,7 +14,7 @@ signal landed_hit(hurtbox: Area2D)
 @export var knockback_lift: float = 120.0
 ## Only active hitboxes deal damage (an attack switches this on briefly).
 @export var active: bool = true
-## Hazards (spikes, the cloud sea) also send the player back to safe ground.
+## Hazards (spikes): they hurt once, then throw the player up and out of them (Player Hazards exports).
 @export var is_hazard: bool = false
 
 ## Skills: hit each target at most once per activation (call clear_targets() to hit again),

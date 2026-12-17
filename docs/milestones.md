@@ -336,3 +336,6 @@ Each class branches twice, in our own words and designs (see the table in `docs/
       the hero is seen from behind, climbing hand over hand, weapon slung across the back and worn gear still on.
       Levelling up now fires a pillar of light, turning rays, rings and sparks around the hero, a warm flash, a
       "LEVEL UP! Level N" splash, a camera push-in and a new fanfare. Pictures: `docs/motion/` (before/after).
+- [x] Fair spikes and a death cost (Lior, 2026-12-17): spikes hurt once and throw the hero up and out of them, with
+      1.2 s of safety (they used to send you back to a "safe" spot that could be on the spikes, draining all HP).
+      Dying now also costs 10% of the current level's EXP bar (shown on the death screen), never a whole level.

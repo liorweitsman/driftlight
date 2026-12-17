@@ -63,6 +63,8 @@ const SAVE_VERSION: int = 1
 @export var xp_growth: float = 1.2
 ## Ability points gained per level, spent on stats in the stats window.
 @export var ability_points_per_level: int = 5
+## Share of the current level's EXP bar lost when you die (0.1 = 10%). Never takes a level away.
+@export var death_xp_loss: float = 0.1
 ## Skill points gained per level once you have a class.
 @export var skill_points_per_level: int = 3
 ## Most damage a defense bonus can block (percent).
@@ -751,6 +753,24 @@ func set_quick_slot(index: int, item_id: StringName) -> void:
 			quick_slots[i] = &""
 	quick_slots[index] = item_id
 	quick_slots_changed.emit()
+
+
+## Dying costs death_xp_loss of this level's EXP bar, but EXP never goes below 0, so no level is lost.
+## Returns how much was lost.
+func lose_death_xp() -> int:
+	var lost: int = mini(xp, death_xp_penalty(level))
+	if lost <= 0:
+		return 0
+	xp -= lost
+	xp_changed.emit(level, xp, xp_to_next(level))
+	return lost
+
+
+## The most EXP a death can cost at `at_level` (a share of that level's bar, at least 1).
+func death_xp_penalty(at_level: int) -> int:
+	if death_xp_loss <= 0.0:
+		return 0
+	return maxi(1, int(round(xp_to_next(at_level) * death_xp_loss)))
 
 
 ## Adds experience and levels up as many times as it fills the bar. Returns levels gained.

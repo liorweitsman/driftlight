@@ -79,6 +79,9 @@ addons/gut GUT 9.7.1 (do not edit)
   Every room must be listed in `WorldAtlas` (`scripts/systems/world_atlas.gd`) for the world map.
   **No bottomless pits:** every room's bottom row is solid ground (no gaps, no kill zones that send you
   back); a long fall hurts instead (`Player.fall_damage`, Fall damage exports). `tests/unit/test_no_pits.gd` checks it.
+  Spikes (`Hitbox.is_hazard`) hurt once, then throw the hero up and out towards their nearer edge with a safe window
+  (Player Hazards exports; never a teleport, so they can't trap you). Dying drops carried embers and costs
+  `GameState.death_xp_loss` (10%) of the level's EXP bar, never a level (`lose_death_xp`; `test_hazards_and_death.gd`).
   Every doorway must be reachable with the base run and jump (no glide, no speed bonus):
   `tests/unit/test_reachability.gd` checks it, and roomgen adds ropes to ledges higher than `JUMP_ROWS` (not to
   ledges you can step onto from beside: add `m.rope()` there yourself); it also checks no reachable spot is a trap

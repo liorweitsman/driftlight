@@ -202,8 +202,9 @@ func _go_through(target_room: String, target_exit: StringName) -> void:
 
 func _on_player_died() -> void:
 	GameState.drop_embers_on_death(current_room_path, player.global_position)
+	var lost_xp: int = GameState.lose_death_xp()
 	Audio.play_sfx(&"death")
-	_death_screen.play()
+	_death_screen.play("Lost %s EXP" % Fmt.num(lost_xp) if lost_xp > 0 else "")
 	await get_tree().create_timer(respawn_delay).timeout
 	_respawn()
 

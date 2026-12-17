@@ -624,3 +624,9 @@ mirrored front: the face, chest and second dagger hide, both arms reach over the
 transform moves the class's own weapon and worn ones, so every piece follows). Coats and hats keep their one drawing
 from behind. Level-up effects are drawn in code (`_draw`, particles), with normal blending: additive light washed out
 on the bright skies.
+
+## Spikes and death (2026-12-17)
+Spikes used to teleport the hero to the last safe ground, which was recorded while standing on the spikes, so they
+could trap and drain you. Now they throw you out (towards their nearer edge) and grant a safe window; safe ground is
+never recorded on a hazard. Death costs 10% of the level's EXP bar (Lior's choice), floored at 0 so a level is
+never lost; it is not saved separately, so old saves need nothing.
