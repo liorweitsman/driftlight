@@ -608,3 +608,9 @@ and eye tinting is unchanged: the new parts use the same palette entries, so the
   so new pieces work without extra code. The HP/MP/EXP gauges are kept together at the left on purpose.
 - **Art stays at its 4x drawing size**: it is sharp up to 1440p and a little soft at 4K (text and UI are crisp at any
   size). Redrawing everything at 8x would roughly quadruple the download, so it waits until it's asked for.
+
+## Saves always keep loading (2026-12-17)
+Lior's standing rule: every update keeps existing saves and progress, in the browser and the Windows build.
+Format changes migrate old data in `GameState.from_dict` (missing keys get defaults, nothing is reset);
+`tests/fixtures/saves/` holds frozen real saves (an early Wanderer save from before 2nd job, stars and
+the progress log, and a level 45 Thief in the current format) that `test_old_saves.gd` must keep loading.

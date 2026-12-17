@@ -1,0 +1,147 @@
+{
+	"abilities": [],
+	"ability_points": 0,
+	"bosses": {},
+	"checkpoint_position": [
+		0.0,
+		0.0
+	],
+	"checkpoint_room": "",
+	"embers": 0,
+	"equipped": {},
+	"equipped_bonus": {},
+	"equipped_extra": {},
+	"hp": 50,
+	"inventory": {
+		"Equip": [
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		],
+		"Etc": [
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		],
+		"Use": [
+			[
+				"kelp_tonic",
+				5
+			],
+			[
+				"skyberry_juice",
+				3
+			],
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		]
+	},
+	"job": "wanderer",
+	"level": 1,
+	"location_position": [
+		72.0,
+		214.0
+	],
+	"location_room": "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn",
+	"look": {
+		"cloth": 0,
+		"eyes": 0,
+		"hair": 0,
+		"head": "oval",
+		"skin": 0,
+		"style": "spiky"
+	},
+	"look_chosen": false,
+	"lost_embers": 0,
+	"lost_embers_position": [
+		0.0,
+		0.0
+	],
+	"lost_embers_room": "",
+	"mana": 22,
+	"name": "Pell",
+	"quests": {},
+	"quick_slots": [
+		"kelp_tonic",
+		"skyberry_juice",
+		"",
+		"",
+		"",
+		""
+	],
+	"skill_points": 0,
+	"skill_ranks": {},
+	"stats": {
+		"finesse": 4,
+		"focus": 4,
+		"might": 4,
+		"vitality": 4
+	},
+	"version": 1,
+	"visited_rooms": [
+		"res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn"
+	],
+	"xp": 0
+}

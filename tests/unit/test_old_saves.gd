@@ -1,0 +1,71 @@
+extends GutTest
+## Frozen copies of real save files from earlier versions of the game (tests/fixtures/saves/).
+## Every future version must keep loading them without losing progress: when the save format
+## changes, migrate old data in GameState.from_dict, keep these files as they are, and add a
+## new fixture for the new format (Lior's standing rule, 2026-12-17).
+
+const GAME_STATE_SCRIPT: GDScript = preload("res://scripts/systems/game_state.gd")
+const FIXTURES: String = "res://tests/fixtures/saves/"
+const EARLY: String = FIXTURES + "v1_early_wanderer.json"
+const THIEF: String = FIXTURES + "v1_thief_lv45.json"
+const RESAVE_PATH: String = "user://test_old_saves_resave.json"
+
+var state: Node
+
+
+func before_each() -> void:
+	state = GAME_STATE_SCRIPT.new()
+	state.progress_enabled = false
+	add_child_autofree(state)
+
+
+func after_each() -> void:
+	state.delete_save(RESAVE_PATH)
+
+
+func test_every_fixture_is_a_save_file() -> void:
+	var names: PackedStringArray = DirAccess.get_files_at(FIXTURES)
+	assert_gt(names.size(), 1)
+	for file_name: String in names:
+		if file_name.ends_with(".json"):
+			assert_true(state.load_game(FIXTURES + file_name), file_name + " must load")
+
+
+func test_an_early_save_loads() -> void:
+	assert_true(state.load_game(EARLY))
+	assert_eq(state.character_name, "Pell")
+	assert_eq(state.job, Jobs.WANDERER)
+	assert_eq(state.level, 1)
+	assert_eq(state.location_room, "res://scenes/levels/rope_shoals/shoals_01_landing_isle.tscn")
+	assert_eq(String(state.quick_slots[0]), "kelp_tonic")
+	assert_eq(state.job_path, &"", "saves from before 2nd job have no path")
+	assert_true(ResourceLoader.exists(state.location_room), "the saved room still exists")
+
+
+func test_a_classed_save_keeps_everything() -> void:
+	assert_true(state.load_game(THIEF))
+	_assert_thief_progress(state)
+
+
+func test_an_old_save_survives_saving_and_loading_again() -> void:
+	assert_true(state.load_game(THIEF))
+	assert_eq(state.save_game(RESAVE_PATH), OK)
+	var other: Node = GAME_STATE_SCRIPT.new()
+	other.progress_enabled = false
+	add_child_autofree(other)
+	assert_true(other.load_game(RESAVE_PATH))
+	_assert_thief_progress(other)
+
+
+func _assert_thief_progress(s: Node) -> void:
+	assert_eq(s.character_name, "Fixture")
+	assert_eq(s.level, 45)
+	assert_eq(s.job, &"thief")
+	assert_eq(s.job_path, &"dusk_runner")
+	assert_eq(s.embers, 123456)
+	assert_eq(s.equipped.values().has(&"gullwing_daggers"), true, "worn gear stays on")
+	assert_eq(s.inventory.count_of(&"ember_stars"), 50)
+	assert_eq(s.star_id, &"ember_stars")
+	assert_true(s.bosses_defeated.has("coralback"))
+	assert_eq(s.progress.count(&"kills"), 500)
+	assert_true(s.look_chosen)
