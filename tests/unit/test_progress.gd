@@ -153,11 +153,12 @@ func test_progress_is_saved_and_old_saves_load() -> void:
 	assert_eq(state.save_game(SAVE_PATH), OK)
 	var other: Node = GAME_STATE_SCRIPT.new()
 	add_child_autofree(other)
+	other.day_override = state.day_override  # the same day, so loading doesn't roll new dailies
 	assert_true(other.load_game(SAVE_PATH))
 	assert_eq(other.progress.count(&"kills"), 1)
 	assert_eq(other.progress.items_found[&"hush_dust"], 3)
 	assert_true(other.is_unlocked(&"lv_10"))
-	assert_eq(other.progress.daily_date, "2026-12-16")
+	assert_eq(other.progress.daily_date, "2026-12-16", "the day's dailies are saved")
 	var data: Dictionary = other.to_dict()
 	data.erase("progress")
 	other.from_dict(data)
