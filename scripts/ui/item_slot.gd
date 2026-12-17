@@ -40,6 +40,16 @@ func _init() -> void:
 	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ring.visible = false
 	add_child(_ring)
+	set_meta(ItemHover.META, _tip)
+
+
+## What this slot holds, for the hover card (ItemHover).
+func _tip() -> Dictionary:
+	var content: Dictionary = GameState.inventory.slot(kind, index)
+	var item: ItemData = ItemData.find(content.get("id", &""))
+	if item == null:
+		return {}
+	return {"item": item, "bonus": content.get("bonus", {}), "extra": content.get("extra", {}), "count": int(content.get("count", 1))}
 
 
 func item_id() -> StringName:

@@ -41,6 +41,9 @@ func _init() -> void:
 	_count.size = Vector2(72, 30)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_count)
+	set_meta(ItemHover.META, func() -> Dictionary:
+		var item: ItemData = ItemData.find(GameState.quick_slots[index])
+		return {} if item == null else {"item": item, "count": GameState.inventory.count_of(item.id)})
 
 
 func refresh() -> void:
@@ -57,7 +60,7 @@ func refresh() -> void:
 	var have: int = GameState.inventory.count_of(item.id) if item != null else 0
 	_count.text = Fmt.num(have) if item != null else ""
 	_icon.modulate = Color.WHITE if have > 0 or item == null else Color(0.35, 0.35, 0.35)
-	tooltip_text = item.display_name if item != null else ""
+	tooltip_text = ""  # items get the full hover card (ItemHover)
 
 
 func _process(_delta: float) -> void:

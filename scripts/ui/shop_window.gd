@@ -89,7 +89,8 @@ func _row(item: ItemData, detail: String, actions: Array, bonus: Dictionary = {}
 	icon.position = Vector2(12, 10)
 	icon.size = Vector2(64, 64)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.tooltip_text = item.details_text(bonus, extra)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS  # so the hover card can find the row
+	row.set_meta(ItemHover.META, func() -> Dictionary: return {"item": item, "bonus": bonus, "extra": extra})
 	row.add_child(icon)
 	var x: float = 486.0 - 12.0
 	for k: int in range(actions.size() - 1, -1, -1):

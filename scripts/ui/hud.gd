@@ -131,6 +131,7 @@ var _low_hp_tween: Tween
 
 func _ready() -> void:
 	add_to_group("hud")
+	add_child(ItemHover.new())  # item cards on mouse hover (bag, gear, quick bar, shop, drops)
 	_build_hp_trail()
 	($Root/Name as Label).text = GameState.character_name if GameState.character_name != "" else player_name
 	($Root/Class as Label).text = Jobs.title_of(GameState.job, GameState.job_path)

@@ -71,6 +71,9 @@ func _add_slot(slot: int) -> void:
 	frame.add_child(ring)
 	frame.gui_input.connect(func(event: InputEvent) -> void: _on_slot_input(slot, event))
 	frame.set_drag_forwarding(Callable(), _can_drop_on_slot.bind(slot), _drop_on_slot.bind(slot))
+	frame.set_meta(ItemHover.META, func() -> Dictionary:
+		var worn: ItemData = ItemData.find(GameState.equipped.get(slot, &""))
+		return {} if worn == null else {"item": worn, "bonus": GameState.worn_bonus(slot), "extra": GameState.worn_extra(slot), "worn": true})
 	add_child(frame)
 	_slots[slot] = frame
 	_icons[slot] = icon
