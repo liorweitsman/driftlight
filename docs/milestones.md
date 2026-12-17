@@ -342,3 +342,6 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Bushes stay behind the ground (Lior, 2026-12-17): the dark foreground plants were drawn over cliff faces and
       followed the camera up and down. Now they are a row of bushes just behind the terrain on every map, standing on
       the room's ground line and fixed to the world vertically. Pictures: `docs/foreground/`.
+- [x] Item hover cards (Lior, 2026-12-17): resting the mouse on an item in the bag, equipment, quick bar, a shop or
+      on the ground shows its name, rarity, type, required level and class (red when you don't meet them), every
+      stat with its roll and scroll upgrades, and green/red changes compared with what you wear. Pictures: `docs/ui/tooltips/`.

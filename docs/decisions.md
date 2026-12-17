@@ -637,3 +637,10 @@ covered cliff faces and bobbed with the camera. It now sits behind the terrain, 
 slightly slower than the ground sideways, standing on each room's main ground line (the middle floor height). The
 hanging vines at the top of the forest textures are cropped off, since a world-fixed band can't hang from the screen
 top. The paintings are unchanged.
+
+## Item hover cards (2026-12-17)
+One hover layer (`ItemHover`) polls what the mouse is over each frame instead of Godot's built-in tooltips: those
+show only plain text after a long delay, can't reach items lying in the world, and wouldn't match the UI scale. UI
+pieces just carry a meta Callable that says what item they hold, so new windows join with one line. The card is a
+solid dark panel (the translucent tooltip style let busy windows show through). Phones have no hover; there the
+inventory's details panel still shows the same facts when an item is tapped.
