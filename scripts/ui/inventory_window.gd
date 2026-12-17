@@ -1,6 +1,7 @@
 class_name InventoryWindow
 extends GameWindow
-## The inventory (I): Equip / Use / Etc tabs, a 6x4 grid of slots, details of the selected item
+## The inventory (I): Equip / Use / Etc tabs, a 6-wide grid of slots (4 rows show; it scrolls when a
+## Bag Expansion has made the tab bigger), details of the selected item
 ## and your embers. Double-click a potion to drink it or gear to wear it; drag a potion onto a quick
 ## slot for a hotkey, or gear onto the Equipment window.
 
@@ -14,6 +15,8 @@ var current_kind: int = ItemData.Kind.USE
 
 var _tabs: Array[NinePatchRect] = []
 var _slots: Array[ItemSlot] = []
+var _scroll := ScrollContainer.new()
+var _grid := GridContainer.new()
 var _selected: int = -1
 var _info_icon := TextureRect.new()
 var _info_name: Label
@@ -26,14 +29,14 @@ func _ready() -> void:
 	super._ready()
 	for kind: int in ItemData.Kind.values():
 		_add_tab(kind)
-	for i: int in Inventory.SLOTS:
-		var slot := ItemSlot.new()
-		slot.index = i
-		slot.position = Vector2(28 + (i % COLUMNS) * 92, 124 + (i / COLUMNS) * 92)
-		slot.selected.connect(_on_slot_selected)
-		slot.activated.connect(_on_slot_activated)
-		add_child(slot)
-		_slots.append(slot)
+	_scroll.position = Vector2(24, 120)
+	_scroll.size = Vector2(574, 374)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override("h_separation", 8)
+	_grid.add_theme_constant_override("v_separation", 8)
+	_scroll.add_child(_grid)
 	_build_info()
 	GameState.inventory.changed.connect(_refresh)
 	GameState.embers_changed.connect(func(amount: int) -> void: _embers.text = Fmt.num(amount))
@@ -102,8 +105,25 @@ func _build_info() -> void:
 	add_child(hint)
 
 
+## Makes as many slots as tab `kind` has.
+func _fit_slots(kind: int) -> void:
+	var wanted: int = GameState.inventory.size_of(kind)
+	while _slots.size() < wanted:
+		var slot := ItemSlot.new()
+		slot.index = _slots.size()
+		slot.kind = kind
+		slot.selected.connect(_on_slot_selected)
+		slot.activated.connect(_on_slot_activated)
+		_grid.add_child(slot)
+		_slots.append(slot)
+	while _slots.size() > wanted:
+		var extra: ItemSlot = _slots.pop_back()
+		extra.queue_free()
+
+
 func _show_tab(kind: int) -> void:
 	current_kind = kind
+	_fit_slots(kind)
 	for k: int in _tabs.size():
 		_tabs[k].texture = TAB_ON if k == kind else TAB_OFF
 	for slot: ItemSlot in _slots:
@@ -113,6 +133,9 @@ func _show_tab(kind: int) -> void:
 
 
 func _refresh() -> void:
+	_fit_slots(current_kind)
+	if _selected >= _slots.size():
+		_selected = -1
 	for slot: ItemSlot in _slots:
 		slot.refresh()
 		slot.set_selected(slot.index == _selected)

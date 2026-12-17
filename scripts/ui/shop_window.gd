@@ -37,7 +37,10 @@ func _ready() -> void:
 
 ## Opens the shop with these goods; the title becomes the shopkeeper's name.
 func open_shop(keeper: String, goods: Array[StringName]) -> void:
-	_goods = goods
+	_goods = goods.duplicate()
+	for service: StringName in GameState.SERVICE_ITEMS:  # every shop also sells the services
+		if not _goods.has(service):
+			_goods.append(service)
 	title_label().text = "%s's shop" % keeper
 	_refresh()
 	open()
@@ -59,7 +62,7 @@ func _refresh() -> void:
 				actions = [["Buy 10", func() -> void: _buy(item, 10)], ["Buy 100", func() -> void: _buy(item, 100)]]
 			_buy_list.add_child(_row(item, "%s embers" % Fmt.num(item.buy_price), actions))
 	# Gear is listed piece by piece (each has its own roll), everything else by kind.
-	for index: int in Inventory.SLOTS:
+	for index: int in GameState.inventory.size_of(ItemData.Kind.EQUIP):
 		var content: Dictionary = GameState.inventory.slot(ItemData.Kind.EQUIP, index)
 		var gear: ItemData = ItemData.find(content.get("id", &""))
 		if gear == null or gear.price <= 0:

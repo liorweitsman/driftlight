@@ -48,12 +48,17 @@ var _changing_room: bool = false
 @onready var _death_screen: DeathScreen = $DeathScreen
 
 
+## The Lantern Wisp following the hero, if they own one (null otherwise).
+var pet: LootPet = null
+
+
 func _ready() -> void:
 	add_to_group("world")
 	if load_save_on_start:
 		GameState.load_game()
 	GameState.leveled_up.connect(_on_leveled_up)
 	GameState.skills_grew.connect(_on_skills_grew)
+	GameState.pet_changed.connect(_sync_pet)
 	get_viewport().size_changed.connect(_on_view_resized)
 	player.died.connect(_on_player_died)
 	_hud.bind_player(player)
@@ -66,6 +71,7 @@ func _ready() -> void:
 	else:
 		_load_room(start_room)
 		_place_player(current_room.get_player_start())
+	_sync_pet()
 	if GameState.saved_hp > 0 and GameState.saved_hp < player.health.max_health:
 		player.health.take_damage(player.health.max_health - GameState.saved_hp)
 	GameState.autosave_enabled = load_save_on_start
@@ -226,6 +232,19 @@ func _place_player(at_position: Vector2) -> void:
 	player.forget_motion()
 	player.set_safe_position(at_position)
 	player.snap_camera()
+	if pet != null:
+		pet.snap_to_hero()
+
+
+## Calls the Lantern Wisp when the hero owns one (GameState.pet), or sends it away.
+func _sync_pet() -> void:
+	if GameState.pet == &"" and pet != null:
+		pet.queue_free()
+		pet = null
+	elif GameState.pet != &"" and pet == null:
+		pet = LootPet.new()
+		pet.hero = player
+		add_child(pet)
 
 
 func _on_exit_entered(exit: RoomExit) -> void:

@@ -77,3 +77,15 @@ func test_boss_times_load_and_old_saves_have_none() -> void:
 	assert_almost_eq(float(state.boss_times["coralback"]), 1797500000.0, 0.5)
 	assert_true(state.load_game(THIEF))
 	assert_true(state.boss_times.is_empty(), "a version 1 save: no boss is waiting")
+
+
+func test_bag_sizes_and_pet_load_and_old_saves_keep_24_slots() -> void:
+	assert_true(state.load_game(FIXTURES + "v3_bag_sizes_pet.json"))
+	assert_eq(state.character_name, "Fixture Three")
+	assert_eq(state.inventory.size_of(ItemData.Kind.USE), 32, "the expanded Use tab stays expanded")
+	assert_eq(String(state.inventory.slot(ItemData.Kind.USE, 30).get("id", "")), "kelp_tonic", "items past slot 24 stay")
+	assert_eq(state.inventory.size_of(ItemData.Kind.EQUIP), 24)
+	assert_eq(state.pet, &"lantern_wisp")
+	assert_true(state.load_game(THIEF))
+	assert_eq(state.inventory.size_of(ItemData.Kind.USE), 24, "older saves: 24 slots a tab")
+	assert_eq(state.pet, &"", "older saves: no pet")

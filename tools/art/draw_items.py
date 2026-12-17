@@ -550,6 +550,77 @@ STARS = {
 }
 
 
+def satchel(tag: tuple, tag_sh: tuple) -> Paint:
+    """A Bag Expansion: a buckled leather satchel with a coloured tag for the tab it widens and a
+    little plus sign stitched on the flap."""
+    p = Paint(S, S)
+    p.fill(p.tapered(bezier((26, 40), (28, 8), (68, 8), (70, 40), 16), 4, 4), rgb("7a4a2a"))  # strap
+    body = p.poly(smooth_closed([(16, 40), (80, 40), (84, 84), (12, 84)], 5, 0.35))
+    part(p, body, rgb("b97a46"), rgb("7d4e2a"), rgb("e0a872"), ink=1.4, sd=(3, 3))
+    flap = p.poly(smooth_closed([(14, 38), (82, 38), (78, 62), (48, 68), (18, 62)], 5, 0.4))
+    part(p, flap, rgb("9a6038"), rgb("643c20"), rgb("c88a58"), ink=1.4, sd=(2, 2))
+    buckle = p.poly(smooth_closed([(42, 58), (54, 58), (54, 70), (42, 70)], 3, 0.4))
+    part(p, buckle, rgb("e8c46a"), rgb("a8822e"), rgb("fff0b0"), ink=1.2)
+    p.fill(p.line_mask([(48, 44), (48, 54)], 2.4), rgb("f6e6c0"))  # stitched plus
+    p.fill(p.line_mask([(43, 49), (53, 49)], 2.4), rgb("f6e6c0"))
+    label = p.poly(smooth_closed([(66, 64), (86, 60), (90, 78), (70, 82)], 3, 0.4))
+    part(p, label, tag, tag_sh, ink=1.2, sd=(1, 1))
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def lantern_wisp() -> Paint:
+    """The Lantern Wisp: a small round lantern-spirit with a warm glowing heart, two sleepy eyes and a
+    curl of flame for a tail; it follows the hero and gathers what they drop."""
+    p = Paint(S, S)
+    tail = p.tapered(bezier((50, 30), (64, 18), (60, 6), (74, 4), 16), 9, 2)
+    p.glow(tail, rgb("ffd27a"), 6, 0.6)
+    p.fill(tail, rgb("ffb84a"))
+    body = p.ellipse(48, 56, 28, 27)
+    p.glow(body, rgb("ffe7a0"), 12, 0.7)
+    p.fill(body, p.radial(44, 50, 32, rgb("fff6d8"), rgb("ffb04a")))
+    p.shade_edge(body, 3, 4, rgb("d8782a"), 0.8)
+    cage = p.line_mask([(26, 56), (70, 56)], 2.2) + p.line_mask([(48, 30), (48, 82)], 2.2)
+    p.fill(cage * body, rgb("b8762e"), 0.45)
+    for x in (38, 58):  # sleepy eyes
+        p.fill(p.line_mask(bezier((x - 5, 60), (x - 2, 64), (x + 2, 64), (x + 5, 60), 8), 2.2), INK)
+    p.fill(p.ellipse(36, 44, 6, 4, -30), rgb("ffffff", 0.9))
+    p.ink(body, INK, 1.6)
+    cap = p.poly(smooth_closed([(38, 26), (58, 26), (60, 33), (36, 33)], 3, 0.4))
+    part(p, cap, rgb("8a5a34"), rgb("5a3820"), rgb("c8906a"), ink=1.2)
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+def tome(cover: tuple, cover_sh: tuple, mark: tuple) -> Paint:
+    """A reset tome: a thick book with a ribbon and a circular-arrow mark on the cover (start again)."""
+    p = Paint(S, S)
+    pages = p.poly([(20, 24), (78, 18), (82, 78), (24, 84)])
+    part(p, pages, rgb("fbf3e1"), rgb("d8c9a8"), ink=1.2, sd=(0, 0))
+    cover_m = p.poly(smooth_closed([(16, 22), (74, 16), (78, 76), (20, 82)], 4, 0.3))
+    part(p, cover_m, cover, cover_sh, mix(cover, (1, 1, 1, 1), 0.35), ink=1.4, sd=(3, 3))
+    p.fill(p.line_mask([(22, 24), (26, 82)], 3.0), cover_sh)
+    arc = [(48 + math.cos(a) * 14, 48 + math.sin(a) * 14) for a in [math.radians(d) for d in range(-60, 230, 10)]]
+    ring = p.tapered(arc, 3.6, 3.6)
+    p.glow(ring, mark, 4, 0.5)
+    p.fill(ring, mark)
+    tip = arc[0]
+    p.fill(p.poly([(tip[0] + 6, tip[1] - 4), (tip[0] - 2, tip[1] - 6), (tip[0] + 2, tip[1] + 4)]), mark)
+    p.fill(p.tapered([(60, 80), (62, 92)], 4, 3), rgb("d0584c"))  # ribbon
+    p.outline(OUTLINE, 2.4)
+    return p
+
+
+SERVICES = {
+    "bag_expansion_equip": lambda: satchel(rgb("d0584c"), rgb("8e3430")),
+    "bag_expansion_use": lambda: satchel(rgb("6fd08a"), rgb("2f8a4a")),
+    "bag_expansion_etc": lambda: satchel(rgb("5aa8f0"), rgb("2a5698")),
+    "lantern_wisp": lantern_wisp,
+    "skill_reset_tome": lambda: tome(rgb("4a5ad8"), rgb("2a3088"), rgb("a8e0ff")),
+    "stat_reset_tome": lambda: tome(rgb("b0402e"), rgb("70221a"), rgb("ffd48a")),
+}
+
+
 ITEMS = {
     "kelp_tonic": lambda: flask(rgb("e23a4a"), rgb("9a1f33"), rgb("ff9a8a"), rgb("6fd08a")),
     "skyberry_juice": lambda: flask(rgb("3a7ae2"), rgb("1f3f9a"), rgb("8ad4ff"), rgb("c98ce8")),
@@ -592,6 +663,7 @@ ITEMS = {
     "forest_tonic": lambda: flask(rgb("6ac84a"), rgb("2f7a34"), rgb("d8ffa0"), rgb("f0a0d8")),
     "nectar_draught": lambda: flask(rgb("f0b030"), rgb("b06a10"), rgb("fff0a0"), rgb("6ac84a")),
     **SCROLLS,
+    **SERVICES,
 }
 
 

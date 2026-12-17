@@ -531,6 +531,15 @@ func use_item(item_id: StringName) -> bool:
 		return false
 	GameState.inventory.remove(item_id, 1)
 	_item_cooldown_left = item_use_cooldown
+	if item.is_service():
+		var problem: String = GameState.use_service(item)
+		if problem != "":
+			GameState.inventory.add(item, 1)  # it wasn't used: back in the bag
+			get_tree().call_group("hud", "show_message", problem, 2.0)
+			return false
+		get_tree().call_group("hud", "show_message", GameState.service_done_text(item), 3.0)
+		Audio.play_sfx(&"rare_find")
+		return true
 	if item.heal_hp > 0:
 		var healed: int = health.heal(item.heal_hp)
 		if healed > 0:

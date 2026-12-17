@@ -3,6 +3,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tools/shots/ui_shots.tscn -- <folder> [phone]
 ## <folder> is under res://docs/ui/ (e.g. "after"). With "phone" it shoots the phone layout instead
 ## (run it with a phone-shaped --resolution such as 2340x1080).
+## With "services" it only shoots the shop services (shop list, a stitched-out bag, the Lantern Wisp).
 ## It writes a mid-game Thief into all four character slots: back up user:// first if you care.
 
 const TOWN: String = "res://scenes/levels/windward_isles/windlight.tscn"
@@ -117,6 +118,10 @@ func _run() -> void:
 			GameState.delete_save()
 	_make_hero()
 	GameState.slot = 1
+	if "services" in OS.get_cmdline_user_args():
+		await _service_screens()
+		get_tree().quit()
+		return
 	if not phone:
 		await _start_screens()
 	await _world_screens()
@@ -194,3 +199,42 @@ func _find_npc(node: Node) -> Npc:
 		if found != null:
 			return found
 	return null
+
+
+## The shop services: what a shop sells besides its own stock, a Use tab grown to 40 slots, and the
+## Lantern Wisp gathering dropped items beside the hero.
+func _service_screens() -> void:
+	world = (load("res://scenes/levels/world.tscn") as PackedScene).instantiate()
+	world.load_save_on_start = false
+	add_child(world)
+	await _f(5)
+	hud = world._hud
+	world._load_room(FIELD)
+	await _f(5)
+	world._place_player(world.current_room.get_player_start())
+	await _f(60)
+	GameState.embers = 1250000
+	hud.shop_window.open_shop("Hollis", [] as Array[StringName])
+	await _shot("services_shop")
+	hud.shop_window.close()
+	await _f(20)
+	GameState.inventory.expand(ItemData.Kind.USE)
+	GameState.inventory.expand(ItemData.Kind.USE)
+	for item_id: StringName in [&"kelp_tonic", &"date_cake", &"scroll_weapon_60", &"cinderheart_stars"]:
+		GameState.give_item(ItemData.find(item_id), 5)
+	for item_id: StringName in GameState.SERVICE_ITEMS:
+		GameState.give_item(ItemData.find(item_id), 1)
+	hud.open_from_menu(&"inventory")
+	hud.inventory_window._show_tab(ItemData.Kind.USE)
+	await _shot("services_bag_40_slots")
+	hud.open_from_menu(&"inventory")
+	await _f(20)
+	GameState.pet = &"lantern_wisp"
+	GameState.pet_changed.emit()
+	var at: Vector2 = world.player.global_position
+	for i: int in 4:
+		var drop: ItemDrop = ItemDrop.spawn(world.current_room, at + Vector2(50 + i * 22, -6),
+			ItemData.find([&"kelp_tonic", &"scroll_coat_60", &"date_cake", &"ember_stars"][i]), 1)
+		drop.set_age(0.0)
+	await _f(50)
+	await _shot("services_wisp_gathering")

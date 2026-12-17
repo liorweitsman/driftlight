@@ -78,6 +78,10 @@ static var _cache: Dictionary[StringName, ItemData] = {}
 @export var throw_attack: int = 0
 ## A star's element: &"" (none), &"fire" (burns), &"frost" (freezes) or &"storm" (flies through more enemies).
 @export var element: StringName = &""
+@export_group("Service")
+## What using it does besides healing (bought from shops): &"bag_equip", &"bag_use", &"bag_etc" (8 more
+## slots in that tab), &"pet" (the auto-loot Lantern Wisp), &"reset_skills", &"reset_stats". See GameState.use_service.
+@export var service: StringName = &""
 @export_group("Use effect")
 ## Hit points restored when used.
 @export var heal_hp: int = 0
@@ -105,7 +109,11 @@ static func find(item_id: StringName) -> ItemData:
 
 
 func is_usable() -> bool:
-	return kind == Kind.USE and (heal_hp > 0 or heal_mp > 0)
+	return kind == Kind.USE and (heal_hp > 0 or heal_mp > 0 or service != &"")
+
+
+func is_service() -> bool:
+	return service != &""
 
 
 func is_star() -> bool:

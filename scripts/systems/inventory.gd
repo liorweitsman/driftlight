@@ -7,10 +7,14 @@ extends RefCounted
 
 signal changed
 
-## Slots in each tab.
+## Slots in each tab at the start (Bag Expansion items add EXPAND_STEP at a time, up to MAX_SLOTS).
 const SLOTS: int = 24
+const EXPAND_STEP: int = 8
+const MAX_SLOTS: int = 96
 
 var _tabs: Dictionary[int, Array] = {}
+## How many slots each tab has (kind -> count); saved with the inventory as "sizes".
+var _sizes: Dictionary[int, int] = {}
 
 
 func _init() -> void:
@@ -22,7 +26,31 @@ func clear() -> void:
 		var slots: Array[Dictionary] = []
 		slots.resize(SLOTS)
 		_tabs[kind] = slots
+		_sizes[kind] = SLOTS
 	changed.emit()
+
+
+## Slots in tab `kind`.
+func size_of(kind: int) -> int:
+	return _sizes.get(kind, SLOTS)
+
+
+## Adds EXPAND_STEP slots to tab `kind`. Returns false when it already has MAX_SLOTS.
+func expand(kind: int) -> bool:
+	if size_of(kind) >= MAX_SLOTS:
+		return false
+	_resize(kind, mini(size_of(kind) + EXPAND_STEP, MAX_SLOTS))
+	changed.emit()
+	return true
+
+
+func _resize(kind: int, count: int) -> void:
+	var slots: Array = _tabs[kind]
+	var old: int = slots.size()
+	slots.resize(count)
+	for i: int in range(old, count):
+		slots[i] = {}
+	_sizes[kind] = count
 
 
 ## Adds `count` of `item`: first onto stacks it already has, then into empty slots. `bonus` is
@@ -146,16 +174,26 @@ func to_dict() -> Dictionary:
 			func(s: Dictionary) -> Variant: return null if s.is_empty() else (
 				[String(s["id"]), int(s["count"]), GearRolls.to_save(s.get("bonus", {})), Upgrades.to_save(s.get("extra", {}))]
 				if s.has("bonus") or s.has("extra") else [String(s["id"]), int(s["count"])]))
+	var sizes: Dictionary = {}
+	for kind: int in _sizes:
+		if _sizes[kind] != SLOTS:
+			sizes[ItemData.kind_name(kind as ItemData.Kind)] = _sizes[kind]
+	if not sizes.is_empty():
+		out["sizes"] = sizes
 	return out
 
 
 func from_dict(data: Dictionary) -> void:
 	clear()
+	var sizes: Variant = data.get("sizes", {})  # save version 3 on; earlier saves have SLOTS in each tab
 	for kind: int in _tabs:
+		if sizes is Dictionary:
+			var wanted: int = int((sizes as Dictionary).get(ItemData.kind_name(kind as ItemData.Kind), SLOTS))
+			_resize(kind, clampi(wanted, SLOTS, MAX_SLOTS))
 		var saved: Variant = data.get(ItemData.kind_name(kind as ItemData.Kind), [])
 		if not saved is Array:
 			continue
-		for i: int in mini(SLOTS, (saved as Array).size()):
+		for i: int in mini(size_of(kind), (saved as Array).size()):
 			var entry: Variant = saved[i]
 			if entry is Array and entry.size() >= 2 and ItemData.find(StringName(str(entry[0]))) != null:
 				_tabs[kind][i] = {"id": StringName(str(entry[0])), "count": int(entry[1])}

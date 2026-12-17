@@ -100,11 +100,20 @@ extends CharacterBody2D
 @export_range(0.0, 1.0) var elite_rare_scroll_chance: float = 0.15
 ## An elite's colour (a golden glow).
 @export var elite_tint: Color = Color(1.3, 1.1, 0.7)
+@export_group("Star drops")
+## Chance that any creature also drops a bundle of throwing stars, 0..1 (0.005 = 0.5%).
+@export_range(0.0, 1.0) var star_drop_chance: float = 0.005
+## How many stars that bundle holds.
+@export var star_drop_count: int = 50
+@export_group("")
 
 const ELITE_SCROLLS: Array[StringName] = [&"scroll_weapon_60", &"scroll_coat_60", &"scroll_hat_60",
 	&"scroll_gloves_60", &"scroll_shoes_60"]
 const RARE_ELITE_SCROLLS: Array[StringName] = [&"scroll_weapon_10", &"scroll_coat_10", &"scroll_hat_10",
 	&"scroll_gloves_10", &"scroll_shoes_10"]
+## Every throwing star (tools/data/build_stars.py), for star drops.
+const STAR_IDS: Array[StringName] = [&"tinwhirl_stars", &"gullfeather_stars", &"ember_stars", &"rime_stars",
+	&"spark_stars", &"galesteel_stars", &"cinderheart_stars", &"glacier_stars", &"thunderwing_stars"]
 const PUFF_FRAMES: SpriteFrames = preload("res://assets/sprites/defeat_puff/defeat_puff_frames.tres")
 
 var _rng := RandomNumberGenerator.new()
@@ -417,11 +426,39 @@ func _on_died() -> void:
 				ItemDrop.spawn(get_parent(), global_position + Vector2(0, -6), drop[0], drop[1])
 	if is_elite:
 		_drop_elite_scroll()
+	_drop_stars()
 	GameState.record_kill(kind_id)
 	if is_elite:
 		GameState.record(&"elites")
 	GameState.add_xp(xp_reward)
 	_play_defeat()
+
+
+## Now and then (`star_drop_chance`) a bundle of throwing stars the hero is high enough to throw.
+func _drop_stars() -> void:
+	if _rng.randf() >= star_drop_chance:
+		return
+	var star: ItemData = pick_star(STAR_IDS, GameState.level, _rng.randf())
+	if star != null:
+		ItemDrop.spawn(get_parent(), global_position + Vector2(0, -8), star, star_drop_count)
+
+
+## Which star drops for a hero of `hero_level`: one of the stars they can throw, chosen by `roll`
+## (0..1); below the first star's level, the first star.
+static func pick_star(star_ids: Array[StringName], hero_level: int, roll: float) -> ItemData:
+	var usable: Array[ItemData] = []
+	var lowest: ItemData = null
+	for star_id: StringName in star_ids:
+		var star: ItemData = ItemData.find(star_id)
+		if star == null:
+			continue
+		if lowest == null or star.required_level < lowest.required_level:
+			lowest = star
+		if star.required_level <= hero_level:
+			usable.append(star)
+	if usable.is_empty():
+		return lowest
+	return usable[mini(int(roll * usable.size()), usable.size() - 1)]
 
 
 func _drop_elite_scroll() -> void:

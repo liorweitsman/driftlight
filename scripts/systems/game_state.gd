@@ -21,6 +21,8 @@ signal keys_changed
 signal job_changed(job: StringName)
 ## Pell's hairstyle or colours changed.
 signal look_changed
+## The auto-loot pet came or changed.
+signal pet_changed
 ## Skill points or skill ranks changed.
 signal skills_changed
 ## A buff started or ended.
@@ -55,7 +57,8 @@ const SLOT_COUNT: int = 4
 ## Longest character name, in letters.
 const NAME_MAX_LENGTH: int = 14
 ## 2: adds "boss_times" (when each boss was last defeated); older saves start with none.
-const SAVE_VERSION: int = 2
+## 3: adds the inventory's "sizes" (Bag Expansions) and "pet"; older saves have 24 slots a tab and no pet.
+const SAVE_VERSION: int = 3
 
 @export_group("Leveling")
 ## Experience needed to go from level 1 to level 2.
@@ -165,6 +168,11 @@ var quests: Dictionary = {}
 var bosses_defeated: Dictionary = {}
 ## When each boss was last defeated (boss kind id -> unix seconds): it comes back only after Room.boss_respawn_time.
 var boss_times: Dictionary = {}
+## The auto-loot pet the hero owns (&"" = none): it follows and picks up items (LootPet).
+var pet: StringName = &""
+## The service items shops sell (besides their own stock): Bag Expansions, the pet, resets.
+const SERVICE_ITEMS: Array[StringName] = [&"bag_expansion_equip", &"bag_expansion_use", &"bag_expansion_etc",
+	&"lantern_wisp", &"skill_reset_tome", &"stat_reset_tome"]
 
 const QUEST_NONE: int = 0
 const QUEST_ACTIVE: int = 1
@@ -431,11 +439,11 @@ func equip(item_id: StringName, index: int = -1) -> String:
 	if problem != "":
 		return problem
 	if index < 0:
-		for i: int in Inventory.SLOTS:
+		for i: int in inventory.size_of(ItemData.Kind.EQUIP):
 			if inventory.slot(ItemData.Kind.EQUIP, i).get("id", &"") == item_id:
 				index = i
 				break
-	if index < 0 or index >= Inventory.SLOTS or inventory.slot(ItemData.Kind.EQUIP, index).get("id", &"") != item_id:
+	if index < 0 or index >= inventory.size_of(ItemData.Kind.EQUIP) or inventory.slot(ItemData.Kind.EQUIP, index).get("id", &"") != item_id:
 		return "You don't have that."
 	var taken: Dictionary = inventory.take(ItemData.Kind.EQUIP, index)
 	var old: StringName = equipped.get(item.slot, &"")
@@ -640,6 +648,86 @@ func add_skill_point(skill_id: StringName) -> bool:
 	return true
 
 
+## Uses a service item (already taken from the bag by the caller). Returns "" when it worked, or why it
+## can't be used (then the item should go back). Bag Expansions add slots, the pet comes along, the
+## tomes give back every skill or ability point to spend again.
+func use_service(item: ItemData) -> String:
+	match item.service:
+		&"bag_equip", &"bag_use", &"bag_etc":
+			var kind: int = {&"bag_equip": ItemData.Kind.EQUIP, &"bag_use": ItemData.Kind.USE, &"bag_etc": ItemData.Kind.ETC}[item.service]
+			if not inventory.expand(kind):
+				return "Your %s tab can't grow any bigger." % ItemData.kind_name(kind as ItemData.Kind)
+			request_save()
+			return ""
+		&"pet":
+			if pet == item.id:
+				return "Your %s is already with you." % item.display_name
+			pet = item.id
+			pet_changed.emit()
+			request_save()
+			return ""
+		&"reset_skills":
+			var spent: int = reset_skills()
+			if spent == 0:
+				return "You have no skill points spent."
+			request_save()
+			return ""
+		&"reset_stats":
+			var spent: int = reset_stats()
+			if spent == 0:
+				return "You have no ability points spent."
+			request_save()
+			return ""
+	return "Nothing happens."
+
+
+## What the HUD says after a service item worked.
+func service_done_text(item: ItemData) -> String:
+	match item.service:
+		&"bag_equip", &"bag_use", &"bag_etc":
+			var kind: int = {&"bag_equip": ItemData.Kind.EQUIP, &"bag_use": ItemData.Kind.USE, &"bag_etc": ItemData.Kind.ETC}[item.service]
+			return "Your %s tab now holds %s items." % [ItemData.kind_name(kind as ItemData.Kind), Fmt.num(inventory.size_of(kind))]
+		&"pet":
+			return "A %s joins you! It picks up what you leave behind." % item.display_name
+		&"reset_skills":
+			return "Your skill points are back: %s to spend." % Fmt.num(skill_points)
+		&"reset_stats":
+			return "Your ability points are back: %s to spend." % Fmt.num(ability_points)
+	return ""
+
+
+## Gives back every skill point spent, to spend again. Returns how many came back.
+func reset_skills() -> int:
+	var back: int = 0
+	for skill_id: StringName in skill_ranks.keys():
+		back += skill_ranks[skill_id]
+		skill_ranks.erase(skill_id)
+		buffs.erase(skill_id)
+		for i: int in QUICK_SLOT_COUNT:
+			if quick_slots[i] == skill_id:
+				quick_slots[i] = &""
+	skill_points += back
+	quick_slots_changed.emit()
+	skills_changed.emit()
+	stats_changed.emit()
+	mana = mini(mana, max_mana())
+	mana_changed.emit(mana, max_mana())
+	return back
+
+
+## Gives back every ability point put into stats (each stat goes back to its start). Returns how many.
+func reset_stats() -> int:
+	var back: int = 0
+	for stat_name: StringName in STAT_NAMES:
+		back += maxi(0, base_stat(stat_name) - starting_stat)
+		stats[stat_name] = starting_stat
+	ability_points += back
+	stats_changed.emit()
+	mana = mini(mana, max_mana())
+	mana_changed.emit(mana, max_mana())
+	return back
+
+
 ## Extra jumps in the air from learned skills (Air Step gets one more at a high level).
 func extra_air_jumps() -> int:
 	var total: int = 0
@@ -817,6 +905,7 @@ func reset() -> void:
 	quests.clear()
 	bosses_defeated.clear()
 	boss_times.clear()
+	pet = &""
 	quests_changed.emit()
 	level = 1
 	xp = 0
@@ -899,6 +988,7 @@ func to_dict() -> Dictionary:
 		"quests": _quests_to_dict(),
 		"bosses": bosses_defeated.duplicate(),
 		"boss_times": boss_times.duplicate(),
+		"pet": String(pet),
 		"star": String(star_id),
 		"progress": progress.to_dict(),
 	}
@@ -989,6 +1079,9 @@ func from_dict(data: Dictionary) -> void:
 	if saved_bosses is Dictionary:
 		for boss_id: Variant in saved_bosses:
 			bosses_defeated[StringName(str(boss_id))] = maxi(0, int(saved_bosses[boss_id]))
+	pet = StringName(str(data.get("pet", "")))  # version 3 on
+	if pet != &"" and ItemData.find(pet) == null:
+		pet = &""
 	var saved_times: Variant = data.get("boss_times")  # version 2 on; earlier saves: no boss is waiting
 	if saved_times is Dictionary:
 		for boss_id: Variant in saved_times:
