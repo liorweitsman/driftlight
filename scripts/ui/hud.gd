@@ -17,6 +17,8 @@ extends CanvasLayer
 @export var pickup_log_lines: int = 5
 ## How strongly a rare-or-better pickup line's backing glows in its tier colour (0..1 alpha).
 @export var pickup_glow_alpha: float = 0.22
+## Colour of the "+12 EXP" line a defeated creature adds to the pickup log.
+@export var xp_log_color: Color = Color(0.62, 0.92, 1.0)
 @export_group("Health bar")
 ## Seconds the pale "damage trail" waits on the HP bar before draining to the new HP.
 @export var hp_trail_delay: float = 0.35
@@ -554,6 +556,27 @@ func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	line.add_child(icon)
+	_add_log_line(line)
+	if shown >= ItemData.Rarity.RARE:
+		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[shown], item.shown_name(bonus)], 2.5)
+
+
+## Adds a line like "+12 EXP  Tufthop" to the pickup log when a creature is defeated (called by Enemy).
+func log_xp(amount: int, source: String = "") -> void:
+	if amount <= 0:
+		return
+	var line := HBoxContainer.new()
+	line.name = "XpLine"
+	line.alignment = BoxContainer.ALIGNMENT_END
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if source != "":
+		line.add_child(GameWindow.make_label(source, 20, Color(0.85, 0.88, 0.95, 0.85), 8))
+	line.add_child(GameWindow.make_label("+%s EXP" % Fmt.num(amount), 24, xp_log_color, 8))
+	_add_log_line(line)
+
+
+## Puts a line at the bottom of the pickup log; the oldest go when it's full, and each fades after a while.
+func _add_log_line(line: Control) -> void:
 	_pickup_log.add_child(line)
 	while _pickup_log.get_child_count() > pickup_log_lines:
 		_pickup_log.get_child(0).free()
@@ -561,8 +584,6 @@ func log_pickup(item: ItemData, count: int, bonus: Dictionary = {}) -> void:
 	fade.tween_interval(pickup_log_time)
 	fade.tween_property(line, "modulate:a", 0.0, 0.5)
 	fade.tween_callback(line.queue_free)
-	if shown >= ItemData.Rarity.RARE:
-		show_message("%s find: %s!" % [ItemData.RARITY_NAMES[shown], item.shown_name(bonus)], 2.5)
 
 
 ## Opens the dialogue box for a townsperson (called by Npc).

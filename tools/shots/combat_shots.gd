@@ -67,8 +67,22 @@ func _run() -> void:
 	var image: Image = get_tree().root.get_texture().get_image()
 	_save_crop(image, _screen_of(creature) + Vector2(-60, -40), Vector2i(560, 360)).save_png(OUT + tag + "_creature_tag.png")
 	print("saved creature tag")
+	# The pickup log on the right after a few kills: each creature's EXP, beside what it dropped.
+	hud.visible = true
+	var kinds: Array[String] = ["Tufthop", "Mossling"]
+	for k: int in kinds.size():
+		hud.log_xp(creature.xp_reward + k * 3, kinds[k])
+	hud.log_pickup(ItemData.find(&"kelp_tonic"), 2)
+	creature.health.take_damage(creature.health.current)
+	await _f(30)
+	await RenderingServer.frame_post_draw
+	image = get_tree().root.get_texture().get_image()
+	image.get_region(Rect2i(1180, 420, 740, 520)).save_png(OUT + tag + "_kill_log.png")
+	print("saved kill log")
+	hud.visible = false
 	# The swing, frame by frame.
-	creature.queue_free()
+	if is_instance_valid(creature):
+		creature.queue_free()
 	player.set_physics_process(false)
 	var sprite: AnimatedSprite2D = player.get_node("Visual/Sprite")
 	var frames: int = sprite.sprite_frames.get_frame_count(&"attack")

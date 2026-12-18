@@ -431,6 +431,7 @@ func _on_died() -> void:
 	if is_elite:
 		GameState.record(&"elites")
 	GameState.add_xp(xp_reward)
+	get_tree().call_group("hud", "log_xp", xp_reward, shown_name())
 	_play_defeat()
 
 
