@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"tufthop"
 loot = ExtResource("6_loot")
 ember_drop = 5
+level = 5
 xp_reward = 1
 gait = 1
 walk_speed = 30.0

@@ -393,6 +393,9 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] New sounds (2026-12-18): embers crackle and glow, items swish into the bag, defeated creatures come apart
       into wind and motes of light (an airy version for fliers), and every creature and boss has its own hit
       sound from what it's made of (glass, shell, moss, snow, stone...). Pictures: `docs/sounds/`.
+- [x] Creature levels (2026-12-18): the tag over a creature you hit reads "Lv. 12 Mossling"; the level is grey far
+      below you, white near you, orange above and red far above. Bosses show theirs on the boss bar.
+      Picture: `docs/combat/after_creature_tag.png`.
 - [x] The capital (2026-12-18): the Waystone Crossroads became a city at dusk, three screens of street and two of
       terrace: Waystone Plaza with its fountain, Market Street with stalls and a rooftop walk, Crafters' Row (forge,
       leatherworks, alchemy shops), a long stair to the Upper Ward (Guild Hall, the vault's storage keeper, the job

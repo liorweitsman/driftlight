@@ -24,6 +24,7 @@ script = ExtResource("1_floater")
 kind_id = &"gustling"
 ember_drop = 6
 loot = ExtResource("6_loot")
+level = 5
 xp_reward = 1
 death_sound = &"defeat_air"
 

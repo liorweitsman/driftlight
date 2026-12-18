@@ -33,6 +33,7 @@ shard_scene = ExtResource("7_shard")
 kind_id = &"prism_warden"
 ember_drop = 150
 loot = ExtResource("6_loot")
+level = 20
 xp_reward = 192
 hurt_stun_time = 0.0
 knockback_taken = 0.05

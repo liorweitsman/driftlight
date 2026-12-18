@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"thornback"
 ember_drop = 20
 loot = ExtResource("6_loot")
+level = 21
 xp_reward = 6
 walk_speed = 52.0
 gait = 2

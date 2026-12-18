@@ -43,6 +43,7 @@ bolt_spread = 10.0
 bolt_origin = Vector2(40, -40)
 leap_speed = 300.0
 kind_id = &"galebrow"
+level = 12
 ember_drop = 120
 loot = ExtResource("6_loot")
 xp_reward = 45

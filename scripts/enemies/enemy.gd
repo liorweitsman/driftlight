@@ -6,6 +6,9 @@ extends CharacterBody2D
 
 ## What kind of creature this is, for hunting quests (e.g. &"hush").
 @export var kind_id: StringName = &""
+## The creature's level, shown as "Lv. N" on its name tag (0 = not shown). Field creatures get the lowest
+## level of the maps they live on (tools/balance/balance_probe.gd `-- levels`), bosses theirs from build_bosses.py.
+@export var level: int = 0
 ## Embers dropped when defeated.
 @export var ember_drop: int = 3
 ## Items it may drop when defeated.
@@ -211,6 +214,11 @@ func hit_sound_name() -> StringName:
 ## The creature's name for messages ("Prism Moth").
 func shown_name() -> String:
 	return String(kind_id).capitalize()
+
+
+## "Lv. 12", or "" when the creature has no level.
+static func level_text(creature_level: int) -> String:
+	return "Lv. %s" % Fmt.num(creature_level) if creature_level > 0 else ""
 
 
 ## Turns it into an elite: bigger, golden, much tougher and far more rewarding.

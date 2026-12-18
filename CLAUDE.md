@@ -173,8 +173,9 @@ addons/gut GUT 9.7.1 (do not edit)
   made of; `Enemy.hit_sound_name()`, played in `_on_hurt`, so the hero's own "hit" is only for non-creatures), and a
   defeat sound (`death_sound`: `hush_die` walkers, `defeat_air` fliers). Kills add "+N EXP" to the HUD pickup log
   (`Hud.log_xp`). `tools/audio/sound_sheet.py` draws spectrograms to `docs/sounds/` (`test_creature_sounds.gd`).
-  A creature you hit shows its name and a health bar over its head for a few seconds (`CreatureTag`, `Enemy.head_y`;
-  bosses keep the HUD bar). Pictures: `tools/shots/combat_shots.tscn -- <tag>` writes `docs/combat/`.
+  A creature you hit shows "Lv. N", its name and a health bar over its head for a few seconds (`CreatureTag`, `Enemy.head_y`;
+  the level is `Enemy.level`, coloured against the hero's; field creatures get theirs from `balance_probe.gd -- levels`,
+  bosses from `build_bosses.py`, also shown on the HUD boss bar). Pictures: `tools/shots/combat_shots.tscn -- <tag>` writes `docs/combat/`.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with
   `FieldMap.boss()` (under a `Boss` node, so they don't respawn) and a `lighthouse()` checkpoint.
   Every area has one boss (`AREA_BOSSES` in `tests/unit/test_boss.gd`). Each boss has its own attack lists

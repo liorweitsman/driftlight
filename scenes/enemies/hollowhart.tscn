@@ -42,6 +42,7 @@ angry_walk_speed = 46.0
 charge_speed = 260.0
 shard_spread = 170.0
 kind_id = &"hollowhart"
+level = 30
 ember_drop = 300
 loot = ExtResource("6_loot")
 xp_reward = 1150

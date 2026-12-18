@@ -43,6 +43,7 @@ charge_speed = 290.0
 shards_per_rain = 6
 angry_shards_per_rain = 9
 kind_id = &"sunscarab"
+level = 50
 ember_drop = 480
 loot = ExtResource("6_loot")
 xp_reward = 2700

@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"geodite"
 loot = ExtResource("6_loot")
 ember_drop = 12
+level = 10
 xp_reward = 2
 gait = 4
 walk_speed = 38.0

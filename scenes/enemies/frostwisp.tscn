@@ -24,6 +24,7 @@ script = ExtResource("1_floater")
 kind_id = &"frostwisp"
 ember_drop = 38
 loot = ExtResource("6_loot")
+level = 51
 xp_reward = 678
 death_sound = &"defeat_air"
 flight = 4

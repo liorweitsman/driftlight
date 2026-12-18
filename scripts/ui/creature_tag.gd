@@ -20,6 +20,19 @@ extends Node2D
 ## The name's colour, and an elite's.
 @export var name_color: Color = Color(1.0, 0.97, 0.9)
 @export var elite_color: Color = Color(1.0, 0.82, 0.3)
+@export_group("Level")
+## The "Lv. N" colour by how the creature's level compares with the hero's: far below (grey), about even
+## (white), above (orange), far above (red).
+@export var level_low_color: Color = Color(0.68, 0.68, 0.72)
+@export var level_even_color: Color = Color(0.92, 0.95, 1.0)
+@export var level_high_color: Color = Color(1.0, 0.72, 0.3)
+@export var level_danger_color: Color = Color(1.0, 0.38, 0.32)
+## Levels below the hero that count as "far below", and above that count as "above" / "far above".
+@export var level_low_gap: int = 10
+@export var level_high_gap: int = 3
+@export var level_danger_gap: int = 8
+## Gap between the level and the name, in text px (at 4x).
+@export var level_gap: float = 10.0
 
 const TEXT_SCALE: float = 0.25
 
@@ -27,6 +40,7 @@ var _health: Health
 var _shown: float = 0.0
 var _left: float = 0.0
 var _label: Label
+var _level_label: Label
 
 
 ## Puts a tag on `creature` (once) and shows it; called when the creature is hit.
@@ -40,26 +54,59 @@ static func show_on(creature: Enemy, head_y: float) -> void:
 		creature.add_child(tag)
 		tag.z_index = 20
 	tag.position = Vector2(0, head_y - tag.head_gap)
-	tag.set_title(("Elite " if creature.is_elite else "") + creature.shown_name(), creature.is_elite)
+	tag.set_title(("Elite " if creature.is_elite else "") + creature.shown_name(), creature.is_elite,
+		creature.level, GameState.level)
 	tag.ping()
 
 
 func _ready() -> void:
-	_label = Label.new()
-	_label.add_theme_font_size_override("font_size", 30)
-	_label.add_theme_constant_override("outline_size", 8)
-	_label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08))
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.scale = Vector2.ONE * TEXT_SCALE
-	add_child(_label)
+	_label = _make_label(30)
+	_level_label = _make_label(26)
 
 
-func set_title(text: String, elite: bool) -> void:
+func _make_label(font_size: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_constant_override("outline_size", 8)
+	label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.scale = Vector2.ONE * TEXT_SCALE
+	add_child(label)
+	return label
+
+
+## Shows `text` (the name) with "Lv. N" before it when `creature_level` is above 0, coloured against `hero_level`.
+func set_title(text: String, elite: bool, creature_level: int = 0, hero_level: int = 1) -> void:
 	_label.text = text
 	_label.add_theme_color_override("font_color", elite_color if elite else name_color)
+	_level_label.text = Enemy.level_text(creature_level)
+	_level_label.visible = creature_level > 0
+	_level_label.add_theme_color_override("font_color", level_color(creature_level, hero_level))
 	_label.reset_size()
-	_label.position = Vector2(-_label.size.x * TEXT_SCALE / 2.0, -bar_size.y - _label.size.y * TEXT_SCALE)
+	_level_label.reset_size()
+	# Level and name sit side by side on one line, centred over the bar.
+	var level_width: float = (_level_label.size.x + level_gap) if _level_label.visible else 0.0
+	var width: float = (level_width + _label.size.x) * TEXT_SCALE
+	var height: float = maxf(_label.size.y, _level_label.size.y) * TEXT_SCALE
+	var top: float = -bar_size.y - height
+	_level_label.size.y = height / TEXT_SCALE
+	_label.size.y = height / TEXT_SCALE
+	_level_label.position = Vector2(-width / 2.0, top)
+	_label.position = Vector2(-width / 2.0 + level_width * TEXT_SCALE, top)
+
+
+## The level's colour against the hero's level.
+func level_color(creature_level: int, hero_level: int) -> Color:
+	var gap: int = creature_level - hero_level
+	if gap >= level_danger_gap:
+		return level_danger_color
+	if gap >= level_high_gap:
+		return level_high_color
+	if gap <= -level_low_gap:
+		return level_low_color
+	return level_even_color
 
 
 ## Shows the tag again for show_time seconds.

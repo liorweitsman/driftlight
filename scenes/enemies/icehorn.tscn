@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"icehorn"
 ember_drop = 40
 loot = ExtResource("6_loot")
+level = 50
 xp_reward = 576
 walk_speed = 46
 gait = 2

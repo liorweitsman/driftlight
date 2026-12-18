@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"snapclaw"
 ember_drop = 26
 loot = ExtResource("6_loot")
+level = 30
 xp_reward = 24
 gait = 3
 walk_speed = 70.0

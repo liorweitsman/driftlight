@@ -47,6 +47,7 @@ shards_per_rain = 6
 angry_shards_per_rain = 9
 spike_gap = 50.0
 kind_id = &"rimeback"
+level = 60
 ember_drop = 600
 loot = ExtResource("6_loot")
 xp_reward = 4000

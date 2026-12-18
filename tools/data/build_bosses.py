@@ -214,7 +214,7 @@ def boss_scene(bid: str, b: dict) -> str:
               f"hazard_damage = {b['hazard']}"] + props
     for k, v in b.get("extra", {}).items():
         lines.append(f"{k} = {v}")
-    lines += [f'kind_id = &"{bid}"', f"ember_drop = {b['embers']}", 'loot = ExtResource("6_loot")',
+    lines += [f'kind_id = &"{bid}"', f"level = {b['level']}", f"ember_drop = {b['embers']}", 'loot = ExtResource("6_loot")',
               f"xp_reward = {b['xp']}", "hurt_stun_time = 0.0", "knockback_taken = 0.05", "",
               '[node name="CollisionShape2D" type="CollisionShape2D" parent="."]', f"position = Vector2(0, {-bh / 2:g})",
               'shape = SubResource("RectangleShape2D_body")', "",

@@ -24,6 +24,7 @@ script = ExtResource("1_floater")
 kind_id = &"jellybloom"
 ember_drop = 24
 loot = ExtResource("6_loot")
+level = 31
 xp_reward = 28
 death_sound = &"defeat_air"
 flight = 2

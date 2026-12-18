@@ -39,6 +39,7 @@ charge_speed = 190.0
 bolt_speed = 190.0
 bolt_origin = Vector2(20, -56)
 kind_id = &"anchor_warden"
+level = 8
 ember_drop = 90
 loot = ExtResource("6_loot")
 xp_reward = 22

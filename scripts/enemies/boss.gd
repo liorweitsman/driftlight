@@ -176,7 +176,8 @@ func _physics_process(delta: float) -> void:
 func _wake() -> void:
 	_enter(State.WALK, 0.0)
 	Audio.play_sfx(&"rare_find", -2.0)
-	get_tree().call_group("hud", "show_boss", display_name, health)
+	var shown: String = display_name if level <= 0 else "%s  %s" % [Enemy.level_text(level), display_name]
+	get_tree().call_group("hud", "show_boss", shown, health)
 	woke_up.emit()
 
 

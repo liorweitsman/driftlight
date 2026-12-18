@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"shardling"
 ember_drop = 10
 loot = ExtResource("6_loot")
+level = 10
 xp_reward = 2
 gait = 3
 walk_speed = 52.0

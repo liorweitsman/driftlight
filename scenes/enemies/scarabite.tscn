@@ -24,6 +24,7 @@ script = ExtResource("1_hush")
 kind_id = &"scarabite"
 ember_drop = 30
 loot = ExtResource("6_loot")
+level = 40
 xp_reward = 115
 walk_speed = 44
 gait = 4

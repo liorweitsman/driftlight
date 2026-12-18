@@ -44,6 +44,7 @@ bolt_origin = Vector2(60, -40)
 bolts_per_volley = 4
 angry_bolts_per_volley = 6
 kind_id = &"coralback"
+level = 40
 ember_drop = 390
 loot = ExtResource("6_loot")
 xp_reward = 1900

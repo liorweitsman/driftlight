@@ -724,3 +724,10 @@ are cloth and leather, defeats are wind and faint glass motes. Each creature's h
 its body (a glass ring for shardlings, a double clack for snapclaws, snow grains for snowbuns), so you can tell
 what you hit with your eyes closed. Hits are matched by loudness (RMS), not by peak, so ringing ones don't come
 out louder than dull ones. The creature plays its own hit (Enemy._on_hurt), so every source of damage sounds right.
+
+## A creature's level is where it lives (2026-12-18)
+Lior asked for each creature's level next to its name. A creature's level is the lowest level of the maps it is
+placed on, the same number the balance targets already use for its health, damage and EXP, so the shown level and
+how hard it hits always agree. `balance_probe.gd -- levels` writes it into each creature scene (`-- apply` does too);
+bosses take theirs from build_bosses.py. The level is coloured against the hero's (grey, white, orange, red), as
+MMOs do, so you can see at a glance which creatures are worth fighting. Levels aren't saved, so saves are untouched.

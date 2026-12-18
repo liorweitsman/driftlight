@@ -45,6 +45,7 @@ func _probe() -> void:
 	state.progress_enabled = false
 	state.autosave_enabled = false
 	var apply: bool = "apply" in OS.get_cmdline_user_args()
+	var levels_only: bool = "levels" in OS.get_cmdline_user_args()
 	print("kind              Lv     HP  hits(avg of classes)  blow%%HP  xp  kills/level   hits W/A/T/M")
 	for row: Array in creature_levels():
 		var kind: String = row[0]
@@ -55,6 +56,8 @@ func _probe() -> void:
 		var hits: float = 0.0
 		var share: float = 0.0
 		var xp: int = int(scene.get("xp_reward"))
+		if (apply or levels_only) and kind not in BOSSES:
+			write_level(kind, level)
 		if apply:
 			var hit: float = 0.0
 			var life: float = 0.0
@@ -94,6 +97,17 @@ func _probe() -> void:
 static func nice(value: float) -> int:
 	var step: float = pow(10.0, maxf(0.0, floorf(log(maxf(value, 1.0)) / log(10.0)) - 1.0))
 	return maxi(1, int(roundf(value / step) * step))
+
+
+## Writes a field creature's level (shown on its name tag) into its scene file, just before its EXP.
+static func write_level(kind: String, level: int) -> void:
+	var path: String = "res://scenes/enemies/%s.tscn" % kind
+	var text: String = FileAccess.get_file_as_string(path)
+	var line: RegEx = RegEx.create_from_string("(?m)^level = \\d+\n")
+	text = line.sub(text, "")
+	text = RegEx.create_from_string("(?m)^xp_reward = ").sub(text, "level = %d\nxp_reward = " % level)
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
 
 
 ## Writes a creature's health, contact damage and EXP into its scene file.
