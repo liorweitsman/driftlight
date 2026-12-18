@@ -36,7 +36,8 @@ func test_names_are_cleaned() -> void:
 
 
 func test_new_character_starts_as_its_class_with_its_look() -> void:
-	var look: Dictionary = {"head": "cowl", "style": "long", "cloth": 5, "hair": 2, "skin": 3, "eyes": 1}
+	var look: Dictionary = {"head": "cowl", "style": "long", "cloth": 5, "hair": 2, "skin": 3, "eyes": 1,
+		"marks": "crescent", "mark_color": 0, "accessory": "talisman", "pattern": "stripes", "glow": 1}
 	state.start_new_character("Mira", &"thief", look)
 	assert_eq(state.job, &"thief")
 	assert_eq(state.character_name, "Mira")

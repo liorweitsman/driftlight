@@ -84,7 +84,8 @@ func test_new_game_asks_for_a_look() -> void:
 
 func test_look_is_saved_and_loaded() -> void:
 	watch_signals(state)
-	var look: Dictionary = {"head": "cowl", "style": "ponytail", "cloth": 5, "hair": 3, "skin": 4, "eyes": 5}
+	var look: Dictionary = {"head": "cowl", "style": "ponytail", "cloth": 5, "hair": 3, "skin": 4, "eyes": 5,
+		"marks": "rune", "mark_color": 3, "accessory": "scarf", "pattern": "sparks", "glow": 3}
 	state.set_look(look)
 	assert_signal_emitted(state, "look_changed")
 	assert_true(state.look_chosen)
@@ -148,3 +149,45 @@ func test_both_towns_have_a_mirror() -> void:
 				found = true
 		assert_true(found, "%s has a mirror" % town)
 		room.free()
+
+
+func test_old_looks_get_the_details_every_hero_had() -> void:
+	var old: Dictionary = {"head": "cowl", "style": "ponytail", "cloth": 5, "hair": 3, "skin": 4, "eyes": 5}
+	var look: Dictionary = Looks.sanitize(old)
+	for key: String in old:
+		assert_eq(look[key], old[key], key + " stays")
+	assert_eq(look["marks"], "kite", "the diamond every hero wore before")
+	assert_eq(look["accessory"], "none")
+	assert_eq(look["pattern"], "plain")
+	assert_eq(look["glow"], 0)
+	var odd: Dictionary = Looks.sanitize({"marks": "nope", "accessory": 7, "pattern": "", "glow": 99, "mark_color": -3})
+	assert_eq(odd["marks"], "kite")
+	assert_eq(odd["accessory"], "none")
+	assert_eq(odd["pattern"], "plain")
+	assert_eq(odd["glow"], Looks.GLOWS.size() - 1)
+	assert_eq(odd["mark_color"], 0)
+
+
+func test_every_marking_and_accessory_has_art() -> void:
+	for marks: StringName in Looks.MARKS:
+		var path: String = Looks.marks_path(marks)
+		assert_true(marks == &"none" or ResourceLoader.exists(path), "marking art: " + String(marks))
+	for accessory: StringName in Looks.ACCESSORIES:
+		var path: String = Looks.accessory_path(accessory)
+		assert_true(accessory == &"none" or ResourceLoader.exists(path), "accessory art: " + String(accessory))
+	for job: StringName in [&"wanderer", &"blade", &"wind", &"thief", &"ink"]:
+		assert_true(ResourceLoader.exists("res://assets/sprites/hero_body_%s/hero_body_%s_pattern.png" % [job, job]), "pattern sheet: " + job)
+
+
+func test_the_picker_steps_through_details() -> void:
+	var picker := LookPicker.new()
+	add_child_autofree(picker)
+	await get_tree().process_frame
+	picker.show_tab(1)
+	assert_eq(picker.current_tab(), 1)
+	picker._step("glow", LookPicker.glow_options(), -1)
+	assert_eq(picker.get_look()["glow"], Looks.GLOWS.size() - 1, "eye glow wraps round")
+	picker._step("marks", Looks.MARKS, 1)
+	assert_eq(picker.get_look()["marks"], "none")
+	picker._step("accessory", Looks.ACCESSORIES, 1)
+	assert_eq(picker.get_look()["accessory"], "horns")

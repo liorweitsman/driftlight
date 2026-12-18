@@ -222,6 +222,7 @@ npc_rooms = {
 "Fennel": "res://scenes/levels/deepwood/mossbell.tscn",
 "Halden": "res://scenes/levels/frostpeak/hollowfrost.tscn",
 "Hazel": "res://scenes/levels/deepwood/mossbell.tscn",
+"Ilse": "res://scenes/levels/windward_isles/windlight.tscn",
 "Kesh": "res://scenes/levels/sandsea/dunehaven.tscn",
 "Leyla": "res://scenes/levels/sandsea/dunehaven.tscn",
 "Marit": "res://scenes/levels/frostpeak/hollowfrost.tscn",

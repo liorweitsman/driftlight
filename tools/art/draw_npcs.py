@@ -20,6 +20,8 @@ flips them to face the player.
   pip     Hollowfrost's guide: a young courier with copper braids and a red knit cap
   marit   Hollowfrost's shopkeeper: a snow-white headscarf and a pine-green apron
   halden  Hollowfrost's elder: white hair and beard, a heavy fur-trimmed blue cloak
+  ilse    the Maskwright of Windlight: a mask-maker in a plum headscarf, a carved mask pushed up on her head
+          and another hanging from her apron (change your look there, like the mirror)
   mirror  a tall standing mirror in a carved driftwood frame (change your look there)
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
@@ -201,6 +203,17 @@ NPCS = {
         "cloak": (rgb("2a4a7a"), rgb("1a2e50"), rgb("5a7ab0")),
         "style": "elder",
     },
+    "ilse": {
+        "skin": (rgb("f2cfae"), rgb("d29c78"), rgb("fff0e0")),
+        "hair": (rgb("2c2a3a"), rgb("181624"), rgb("524e6a")),
+        "iris": (rgb("7a3a8a"), rgb("d08ae8")),
+        "top": (rgb("e8dcc8"), rgb("bfae92"), rgb("fff6e6")),
+        "lower": (rgb("5a3a6a"), rgb("3a2448"), rgb("8a62a0")),
+        "apron": (rgb("8a6a4a"), rgb("5e4430")),
+        "scarf": (rgb("7a3a7e"), rgb("4e2252"), rgb("b06ab4")),
+        "style": "scarf",
+        "masks": True,
+    },
     "rowan": {
         "skin": (rgb("e8c0a0"), rgb("c09070"), rgb("f8dcc4")),
         "hair": (rgb("f4f4ec"), rgb("c0c0b4"), rgb("ffffff")),
@@ -347,6 +360,18 @@ def villager(name: str, phase: int) -> Paint:
         kite = p.poly([(hx - 2, hy - 30), (hx + 3, hy - 26), (hx - 2, hy - 18), (hx - 7, hy - 26)]) * cap
         part(p, kite, rgb("ffb238"), rgb("d97a1c"), ink=0.8, sd=(0.6, 0.6))
 
+    if c.get("masks"):  # a carved white mask pushed up on the head, and one hanging from the apron
+        for mx, my, w, h in ((hx - 4, hy - 34, 15, 11), (hip[0] + 12, hip[1] + 8, 10, 12)):
+            mask = p.poly(smooth_closed([(mx - w, my - h * 0.2), (mx - w * 0.5, my - h), (mx + w * 0.6, my - h * 0.9),
+                                         (mx + w, my - h * 0.1), (mx + w * 0.5, my + h * 0.9), (mx - w * 0.6, my + h * 0.8)], 6, 0.5))
+            part(p, mask, rgb("f4f0e6"), rgb("c8c0b0"), rgb("ffffff"), ink=1.1, sd=(1.2, 1.6))
+            for sx in (-0.45, 0.45):
+                p.fill(p.tapered([(mx + w * sx - w * 0.22, my - h * 0.1), (mx + w * sx + w * 0.22, my - h * 0.25)], 2.6, 2.0) * mask,
+                       rgb("2a1c34"))
+            gem = p.poly([(mx, my + h * 0.05), (mx + w * 0.18, my + h * 0.35), (mx, my + h * 0.7), (mx - w * 0.18, my + h * 0.35)])
+            p.fill(gem * mask, rgb("b0283a"))
+        tool = p.tapered([(hip[0] - 14, hip[1] + 2), (hip[0] - 18, hip[1] + 22)], 2.6, 2.0)  # a carving knife in the apron
+        part(p, tool, rgb("c8ccd8"), rgb("7a8090"), ink=0.9, sd=(0.6, 0.6))
     closed = phase == 3
     for ex, scale in ((hx + 3, 0.84), (hx + 18, 1.0)):
         eye(p, ex, hy + 7 + (2 if style == "elder" else 0), scale * (0.85 if style == "elder" else 1.0), c["iris"], closed)

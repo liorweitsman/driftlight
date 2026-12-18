@@ -1,0 +1,131 @@
+{
+ "frame_size": [
+  128,
+  160
+ ],
+ "columns": 8,
+ "world_scale": 4,
+ "animations": {
+  "idle": {
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "fps": 10,
+   "loop": true
+  },
+  "run": {
+   "frames": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "fps": 14,
+   "loop": true
+  },
+  "jump": {
+   "frames": [
+    22,
+    23
+   ],
+   "fps": 12,
+   "loop": false
+  },
+  "apex": {
+   "frames": [
+    24
+   ],
+   "fps": 1,
+   "loop": false
+  },
+  "fall": {
+   "frames": [
+    25,
+    26
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "land": {
+   "frames": [
+    27,
+    28
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "glide": {
+   "frames": [
+    29,
+    30
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "attack": {
+   "frames": [
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "fps": 24,
+   "loop": false
+  },
+  "attack_up": {
+   "frames": [
+    36
+   ],
+   "fps": 1,
+   "loop": false
+  },
+  "attack_down": {
+   "frames": [
+    37
+   ],
+   "fps": 1,
+   "loop": false
+  },
+  "climb": {
+   "frames": [
+    38,
+    39,
+    40,
+    41
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "hurt": {
+   "frames": [
+    42
+   ],
+   "fps": 1,
+   "loop": false
+  }
+ }
+}

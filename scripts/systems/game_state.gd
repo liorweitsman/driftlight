@@ -60,7 +60,9 @@ const NAME_MAX_LENGTH: int = 14
 ## 3: adds the inventory's "sizes" (Bag Expansions) and "pet"; older saves have 24 slots a tab and no pet.
 ## 4: adds "key_slots" (skills and items put on keyboard keys in the Key Bindings window); older saves have none,
 ## so their keys work exactly as before (the six quick slots on 1-6).
-const SAVE_VERSION: int = 4
+## 5: the look adds "marks", "mark_color", "accessory", "pattern" and "glow"; older looks keep the kite marking
+## every hero wore before, with no accessory, a plain cloak and no glow (Looks.sanitize fills them in).
+const SAVE_VERSION: int = 5
 
 @export_group("Leveling")
 ## Experience needed to go from level 1 to level 2.

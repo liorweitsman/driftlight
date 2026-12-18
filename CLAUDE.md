@@ -239,7 +239,12 @@ addons/gut GUT 9.7.1 (do not edit)
   mask, eyes (the shader's hair, skin and eye channels in the `_mask.png` RGB) and clothing (the mask's alpha:
   cloth is drawn grey; mask imports need `fix_alpha_border` off, which `enable_mipmaps.py` sets) with
   `assets/shaders/pell_tint.gdshader`. Heads, styles and colours are in `Looks`; the chosen look is
-  `GameState.look`, edited with `LookPicker` (in the mirror's LookWindow and at character creation).
+  `GameState.look`, edited with `LookPicker` (in the mirror's LookWindow, at Ilse the Maskwright in Windlight, and
+  at character creation). Its Details tab: mask markings (`hero_marks_<id>` layer, `Looks.MARKS`, colour `mark_color`),
+  accessories (`hero_accessory_<id>`; horns and feather hide under a hat), cloak patterns (`hero_body_<class>_pattern.png`,
+  one pattern per RGB channel, coloured like the windsock) and eye glow (a halo from a blurred mip of the mask's eye
+  channel, added after the usual tint). Old saves get the kite marking they always wore and no extras (save version 5).
+  Pictures: `tools/shots/look_shots.tscn -- <tag>` writes `docs/looks/`.
 - The game opens on `scenes/ui/start_screen.tscn` (main scene): 4 character slots (`GameState.SLOT_COUNT`, files
   `GameState.slot_path(n)`; `GameState.slot` is the one being played) and character creation (name, class, look).
   The pause menu's "Characters" returns there. Run `world.tscn` directly to test a room with the current slot.

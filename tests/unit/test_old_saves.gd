@@ -100,3 +100,18 @@ func test_key_slots_load_and_old_saves_have_none() -> void:
 	assert_eq(state.inventory.size_of(ItemData.Kind.USE), 32, "version 3 data still loads")
 	assert_true(state.load_game(FIXTURES + "v3_bag_sizes_pet.json"))
 	assert_true(state.key_slots.is_empty(), "older saves: nothing extra on keys")
+
+
+func test_look_details_load_and_old_looks_keep_the_kite() -> void:
+	assert_true(state.load_game(FIXTURES + "v5_look_details.json"))
+	assert_eq(state.look["marks"], "fangs")
+	assert_eq(state.look["mark_color"], 2)
+	assert_eq(state.look["accessory"], "horns")
+	assert_eq(state.look["pattern"], "diamonds")
+	assert_eq(state.look["glow"], 2)
+	assert_true(state.load_game(FIXTURES + "v4_key_slots.json"))
+	assert_eq(state.look["marks"], "kite", "older heroes keep the diamond they always wore")
+	assert_eq(state.look["accessory"], "none")
+	assert_eq(state.look["pattern"], "plain")
+	assert_eq(state.look["glow"], 0)
+	assert_eq(state.look["cloth"], 3, "the old colours stay")

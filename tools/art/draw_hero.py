@@ -124,6 +124,8 @@ def chan(region) -> str:
     """The flat colour a region is drawn with in the mask modes."""
     if F.mode == "cloth":
         return "#fff" if region == "cloth" else "#000"
+    if F.mode.startswith("pat"):
+        return "#000"
     return CHANNEL.get(region, "#000") if region else "#000"
 
 
@@ -136,6 +138,9 @@ def part(d, pal, shift=(5, 4), rim=True, line=LINE, extra="", spec=None, region=
     """A filled path with banded cel shading, a rim light and an outline."""
     if pal is CLOTH:
         region, rimc = "cloth", CLOTH_RIM
+    if F.mode.startswith("pat"):
+        put(f'<path d="{d}" fill="{"url(#pat)" if region == "cloth" else "#000"}"/>' + _outline(d, line))
+        return
     if F.mode != "color":
         put(f'<path d="{d}" fill="{chan(region)}"/>' + _outline(d, line))
         return
@@ -286,7 +291,6 @@ def head_shape(shape: str):
         part(mask, MASK_N, shift=(6, 6), rim=False, region="skin",
              spec=f'<path d="M 103,104 C 105,94 112,88 120,87" fill="none" stroke="{MASK_N["light"]}" '
                   'stroke-width="3" stroke-linecap="round"/>')
-        detail("M 124,92 L 127,97 L 124,103 L 121,97 Z", "#9a9a9a", 1.0, "#c4c4c4", region="skin")
     with g("head_back"):  # the same hood seen from behind (climbing): no opening, a seam down the middle
         part(hood, CLOTH, shift=(-10, 10),
              spec=f'<path d="M 162,96 C 160,74 146,60 128,57" fill="none" stroke="{CLOTH["light"]}" '
@@ -324,6 +328,90 @@ def head(cloth, eyes="stern", rim=None, face_wrap=False):
             part(RIM_THIN, BRASS, shift=(3, 3), line=FINE * 1.6)
         elif rim:
             part(RIM_THIN, rim, shift=(3, 3), line=FINE * 1.6)
+
+
+# Mask markings (Looks.MARKS): painted over the mask in its own layer, in a grey the pell_tint shader turns
+# into the mask colour (the "skin" channel) or, when a marking colour is chosen, into that colour. "kite" is
+# the diamond every hero had before markings could be chosen; "none" has no layer at all.
+MARK_GREY = "#5e5e5e"
+MARKS = {
+    "kite": [("detail", "M 124,92 L 127,97 L 124,103 L 121,97 Z", "#9a9a9a", 1.0, "#c4c4c4")],
+    "stripe": [("flat", "M 136,86 L 144,86 L 146,148 L 138,148 Z")],
+    "slashes": [("line", "M 102,124 L 113,141", 3.4), ("line", "M 109,122 L 120,139", 3.4),
+                ("line", "M 116,121 L 125,135", 2.6)],
+    "crescent": [("flat", "M 128,87 C 120,86 115,92 116,99 C 117,105 123,108 129,106 "
+                          "C 124,104 121,100 122,96 C 123,92 126,89 128,87 Z")],
+    "tears": [("line", "M 140,123 L 139,141", 2.4), ("line", "M 108,123 L 109,141", 2.4),
+              ("flat", "M 139,140 C 136,144 137,148 139,148 C 141,148 142,144 139,140 Z"),
+              ("flat", "M 109,140 C 106,144 107,148 109,148 C 111,148 112,144 109,140 Z")],
+    "fangs": [("line", "M 106,138 L 110,145 L 114,138 L 118,145 L 122,138 L 126,145 L 130,138 L 134,145 "
+                       "L 138,138 L 142,145", 2.2)],
+    "rune": [("ring", 124, 96, 6.5), ("line", "M 124,88 L 124,104", 1.8), ("line", "M 118,96 L 130,96", 1.4)],
+}
+
+
+def marks(style: str):
+    with g("marks"):
+        for kind, *a in MARKS[style]:
+            if kind == "detail":
+                detail(a[0], a[1], a[2], a[3], region="skin")
+            elif kind == "flat":
+                flat(a[0], MARK_GREY, region="skin")
+            elif kind == "line":
+                detail(a[0], MARK_GREY, a[1], region="skin")
+            elif kind == "ring":
+                x, y, r = a
+                detail(f"M {x - r},{y} A {r},{r} 0 1 0 {x + r},{y} A {r},{r} 0 1 0 {x - r},{y} Z", MARK_GREY, 1.8,
+                       region="skin")
+
+
+BONE = dict(deep="#6e6458", shadow="#9a8f80", base="#cfc4b2", light="#f2ead8")
+HORN = ("M 92,74 C 84,62 78,48 70,30 C 86,38 98,52 106,66 Z")
+
+
+def accessory(kind: str):
+    """An accessory over the hood: horns and the feather sit on the hood (hidden under a worn hat), the
+    talisman hangs at the chin (front only), the scarf wraps the neck. Feather and scarf take the windsock
+    colour; horns and the talisman keep their own."""
+    if kind == "horns":
+        with g("acc_head"):
+            for d in (HORN, mirror(HORN)):
+                part(d, BONE, shift=(3, 3), rim=False,
+                     extra=f'<path d="M 74,36 C 80,42 84,48 88,54" fill="none" stroke="{BONE["shadow"]}" stroke-width="2.4"/>'
+                     if d == HORN else "")
+    elif kind == "feather":
+        with g("acc_head"):
+            vane = "M 86,90 C 70,82 56,64 50,40 C 62,46 76,60 84,74 C 86,80 88,86 86,90 Z"
+            part(vane, TAIL_N, shift=(3, 3), region="hair", rimc=TAIL_RIM)
+            detail("M 88,94 C 78,78 64,60 52,42", INK, FINE)
+            detail("M 66,62 L 58,60 M 72,70 L 64,70 M 76,78 L 70,80", INK, FINE * 0.8)
+    elif kind == "talisman":
+        with g("acc_front"):
+            detail("M 116,158 C 118,168 122,172 124,174 C 126,172 130,168 132,158", INK, 1.6)
+            part("M 124,172 C 131,172 135,177 135,183 C 135,189 130,193 124,193 C 118,193 113,189 113,183 "
+                 "C 113,177 117,172 124,172 Z", BRASS, shift=(3, 3), rim=False)
+            detail("M 124,177 L 128,183 L 124,189 L 120,183 Z", BRASS["deep"], 1.2)
+    elif kind == "scarf":
+        with g("acc_neck"):
+            part("M 98,166 C 104,162 110,174 98,178 C 88,184 74,190 62,198 C 58,192 60,186 66,184 "
+                 "C 76,180 88,174 98,166 Z", TAIL_N, shift=(3, 3), region="hair", rimc=TAIL_RIM)
+            part("M 94,160 C 110,170 138,170 154,160 L 156,173 C 138,184 110,184 92,173 Z", TAIL_N, shift=(3, 4),
+                 region="hair", rimc=TAIL_RIM,
+                 extra=f'<path d="M 100,170 C 114,176 134,176 148,170" fill="none" stroke="{TAIL_N["deep"]}" stroke-width="1.6"/>')
+
+
+ACCESSORIES = ("horns", "feather", "talisman", "scarf")
+# Cloak patterns (Looks.PATTERNS): white on black, drawn into a class body layer's cloth only and saved as
+# the R, G and B channels of hero_body_<class>_pattern.png. Patterns are in the drawing's own units, so they
+# move with the cape and tunic.
+PATTERNS = {
+    "stripes": '<pattern id="pat" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(35)">'
+               '<rect width="6" height="16" fill="#fff"/></pattern>',
+    "diamonds": '<pattern id="pat" patternUnits="userSpaceOnUse" width="20" height="26">'
+                '<path d="M 10,2 L 18,13 L 10,24 L 2,13 Z" fill="#fff"/></pattern>',
+    "sparks": '<pattern id="pat" patternUnits="userSpaceOnUse" width="22" height="22">'
+              '<path d="M 11,3 L 12.8,9.2 L 19,11 L 12.8,12.8 L 11,19 L 9.2,12.8 L 3,11 L 9.2,9.2 Z" fill="#fff"/></pattern>',
+}
 
 
 BOOT = "M 120,290 L 120,308 L 94,308 C 96,302 100,300 104,298 L 105,290 Z"
@@ -873,6 +961,7 @@ def matrices(q: dict) -> dict:
         return leg_matrix(q, name, root)
     return {
         "torso": torso, "head": head_m, "head_back": head_m, "acc": head_m, "helm": head_m, "armF": arm_f,
+        "marks": head_m, "acc_head": head_m, "acc_front": head_m, "acc_neck": torso,
         "weapon": weapon, "handF": arm_f, "armB": arm_b, "weaponB": arm_b, "handB": arm_b, "back": torso,
         "legB": leg("legB"), "legF": leg("legF"),
         "cape": mul(torso, mul(turn(q["cape"], PIVOT["cape"]), stretch(q["cape_sy"], PIVOT["cape"]))),
@@ -886,14 +975,15 @@ def matrices(q: dict) -> dict:
 # hand, [front glove]. The weapon, weaponb and helm sheets are the class's own kit, shown when that slot is empty.
 LAYER_GROUPS = {"body": {"torso", "armB", "legB", "legF", "cape", "kite", "thread", "back"}, "handb": {"handB"},
                 "head": {"head", "head_back"}, "helm": {"helm"}, "arm": {"acc", "armF"}, "weapon": {"weapon"},
-                "weaponb": {"weaponB"}, "hand": {"handF"}, "tail": {"tail"}}
+                "weaponb": {"weaponB"}, "hand": {"handF"}, "tail": {"tail"}, "marks": {"marks"},
+                "accessory": {"acc_head", "acc_front", "acc_neck"}}
 CLASS_LAYERS = ("body", "handb", "helm", "arm", "weapon", "weaponb", "hand")
 PREVIEW_ORDER = ("tail", "body", "weaponb", "handb", "head", "helm", "arm", "weapon", "hand")
 # Seen from behind (climbing) the face, the front of the body and the second dagger are hidden, both arms
 # reach up in front of the hood (arm layer) and both hands go on top (hand layer).
 BACK_GROUPS = {"body": {"legB", "legF", "kite", "thread", "back"}, "handb": set(), "head": {"head_back"},
                "helm": set(), "arm": {"armF", "armB"}, "weapon": {"weapon"}, "weaponb": set(),
-               "hand": {"handF", "handB"}, "tail": {"tail"}}
+               "hand": {"handF", "handB"}, "tail": {"tail"}, "marks": set(), "accessory": {"acc_head", "acc_neck"}}
 
 
 def layer_groups(layer: str, q: dict) -> set:
@@ -946,6 +1036,8 @@ def frame_svg(fig: Fig, q: dict, layer: str) -> str:
 def build(fn, mode: str) -> Fig:
     global F
     F = Fig(mode)
+    if mode.startswith("pat:"):
+        F.defs.append(PATTERNS[mode[4:]])
     fn()
     return F
 
@@ -962,6 +1054,14 @@ def build_head(shape: str, mode: str) -> Fig:
     F = Fig(mode)
     head_shape(shape)
     return F
+
+
+def build_marks(style: str, mode: str) -> Fig:
+    return build(lambda: marks(style), mode)
+
+
+def build_accessory(kind: str, mode: str) -> Fig:
+    return build(lambda: accessory(kind), mode)
 
 
 def render(svgs: list) -> list:
@@ -1050,11 +1150,18 @@ def mask_frames(rgb: list, cloth: list) -> list:
     return out
 
 
-def write_mask(name: str, masks: list) -> None:
+def on_black(frame: Image.Image) -> Image.Image:
+    """A pattern render's brightness (white pattern on black) as one channel."""
+    bg = Image.new("RGBA", frame.size, (0, 0, 0, 255))
+    bg.alpha_composite(frame)
+    return bg.convert("L")
+
+
+def write_mask(name: str, masks: list, kind: str = "mask") -> None:
     sheet = Image.new("RGBA", (FW * 8, FH * ((len(masks) + 7) // 8)), (0, 0, 0, 255))
     for i, m in enumerate(masks):
         sheet.paste(m, ((i % 8) * FW, (i // 8) * FH))
-    sheet.save(SPRITES / name / f"{name}_mask.png", optimize=True)
+    sheet.save(SPRITES / name / f"{name}_{kind}.png", optimize=True)
 
 
 def write_all() -> None:
@@ -1078,6 +1185,16 @@ def write_all() -> None:
         add(f"hero_tail_{style}", lambda mode, st=style: build_tail(st, mode), common, "tail")
     for shape in HEADS:
         add(f"hero_head_{shape}", lambda mode, sh=shape: build_head(sh, mode), common, "head")
+    for style in MARKS:
+        add(f"hero_marks_{style}", lambda mode, st=style: build_marks(st, mode), common, "marks")
+    for kind in ACCESSORIES:
+        add(f"hero_accessory_{kind}", lambda mode, k=kind: build_accessory(k, mode), common, "accessory")
+    patterned = []  # (class, frame count): each class body layer's cloth in each pattern
+    for job, fn in CLASSES.items():
+        qs = poses_for(job)
+        patterned.append((job, len(qs)))
+        for pat in PATTERNS:
+            batch.extend(frame_svg(build(fn, "pat:" + pat), q, "body") for q in qs)
     images = render(batch)
     i = 0
     for name, n in plan:
@@ -1085,6 +1202,14 @@ def write_all() -> None:
         i += 3 * n
         write_sheet(name, color, 8, anims)
         write_mask(name, mask_frames(rgb, cloth))
+    for job, n in patterned:
+        chans = []
+        for _ in PATTERNS:
+            chans.append(images[i:i + n])
+            i += n
+        frames = [Image.merge("RGBA", (*(on_black(c[k]) for c in chans), Image.new("L", chans[0][k].size, 255)))
+                  for k in range(n)]
+        write_mask(f"hero_body_{job}", frames, "pattern")
 
 
 def preview(path: str) -> None:
@@ -1128,8 +1253,34 @@ def attack_sheet(path: str) -> None:
     sheet.save(path)
 
 
+def looks_sheet(path: str) -> None:
+    """Every mask marking (top row) and accessory (bottom row) on the Wanderer's first idle frame, in the
+    drawing's own greys (the game tints them), for checking the shapes."""
+    q = poses_for("wanderer")[0]
+    body, tl, hd = build(wanderer, "color"), build_tail("spiky", "color"), build_head("oval", "color")
+    looks = [("marks", m) for m in MARKS] + [("accessory", a) for a in ACCESSORIES]
+    batch = []
+    for kind, which in looks:
+        extra = build_marks(which, "color") if kind == "marks" else build_accessory(which, "color")
+        for layer in ("tail", "body", "head", kind, "arm", "hand"):
+            fig = {"tail": tl, "head": hd, kind: extra}.get(layer, body)
+            batch.append(frame_svg(fig, q, layer))
+    images = render(batch)
+    cols = len(MARKS)
+    sheet = Image.new("RGBA", (FW * cols, FH * 2), (232, 238, 242, 255))
+    for k in range(len(looks)):
+        x, y = (k % cols) * FW, (k // cols) * FH if k < cols else FH
+        if k >= cols:
+            x = (k - cols) * FW
+        for j in range(6):
+            sheet.alpha_composite(images[k * 6 + j], (x, y))
+    sheet.save(path)
+
+
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["attacks"]:
+    if sys.argv[1:2] == ["looks"]:
+        looks_sheet(sys.argv[2])
+    elif sys.argv[1:2] == ["attacks"]:
         attack_sheet(sys.argv[2])
     elif sys.argv[1:2] == ["preview"]:
         preview(sys.argv[2] if len(sys.argv) > 2 else "hero_preview.png")

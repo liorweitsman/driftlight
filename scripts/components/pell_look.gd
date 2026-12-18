@@ -2,7 +2,8 @@ class_name PellLook
 extends Node
 ## Dresses an AnimatedSprite2D as the hero: the sprite shows the body layer for the class, and this adds
 ## the other layers that follow its animation and frame, with the equipped gear in between (WornGear):
-##   tail (behind) | body | shoes, coat, back weapon | back hand, back glove | head | helm or hat |
+##   tail (behind) | body | shoes, coat, back weapon | back hand, back glove | head | marks | accessory |
+##   helm or hat |
 ##   front arm (eyes too) | weapon | front hand, front glove
 ## The class's own helm and weapon show only while no hat or weapon is worn. Colours come from
 ## GameState.look through the pell_tint shader; gear keeps its own colours. Add as a child of the sprite.
@@ -37,7 +38,7 @@ func _ready() -> void:
 	_tail.show_behind_parent = true
 	var order: Array[Node2D] = [_tail]
 	for entry: String in ["shoe_back", "shoe_front", "coat", "weapon_back", "@weaponb", "@handb", "glove_back",
-			"@head", "@helm", "hat", "@arm", "weapon", "@weapon", "@hand", "glove_front"]:
+			"@head", "@marks", "@accessory", "@helm", "hat", "@arm", "weapon", "@weapon", "@hand", "glove_front"]:
 		if entry.begins_with("@"):
 			var sheet := AnimatedSprite2D.new()
 			sheet.name = entry.substr(1).capitalize()
@@ -76,6 +77,8 @@ func dress(new_job: StringName, new_look: Dictionary, new_equipped: Dictionary =
 	var wanted: Dictionary[String, String] = {
 		"tail": Looks.tail_path(StringName(look["style"])), "body": Looks.body_path(job),
 		"head": Looks.head_path(StringName(look["head"])), "arm": Looks.arm_path(job),
+		"marks": Looks.marks_path(StringName(look["marks"])),
+		"accessory": Looks.accessory_path(StringName(look["accessory"])),
 	}
 	for layer: String in ["weaponb", "handb", "helm", "weapon", "hand"]:
 		wanted[layer] = Looks.class_layer_path(layer, job)
@@ -175,7 +178,8 @@ func _sync() -> void:
 	var has_hat: bool = worn(ItemData.Slot.HAT) != &""
 	for layer: String in ["tail"] + _sheets.keys():
 		var sprite: AnimatedSprite2D = _layer(layer)
-		sprite.visible = not ((layer == "weapon" or layer == "weaponb") and has_weapon) and not (layer == "helm" and has_hat)
+		sprite.visible = not ((layer == "weapon" or layer == "weaponb") and has_weapon) and not (layer == "helm" and has_hat) \
+			and not (layer == "accessory" and has_hat and Looks.hidden_by_hat(StringName(look["accessory"])))
 		if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(_body.animation):
 			continue
 		if sprite.animation != _body.animation:

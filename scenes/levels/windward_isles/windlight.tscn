@@ -20,6 +20,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_tali/npc_tali_frames.tres" id="npc_tali"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_mira/npc_mira_frames.tres" id="npc_mira"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_mirror/npc_mirror_frames.tres" id="npc_mirror"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/npc_ilse/npc_ilse_frames.tres" id="npc_ilse"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npc_corran/npc_corran_frames.tres" id="npc_corran"]
 
 [sub_resource type="RectangleShape2D" id="exit_shape"]
@@ -160,6 +161,14 @@ display_name = "Mirror"
 role = 3
 frames = ExtResource("npc_mirror")
 lines = Array[String](["A tall mirror in a driftwood frame. The glass ripples like water when you lean close.", "Your reflection grins back. Fancy a new look?"])
+shop_items = Array[StringName]([])
+
+[node name="Ilse" parent="Npcs" instance=ExtResource("npc")]
+position = Vector2(680, 224)
+display_name = "Ilse"
+role = 3
+frames = ExtResource("npc_ilse")
+lines = Array[String](["I'm Ilse, the Maskwright. Every mask I carve tells a story. Shall we change yours?", "A war stripe, a crescent, a little rune... and a cloak to match. Eyes that glow, if you're brave."])
 shop_items = Array[StringName]([])
 
 [node name="Corran" parent="Npcs" instance=ExtResource("npc")]

@@ -60,6 +60,10 @@ NPCS = [
         "A tall mirror in a driftwood frame. The glass ripples like water when you lean close.",
         "Your reflection grins back. Fancy a new look?",
     ], []),
+    ("Ilse", "ilse", 680, "MIRROR", [
+        "I'm Ilse, the Maskwright. Every mask I carve tells a story. Shall we change yours?",
+        "A war stripe, a crescent, a little rune... and a cloak to match. Eyes that glow, if you're brave.",
+    ], []),
     ("Corran", "corran", 1230, "TRAINER", [
         "The wind teaches four ways: the Warrior, the Archer, the Thief and the Mage. Each asks something different of you.",
         "Patience. Strength comes from many small steps, like a kite climbing.",
