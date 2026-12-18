@@ -169,6 +169,10 @@ addons/gut GUT 9.7.1 (do not edit)
   (`tools/art/fit_creature_sizes.py` rescales the scene's sprite, shapes and rays; `data/creature_sizes.json`,
   `test_creature_sizes.gd`; bosses are left big). Re-run it after redrawing a creature or the hero.
   Pictures: `hero_shots.tscn -- <tag> sizes` writes `docs/hero/<tag>_sizes.png`.
+  Sounds: each kind has its own hit sound, `hit_<kind_id>` (`HIT_RECIPES` in `tools/audio/make_sfx.py`, by what it's
+  made of; `Enemy.hit_sound_name()`, played in `_on_hurt`, so the hero's own "hit" is only for non-creatures), and a
+  defeat sound (`death_sound`: `hush_die` walkers, `defeat_air` fliers). Kills add "+N EXP" to the HUD pickup log
+  (`Hud.log_xp`). `tools/audio/sound_sheet.py` draws spectrograms to `docs/sounds/` (`test_creature_sounds.gd`).
   A creature you hit shows its name and a health bar over its head for a few seconds (`CreatureTag`, `Enemy.head_y`;
   bosses keep the HUD bar). Pictures: `tools/shots/combat_shots.tscn -- <tag>` writes `docs/combat/`.
   Bosses use `Boss` (`scripts/enemies/boss.gd`, attacks on a timer, HUD boss bar); place them with

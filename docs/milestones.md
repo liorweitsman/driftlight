@@ -388,6 +388,11 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Hero customization (2026-12-18): mask markings in five colours, accessories (horns, feather, scarf, talisman),
       cloak patterns and glowing eyes, at creation, the mirror and Ilse the Maskwright in Windlight; old heroes keep
       the kite marking they always wore. Pictures: `docs/looks/`.
+- [x] Kill EXP in the pickup log (2026-12-18): "Hush +12 EXP" beside the items each kill drops.
+      Picture: `docs/combat/after_kill_log.png`.
+- [x] New sounds (2026-12-18): embers crackle and glow, items swish into the bag, defeated creatures come apart
+      into wind and motes of light (an airy version for fliers), and every creature and boss has its own hit
+      sound from what it's made of (glass, shell, moss, snow, stone...). Pictures: `docs/sounds/`.
 - [x] The capital (2026-12-18): the Waystone Crossroads became a city at dusk, three screens of street and two of
       terrace: Waystone Plaza with its fountain, Market Street with stalls and a rooftop walk, Crafters' Row (forge,
       leatherworks, alchemy shops), a long stair to the Upper Ward (Guild Hall, the vault's storage keeper, the job

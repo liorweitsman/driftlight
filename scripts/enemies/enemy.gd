@@ -28,6 +28,11 @@ extends CharacterBody2D
 @export var hit_squash_recover: float = 6.0
 ## Sound played when it's defeated.
 @export var death_sound: StringName = &"hush_die"
+## Sound played when a blow lands on it; empty = its kind's own, "hit_<kind_id>" (tools/audio/make_sfx.py
+## HIT_RECIPES: what it's made of), or the plain "hit" for a kind without one.
+@export var hit_sound: StringName = &""
+## Loudness of its hit sound (dB).
+@export var hit_sound_volume: float = -2.0
 
 @export_group("Impact")
 ## Seconds the game holds still when a hit lands (a "hit-pause"; 0 = none).
@@ -193,6 +198,14 @@ func _on_a_map() -> bool:
 			return true
 		node = node.get_parent()
 	return false
+
+
+## The sound its hits make: `hit_sound`, else its kind's own "hit_<kind_id>" if that sound exists, else "hit".
+func hit_sound_name() -> StringName:
+	if hit_sound != &"":
+		return hit_sound
+	var own: StringName = StringName("hit_" + String(kind_id))
+	return own if kind_id != &"" and ResourceLoader.exists(Audio.SFX_DIR + String(own) + ".ogg") else &"hit"
 
 
 ## The creature's name for messages ("Prism Moth").
@@ -382,6 +395,7 @@ func _on_hurt(hitbox: Hitbox) -> void:
 	_punch = 1.0
 	_tilt_side = signf(global_position.x - hitbox.global_position.x)
 	_show_impact(hitbox)
+	Audio.play_sfx(hit_sound_name(), hit_sound_volume)
 	_show_hurt_face()
 	velocity = Combat.knockback_velocity(hitbox.global_position, global_position, hitbox.knockback_force, hitbox.knockback_lift) * knockback_taken
 	apply_element(hitbox.element, dealt)

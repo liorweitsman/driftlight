@@ -681,8 +681,9 @@ func _end_attack() -> void:
 	_slash.visible = false
 
 
-func _on_attack_landed(_hurtbox: Area2D) -> void:
-	Audio.play_sfx(&"hit")
+func _on_attack_landed(hurtbox: Area2D) -> void:
+	if not hurtbox.get_parent() is Enemy:  # creatures play their own hit sound (Enemy.hit_sound_name)
+		Audio.play_sfx(&"hit")
 	match _attack_direction:
 		AttackDirection.DOWN:
 			velocity.y = -pogo_speed

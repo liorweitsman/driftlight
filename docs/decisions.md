@@ -716,3 +716,11 @@ without the swirl. A save made while standing in the old, smaller hub would now 
 World sets saved spots down on the floor beneath them (or at the room's start if inside rock) on load and respawn,
 which also protects any room that changes later. Storage is per character (save version 6); older saves start with
 an empty vault.
+
+## Sounds by material, matched by loudness (2026-12-18)
+The old pickup and ember sounds were short rising sine "pops" and two-note bells, which read as cartoon coins. The
+new ones avoid rising two-note intervals: embers are crackling sparks under one warm tone that settles down, items
+are cloth and leather, defeats are wind and faint glass motes. Each creature's hit is built from parts that match
+its body (a glass ring for shardlings, a double clack for snapclaws, snow grains for snowbuns), so you can tell
+what you hit with your eyes closed. Hits are matched by loudness (RMS), not by peak, so ringing ones don't come
+out louder than dull ones. The creature plays its own hit (Enemy._on_hurt), so every source of damage sounds right.

@@ -143,7 +143,9 @@ func _make_hitbox(player: Player, skill: SkillData, offset: Vector2) -> Hitbox:
 	rect.size = skill.area_size
 	shape.shape = rect
 	hitbox.add_child(shape)
-	hitbox.landed_hit.connect(func(_hurtbox: Area2D) -> void: Audio.play_sfx(&"hit", -2.0))
+	hitbox.landed_hit.connect(func(hurtbox: Area2D) -> void:
+		if not hurtbox.get_parent() is Enemy:  # creatures play their own hit sound
+			Audio.play_sfx(&"hit", -2.0))
 	player.add_child(hitbox)
 	hitbox.position = offset
 	return hitbox
