@@ -385,6 +385,15 @@ Each class branches twice, in our own words and designs (see the table in `docs/
 - [x] Item actions (Lior, 2026-12-17): drag an upgrade scroll onto gear in the bag or Equipment window (success/fail
       effect and sound), stat cards with green/red arrows and upgrade pips, drop items by right-click or by dragging
       them out (asks how many; asks again for Rare+). Pictures: `docs/ui/items_before/`, `docs/ui/items_after/`.
+- [x] Hero customization (2026-12-18): mask markings in five colours, accessories (horns, feather, scarf, talisman),
+      cloak patterns and glowing eyes, at creation, the mirror and Ilse the Maskwright in Windlight; old heroes keep
+      the kite marking they always wore. Pictures: `docs/looks/`.
+- [x] The capital (2026-12-18): the Waystone Crossroads became a city at dusk, three screens of street and two of
+      terrace: Waystone Plaza with its fountain, Market Street with stalls and a rooftop walk, Crafters' Row (forge,
+      leatherworks, alchemy shops), a long stair to the Upper Ward (Guild Hall, the vault's storage keeper, the job
+      instructor, the bell tower), the Kite Lookout and the training wing. 20 new townspeople with titles and speech
+      bubbles; the inn, guild hall and market hall can be entered; birds, strung lights, a skyline with lit windows.
+      A storage vault (48 slots a tab) keeps items for each character. Pictures: `docs/town/before_*`, `after_*`.
 - [x] Hero redesign (Lior, 2026-12-17): smaller, leaner and more menacing (smaller head, slanted eyes), same cloak,
       mask and worn gear; feet stand exactly on the ground when standing, walking and running on every map.
       Pictures: `docs/hero/before_*.png`, `docs/hero/after_*.png`.

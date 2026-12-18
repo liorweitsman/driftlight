@@ -8,6 +8,8 @@ extends RoomExit
 ## A waystone: it only carries you to a place you've already reached on foot (so the Crossroads can
 ## link every town without letting a new hero skip ahead).
 @export var needs_visit: bool = false
+## A door into (or out of) a building: no swirl or glow, just the prompt ("Up: Enter The Gilded Kite").
+@export var door: bool = false
 ## Seconds the "not found yet" message shows.
 @export var locked_message_time: float = 2.5
 
@@ -18,6 +20,9 @@ var _player_inside: Player = null
 
 func _ready() -> void:
 	_prompt.visible = false
+	if door:
+		$Sprite.visible = false
+		$Glow.visible = false
 	if not is_open():
 		modulate = Color(0.55, 0.55, 0.7, 0.85)  # a dark waystone
 	body_entered.connect(func(body: Node2D) -> void:
@@ -38,6 +43,8 @@ func _physics_process(_delta: float) -> void:
 
 ## What the prompt above it says after the key, e.g. "Windlight".
 func prompt_action() -> String:
+	if door:
+		return destination_name if destination_name.begins_with("Leave") else "Enter " + destination_name
 	return destination_name if is_open() else destination_name + " (not found yet)"
 
 

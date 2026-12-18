@@ -686,6 +686,50 @@ def light_spire() -> Image.Image:
     return to_image(p, 0.85)
 
 
+def city_skyline() -> Image.Image:
+    """The capital's far districts at dusk: two rows of roofs, towers and domes on floating rock, the
+    near row dotted with lit windows, flags on the spires and a few lantern balloons drifting above."""
+    p = blank()
+    rng = np.random.default_rng(311)
+    for row, (base_y, col, rock, lit) in enumerate(((360, c("8a6a9a"), c("6a5a8a"), 0.25),
+                                                    (410, c("4a3a64"), c("3a2e50"), 0.55))):
+        x = -20.0
+        while x < W * 2 + 20:
+            w = float(rng.uniform(34, 80)) * (1.0 if row else 0.8)
+            h = float(rng.uniform(50, 140)) * (0.7 if row == 0 else 1.0)
+            kind = int(rng.integers(0, 5))
+            top = base_y - h
+            p.fill(p.poly([(x, base_y + 4), (x + w, base_y + 4), (x + w, top), (x, top)]), col)
+            if kind == 0:  # pointed roof
+                p.fill(p.poly([(x - 4, top + 1), (x + w + 4, top + 1), (x + w / 2, top - w * 0.6)]), col)
+            elif kind == 1 and w > 50:  # dome
+                p.fill(p.ellipse(x + w / 2, top, w * 0.42, w * 0.36), col)
+            elif kind == 2:  # spire tower with a flag
+                tx = x + w * 0.5
+                p.fill(p.poly([(tx - 9, top), (tx + 9, top), (tx + 6, top - 70), (tx - 6, top - 70)]), col)
+                p.fill(p.poly([(tx - 10, top - 70), (tx + 10, top - 70), (tx, top - 110)]), col)
+                flag = p.poly([(tx, top - 110), (tx + 20, top - 104), (tx, top - 97)])
+                p.fill(flag, c("ffb860") if row else c("d8a0b0"))
+            if lit > 0:
+                for wy in np.arange(top + 10, base_y - 6, 16):
+                    for wx in np.arange(x + 7, x + w - 7, 13):
+                        if rng.random() < lit:
+                            win = p.poly([(wx, wy), (wx + 5, wy), (wx + 5, wy + 8), (wx, wy + 8)])
+                            p.glow(win, c("ffc870", 0.6), 3)
+                            p.fill(win, c("ffe4a0"))
+            x += w + float(rng.uniform(-6, 14))
+        rocks = p.poly([(-20, base_y)] + [(xx, base_y + 30 + 26 * math.sin(xx / 60 + row) + 14 * math.sin(xx / 23))
+                                           for xx in np.linspace(-20, W * 2 + 20, 60)] + [(W * 2 + 20, base_y)])
+        p.fill(rocks, rock)
+    for _ in range(9):  # lantern balloons
+        bx, by = float(rng.uniform(40, W * 2 - 40)), float(rng.uniform(80, 240))
+        bal = p.ellipse(bx, by, 7, 9)
+        p.glow(bal, c("ffb060", 0.7), 8)
+        p.fill(bal, c("ffcf80"))
+        p.fill(p.line_mask([(bx, by + 9), (bx, by + 16)], 1), c("6a4a3a"))
+    return to_image(p, 1.0)
+
+
 def frozen_falls() -> Image.Image:
     """A tall waterfall frozen solid in mid-fall, blue-white columns down a cliff."""
     p = blank()
@@ -964,6 +1008,14 @@ LOOKS = {
         sky=lambda: sky([(0, c("10082a")), (0.55, c("3a1a6a")), (0.9, c("8a5ac8")), (1, c("c8a0f0"))], stars=240,
                         star_depth=0.75, aurora=[c("ffd08a"), c("a88aff"), c("ff8ad8")], seed=145),
         landmark=(light_spire, "far"), grade={"*": "b8a8e8", "fog": "e0c8ff"}),
+    "capital_dusk": dict(
+        base="rope_shoals",
+        sky=lambda: sky([(0, c("1e2458")), (0.35, c("5a3a7a")), (0.62, c("d86a6a")), (0.82, c("ffa860")), (1, c("ffd8a0"))],
+                        glow=(1300, 430, 520, c("ffb070", 0.8)), stars=90, star_depth=0.3,
+                        body=dict(x=1300, y=440, r=44, color=c("ffe0a0"), halo=c("ffa860")), wisps=(12, c("ffc0a8", 0.45)),
+                        seed=311),
+        landmark=(city_skyline, "far"),
+        grade={"*": "f0c8c8", "far_islands": "c89ab8", "far_clouds": "ffc0b0", "near_clouds": "ffd0c0", "fog": "ffb8a8"}),
     "prism_town": dict(
         base="glass_reach",
         sky=lambda: sky([(0, c("2a3a7a")), (0.45, c("6aa8c8")), (0.8, c("f0d8a0")), (1, c("ffe8c0"))],

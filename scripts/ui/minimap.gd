@@ -19,6 +19,8 @@ signal folded_changed(folded: bool)
 @export var portal_color: Color = Color(0.4, 0.85, 1.0)
 @export var npc_color: Color = Color(0.5, 0.95, 0.55)
 @export var shop_color: Color = Color(1.0, 0.8, 0.3)
+## Colour of doors into buildings.
+@export var door_color: Color = Color(0.92, 0.6, 0.36)
 @export var hero_color: Color = Color(1.0, 0.35, 0.35)
 ## Colour of "!" (a quest to take) and of the "Quest area" note.
 @export var quest_color: Color = Color(1.0, 0.86, 0.35)
@@ -38,7 +40,7 @@ signal folded_changed(folded: bool)
 @export var legend_height: float = 30.0
 @export_group("")
 
-const LEGEND: Array[Array] = [["You", &"hero"], ["Portal", &"portal"], ["NPC", &"npc"], ["Shop", &"shop"]]
+const LEGEND: Array[Array] = [["You", &"hero"], ["Portal", &"portal"], ["Door", &"door"], ["NPC", &"npc"], ["Shop", &"shop"]]
 
 var folded: bool = false
 var _room: Room = null
@@ -61,6 +63,10 @@ var _quest_left: float = 0.0
 var _quest_marks: Array[Array] = []
 ## True if creatures for a quest you're on live in this room.
 var _quest_area: bool = false
+## "Name (title)" of each townsperson here, west to east: the list under the minimap's hover card.
+var people: Array[String] = []
+## Marker kinds this room has (the legend shows only those, and always "You").
+var _kinds: Dictionary = {}
 
 
 func _ready() -> void:
@@ -76,6 +82,8 @@ func show_room(room: Room, player: Node2D) -> void:
 	_ropes.clear()
 	_npcs.clear()
 	_quest_marks.clear()
+	people.clear()
+	_kinds = {&"hero": true}
 	_quest_left = 0.0
 	_terrain = null
 	if room == null:
@@ -85,7 +93,7 @@ func show_room(room: Room, player: Node2D) -> void:
 	_terrain = ImageTexture.create_from_image(terrain_image(room, ground_color, plank_color))
 	for node: Node in room.find_children("*", "Area2D", true, false):
 		if node is Portal or node is RoomExit:
-			_markers.append([&"portal", to_cell(node.global_position)])
+			_markers.append([&"door" if node is Portal and (node as Portal).door else &"portal", to_cell(node.global_position)])
 		elif node is Rope:
 			var rope: Rope = node as Rope
 			_ropes.append([to_cell(rope.global_position), to_cell(rope.global_position + Vector2(0, rope.length))])
@@ -93,6 +101,12 @@ func show_room(room: Room, player: Node2D) -> void:
 		var npc: Npc = node as Npc
 		_markers.append([&"shop" if npc.role == Npc.Role.SHOP else &"npc", to_cell(npc.global_position + Vector2(0, -8))])
 		_npcs.append(npc)
+	var by_x: Array[Npc] = _npcs.duplicate()
+	by_x.sort_custom(func(a: Npc, b: Npc) -> bool: return a.global_position.x < b.global_position.x)
+	for npc: Npc in by_x:
+		people.append(npc.display_name + (" (%s)" % npc.title if npc.title != "" else ""))
+	for marker: Array in _markers:
+		_kinds[marker[0]] = true
 	_fit()
 	queue_redraw()
 
@@ -206,6 +220,9 @@ func _draw_marker(kind: StringName, at: Vector2, on_map: bool = true) -> void:
 		&"npc":
 			draw_circle(at, r + 2.0, outline)
 			draw_circle(at, r - 0.5, npc_color)
+		&"door":
+			draw_rect(Rect2(at - Vector2(r, r + 2.0), Vector2(r * 2.0, r * 2.0 + 4.0)), outline)
+			draw_rect(Rect2(at - Vector2(r - 2.0, r), Vector2(r * 2.0 - 4.0, r * 2.0 + 2.0)), door_color)
 		&"shop":
 			draw_rect(Rect2(at - Vector2(r + 2.0, r + 2.0), Vector2(r + 2.0, r + 2.0) * 2.0), outline)
 			draw_rect(Rect2(at - Vector2(r - 0.5, r - 0.5), Vector2(r - 0.5, r - 0.5) * 2.0), shop_color)
@@ -215,6 +232,13 @@ func _draw_marker(kind: StringName, at: Vector2, on_map: bool = true) -> void:
 			draw_circle(at, r + 2.5, outline)
 			draw_circle(at, r + 0.5, hero_color)
 			draw_circle(at, r * 0.4, Color(1, 0.95, 0.9))
+
+
+## The text under the minimap's hover card: who lives in this room.
+func people_text() -> String:
+	if people.is_empty():
+		return ""
+	return "People here:\n" + "\n".join(people.map(func(p: String) -> String: return "- " + p))
 
 
 ## Looks up which townspeople have a quest for you (! to take, ? to hand in) and whether a quest's
@@ -270,6 +294,8 @@ func _draw_legend() -> void:
 	var x: float = 6.0
 	var y: float = size.y - legend_height / 2.0
 	for entry: Array in LEGEND:
+		if not _kinds.has(entry[1]):
+			continue
 		_draw_marker(entry[1], Vector2(x + marker_radius, y), false)
 		x += marker_radius * 2.0 + 6.0
 		draw_string_outline(font, Vector2(x, y + font_size * 0.35), entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color(0.02, 0.02, 0.06))

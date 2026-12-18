@@ -85,6 +85,7 @@ const WORLD_MAP_SCENE: PackedScene = preload("res://scenes/ui/world_map_window.t
 const SHOP_SCENE: PackedScene = preload("res://scenes/ui/shop_window.tscn")
 const QUEST_LOG_SCENE: PackedScene = preload("res://scenes/ui/quest_log_window.tscn")
 const LOOK_SCENE: PackedScene = preload("res://scenes/ui/look_window.tscn")
+const STORAGE_SCENE: PackedScene = preload("res://scenes/ui/storage_window.tscn")
 const TOUCH_SCENE: PackedScene = preload("res://scenes/ui/touch_controls.tscn")
 ## Where the first quick slot sits (1920x1080 layout) and the gap to the next.
 const QUICK_SLOT_ORIGIN: Vector2 = Vector2(1364, 880)
@@ -106,8 +107,10 @@ var world_map_window: WorldMapWindow
 var shop_window: ShopWindow
 var quest_log_window: QuestLogWindow
 var look_window: LookWindow
+var storage_window: StorageWindow
 var touch_controls: TouchControls
 var minimap := Minimap.new()
+const MINIMAP_HINT: String = "Click to fold or unfold the minimap"
 var _location_x: float = -1.0  # the location panel's x on a computer
 var star_slot: TextureRect
 var _quick_slots: Array[QuickSlot] = []
@@ -186,6 +189,11 @@ func _ready() -> void:
 	dialogue_window.look_requested.connect(func() -> void:
 		dialogue_window.close()
 		look_window.open())
+	storage_window = STORAGE_SCENE.instantiate()
+	$Root.add_child(storage_window)
+	dialogue_window.storage_requested.connect(func() -> void:
+		dialogue_window.close()
+		storage_window.open())
 	GameState.quest_progressed.connect(func(_quest: QuestData, text: String) -> void: show_message(text, 1.6))
 	dialogue_window.shop_requested.connect(func(npc: Npc) -> void:
 		dialogue_window.close()
@@ -402,7 +410,8 @@ func set_touch_layout(on: bool) -> void:
 
 func _all_windows() -> Array[GameWindow]:
 	return [world_map_window, inventory_window, equipment_window, stats_window, keys_window, skills_window,
-			class_window, path_window, journal_window, dialogue_window, shop_window, quest_log_window, look_window]
+			class_window, path_window, journal_window, dialogue_window, shop_window, quest_log_window, look_window,
+			storage_window]
 
 
 func any_window_open() -> bool:
@@ -430,7 +439,7 @@ func _build_minimap() -> void:
 	location.add_child(minimap)
 	location.size.y = header + minimap_size.y + 8.0
 	location.mouse_filter = Control.MOUSE_FILTER_STOP
-	location.tooltip_text = "Click to fold or unfold the minimap"
+	location.tooltip_text = MINIMAP_HINT
 	location.gui_input.connect(func(event: InputEvent) -> void:
 		var click: InputEventMouseButton = event as InputEventMouseButton
 		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -698,6 +707,11 @@ func show_message(text: String, seconds: float = 2.0) -> void:
 	_message_tween = create_tween()
 	_message_tween.tween_interval(seconds)
 	_message_tween.tween_property(_message, "modulate:a", 0.0, 0.5)
+
+
+## Who lives in this room, in the minimap's hover card (under the fold hint).
+func list_people(text: String) -> void:
+	($Root/Location as Control).tooltip_text = MINIMAP_HINT + ("\n\n" + text if text != "" else "")
 
 
 func show_room_title(title: String, area: String) -> void:

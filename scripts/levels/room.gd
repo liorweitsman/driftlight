@@ -504,3 +504,22 @@ func find_exit(exit_id: StringName) -> RoomExit:
 func get_player_start() -> Vector2:
 	var marker: Marker2D = get_node_or_null("PlayerStart")
 	return marker.global_position if marker != null else Vector2(get_bounds().get_center())
+
+
+## A safe place to put a hero saved at `at` (a body position, feet FEET_OFFSET below it). Rooms change shape
+## between versions (the Waystone Crossroads grew into a city), so an old saved spot may now be inside rock or high
+## in the air. If the feet are in open air over a floor, the hero is set down on that floor (no fall); inside rock or
+## outside the room, at the room's start. `feet` is the body-to-feet distance, `slack` how far above a floor still
+## counts as standing on it (px).
+func safe_spot(at: Vector2, feet: float = 10.0, slack: float = 12.0) -> Vector2:
+	var used: Rect2i = tiles.get_used_rect()
+	var size: Vector2i = tiles.tile_set.tile_size
+	var start: Vector2i = Vector2i(floori(at.x / size.x), floori((at.y + feet - 1.0) / size.y))
+	if not used.has_point(start) or _is_rock_at(start, used):
+		return get_player_start()
+	for y: int in range(start.y + 1, used.end.y):
+		var cell: Vector2i = Vector2i(start.x, y)
+		if _is_rock_at(cell, used) or _is_plank_at(cell):
+			var floor_y: float = float(y * size.y)
+			return at if floor_y - (at.y + feet) <= slack else Vector2(at.x, floor_y - feet)
+	return get_player_start()

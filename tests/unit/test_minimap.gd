@@ -14,7 +14,7 @@ func test_every_map_has_a_minimap_with_its_doorways() -> void:
 		minimap.show_room(room, null)
 		var name: String = String(map["path"]).get_file()
 		var kinds: Array = minimap._markers.map(func(m: Array) -> StringName: return m[0])
-		assert_true(&"portal" in kinds, "%s: its doorways are on the map" % name)
+		assert_true(&"portal" in kinds or &"door" in kinds, "%s: its doorways are on the map" % name)
 		var image: Image = Minimap.terrain_image(room, Color.RED, Color.BLUE)
 		var used: Rect2i = room.tiles.get_used_rect()
 		assert_eq(image.get_size(), used.size, name)

@@ -24,6 +24,9 @@ func test_no_two_maps_share_a_backdrop() -> void:
 			if not file.trim_suffix(".remap").ends_with(".tscn"):
 				continue
 			var room: Node = (load(dir + file.trim_suffix(".remap")) as PackedScene).instantiate()
+			if room.has_node("Walls"):  # indoors: the back wall covers the whole sky
+				room.free()
+				continue
 			var backdrop: String = room.get_node("Backdrop").scene_file_path
 			assert_false(seen.has(backdrop), "%s shares its backdrop with %s" % [file, seen.get(backdrop, "")])
 			seen[backdrop] = file

@@ -9,7 +9,10 @@ choose your way between areas:
   Rootdeep Tangle  (Deepwood, Lv 24-30)  Glowcap Hollow (bottom) <-> Rootdeep Tangle <-> Rootbound Ruins (top)
   Sunken Caravan   (Sandsea, Lv 44-50)   Palm Oasis <-> Sunken Caravan <-> Red Canyon
 
-  Waystone Crossroads: a portal from every town leads here; its east wing has a waystone to each training
+  Waystone Crossroads: the capital and hub, a city of several levels (street, rooftops, the Upper Ward up a
+  long stair, the Kite Lookout, a bell tower) with townspeople, shops, crafting stations, a storage keeper and
+  three buildings you can walk into (the Gilded Kite inn, the Guild Hall, the Market Hall: small rooms of their
+  own, `_inside`). A portal from every town leads here; its east wing has a waystone to each training
   ground (tools/levels/build_training.py), open to everyone; its waystones carry you to any town or
   big map you've already reached on foot (Portal.needs_visit), and to nowhere new.
 
@@ -20,7 +23,7 @@ Every map keeps solid ground along its bottom (no pits) and every doorway reacha
 
 Change this script and run it again rather than editing the scenes by hand.
 """
-from roomgen import FieldMap, Region
+from roomgen import ROOT, T, FieldMap, Region
 
 import build_deepwood as deep
 import build_meadows as meadows
@@ -205,38 +208,254 @@ def sunken_caravan() -> FieldMap:
     return m
 
 
+INN = "res://scenes/levels/waystones/inside_gilded_kite.tscn"
+GUILD = "res://scenes/levels/waystones/inside_guild_hall.tscn"
+MARKET = "res://scenes/levels/waystones/inside_market_hall.tscn"
+STREET, UPPER = 40, 28  # the hub's street level and the Upper Ward (surface rows)
+
+
+def _goods(slots: tuple, max_level: int) -> list[str]:
+    """Common shop gear (rarity 0, a buy price) for these equipment slots, up to max_level, by level."""
+    import re
+    found = []
+    for f in sorted((ROOT / "data" / "items").glob("*.tres")):
+        text = f.read_text()
+        get = lambda key: (re.search(rf"^{key} = (.+)$", text, re.M) or [None, None])[1]
+        if get("kind") == "0" and get("rarity") == "0" and get("slot") in slots and get("buy_price") \
+                and int(get("required_level") or 0) <= max_level:
+            found.append((int(get("required_level") or 0), f.stem))
+    return [stem for _, stem in sorted(found)]
+
+
 def waystone_crossroads() -> FieldMap:
-    """The hub: an island of old waystones adrift above the clouds. One waystone for each town and
-    big map, each dark until you've reached that place on foot. Every town has a portal here."""
+    """The hub: Waystone Crossroads, a city adrift above the clouds and every road's meeting place.
+    West to east: the Waystone Plaza (one waystone per town and big map, dark until you've reached that place
+    on foot, round a fountain), Market Street (the Gilded Kite inn and the Market Hall, both with doors, stalls,
+    a rooftop walk), Crafters' Row (forge, leatherworks, alchemy), a long stair up to the Upper Ward (the Guild
+    Hall, the vault and its storage keeper, the job instructor's academy, the bell tower) and the training wing.
+    Above the stair sits the Kite Lookout. Every town has a portal here."""
     import build_training as training  # (it imports this file for CROSSROADS)
-    m = FieldMap(CROSSROADS, "Waystone Crossroads", HUB, 176, 26)
-    m.look, m.weather, m.tint = "waystone_hub", "motes", "d8d0f0"
+    m = FieldMap(CROSSROADS, "Waystone Crossroads", HUB, 288, 44)
+    m.look, m.weather, m.tint, m.birds = "capital_dusk", "motes", "fff0e4", True
     m.trees = False
-    m.ground([(0, 22), (8, 21), (36, 20), (76, 21), (104, 22), (110, 21)])
-    m.plank(40, 72, 15)
-    m.npc("Wayfarer Ilse", "tamsin", 120, "TALK", [
+    stair = [(180 + 2 * k, STREET - 1 - k) for k in range(STREET - UPPER - 1)]  # up to the Upper Ward, a row at a time
+    m.ground([(0, STREET)] + stair + [(204, UPPER)])
+    say = m.label
+
+    # ---- Waystone Plaza
+    for k, tex in enumerate(("cap_house_1", "cap_house_3", "cap_house_6")):
+        m.building(tex, (14 + k * 9) * T)
+    m.building("cap_house_5", 56 * T)
+    m.building("cap_house_7", 66 * T)
+    m.plank(10, 34, 29)  # the high walk along the plaza's rooftops
+    m.plank(53, 70, 31)
+    stones = TOWNS + BIG_MAPS
+    for k, (name, path) in enumerate(stones):
+        x = 12 + k * 5 if k < 5 else 52 + (k - 5) * 5
+        m.portal(STONE_IDS[name], x, path, "crossroads", name, from_row=STREET - 4, needs_visit=True)
+    m.building("cap_fountain", 41 * T)
+    for x in (19.5, 29.5, 54.5, 64.5):
+        m.building("cap_lamp", int(x * T))
+    m.building("cap_banner_red", int(24.5 * T))
+    m.building("cap_banner_blue", int(59.5 * T))
+    m.building("cap_planter", int(37.5 * T))
+    m.building("cap_planter", int(44.5 * T))
+    m.building("cap_bench", 71 * T)
+    say("WAYSTONE PLAZA", 41 * T, (STREET - 9) * T, 9)
+    m.cable(10 * T, 29 * T - 30, 34 * T, 29 * T - 30, 16)
+    m.cable(36 * T, 31 * T, 52 * T, 31 * T, 20)
+    m.npc("Wayfarer Ilse", "tamsin", int(46.5 * T), "TALK", [
         "Lost? Good. Everyone who ends up here was lost once.",
         "Each waystone remembers one place. Walk there yourself first, and the stone will remember you too.",
         "The dark ones? Places you haven't been. Go and find them - then come back and travel in style.",
-    ])
-    stones = TOWNS + BIG_MAPS
-    for k, (name, path) in enumerate(stones):
-        x = 14 + k * 10
-        m.portal(STONE_IDS[name], x, path, "crossroads", name, from_row=16, needs_visit=True)
-    # The training wing, east of the stones: a waystone to each training ground, open from the start.
-    m.npc("Drillmaster Fen", "fennel", 116 * 16, "TALK", [
+    ], title="Waystone Guide", chatter=("Dark stones are only places you haven't been yet.", "Mind the fountain, it bites. Joking!"))
+    m.npc("Crier Hollis", "hollis", int(35.5 * T), "TALK", [
+        "Hear ye! The Gilded Kite has fresh pie! The Guild of the Open Road takes new names! The bell rings at dusk!",
+        "News from the roads: the Glass Wood glitters, the Deepwood grumbles, and the dunes are restless again.",
+        "Up the stair is the Upper Ward: the guild, the vault, the academy and the bell tower. Can't miss it.",
+    ], title="Town Crier", chatter=("Hear ye, hear ye!", "Pie at the Gilded Kite!", "The bell rings at dusk!"))
+    m.npc("Calloway", "calloway", int(73.5 * T), "TALK", [
+        "A song for a traveller? 'Oh the kite rose high and the wind sang low...' No? Tough crowd.",
+        "I've played every square from here to Hollowfrost. This one has the best echo.",
+    ], title="Wandering Bard", chatter=("La la la...", "Oh the kite rose high...", "A coin for the bard?"))
+
+    # ---- Market Street
+    m.building("cap_inn", 80 * T)
+    m.door("inn", 80, INN, "street", "the Gilded Kite")
+    say("THE GILDED KITE", 80 * T, (STREET - 12) * T + 4, 7)
+    m.building("cap_stall_fruit", 90 * T)
+    m.building("cap_stall_cloth", 97 * T)
+    m.building("cap_market", 108 * T)
+    m.door("market", 108, MARKET, "street", "the Market Hall")
+    say("MARKET HALL", 108 * T, (STREET - 9) * T, 7)
+    m.building("cap_crates", int(101.5 * T))
+    m.building("cap_barrels", int(115.5 * T))
+    m.building("cap_lamp", 86 * T)
+    m.building("cap_lamp", 118 * T)
+    m.plank(74, 117, 29)  # the rooftop walk over Market Street
+    m.cable(74 * T, 29 * T - 6, 117 * T, 29 * T - 6, 10)
+    m.cable(86 * T, (STREET - 5) * T, 118 * T, (STREET - 5) * T, 18)
+    m.npc("Pim", "pim", int(92.5 * T), "TALK", [
+        "Skyberries! Sunplums! Cloudmelons the size of your head! Well - the size of MY head.",
+        "Fruit from every island the ferries touch. Fresh this morning, more or less.",
+    ], title="Fruit Stall", chatter=("Skyberries! Sunplums!", "Fresh this morning!"))
+    m.npc("Weaver Nell", "nell", int(99.5 * T), "TALK", [
+        "Sailcloth, kitesilk, wool from the Hollowfrost goats. I weave it all.",
+        "Your cloak's a fine one. Who stitched that hood? Hm. Not bad at all.",
+    ], title="Cloth Stall", chatter=("Kitesilk, finest in the sky.", "Mind the dye, it's wet!"))
+    m.npc("Lamplighter Wren", "wren", 96 * T, "TALK", [
+        "Every lamp in the city, every evening. I know these roofs better than the pigeons.",
+        "Best view in town is from the Kite Lookout, up past the stair. Second best is right here.",
+    ], from_row=29, on_planks=True, title="Lamplighter", chatter=("One more lamp...", "Lovely evening up here."))
+    m.npc("Mirror", "mirror", 120 * T, "MIRROR", [
+        "A tall mirror in a gilt frame, set out for passers-by. Fancy a new look?",
+    ], title="Looking Glass")
+
+    # ---- Crafters' Row
+    m.building("cap_forge", 128 * T)
+    m.station("FORGE", int(137.5 * T))
+    m.building("cap_anvil", int(141.5 * T))
+    m.building("cap_tannery", 148 * T)
+    m.station("LEATHERWORKS", int(158 * T))
+    m.building("cap_rack", int(162.5 * T))
+    m.building("cap_alchemy", 167 * T)
+    m.station("ALCHEMY", int(175 * T))
+    m.building("cap_cauldron", int(178.5 * T))
+    say("CRAFTERS' ROW", 150 * T, (STREET - 10) * T, 8)
+    m.npc("Smith Brannoc", "brannoc", int(133.5 * T), "SHOP", [
+        "Steel, bronze, driftwood if you're poor. Every blade here I hammered myself.",
+        "Bring me scrolls and I'll show you how to use them. Or just buy mine.",
+    ], _goods(("1",), 20) + ["scroll_weapon_100", "scroll_weapon_60"], title="Forge",
+        chatter=("*clang* *clang*", "Fresh blades, still warm!"))
+    m.npc("Tanner Mabry", "mabry", int(153.5 * T), "SHOP", [
+        "Hats, coats, gloves, boots. Leather breathes, leather lasts.",
+        "Gear up before the Glass Wood. Those shards cut cloth like butter.",
+    ], _goods(("2", "3", "4", "5"), 20) + ["scroll_hat_100", "scroll_coat_100", "scroll_gloves_100", "scroll_shoes_100"],
+        title="Leatherworks", chatter=("Good leather, fair prices.", "Boots! Get your boots!"))
+    m.npc("Alchemist Quill", "quill", int(171 * T), "SHOP", [
+        "Tonics, draughts, a little sparkle in a bottle. Nothing that explodes. Usually.",
+        "Red for wounds, blue for the mind. That's all most people need to know.",
+    ], ["kelp_tonic", "skyberry_juice", "glow_tonic", "crystal_dew", "forest_tonic", "nectar_draught"], title="Alchemy",
+        chatter=("Bubble, bubble...", "Don't touch the green one."))
+
+    # ---- The Kite Lookout, over the stair
+    m.ledge(176, 196, 18)
+    m.prop("cap_house_2", 182 * T, 18)
+    m.prop("cap_bench", 188 * T, 18)
+    m.prop("cap_banner_blue", 195 * T, 18)
+    say("KITE LOOKOUT", 186 * T, 18 * T - 40, 7)
+    m.npc("Tuck", "tuck", int(191.5 * T), "TALK", [
+        "Want to race? I'll fly my kite to the bell and back before you finish the stair!",
+        "When the wind's right you can see three islands from here. Four if you squint.",
+    ], from_row=17, title="Kite Runner", chatter=("Wheee!", "Race you!", "Look how high it goes!"))
+    m.npc("Old Pemberly", "pemberly", int(185.5 * T), "TALK", [
+        "Forty years on the roads. Lost a boot in every region and found a friend in each.",
+        "Advice? Rest at a lighthouse before a boss. And always, always carry spare tonics.",
+    ], from_row=17, title="Retired Adventurer", chatter=("In my day...", "Mind your step, youngster."))
+
+    # ---- The Upper Ward
+    m.building("cap_guild", 212 * T)
+    m.door("guild", 196, GUILD, "street", "the Guild Hall")
+    m.building("cap_board", int(220.5 * T))
+    say("NOTICES", int(220.5 * T), (UPPER - 5) * T + 2, 6)
+    m.building("cap_vault", 228 * T)
+    m.station("STORAGE", 233 * T)
+    m.building("cap_academy", 242 * T)
+    m.station("JOB INSTRUCTOR", int(246.5 * T))
+    m.building("cap_belltower", 254 * T)
+    m.building("cap_lamp", 217 * T)
+    m.building("cap_lamp", int(236.5 * T))
+    m.building("cap_planter", 205 * T)
+    say("UPPER WARD", 221 * T, (UPPER - 13) * T, 9)
+    m.cable(217 * T, (UPPER - 5) * T, int(236.5 * T), (UPPER - 5) * T, 18)
+    m.npc("Captain Roske", "roske", 223 * T, "TALK", [
+        "City Watch. Keep your blade sheathed in the streets and we'll get along.",
+        "The notices? Bounties, mostly. Creatures getting bold on the roads. The townsfolk will tell you more.",
+    ], title="City Watch", chatter=("All quiet.", "Move along, citizen."))
+    m.npc("Keeper Dace", "dace", int(237.5 * T), "STORAGE", [
+        "The vault keeps what your bag can't. Leave it with me and it's safe as stone.",
+        "Every one of your heroes shares the same... no, wait, each keeps their own. Rules are rules.",
+    ], title="Storage Keeper", chatter=("Safe as stone.", "Deposits on the left, please."))
+    m.npc("Instructor Sorrel", "sorrel", int(250.5 * T), "TRAINER", [
+        "Warrior, Archer, Thief or Mage: I can teach any of them, once you're ready.",
+        "Spend your skill points with care. Each one is a step down your path.",
+    ], title="Job Instructor", chatter=("Practice, practice.", "Ready for your lesson?"))
+    m.plank(251, 258, UPPER - 15)  # the belfry
+    m.rope(257, UPPER - 15)
+    m.npc("Bellkeeper Odo", "odo", 254 * T, "TALK", [
+        "Dong! Ahem. Sorry. Habit. Welcome to the top of the city.",
+        "From up here you can see every waystone glow. One for each place you've been.",
+    ], from_row=UPPER - 16, on_planks=True, title="Bell Tower", chatter=("Dong!", "Lovely breeze up here."))
+
+    # ---- The training wing, east: a waystone to each training ground, open from the start.
+    say("TRAINING WING", 272 * T, (UPPER - 7) * T, 8)
+    m.building("cap_banner_red", int(261.5 * T))
+    m.npc("Drillmaster Fen", "fennel", 260 * T, "TALK", [
         "Want to get stronger? Then fight. Lots. These stones go to the training grounds.",
         "One kind of creature per ground, packed tight, tougher than out in the wild - and they come back fast.",
         "Each stone says which levels it's meant for. Pick one at your level. Bring drinks.",
-    ])
+    ], title="Training Master", chatter=("Hup, two, three!", "Pick a stone, any stone."))
     for k, ground in enumerate(training.GROUNDS):
         file_name, title, levels, stone = ground[0], ground[1], ground[2], ground[-1]
-        m.portal(stone, 122 + k * 9, training.path_of(file_name), "crossroads", f"{title} (Lv {levels})")
-    m.lighthouse(6)
-    m.player_start(10)
+        m.portal(stone, 264 + k * 4, training.path_of(file_name), "crossroads", f"{title} (Lv {levels})")
+    m.lighthouse(5)
+    m.player_start(8)
+    return m
+
+
+FLOOR = 17     # an inside room's floor row (rooms are one screen tall: 18 rows)
+CEILING = 6    # rows of rock over it, down to the top of the back wall
+
+
+def _inside(path: str, title: str, wall: str, door_label: str, door_x: int = 6) -> FieldMap:
+    """A room inside a hub building: its back wall drawn behind, a floor, a ceiling, and the door back out."""
+    m = FieldMap(path, title, HUB, 40, FLOOR + 1)
+    m.look, m.tint, m.trees, m.scatter = None, "fff4e4", False, False
+    m.ground([(0, FLOOR)])
+    m.fill(0, 0, 40, CEILING)
+    m.wall(wall, 0, FLOOR * T - 182)
+    m.building("cap_door_inside", door_x * T + T // 2, from_row=CEILING)
+    m.door("street", door_x, CROSSROADS, {"Leave the Gilded Kite": "inn", "Leave the Guild Hall": "guild"}.get(
+        door_label, "market"), door_label, from_row=CEILING)
+    m.player_start(door_x + 3, from_row=CEILING)
+    return m
+
+
+def gilded_kite() -> FieldMap:
+    m = _inside(INN, "The Gilded Kite", "cap_inn_inside", "Leave the Gilded Kite")
+    m.npc("Matron Orla", "orla", 22 * T, "TALK", [
+        "Welcome to the Gilded Kite! Sit, warm your hands. The pie's on its way.",
+        "Travellers from every road stop here. If you want news, buy someone a cocoa and listen.",
+        "No fighting indoors. And mind the cat.",
+    ], from_row=CEILING, title="Innkeeper", chatter=("Pie's nearly ready!", "Wipe your boots, dear."))
+    return m
+
+
+def guild_hall() -> FieldMap:
+    m = _inside(GUILD, "Guild Hall", "cap_guild_inside", "Leave the Guild Hall")
+    m.npc("Guildmaster Sable", "sable", 20 * T, "TALK", [
+        "The Guild of the Open Road. We map the roads, we mind the waystones, and we help anyone who walks them.",
+        "Those banners? Swords for the brave, the star for the curious, the kite for the wanderers. Which are you?",
+    ], from_row=CEILING, title="Guild of the Open Road", chatter=("The road is open.", "Welcome, traveller."))
+    m.npc("Archivist Venn", "venn", 31 * T, "TALK", [
+        "Every map, every journal, every lost boot report. It's all filed. Mostly.",
+        "Your Journal (U) keeps your own record. I keep everyone's.",
+    ], from_row=CEILING, title="Archivist", chatter=("Hmm, where did I file that...", "Shh."))
+    return m
+
+
+def market_hall() -> FieldMap:
+    m = _inside(MARKET, "Market Hall", "cap_market_inside", "Leave the Market Hall")
+    m.npc("Merchant Tobin", "tobin", 22 * T, "SHOP", [
+        "Bits and bobs from every island! Throwing stars, drinks, scrolls - Tobin has it.",
+        "Prices are fair. Well. Fair-ish. Fair for a capital.",
+    ], ["kelp_tonic", "glow_tonic", "tinwhirl_stars", "gullfeather_stars", "scroll_weapon_100", "scroll_hat_100",
+        "scroll_coat_100", "scroll_gloves_100", "scroll_shoes_100"], from_row=CEILING, title="Market Hall",
+        chatter=("Bargains! Bargains!", "Tobin has it!"))
     return m
 
 
 if __name__ == "__main__":
-    for build in (gullwing_heights, rootdeep_tangle, sunken_caravan, waystone_crossroads):
+    for build in (gullwing_heights, rootdeep_tangle, sunken_caravan, waystone_crossroads, gilded_kite, guild_hall,
+                  market_hall):
         build().write()

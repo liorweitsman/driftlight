@@ -69,10 +69,10 @@ func _ready() -> void:
 	_hud.bind_player(player)
 	if GameState.location_room != "" and ResourceLoader.exists(GameState.location_room):
 		_load_room(GameState.location_room)
-		_place_player(GameState.location_position)
+		_place_player(current_room.safe_spot(GameState.location_position, Player.FEET_OFFSET))
 	elif GameState.checkpoint_room != "" and ResourceLoader.exists(GameState.checkpoint_room):
 		_load_room(GameState.checkpoint_room)
-		_place_player(GameState.checkpoint_position)
+		_place_player(current_room.safe_spot(GameState.checkpoint_position, Player.FEET_OFFSET))
 	else:
 		_load_room(start_room)
 		_place_player(current_room.get_player_start())
@@ -126,6 +126,7 @@ func _load_room(path: String) -> void:
 	_exit_cooldown_left = exit_cooldown
 	_hud.show_room_title(current_room.room_title, current_room.area_name)
 	_hud.minimap.show_room(current_room, player)
+	_hud.list_people(_hud.minimap.people_text())
 	Audio.play_music(current_room.music)
 
 
@@ -311,7 +312,7 @@ func _respawn() -> void:
 		spawn_position = current_room.get_player_start()
 	else:
 		_load_room(room_path)
-		spawn_position = GameState.checkpoint_position
+		spawn_position = current_room.safe_spot(GameState.checkpoint_position, Player.FEET_OFFSET)
 	player.respawn(spawn_position)
 	player.set_safe_position(spawn_position)
 	_death_screen.clear()

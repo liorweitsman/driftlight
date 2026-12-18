@@ -17,6 +17,8 @@ const RING: Texture2D = preload("res://assets/ui/slot_highlight.png")
 
 var kind: int = ItemData.Kind.USE
 var index: int = 0
+## The inventory shown (null = the bag). Slots of another inventory (storage) can't be dragged.
+var source: Inventory = null
 
 var _icon := TextureRect.new()
 var _count: Label
@@ -56,19 +58,24 @@ func _init() -> void:
 
 ## What this slot holds, for the hover card (ItemHover).
 func _tip() -> Dictionary:
-	var content: Dictionary = GameState.inventory.slot(kind, index)
+	var content: Dictionary = inventory().slot(kind, index)
 	var item: ItemData = ItemData.find(content.get("id", &""))
 	if item == null:
 		return {}
 	return {"item": item, "bonus": content.get("bonus", {}), "extra": content.get("extra", {}), "count": int(content.get("count", 1))}
 
 
+## The inventory this slot shows.
+func inventory() -> Inventory:
+	return source if source != null else GameState.inventory
+
+
 func item_id() -> StringName:
-	return GameState.inventory.slot(kind, index).get("id", &"")
+	return inventory().slot(kind, index).get("id", &"")
 
 
 func refresh() -> void:
-	var content: Dictionary = GameState.inventory.slot(kind, index)
+	var content: Dictionary = inventory().slot(kind, index)
 	var item: ItemData = ItemData.find(content.get("id", &""))
 	_icon.texture = item.icon if item != null else null
 	# Gear frames take the colour of their quality tier (rarity lifted by a good roll), and rare,
@@ -105,7 +112,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	var id: StringName = item_id()
-	if id == &"":
+	if id == &"" or source != null:
 		return null
 	var preview := TextureRect.new()
 	preview.texture = _icon.texture
@@ -142,6 +149,8 @@ func takes_scroll(data: Variant) -> bool:
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	if source != null:
+		return false
 	if takes_scroll(data):
 		_show_scroll_target(true)
 		return true

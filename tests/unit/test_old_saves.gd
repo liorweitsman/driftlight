@@ -115,3 +115,16 @@ func test_look_details_load_and_old_looks_keep_the_kite() -> void:
 	assert_eq(state.look["pattern"], "plain")
 	assert_eq(state.look["glow"], 0)
 	assert_eq(state.look["cloth"], 3, "the old colours stay")
+
+
+func test_storage_loads_and_old_saves_start_with_an_empty_vault() -> void:
+	assert_true(state.load_game(FIXTURES + "v6_storage.json"))
+	assert_eq(String(state.storage.slot(ItemData.Kind.EQUIP, 0).get("id", &"")), "driftwood_shivs")
+	assert_eq(state.storage.slot(ItemData.Kind.EQUIP, 0).get("bonus", {}), {"attack": -1}, "the roll stays")
+	assert_eq(int(state.storage.slot(ItemData.Kind.USE, 0).get("count", 0)), 19)
+	assert_eq(state.storage.size_of(ItemData.Kind.USE), GameState.STORAGE_SLOTS)
+	assert_true(state.load_game(FIXTURES + "v5_look_details.json"))
+	for kind: int in [ItemData.Kind.EQUIP, ItemData.Kind.USE, ItemData.Kind.ETC]:
+		assert_eq(state.storage.size_of(kind), GameState.STORAGE_SLOTS, "older saves get the whole vault")
+		assert_eq(state.storage.free_slots(kind), GameState.STORAGE_SLOTS, "and it starts empty")
+	assert_eq(String(state.inventory.slot(ItemData.Kind.USE, 0).get("id", &"")), "ember_stars", "the bag is untouched")

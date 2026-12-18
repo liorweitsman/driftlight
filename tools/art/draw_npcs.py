@@ -22,6 +22,11 @@ flips them to face the player.
   halden  Hollowfrost's elder: white hair and beard, a heavy fur-trimmed blue cloak
   ilse    the Maskwright of Windlight: a mask-maker in a plum headscarf, a carved mask pushed up on her head
           and another hanging from her apron (change your look there, like the mirror)
+  Waystone Crossroads (the capital): brannoc (smith), mabry (tanner), quill (alchemist), dace (storage keeper),
+  sorrel (job instructor), orla (innkeeper), sable (guildmaster), tobin (market hall), wren (lamplighter),
+  hollis (town crier), roske (watch captain), pim (fruit seller), nell (weaver), calloway (bard),
+  pemberly (retired adventurer), venn (archivist), tuck (kite runner), odo (bellkeeper): palettes from
+  citizen() on the three body styles
   mirror  a tall standing mirror in a carved driftwood frame (change your look there)
 
 Writes assets/sprites/npc_<name>/npc_<name>.png + .json (run make_spriteframes.py afterwards).
@@ -224,6 +229,45 @@ NPCS = {
         "style": "elder",
     },
 }
+
+
+def tri(hex_value: str) -> tuple:
+    """A colour with its shade and highlight."""
+    base = rgb(hex_value)
+    return base, mix(base, rgb("000000"), 0.32), mix(base, rgb("ffffff"), 0.35)
+
+
+def citizen(skin: str, hair: str, iris: str, top: str, lower: str, style: str, extra: str) -> dict:
+    """A townsperson's palette in a few hex colours; `extra` is the cap (braids), scarf (scarf) or cloak
+    (elder) colour."""
+    out = {"skin": tri(skin), "hair": tri(hair), "iris": (mix(rgb(iris), rgb("000000"), 0.45), rgb(iris)),
+           "top": tri(top), "lower": tri(lower), "style": style}
+    out[{"braids": "cap", "scarf": "scarf", "elder": "cloak"}[style]] = tri(extra)
+    if style == "scarf":
+        out["apron"] = tri(top)[0:2]
+    return out
+
+
+NPCS.update({
+    "brannoc": citizen("d8a07a", "3a2a24", "d87a3a", "6a5a50", "3a3036", "braids", "8a5a3a"),
+    "mabry": citizen("f2cfae", "a8582a", "6ab04a", "c89a68", "4a3a2a", "scarf", "6a8a4a"),
+    "quill": citizen("f8e0c8", "e8e8f4", "4ad8a0", "3a8a6a", "2a3a4a", "elder", "2a6a5a"),
+    "dace": citizen("c8946c", "2a2a3a", "6a8ad8", "4a5a7a", "2a2e3a", "braids", "2a3a6a"),
+    "sorrel": citizen("f0c8a4", "c84a3a", "e0a030", "2f5aa0", "2a2a4a", "braids", "f0c040"),
+    "orla": citizen("f4d2b0", "8a4a2a", "4a8a4a", "f4e6cc", "8a2a3a", "scarf", "8a2a3a"),
+    "sable": citizen("a87050", "1a1a24", "c0a0ff", "2a2a3a", "1a1a24", "elder", "5a2a6a"),
+    "tobin": citizen("f2cfae", "d8a040", "3a8ac8", "3a8a6a", "4a3a2a", "braids", "c84a4a"),
+    "wren": citizen("f8dcc4", "5a3a2a", "e8b040", "e0a030", "3a3a5a", "braids", "3a3a5a"),
+    "hollis": citizen("e8b894", "6a6a70", "c04858", "b03a3a", "3a2a2a", "braids", "f0c040"),
+    "roske": citizen("c8946c", "1a1a1a", "8aa8e0", "5a6a8a", "2a2e3a", "braids", "8a909c"),
+    "pim": citizen("f4d2b0", "e86a3a", "4aa05a", "f0e0c0", "5a8a3a", "scarf", "e8503a"),
+    "nell": citizen("8a5a3a", "1a1416", "d070a0", "f4f0e0", "5a4a8a", "scarf", "4ab0c8"),
+    "calloway": citizen("f2cfae", "c89a3a", "6a5ac8", "8a3a8a", "2a2a3a", "braids", "3a8a6a"),
+    "pemberly": citizen("e0a880", "eef0f4", "6aa8d8", "6a5a48", "3a3028", "elder", "6a4a2a"),
+    "venn": citizen("f8e0c8", "4a3a5a", "a88ad8", "c8c0d8", "3a3460", "elder", "3a3a6a"),
+    "tuck": citizen("f0c8a0", "e8c060", "3a95a8", "f4cf62", "3a5a8a", "braids", "e85a4a"),
+    "odo": citizen("d8a07a", "b8bcc8", "8a6a34", "8a6a4a", "3a2e24", "elder", "8a5a2a"),
+})
 
 
 def eye(p: Paint, ex: float, ey: float, scale: float, iris: tuple, closed: bool) -> None:

@@ -84,7 +84,7 @@ class FieldMap:
     portals: list = field(default_factory=list)    # (exit_id, x_px, y_px, target, target_exit, label)
     ferries: list = field(default_factory=list)    # (exit_id, x_px, y_px, target, target_exit, label, fare, arrival_dx)
     buildings: list = field(default_factory=list)  # (texture name, x_px, y_px of its centre)
-    npcs: list = field(default_factory=list)       # (name, sprite id, x_px, y_px, role, lines, goods)
+    npcs: list = field(default_factory=list)       # (name, sprite id, x_px, y_px, role, lines, goods, title, chatter)
     music: str | None = None                       # this map's own music (default: the region's)
     bosses: list = field(default_factory=list)     # (kind, x_px, y_px of its feet)
     lighthouses: list = field(default_factory=list)  # (x_px, y_px of the ground)
@@ -95,6 +95,11 @@ class FieldMap:
     chests: list = field(default_factory=list)     # (chest_id, x_px, y_px of the ground, embers, items, counts)
     training: dict = field(default_factory=dict)   # Room "Training" exports, e.g. {"creature_health": 1.4}
     respawn: float | None = None   # seconds before a defeated creature comes back (default: Room's)
+    birds: bool = False            # flocks fly across the sky now and then (scripts/effects/birds.gd)
+    labels: list = field(default_factory=list)     # (text, x_px, y_px of its centre, font size, hex colour)
+    cables: list = field(default_factory=list)     # (x0, y0, x1, y1, sag, lights) in px
+    walls: list = field(default_factory=list)      # (texture, x_px, y_px of its top-left): an interior's back wall
+    scatter: bool = True           # scatter the region's decor (bushes, vines) over the tiles (indoors turn this off)
     start: tuple = (0, 0)
 
     def __post_init__(self) -> None:
@@ -193,7 +198,13 @@ class FieldMap:
         """A portal on the surface under x_tile (Up travels). With needs_visit it's a waystone: dark until
         you've reached its destination on foot."""
         x = x_tile * T + T // 2
-        self.portals.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label, needs_visit))
+        self.portals.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label, needs_visit, False))
+
+    def door(self, exit_id: str, x_tile: int, target: str, target_exit: str, label: str, from_row: int = 0) -> None:
+        """A door on the surface under x_tile (Up goes through it): a portal without the swirl, for walking into
+        a building drawn behind it, or back out ("Leave ..." labels read as they are)."""
+        x = x_tile * T + T // 2
+        self.portals.append((exit_id, x, self.surface_y(x, from_row), target, target_exit, label, False, True))
 
     def ferry(self, exit_id: str, x_tile: int, target: str, target_exit: str, label: str, fare: int,
               arrival_dx: int = -56, from_row: int = 0) -> None:
@@ -208,12 +219,40 @@ class FieldMap:
         h = Image.open(ROOT / "assets" / "sprites" / "town" / f"{texture}.png").height * 0.25
         self.buildings.append((texture, x_px, self.surface_y(x_px, from_row, True) - h / 2 + 1))
 
+    def prop(self, texture: str, x_px: int, row: int) -> None:
+        """A building or prop from assets/sprites/town/<texture>.png standing on top of row `row` (any surface:
+        a plank, a roof, a ledge), unlike building(), which finds the solid ground under it."""
+        from PIL import Image
+        h = Image.open(ROOT / "assets" / "sprites" / "town" / f"{texture}.png").height * 0.25
+        self.buildings.append((texture, x_px, row * T - h / 2 + 1))
+
+    def label(self, text: str, x_px: float, y_px: float, size: int = 7, colour: str = "ffe08a") -> None:
+        """Words in the world (a station's name on its board, a street name), centred on (x_px, y_px)."""
+        self.labels.append((text, x_px, y_px, size, colour))
+
+    def station(self, text: str, x_px: int, from_row: int = 0) -> None:
+        """A labelled board on two posts standing on the solid ground under x_px (forge, alchemy...)."""
+        from PIL import Image
+        h = Image.open(ROOT / "assets" / "sprites" / "town" / "cap_signboard.png").height * 0.25
+        ground = self.surface_y(x_px, from_row, True)
+        self.buildings.append(("cap_signboard", x_px, ground - h / 2 + 1))
+        self.label(text, x_px, ground - h + 13.5)
+
+    def cable(self, x0: float, y0: float, x1: float, y1: float, sag: float = 14.0, lights: bool = True) -> None:
+        """A line strung between two points (rooftops, lamp posts) that sags in the middle, hung with lights."""
+        self.cables.append((x0, y0, x1, y1, sag, lights))
+
+    def wall(self, texture: str, x_px: float = 0.0, y_px: float = 0.0) -> None:
+        """A big picture behind everything in the room (an interior's back wall), its top-left at (x_px, y_px)."""
+        self.walls.append((texture, x_px, y_px))
+
     def npc(self, name: str, sprite: str, x_px: int, role: str, lines: list, goods: tuple = (), from_row: int = 0,
-            on_planks: bool = False) -> None:
-        """A townsperson (role TALK, SHOP, TRAINER, or MIRROR for a mirror) standing on the ground under x_px (or on a plank
-        there, with on_planks: e.g. a ferry captain on a pier)."""
+            on_planks: bool = False, title: str = "", chatter: tuple = ()) -> None:
+        """A townsperson (role TALK, SHOP, TRAINER, STORAGE, or MIRROR for a mirror) standing on the ground under x_px
+        (or on a plank there, with on_planks: e.g. a ferry captain on a pier). `title` shows under the name; `chatter`
+        lines come up now and then in a speech bubble."""
         y = self.surface_y(x_px, from_row, not on_planks)
-        self.npcs.append((name, sprite, x_px, y, role, lines, list(goods)))
+        self.npcs.append((name, sprite, x_px, y, role, lines, list(goods), title, list(chatter)))
 
     def boss(self, kind: str, x_tile: int, from_row: int = 0) -> None:
         """A boss standing on the surface under x_tile. It wakes when the player comes near."""
@@ -329,15 +368,24 @@ class FieldMap:
             ext.append(("PackedScene", "res://scenes/towns/npc.tscn", "npc"))
         if self.chests:
             ext.append(("PackedScene", "res://scenes/levels/props/chest.tscn", "chest"))
+        if self.birds:
+            ext.append(("Script", "res://scripts/effects/birds.gd", "birds"))
+        if self.labels:
+            ext.append(("FontVariation", "res://assets/ui/bold_font.tres", "bold"))
+        if self.cables:
+            ext.append(("Texture2D", "res://assets/sprites/fx/glow.png", "glow"))
         ext += [("SpriteFrames", f"res://assets/sprites/npc_{s}/npc_{s}_frames.tres", f"npc_{s}")
                 for s in sorted({n[1] for n in self.npcs})]
-        ext += [("Texture2D", f"res://assets/sprites/town/{b}.png", f"tex_{b}") for b in sorted({b[0] for b in self.buildings})]
+        ext += [("Texture2D", f"res://assets/sprites/town/{b}.png", f"tex_{b}")
+                for b in sorted({b[0] for b in self.buildings} | {w[0] for w in self.walls})]
         out = ["[gd_scene format=3]", ""]
         out += [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for t, p, i in ext]
         out += ["", '[sub_resource type="RectangleShape2D" id="exit_shape"]', "size = Vector2(16, 48)", ""]
+        if self.cables:
+            out += ['[sub_resource type="CanvasItemMaterial" id="add"]', "blend_mode = 1", ""]
         name = Path(self.path).stem.title().replace("_", "")
         out += [f'[node name="{name}" type="Node2D"]', 'script = ExtResource("room")', 'art_tile_set = ExtResource("art")',
-                'decor = ExtResource("decor")', f'room_title = "{self.title}"', f'area_name = "{self.region.area_name}"',
+                ] + (['decor = ExtResource("decor")'] if self.scatter else []) + [f'room_title = "{self.title}"', f'area_name = "{self.region.area_name}"',
                 'music = ExtResource("music")'] + ([] if self.trees else ["plant_trees = false"]) + \
             [f"{k} = {v}" for k, v in self.training.items()] + \
             ([f"respawn_time = {self.respawn}"] if self.respawn is not None else []) + ["",
@@ -346,11 +394,45 @@ class FieldMap:
             out += ['[node name="Weather" parent="." instance=ExtResource("weather")]', 'style = ExtResource("weather_style")', ""]
         if self.tint:
             out += ['[node name="Light" type="CanvasModulate" parent="."]', f'color = {godot_color(self.tint)}', ""]
+        if self.birds:
+            out += ['[node name="Birds" type="Node2D" parent="."]', "z_index = -26", 'script = ExtResource("birds")', ""]
+        if self.walls:
+            out += ['[node name="Walls" type="Node2D" parent="."]', "z_index = -2", ""]
+            for k, (tex, x, y) in enumerate(self.walls):
+                out += [f'[node name="Wall{k}" type="Sprite2D" parent="Walls"]', f"position = Vector2({x}, {y})",
+                        "scale = Vector2(0.25, 0.25)", "centered = false", f'texture = ExtResource("tex_{tex}")', ""]
+        if self.cables:
+            out += ['[node name="Cables" type="Node2D" parent="."]', ""]
+            for k, (x0, y0, x1, y1, sag, lights) in enumerate(self.cables):
+                pts = []
+                for i in range(17):
+                    t = i / 16
+                    pts.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)))
+                out += [f'[node name="Cable{k}" type="Line2D" parent="Cables"]',
+                        "points = PackedVector2Array(%s)" % ", ".join(f"{x:.1f}, {y:.1f}" for x, y in pts),
+                        "width = 0.8", "default_color = Color(0.16, 0.1, 0.14, 1)", ""]
+                if lights:
+                    for j, (x, y) in enumerate(pts[1:-1:2]):
+                        colour = ["ffd070", "ff8a7a", "8ad8ff", "b0ff9a"][j % 4]
+                        out += [f'[node name="Bulb{k}_{j}" type="Sprite2D" parent="Cables"]', f"position = Vector2({x:.1f}, {y + 1.5:.1f})",
+                                f"modulate = {godot_color(colour + 'd0')}", 'material = SubResource("add")',
+                                "scale = Vector2(0.05, 0.05)", 'texture = ExtResource("glow")', ""]
         if self.buildings:
             out += ['[node name="Buildings" type="Node2D" parent="."]', "z_index = -1", ""]
             for k, (tex, x, y) in enumerate(self.buildings):
                 out += [f'[node name="{tex.title().replace("_", "")}{k}" type="Sprite2D" parent="Buildings"]',
                         f"position = Vector2({x}, {y})", "scale = Vector2(0.25, 0.25)", f'texture = ExtResource("tex_{tex}")', ""]
+        if self.labels:
+            out += ['[node name="Signs" type="Node2D" parent="."]', ""]
+            for k, (text, x, y, size, colour) in enumerate(self.labels):
+                w = max(40, len(text) * size * 0.75)
+                out += [f'[node name="Sign{k}" type="Label" parent="Signs"]',
+                        f"offset_left = {x - w / 2:.1f}", f"offset_top = {y - size * 0.75:.1f}", f"offset_right = {x + w / 2:.1f}",
+                        f"offset_bottom = {y + size * 0.75:.1f}", f"theme_override_colors/font_color = {godot_color(colour)}",
+                        "theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 1)",
+                        "theme_override_constants/outline_size = 2", 'theme_override_fonts/font = ExtResource("bold")',
+                        f"theme_override_font_sizes/font_size = {size}", f'text = "{text}"', "horizontal_alignment = 1",
+                        "vertical_alignment = 1", ""]
         out += ['[node name="Tiles" type="TileMapLayer" parent="."]', f'tile_map_data = PackedByteArray("{self.tile_data()}")',
                 'tile_set = ExtResource("tiles")', ""]
         if any("?" in r for r in self.rows()):
@@ -369,23 +451,29 @@ class FieldMap:
                     f"arrival_offset = Vector2({dx}, 14)", "",
                     f'[node name="CollisionShape2D" type="CollisionShape2D" parent="Exits/Exit_{exit_id}"]',
                     'shape = SubResource("exit_shape")', ""]
-        for exit_id, x, y, target, target_exit, label, needs_visit in self.portals:
+        for exit_id, x, y, target, target_exit, label, needs_visit, door in self.portals:
             out += [f'[node name="Portal_{exit_id}" parent="Exits" instance=ExtResource("portal")]', f"position = Vector2({x}, {y})",
                     f'exit_id = &"{exit_id}"', f'target_room = "{target}"', f'target_exit = &"{target_exit}"',
-                    f'destination_name = "{label}"'] + (["needs_visit = true"] if needs_visit else []) + [""]
+                    f'destination_name = "{label}"'] + (["needs_visit = true"] if needs_visit else []) + \
+                (["door = true"] if door else []) + [""]
         for exit_id, x, y, target, target_exit, label, fare, dx in self.ferries:
             out += [f'[node name="Ferry_{exit_id}" parent="Exits" instance=ExtResource("ferry")]', f"position = Vector2({x}, {y})",
                     f'exit_id = &"{exit_id}"', f'target_room = "{target}"', f'target_exit = &"{target_exit}"',
                     f'destination_name = "{label}"', f"arrival_offset = Vector2({dx}, -12)", f"fare = {fare}", ""]
         if self.npcs:
             out += ['[node name="Npcs" type="Node2D" parent="."]', ""]
-            for name, sprite, x, y, role, lines, goods in self.npcs:
-                role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2, "MIRROR": 3}[role]
+            for name, sprite, x, y, role, lines, goods, title, chatter in self.npcs:
+                role_index = {"TALK": 0, "SHOP": 1, "TRAINER": 2, "MIRROR": 3, "STORAGE": 4}[role]
                 said = ", ".join('"%s"' % line.replace('"', '\\"') for line in lines)
                 items = ", ".join(f'&"{g}"' for g in goods)
                 out += [f'[node name="{name}" parent="Npcs" instance=ExtResource("npc")]', f"position = Vector2({x}, {y})",
                         f'display_name = "{name}"', f"role = {role_index}", f'frames = ExtResource("npc_{sprite}")',
-                        f"lines = Array[String]([{said}])", f"shop_items = Array[StringName]([{items}])", ""]
+                        f"lines = Array[String]([{said}])", f"shop_items = Array[StringName]([{items}])"]
+                if title:
+                    out.append(f'title = "{title}"')
+                if chatter:
+                    out.append("chatter = Array[String]([%s])" % ", ".join('"%s"' % c.replace('"', '\\"') for c in chatter))
+                out.append("")
         out += ['[node name="Enemies" type="Node2D" parent="."]', "z_index = 2", ""]
         for k, (kind, x, y, direction) in enumerate(self.enemies):
             out += [f'[node name="{kind.title()}{k}" parent="Enemies" instance=ExtResource("enemy_{kind}")]',

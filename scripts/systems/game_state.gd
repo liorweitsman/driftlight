@@ -62,7 +62,11 @@ const NAME_MAX_LENGTH: int = 14
 ## so their keys work exactly as before (the six quick slots on 1-6).
 ## 5: the look adds "marks", "mark_color", "accessory", "pattern" and "glow"; older looks keep the kite marking
 ## every hero wore before, with no accessory, a plain cloak and no glow (Looks.sanitize fills them in).
-const SAVE_VERSION: int = 5
+## 6: adds "storage" (what the Waystone Crossroads' storage keeper holds for this character); older saves start
+## with it empty.
+const SAVE_VERSION: int = 6
+## Slots in each tab of the storage keeper's vault.
+const STORAGE_SLOTS: int = 48
 
 @export_group("Leveling")
 ## Experience needed to go from level 1 to level 2.
@@ -158,6 +162,8 @@ var autosave_enabled: bool = false
 var _save_delay_left: float = -1.0
 var _autosave_left: float = 0.0
 var inventory: Inventory = Inventory.new()
+## What the storage keeper holds for this character (same tabs as the bag, STORAGE_SLOTS in each).
+var storage: Inventory = _new_storage()
 ## Gear worn: ItemData.Slot -> item id.
 var equipped: Dictionary[int, StringName] = {}
 ## The roll of each worn piece of gear that has one (slot -> GearRolls roll).
@@ -414,6 +420,60 @@ func drop_problem(kind: int, index: int) -> String:
 		if quest != null and quest.parcel == item_id and quest_state(quest_id) == QUEST_ACTIVE:
 			return "You're carrying that for a quest."
 	return ""
+
+
+static func _new_storage() -> Inventory:
+	var vault := Inventory.new()
+	_grow_storage(vault)
+	return vault
+
+
+static func _grow_storage(vault: Inventory) -> void:
+	for kind: int in ItemData.Kind.values():
+		while vault.size_of(kind) < STORAGE_SLOTS and vault.expand(kind):
+			pass
+
+
+func _empty_storage() -> void:
+	storage.clear()
+	_grow_storage(storage)
+
+
+## Why the item in a bag slot can't go into storage ("" if it can): quest parcels stay with you.
+func store_problem(kind: int, index: int) -> String:
+	return drop_problem(kind, index)
+
+
+## Moves the whole stack in a bag slot into storage (roll and scrolls kept). Returns "" or why not.
+func deposit(kind: int, index: int) -> String:
+	var problem: String = store_problem(kind, index)
+	if problem != "":
+		return problem
+	return _move_slot(inventory, storage, kind, index, "Storage is full.")
+
+
+## Moves the whole stack in a storage slot back into the bag. Returns "" or why not.
+func withdraw(kind: int, index: int) -> String:
+	if storage.slot(kind, index).is_empty():
+		return "That slot is empty."
+	return _move_slot(storage, inventory, kind, index, "Your bag is full.")
+
+
+func _move_slot(from: Inventory, to: Inventory, kind: int, index: int, full_message: String) -> String:
+	var content: Dictionary = from.slot(kind, index).duplicate(true)
+	var item: ItemData = ItemData.find(content.get("id", &""))
+	if item == null:
+		return "That slot is empty."
+	var count: int = int(content.get("count", 1))
+	if to.free_slots(kind) == 0 and (content.has("bonus") or content.has("extra") or to.count_of(item.id) == 0):
+		return full_message
+	var left: int = to.add(item, count, content.get("bonus", {}), content.get("extra", {}))
+	var moved: int = count - left
+	if moved <= 0:
+		return full_message
+	from.take_some(kind, index, moved)
+	request_save()
+	return "" if left == 0 else full_message
 
 
 ## Takes `count` of the item in a bag slot out to drop on the ground (World.drop_from_hero puts it
@@ -1044,6 +1104,7 @@ func reset() -> void:
 	embers_changed.emit(embers)
 	lost_embers_changed.emit()
 	inventory.clear()
+	_empty_storage()
 	for item_id: StringName in starting_items:
 		inventory.add(ItemData.find(item_id), starting_items[item_id])
 	quick_slots.assign(starting_quick_slots)
@@ -1078,6 +1139,7 @@ func to_dict() -> Dictionary:
 		"lost_embers_room": lost_embers_room,
 		"lost_embers_position": [lost_embers_position.x, lost_embers_position.y],
 		"inventory": inventory.to_dict(),
+		"storage": storage.to_dict(),
 		"equipped": _equipped_to_dict(),
 		"equipped_bonus": _equipped_bonus_to_dict(),
 		"equipped_extra": _equipped_extra_to_dict(),
@@ -1143,6 +1205,9 @@ func from_dict(data: Dictionary) -> void:
 	lost_embers_changed.emit()
 	if data.get("inventory") is Dictionary:
 		inventory.from_dict(data["inventory"])
+	_empty_storage()
+	if data.get("storage") is Dictionary:  # save version 6 on
+		storage.from_dict(data["storage"])
 	var saved_gear: Variant = data.get("equipped")
 	if saved_gear is Dictionary:
 		for slot_name: Variant in saved_gear:

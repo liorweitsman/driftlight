@@ -707,3 +707,12 @@ chibi, while keeping the cloak, mask and every worn piece (worn gear is re-rende
 Items you drop yourself keep their roll and scrolls (no re-roll, so dropping can't be used to fish for rolls), wait
 1.5 s before you can pick them up again, and fade after 3 minutes; the Wisp pet ignores them. Rare or better asks
 to confirm, so a misplaced drag never loses good gear. Quest parcels can't be dropped.
+
+## The capital: one long room plus small rooms indoors (2026-12-18)
+The Waystone Crossroads keeps its path and every doorway id, so every portal and save that points at it still works;
+only its shape changed. Buildings you enter are their own small rooms (one screen, a drawn back wall) rather than
+a hidden layer inside the city: rooms already load, remember and show on the minimap, and a door is just a Portal
+without the swirl. A save made while standing in the old, smaller hub would now land in mid-air or rock, so the
+World sets saved spots down on the floor beneath them (or at the room's start if inside rock) on load and respawn,
+which also protects any room that changes later. Storage is per character (save version 6); older saves start with
+an empty vault.

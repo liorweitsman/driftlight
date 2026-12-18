@@ -116,6 +116,15 @@ addons/gut GUT 9.7.1 (do not edit)
   `m.chest()` (`Chest`, opens once per character, remembered as the Progress counter `chest:<room>:<id>`). The
   Waystone Crossroads hub (`scenes/levels/waystones/`) has a waystone to each town and big map
   (`portal(..., needs_visit=True)`: dark until you've visited the target); every town has one back (`test_exploration.gd`).
+  It is the capital (`waystone_crossroads()` in build_big_maps.py, art `tools/art/draw_capital.py`, look `capital_dusk`):
+  a street, rooftop planks, a stair up to the Upper Ward, the Kite Lookout ledge and a bell tower, with roomgen's
+  `prop` (on any surface), `label`/`station` (words in the world), `cable` (strung lights), `birds` (`Birds` flocks) and
+  `door` (a Portal with `door = true`: walks into a building). Interiors are small rooms of their own (`_inside`: a
+  back wall via `m.wall`, `scatter = False`). Npc `title` shows under the name and `chatter` comes up in speech bubbles;
+  role STORAGE opens the `StorageWindow` (`GameState.storage`, `deposit`/`withdraw`, save version 6). Saved spots in a
+  room whose shape changed are set down safely (`Room.safe_spot`, used by `World` on load and respawn). The minimap's
+  hover card lists who lives in the room (`Minimap.people`). Pictures: `town_shots.tscn -- <tag> [room]` -> `docs/town/`
+  (`test_capital.gd`).
 - Movement: base `run_speed`/`jump_speed` in `player.gd`. Speed and jump rise only through buffs or gear
   (`GameState.speed_multiplier()`/`jump_multiplier()`, capped at `MAX_SPEED` 140% and `MAX_JUMP` 123%).
   Classes (`Jobs`; ids kept from the first names): `blade` = Warrior, `wind` = Archer, `thief` = Thief,
