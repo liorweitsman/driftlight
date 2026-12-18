@@ -25,7 +25,7 @@ kind_id = &"duneray"
 ember_drop = 31
 loot = ExtResource("6_loot")
 xp_reward = 135
-death_sound = &"glide"
+death_sound = &"defeat_air"
 flight = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

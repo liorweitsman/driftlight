@@ -25,7 +25,7 @@ kind_id = &"gustling"
 ember_drop = 6
 loot = ExtResource("6_loot")
 xp_reward = 1
-death_sound = &"glide"
+death_sound = &"defeat_air"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_body")

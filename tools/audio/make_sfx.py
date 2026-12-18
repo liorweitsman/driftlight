@@ -27,6 +27,54 @@ def sweep(t: np.ndarray, f0: float, f1: float, curve: float = 1.0) -> np.ndarray
     return np.sin(2 * np.pi * np.cumsum(freq) / s.SR)
 
 
+
+def _sparks(span: float, count: int, low: float, high: float, seed: int = 7) -> np.ndarray:
+    """A few tiny crackles scattered over the first `span` seconds (embers, coral, snow)."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int((span + 0.06) * s.SR))
+    for k in range(count):
+        n = int(rng.uniform(0.006, 0.02) * s.SR)
+        click = noise(n, low, high) * np.exp(-np.linspace(0, 6, n))
+        at = int(rng.uniform(0, span) * s.SR)
+        out[at: at + n] += click * rng.uniform(0.5, 1.0)
+    return out
+
+
+def _rising_wind(t: np.ndarray, attack: float, decay: float) -> np.ndarray:
+    """Breath that rises in pitch and thins out as it fades (a creature coming apart into wind)."""
+    low = noise(len(t), 300, 1400)
+    high = noise(len(t), 1800, 6500)
+    mix_up = np.clip(t / t[-1] * 1.6, 0, 1)
+    return (low * (1 - mix_up) + high * mix_up * 0.6) * env(t, attack, decay)
+
+
+def _motes(notes: tuple, gap: float, dur: float) -> np.ndarray:
+    """Faint soft-glass tones one after another: motes of light."""
+    out = np.zeros(int((len(notes) * gap + dur + 1.0) * s.SR))
+    for k, note in enumerate(notes):
+        b = s.bell(note, dur, ratio=1.41, index=0.6)
+        at = int(k * gap * s.SR)
+        out[at: at + len(b)] += b[: len(out) - at] * (1.0 - k * 0.15)
+    return out
+
+
+def _fade_end(x: np.ndarray, seconds: float = 0.03) -> np.ndarray:
+    """Fades the last moment to silence, so a sound that is still ringing doesn't stop with a click."""
+    n = min(len(x), int(seconds * s.SR))
+    x = x.copy()
+    x[len(x) - n:] *= np.linspace(1.0, 0.0, n) ** 2
+    return x
+
+
+def _air(x: np.ndarray, wet: float) -> np.ndarray:
+    """A little open-air reverb, so the sound sits in the world rather than in your ear."""
+    x = _fade_end(x, 0.08)
+    tail = int(0.5 * s.SR)
+    x = np.concatenate([x, np.zeros(tail)])
+    room = s.reverb(x, 0.6, 6000).mean(axis=1)
+    return x * (1 - wet) + room * wet * 2.2
+
+
 def jump() -> np.ndarray:
     """A soft push-off: a short, warm puff of air with a muffled footstep. No pitched tone,
     so it never sounds like a cartoon 'boing' however often you jump."""
@@ -59,11 +107,24 @@ def hit() -> np.ndarray:
 
 
 def hush_die() -> np.ndarray:
-    t = s.time_axis(0.7)
-    dust = noise(len(t), 300, 2500) * env(t, 0.01, 5)
-    sigh = sweep(t, 420, 120, 0.6) * env(t, 0.02, 6)
-    return dust * 0.4 + sigh * 0.3
+    """A creature defeated on the ground: a low soft thump as it falls, then it comes apart into wind (a
+    breathy rush that rises and thins) and a few faint motes of light ring out as it goes."""
+    t = s.time_axis(0.95)
+    thump = sweep(t, 140, 52) * env(t, 0.002, 13) * 0.7
+    rush = _rising_wind(t, 0.03, 6.5) * 0.45
+    motes = _motes((88, 93, 97), 0.07, 0.12) * 0.55
+    return _air(thump + rush + motes[: len(t)], 0.35)
 
+
+def defeat_air() -> np.ndarray:
+    """A flying creature defeated: no thump, a soft gust as it bursts, a falling sigh, and the motes of
+    light drifting down instead of up."""
+    t = s.time_axis(0.95)
+    gust = noise(len(t), 220, 1100) * env(t, 0.012, 9) * 0.5
+    sigh = sweep(t, 620, 210, 0.7) * env(t, 0.02, 7) * 0.22
+    rush = _rising_wind(t, 0.05, 7.5) * 0.3
+    motes = _motes((97, 93, 90, 86), 0.06, 0.11) * 0.5
+    return _air(gust + sigh + rush + motes[: len(t)], 0.4)
 
 def hurt() -> np.ndarray:
     t = s.time_axis(0.35)
@@ -73,14 +134,18 @@ def hurt() -> np.ndarray:
 
 
 def ember() -> np.ndarray:
-    a = s.bell(88, 0.15, ratio=2.0, index=1.0)
-    b = s.bell(95, 0.15, ratio=2.0, index=1.0)
-    out = np.zeros(int(0.5 * s.SR))
-    out[: len(a[: len(out)])] += a[: len(out)]
-    off = int(0.06 * s.SR)
-    out[off:] += b[: len(out) - off]
-    return out * 1.6
-
+    """An ember caught: a few dry sparks crackle, then one soft glowing tone that settles a little in pitch,
+    with a breath of warm air under it. One tone, never a rising two-note chime."""
+    out = np.zeros(int(0.42 * s.SR))
+    sparks = _sparks(0.09, 5, 2500, 7500)
+    out[: len(sparks)] += sparks * 0.45
+    t = s.time_axis(0.42)
+    glow = np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.3], [1245, 1175])) / s.SR)
+    glow += 0.35 * np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.3], [2490, 2350])) / s.SR) * np.exp(-t * 18)
+    glow *= env(t, 0.006, 11)
+    warm = np.sin(2 * np.pi * 622 * t) * env(t, 0.02, 9) * 0.3
+    breath = noise(len(t), 400, 1600) * env(t, 0.02, 14) * 0.18
+    return _air(out + glow * 0.5 + warm + breath, 0.18)
 
 def rest() -> np.ndarray:
     out = np.zeros(int(2.4 * s.SR))
@@ -242,13 +307,18 @@ def door() -> np.ndarray:
 
 
 def pickup() -> np.ndarray:
-    t = s.time_axis(0.22)
-    pop = np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.08], [500, 1100])) / s.SR) * env(t, 0.002, 22)
-    tick = s.bell(91, 0.12, ratio=2.0, index=0.8)
-    out = pop * 0.5
-    out[: len(tick[: len(out)])] += tick[: len(out)] * 0.6
-    return out
-
+    """An item into the bag: a quick cloth swish and a soft leather tuck, with a faint wooden tap of the
+    buckle. Low and short, so a run of pickups never turns into a jingle."""
+    t = s.time_axis(0.3)
+    swish = noise(len(t), 700, 3800) * env(t, 0.018, 20) * np.linspace(1.0, 0.4, len(t))
+    tuck = np.zeros_like(t)
+    at = int(0.05 * s.SR)
+    tt = t[: len(t) - at]
+    tuck[at:] = sweep(tt, 230, 130) * env(tt, 0.002, 34)
+    tap = np.zeros_like(t)
+    m = s.marimba(76, 0.15)[: len(t) - at]
+    tap[at: at + len(m)] = m
+    return _fade_end(swish * 0.45 + tuck * 0.6 + tap * 0.35, 0.08)
 
 def potion() -> np.ndarray:
     out = np.zeros(int(0.7 * s.SR))
@@ -305,6 +375,95 @@ def arrow() -> np.ndarray:
     return twang * 0.8 + hiss
 
 
+
+# ---------------------------------------------------------------- creature hit sounds
+# Each kind of creature sounds like what it's made of when a blow lands: "hit_<kind_id>" (Enemy.hit_sound_name).
+# A recipe is a list of parts, each (kind, start seconds, args...):
+#   knock  (f0, f1, decay, amount)        a pitched body thump falling from f0 to f1 Hz
+#   burst  (low, high, attack, decay, amt) a noise burst in a band (cracks, puffs, swishes)
+#   ring   (midi note, ratio, index, amt)  a soft FM bell (glass, ice, metal)
+#   wood   (midi note, amount)             a wooden mallet knock
+#   chirp  (f0, f1, length, amount)        a tiny voice
+#   grains (count, span, low, high, amt)   scattered crackles (snow, sand, coral)
+#   wobble (hz, rate, depth, decay, amt)   a wet, quivering tone
+#   flutter(low, high, rate, decay, amt)   papery wings
+HIT_RECIPES = {
+    "hush": [("knock", 0, 170, 70, 24, 0.6), ("burst", 0, 300, 1800, 0.002, 30, 0.5), ("chirp", 0.01, 520, 360, 0.08, 0.15)],
+    "gustling": [("knock", 0, 140, 80, 20, 0.4), ("burst", 0, 800, 4000, 0.005, 14, 0.6)],
+    "shardling": [("knock", 0, 200, 90, 30, 0.45), ("burst", 0, 3000, 9000, 0.001, 40, 0.35), ("ring", 0, 93, 2.76, 1.2, 0.35)],
+    "prism_moth": [("flutter", 0, 1500, 6000, 38, 15, 0.45), ("ring", 0.01, 98, 3.5, 0.8, 0.25)],
+    "mossling": [("knock", 0, 120, 60, 16, 0.6), ("wobble", 0, 180, 25, 40, 18, 0.35), ("burst", 0, 150, 900, 0.003, 20, 0.4)],
+    "thornback": [("burst", 0, 1500, 5000, 0.0005, 70, 0.6), ("knock", 0, 260, 120, 28, 0.5), ("wood", 0, 67, 0.3)],
+    "sporepuff": [("knock", 0, 400, 160, 40, 0.5), ("burst", 0.01, 3000, 7500, 0.01, 14, 0.16),
+                  ("burst", 0, 300, 1200, 0.004, 22, 0.3)],
+    "nutling": [("wood", 0, 74, 0.7), ("knock", 0, 300, 200, 35, 0.4)],
+    "snapclaw": [("burst", 0, 2000, 7000, 0.0005, 90, 0.6), ("burst", 0.04, 2000, 7000, 0.0005, 90, 0.45),
+                 ("knock", 0, 220, 110, 30, 0.4)],
+    "jellybloom": [("wobble", 0, 260, 18, 60, 12, 0.5), ("burst", 0, 200, 1200, 0.003, 25, 0.3)],
+    "scarabite": [("burst", 0, 3000, 8000, 0.0005, 80, 0.5), ("knock", 0, 330, 150, 35, 0.4), ("burst", 0.02, 1200, 3000, 0.0005, 60, 0.3)],
+    "cactling": [("knock", 0, 150, 70, 20, 0.6), ("grains", 0, 6, 0.08, 2500, 7000, 0.35)],
+    "duneray": [("burst", 0, 500, 5000, 0.01, 10, 0.6), ("knock", 0, 110, 60, 15, 0.35)],
+    "snowbun": [("grains", 0, 8, 0.06, 1000, 5000, 0.5), ("knock", 0, 160, 90, 22, 0.45), ("chirp", 0.02, 900, 1100, 0.05, 0.1)],
+    "icehorn": [("burst", 0, 2000, 9000, 0.0005, 60, 0.5), ("knock", 0, 180, 80, 25, 0.5), ("ring", 0, 86, 2.0, 1.6, 0.3)],
+    "frostwisp": [("ring", 0, 100, 1.41, 1.0, 0.4), ("ring", 0.03, 95, 1.41, 1.0, 0.3), ("burst", 0, 5000, 11000, 0.005, 20, 0.2)],
+    "tufthop": [("knock", 0, 130, 70, 18, 0.7), ("burst", 0, 200, 1200, 0.01, 25, 0.35), ("chirp", 0.02, 700, 900, 0.06, 0.12)],
+    "geodite": [("knock", 0, 240, 150, 45, 0.6), ("burst", 0, 800, 3000, 0.0005, 50, 0.4), ("wood", 0, 60, 0.3)],
+    # Bosses: heavier, lower and longer.
+    "prism_warden": [("knock", 0, 110, 45, 10, 0.7), ("ring", 0, 81, 2.76, 1.5, 0.4), ("burst", 0, 2500, 8000, 0.001, 25, 0.35)],
+    "anchor_warden": [("ring", 0, 67, 1.4, 3.0, 0.5), ("knock", 0, 100, 45, 10, 0.6)],
+    "galebrow": [("knock", 0, 90, 45, 9, 0.8), ("burst", 0, 300, 2000, 0.005, 14, 0.4), ("wood", 0.01, 55, 0.4)],
+    "hollowhart": [("knock", 0, 80, 40, 8, 0.9), ("wood", 0, 50, 0.4), ("burst", 0, 800, 3000, 0.001, 40, 0.3)],
+    "coralback": [("grains", 0, 10, 0.08, 800, 4000, 0.5), ("knock", 0, 100, 50, 10, 0.7)],
+    "sunscarab": [("burst", 0, 1500, 6000, 0.0005, 50, 0.5), ("knock", 0, 120, 55, 10, 0.7), ("ring", 0, 72, 3.1, 1.2, 0.2)],
+    "rimeback": [("burst", 0, 1500, 8000, 0.0005, 45, 0.5), ("knock", 0, 95, 45, 9, 0.8), ("ring", 0, 79, 2.0, 1.6, 0.35)],
+}
+
+
+def creature_hit(kind: str) -> np.ndarray:
+    """One creature's hit sound from its recipe (HIT_RECIPES)."""
+    recipe = HIT_RECIPES[kind]
+    length = 0.6 if kind in BOSS_KINDS else 0.35
+    t = s.time_axis(length)
+    out = np.zeros(len(t))
+    seed = sum(ord(c) for c in kind)
+    for part in recipe:
+        name, start = part[0], part[1]
+        a = part[2:]
+        if name == "knock":
+            x = sweep(t, a[0], a[1]) * env(t, 0.001, a[2]) * a[3]
+        elif name == "burst":
+            x = noise(len(t), a[0], a[1]) * env(t, a[2], a[3]) * a[4]
+        elif name == "ring":
+            x = s.bell(a[0], length, ratio=a[1], index=a[2])[: len(t)] * a[3] * 3.0
+        elif name == "wood":
+            x = s.marimba(a[0], length)[: len(t)] * a[1] * 2.0
+        elif name == "chirp":
+            tt = s.time_axis(a[2])
+            x = np.zeros(len(t))
+            x[: len(tt)] = sweep(tt, a[0], a[1]) * np.sin(np.pi * tt / a[2]) * a[3]
+        elif name == "grains":
+            g = _sparks(a[1], int(a[0]), a[2], a[3], seed)
+            x = np.zeros(len(t))
+            x[: min(len(g), len(t))] = g[: len(t)] * a[4]
+        elif name == "wobble":
+            freq = a[0] + a[2] * np.sin(2 * np.pi * a[1] * t)
+            x = np.sin(2 * np.pi * np.cumsum(freq) / s.SR) * env(t, 0.003, a[3]) * a[4]
+        elif name == "flutter":
+            beat = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * a[2] * t))
+            x = noise(len(t), a[0], a[1]) * beat * env(t, 0.003, a[3]) * a[4]
+        else:
+            raise ValueError(name)
+        at = int(start * s.SR)
+        out[at:] += x[: len(out) - at]
+    fade = np.minimum((t[-1] - t) / 0.03, 1.0)  # no click at the end
+    return out * fade
+
+
+## Loudness every creature's hit sound is matched to (RMS of the samples, 0..1).
+HIT_RMS = 0.13
+BOSS_KINDS = {"prism_warden", "anchor_warden", "galebrow", "hollowhart", "coralback", "sunscarab", "rimeback"}
+
+
 SOUNDS = {
     "cleave": cleave, "dash": dash, "bolt": bolt, "arrow": arrow,
     "pickup": pickup, "potion": potion, "ui_open": ui_open, "ui_click": ui_click,
@@ -312,7 +471,11 @@ SOUNDS = {
     "portal": portal, "level_up": level_up, "level_up_fanfare": level_up_fanfare, "rare_find": rare_find,
     "quest_ready": quest_ready, "scroll_success": scroll_success, "scroll_fail": scroll_fail,
     "ember": ember, "rest": rest, "ability": ability, "death": death, "glide": glide, "door": door,
+    "defeat_air": defeat_air,
 }
+## Sounds made since the end-of-sound fade existed (the older ones are kept as they were).
+NEW_SOUNDS = {"ember", "pickup", "hush_die", "defeat_air"} | {f"hit_{kind}" for kind in HIT_RECIPES}
+SOUNDS.update({f"hit_{kind}": (lambda k=kind: creature_hit(k)) for kind in HIT_RECIPES})
 
 if __name__ == "__main__":
     import sys
@@ -320,7 +483,10 @@ if __name__ == "__main__":
     for name, make in SOUNDS.items():
         if wanted and name not in wanted:
             continue
-        x = make()
+        x = _fade_end(make()) if name in NEW_SOUNDS else make()
         x = x / (np.max(np.abs(x)) + 1e-9) * 0.8
+        if name.startswith("hit_"):  # creature hits: the same loudness, whatever they're made of
+            x = x * (HIT_RMS / (np.sqrt(np.mean(x ** 2)) + 1e-9))
+            x = x / max(1.0, np.max(np.abs(x)) / 0.89)
         s.write_ogg(x, OUT / f"{name}.ogg", quality=4)
         print(f"{name}: {len(x) / s.SR:.2f}s")

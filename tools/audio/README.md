@@ -9,6 +9,8 @@ Needs Python 3 with numpy, and ffmpeg (for OGG encoding). Run from the project f
     python3 tools/audio/compose_music.py              # all area themes
     python3 tools/audio/compose_music.py rope_shoals  # just one
     python3 tools/audio/make_sfx.py                   # all sound effects
+    python3 tools/audio/make_sfx.py hit_snapclaw      # just one (creature hits: HIT_RECIPES)
+    python3 tools/audio/sound_sheet.py docs/sounds/x.png ember pickup   # spectrogram pictures
 
 Music goes to `assets/audio/music/` (set to loop in Godot's import settings), effects to
 `assets/audio/sfx/`. To change a theme, edit its function in `compose_music.py`: tempo, chords,

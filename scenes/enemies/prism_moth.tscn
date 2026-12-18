@@ -25,7 +25,7 @@ kind_id = &"prism_moth"
 ember_drop = 8
 loot = ExtResource("6_loot")
 xp_reward = 2
-death_sound = &"glide"
+death_sound = &"defeat_air"
 flight = 1
 float_speed = 34.0
 
